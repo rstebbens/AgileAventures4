@@ -41,6 +41,7 @@ var strategy_board: Node3D
 var dialogue_lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
+var factory_completed: Callable
 var panel: PanelContainer
 var message: Label
 var actions: HBoxContainer
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
+	chapter.start()
 
 func _setup_world() -> void:
 	camera = world.setup(self)
@@ -246,38 +248,28 @@ func _advance() -> void:
 	line_number += 1
 	if line_number < dialogue_lines.size():
 		_show_line()
-	elif after_dialogue == "decision":
-		phase = "decision"
-		message.text = str(content.data["decision"]["prompt"])
-		var options: Array[String] = []
-		options.assign(content.data["decision"]["options"])
-		_buttons(options, func(value): _decide(value))
-	elif after_dialogue == "factory":
-		_start_factory()
-	elif after_dialogue == "strategy_recovery":
-		state.recovery_discussed = true
-		state.strategy = Vector3(0.35, 0.35, 0.30)
-		state.autonomy = 0.45
-		_update_strategy_markers()
-		phase = "explore"
-		panel.visible = false
-	else:
-		camera.make_current()
-		phase = "explore"
-		panel.visible = false
+		return
+	var continuation := after_dialogue
+	_close_inspection()
+	match continuation:
+		"decision":
+			chapter.show_decision()
+			panel.visible = true
+		"factory":
+			chapter.visit_factory()
+		"strategy_recovery":
+			chapter.investigation_agreed()
 
 func _interact(name: String) -> void:
 	chapter.interact(name)
 
-func _decide(value: String) -> void:
-	chapter.decide(value)
-
-func _start_factory() -> void:
+func _start_factory(lines: Array[String], completed: Callable) -> void:
 	boardroom_root.visible = false
 	factory_root.visible = true
 	phase = "factory"
-	var consequences: Dictionary = content.data.get("factory", {})
-	dialogue_lines.assign(consequences[state.choice])
+	panel.visible = true
+	dialogue_lines = lines
+	factory_completed = completed
 	line_number = 0
 	_factory_beat()
 
@@ -290,14 +282,9 @@ func _factory_beat() -> void:
 		)
 	else:
 		_buttons(["Return to boardroom"], func(_unused):
-			state.factory_seen = true
-			strategy_board.visible = true
-			strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
-			objects["Strategy"] = boardroom_root.to_local(strategy_board.get_node("Approach").global_position)
-			title_label.text = "3 produced / 0 accepted | Strategy board unlocked"
 			factory_root.visible = false
 			boardroom_root.visible = true
-			_say(content.lines("SC003"))
+			factory_completed.call()
 		)
 
 func _physics_process(delta: float) -> void:
@@ -413,21 +400,13 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
-	if name == "Strategy":
-		strategy_board.get_node("InspectionCamera").make_current()
-		_say(content.lines("SC004"))
-		return
-	if name == "Martin":
-		_interact(name)
-		return
+	chapter.interact(name)
+
+func _show_inspection(name: String) -> void:
 	phase = "inspect"
 	emote = "neutral"
 	panel.visible = true
-	var details: Dictionary = content.data.get("details", {})
-	message.text = str(interaction_settings.get(name, {}).get("text", details.get(name, "")))
-	if name == "Dashboard" and state.factory_seen:
-		var results: Dictionary = content.data.get("results", {})
-		message.text += "\nOutcome: " + results.get(state.choice, "")
+	message.text = chapter.inspection_text(name)
 	if interaction_points.has(name):
 		var commentary: String = interaction_points[name].next_dialogue()
 		if not commentary.is_empty():
