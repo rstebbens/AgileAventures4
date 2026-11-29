@@ -12,6 +12,7 @@ var walk_clock := 0.0
 var idle_clock := 0.0
 var emote := "neutral"
 var martin: Node3D
+var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
 var camera: Camera3D
 var target := Vector3.ZERO
 var auto_walk := false
@@ -531,35 +532,10 @@ func _advance() -> void:
 		panel.visible = false
 
 func _interact(name: String) -> void:
-	if name == "Martin":
-		if state.factory_seen and not state.recovery_discussed:
-			_say(content.lines("SC005"), "strategy_recovery")
-		elif state.recovery_discussed:
-			_say(content.lines("investigating"))
-		elif state.choice != "":
-			_say(content.lines("committed", {"choice": state.choice.to_lower()}))
-		else:
-			_say(content.lines("SC001"), "decision")
-	elif name == "Research":
-		_say(content.lines("research"))
-	elif name == "Order":
-		_say(content.lines("order"))
-	elif name == "Coffee":
-		_say(content.lines("coffee"))
-	elif name == "Dashboard":
-		if state.choice == "":
-			_say(content.lines("dashboard_initial"))
-		elif not state.factory_seen:
-			_say(content.lines("dashboard_pending"))
-		else:
-			var summary := {"Speed": "Delivered quickly. Brakes omitted.", "Comfort": "Unrequested suspension. Costs and delays increase.", "Cost": "Basic brakes. Premium braking subscription."}
-			_say(["DASHBOARD: " + summary[state.choice], "DAVE: A decision has consequences. Who knew?"])
+	chapter.interact(name)
 
 func _decide(value: String) -> void:
-	if state.choice != "":
-		return
-	state.choice = value
-	_say(content.lines("commit", {"choice": value.to_lower()}), "factory")
+	chapter.decide(value)
 
 func _start_factory() -> void:
 	boardroom_root.visible = false
