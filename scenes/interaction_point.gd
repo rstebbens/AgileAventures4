@@ -17,3 +17,7 @@ func next_dialogue() -> String:
 	var line: String = dialogue_cycle[_dialogue_index % dialogue_cycle.size()]
 	_dialogue_index = (_dialogue_index + 1) % dialogue_cycle.size()
 	return line
+
+func set_dialogue(lines: Array[String]) -> void:
+	dialogue_cycle = lines.duplicate()
+	_dialogue_index = 0
