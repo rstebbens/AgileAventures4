@@ -1,7 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://0ii307yy4atn"]
+[gd_scene load_steps=3 format=3 uid="uid://0ii307yy4atn"]
 
 [ext_resource type="PackedScene" uid="uid://b3rsk6av3gpgv" path="res://Models/MartinRigged.glb" id="1_eve1r"]
 
+[ext_resource type="Script" path="res://scenes/martin.gd" id="2_martin"]
+
 [node name="Martin3D" type="Node3D"]
+script = ExtResource("2_martin")
 
 [node name="MartinRigged" parent="." instance=ExtResource("1_eve1r")]
