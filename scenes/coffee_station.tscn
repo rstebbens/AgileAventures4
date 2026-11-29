@@ -70,5 +70,6 @@ skeleton = NodePath("../../..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 script = ExtResource("1_7m3yq")
 interaction_id = "Coffee"
+dialogue_cycle = Array[String](["At least this is useful.", "Great way to start the day.", "Ah, refreshing.", "Perhaps one more won't hurt."])
 prompt_text = "Inspect coffee machine"
 highlight_mesh = NodePath("../CoffeeHighlight")
