@@ -11,6 +11,7 @@ func interact(name: String) -> void:
 		if game.state.factory_seen and not game.state.recovery_discussed:
 			game._say(game.content.lines("SC005"), "strategy_recovery")
 		elif game.state.recovery_discussed:
+			game.martin.think()
 			game._say(game.content.lines("investigating"))
 		elif game.state.choice != "":
 			game._say(game.content.lines("committed", {"choice": game.state.choice.to_lower()}))
