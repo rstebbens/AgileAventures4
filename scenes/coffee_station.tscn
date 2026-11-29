@@ -1,6 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://v2oqy71koiyu"]
+[gd_scene load_steps=12 format=3 uid="uid://v2oqy71koiyu"]
 
-[ext_resource type="Script" uid="uid://ijhx0uvwuawj" path="res://scenes/interaction_point.gd" id="1_7m3yq"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_7m3yq"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pc5ja"]
 albedo_color = Color(0.356863, 0.266667, 0.211765, 1)
@@ -26,6 +26,12 @@ roughness = 0.85
 [sub_resource type="BoxMesh" id="BoxMesh_2ii68"]
 size = Vector3(0.32, 0.19, 0.09)
 
+[sub_resource type="TorusMesh" id="TorusMesh_7m3yq"]
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_abum3"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7m3yq"]
+
 [node name="CoffeeStation" type="Node3D"]
 metadata/_edit_group_ = true
 
@@ -49,6 +55,16 @@ mesh = SubResource("BoxMesh_iam0a")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.28)
 material_override = SubResource("StandardMaterial3D_evg4g")
 mesh = SubResource("BoxMesh_2ii68")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="_MeshInstance3D_279"]
+transform = Transform3D(0.0720686, 0, 0, 0, 0.308766, 0, 0, 0, -0.0673456, 0.310822, -0.122749, 0.0198441)
+mesh = SubResource("TorusMesh_7m3yq")
+surface_material_override/0 = SubResource("ORMMaterial3D_abum3")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="_MeshInstance3D_279/MeshInstance3D"]
+transform = Transform3D(0.735282, 0, 0, 0, 0.321712, 0, 0, 0, -0.385593, 0.928132, 0.0129371, -0.0203376)
+mesh = SubResource("BoxMesh_7m3yq")
+skeleton = NodePath("../../..")
 
 [node name="Coffee" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)

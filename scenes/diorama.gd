@@ -526,6 +526,7 @@ func _advance() -> void:
 		phase = "explore"
 		panel.visible = false
 	else:
+		camera.make_current()
 		phase = "explore"
 		panel.visible = false
 
@@ -702,6 +703,7 @@ func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
 	if name == "Strategy":
+		strategy_board.get_node("InspectionCamera").make_current()
 		_say(content.lines("SC004"))
 		return
 	if name == "Martin":
@@ -724,6 +726,7 @@ func _dismiss_panel() -> void:
 	_close_inspection()
 
 func _close_inspection() -> void:
+	camera.make_current()
 	phase = "explore"
 	panel.visible = false
 	auto_walk = false
@@ -809,6 +812,9 @@ func _load_rooms() -> void:
 	add_child(boardroom_root)
 	add_child(factory_root)
 	martin = boardroom_root.get_node("Martin") as Node3D
+	var martin_anim := martin.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if martin_anim:
+		martin_anim.play("Idle")
 	for marker in boardroom_root.find_children("*", "Marker3D", true, false):
 		var key := String(marker.name)
 		var custom: bool = marker.get_script() == preload("res://scenes/interaction_point.gd")

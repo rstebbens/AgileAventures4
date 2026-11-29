@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://6v2n880jff1"]
+
+[ext_resource type="PackedScene" uid="uid://ck88c03v0wdip" path="res://Models/DaveRigged.glb" id="1_cikce"]
+
+[node name="Dave" type="Node3D"]
+transform = Transform3D(0.152537, 0, 0.988298, 0, 1, 0, -0.988298, 0, 0.152537, 0, 0, 0)
+
+[node name="DaveRigged" parent="." instance=ExtResource("1_cikce")]
