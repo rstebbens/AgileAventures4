@@ -3324,6 +3324,7 @@ mesh = SubResource("BoxMesh_e2ymc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
 script = ExtResource("1_interact")
 interaction_id = "Research"
+dialogue_cycle = Array[String](["That is a sample size, not a strategy.", "Twelve children. What about the actual customers?", "Perhaps we should ask the people buying the bikes."])
 prompt_text = "Examine research"
 highlight_mesh = NodePath("../ResearchHighlight")
 
@@ -3345,6 +3346,7 @@ mesh = SubResource("BoxMesh_c7cha")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
 script = ExtResource("1_interact")
 interaction_id = "Order"
+dialogue_cycle = Array[String](["A deadline is not a product vision.", "One thousand two hundred bikes. But what makes a good bike?", "Christmas is not getting any further away."])
 prompt_text = "Review order"
 highlight_mesh = NodePath("../OrderHighlight")
 
