@@ -26,6 +26,7 @@ var prompt: Label3D
 var highlight: MeshInstance3D
 var interact_meshes := {}
 var interaction_settings := {}
+var interaction_points := {}
 var highlighted_mesh: MeshInstance3D
 var highlight_material: StandardMaterial3D
 @export var walk_speed := 1.5
@@ -427,6 +428,13 @@ func _inspect_object(name: String) -> void:
 	if name == "Dashboard" and state.factory_seen:
 		var results: Dictionary = content.data.get("results", {})
 		message.text += "\nOutcome: " + results.get(state.choice, "")
+	if interaction_points.has(name):
+		var commentary: String = interaction_points[name].next_dialogue()
+		if not commentary.is_empty():
+			if name == "Coffee":
+				message.text = "DAVE: " + commentary
+			else:
+				message.text += "\n\nDAVE: " + commentary
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
@@ -501,6 +509,7 @@ func _load_rooms() -> void:
 			key = marker.interaction_id
 			if key.is_empty():
 				continue
+			interaction_points[key] = marker
 			interaction_settings[key] = {"distance": marker.activation_distance, "color": marker.highlight_color}
 			if not marker.prompt_text.is_empty():
 				interaction_settings[key]["prompt"] = marker.prompt_text
