@@ -814,7 +814,14 @@ func _load_rooms() -> void:
 	martin = boardroom_root.get_node("Martin") as Node3D
 	var martin_anim := martin.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if martin_anim:
-		martin_anim.play("Idle")
+		print("Martin animations: ", martin_anim.get_animation_list())
+		if martin_anim.has_animation("Idle"):
+			martin_anim.play("Idle")
+			print("Martin Idle started")
+		else:
+			print("Martin Idle animation not found")
+	else:
+		print("Martin AnimationPlayer not found")
 	for marker in boardroom_root.find_children("*", "Marker3D", true, false):
 		var key := String(marker.name)
 		var custom: bool = marker.get_script() == preload("res://scenes/interaction_point.gd")
