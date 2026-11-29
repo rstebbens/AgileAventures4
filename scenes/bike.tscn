@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://ccbu84o5jy57"]
+
+[ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_oy3wg"]
+
+[node name="Bike" type="Node3D"]
+
+[node name="Bike" parent="." instance=ExtResource("1_oy3wg")]
