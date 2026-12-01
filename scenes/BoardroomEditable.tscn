@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://0ii307yy4atn" path="res://scenes/martin_3d.tscn" id="2_re03l"]
 [ext_resource type="PackedScene" uid="uid://v2oisq36skui" path="res://scenes/StrategyBoard.tscn" id="2_strategy"]
 [ext_resource type="PackedScene" uid="uid://v2oqy71koiyu" path="res://scenes/coffee_station.tscn" id="3_jyi6q"]
-
 [ext_resource type="PackedScene" path="res://scenes/FactoryDoor.tscn" id="4_factorydoor"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8u664"]
@@ -3326,9 +3325,9 @@ mesh = SubResource("BoxMesh_e2ymc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
 script = ExtResource("1_interact")
 interaction_id = "Research"
-dialogue_cycle = Array[String](["That is a sample size, not a strategy.", "Twelve children. What about the actual customers?", "Perhaps we should ask the people buying the bikes."])
 prompt_text = "Examine research"
 highlight_mesh = NodePath("../ResearchHighlight")
+dialogue_cycle = Array[String](["That is a sample size, not a strategy.", "Twelve children. What about the actual customers?", "Perhaps we should ask the people buying the bikes."])
 
 [node name="OrderLaptop" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0, 0.1)
@@ -3348,9 +3347,9 @@ mesh = SubResource("BoxMesh_c7cha")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
 script = ExtResource("1_interact")
 interaction_id = "Order"
-dialogue_cycle = Array[String](["A deadline is not a product vision.", "One thousand two hundred bikes. But what makes a good bike?", "Christmas is not getting any further away."])
 prompt_text = "Review order"
 highlight_mesh = NodePath("../OrderHighlight")
+dialogue_cycle = Array[String](["A deadline is not a product vision.", "One thousand two hundred bikes. But what makes a good bike?", "Christmas is not getting any further away."])
 
 [node name="Clock" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 2.65, -3.53)
@@ -3460,5 +3459,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.58505, 0, -0.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.23744, 0, 3.26378)
 
 [node name="FactoryDoor" parent="." instance=ExtResource("4_factorydoor")]
-position = Vector3(-5.05, 0, 1.1)
-rotation = Vector3(0, 1.5707963, 0)
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 1.1)
