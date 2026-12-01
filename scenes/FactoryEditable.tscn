@@ -1128,3 +1128,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.992861, -0.147516, 0.959423
 
 [node name="Bike2" parent="Node3D" instance=ExtResource("1_jweig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.24359, -0.128063, 0.959423)
+
+[node name="BikeRun" type="Node3D" parent="."]
+
+[node name="Bike" parent="BikeRun" instance=ExtResource("1_jweig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.22086)
