@@ -42,6 +42,8 @@ var dialogue_lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
 var factory_completed: Callable
+# Remember the chapter-selected clip for independent inspection.
+var current_factory_animation: StringName = &""
 # The cutaway controller owns bike movement and animation playback.
 var factory_test = preload("res://controllers/factory_test.gd").new()
 var panel: PanelContainer
@@ -274,6 +276,7 @@ func _interact(name: String) -> void:
 
 # Present the visual consequence before the existing factory dialogue.
 func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
+	current_factory_animation = failure_animation
 	boardroom_root.visible = false
 	factory_root.visible = true
 	phase = "factory"
@@ -462,6 +465,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if door and event.position.distance_to(camera.unproject_position(door.global_position + Vector3.UP)) < 65.0:
 			_return_from_factory()
 			return
+		var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+		if bike and event.position.distance_to(camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
+			_replay_factory_animation()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE and panel.visible:
 			_dismiss_panel()
@@ -575,7 +582,7 @@ func _visit_factory_independently() -> void:
 	boardroom_root.visible = false
 	factory_root.visible = true
 	panel.visible = true
-	message.text = "Factory"
+	message.text = "Factory | Click the test bike to replay its animation."
 	_buttons(["Return to boardroom"], func(_unused): _return_from_factory())
 
 # Both the physical door and the accessible UI button use the same return action.
@@ -583,3 +590,28 @@ func _return_from_factory() -> void:
 	factory_root.visible = false
 	boardroom_root.visible = true
 	_close_inspection()
+
+# Replay only the selected mechanical clip; do not rerun production or chapter callbacks.
+func _replay_factory_animation() -> void:
+	if current_factory_animation == &"":
+		return
+	var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+	if not bike:
+		return
+	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not player:
+		push_warning("Test bike has no AnimationPlayer.")
+		return
+	var clip := current_factory_animation
+	if not player.has_animation(clip):
+		for candidate in player.get_animation_list():
+			if String(candidate).get_file() == String(clip):
+				clip = candidate
+				break
+	if not player.has_animation(clip):
+		push_warning("Test bike animation missing: " + String(clip))
+		return
+	# Stop first so clicking again always starts at frame zero.
+	player.stop()
+	player.play(clip)
+	player.seek(0.0, true)
