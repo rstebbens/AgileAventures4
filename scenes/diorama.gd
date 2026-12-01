@@ -67,6 +67,7 @@ func _ready() -> void:
 	_load_rooms()
 	factory_root.visible = false
 	_make_strategy_board()
+	_setup_factory_door()
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -413,6 +414,10 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
+	# Room access is navigation, not a replay of chapter dialogue.
+	if name == "FactoryDoor":
+		_visit_factory_independently()
+		return
 	chapter.interact(name)
 
 func _show_inspection(name: String) -> void:
@@ -434,7 +439,7 @@ func _dismiss_panel() -> void:
 	if phase == "factory_test":
 		return
 	# Closing factory dialogue must not bypass the explicit return action.
-	if phase == "factory":
+	if phase == "factory" or phase == "factory_visit":
 		return
 	_close_inspection()
 
@@ -527,3 +532,40 @@ func _make_strategy_board() -> void:
 
 func _update_strategy_markers() -> void:
 	strategy_board.call("set_orientation", state.strategy, state.autonomy)
+
+# Register the authored approach marker with the existing proximity system.
+func _setup_factory_door() -> void:
+	var door := boardroom_root.get_node_or_null("FactoryDoor") as Node3D
+	if not door:
+		return
+	objects["FactoryDoor"] = boardroom_root.to_local(door.get_node("Approach").global_position)
+	interact_meshes["FactoryDoor"] = door.get_node("Door")
+	interaction_settings["FactoryDoor"] = {"prompt": "Factory (locked)", "distance": 1.4}
+
+# Change the visual access indicator and prompt without rebuilding the door.
+func unlock_factory_door() -> void:
+	var door := boardroom_root.get_node_or_null("FactoryDoor") as Node3D
+	if not door:
+		return
+	var status := door.get_node("Status") as MeshInstance3D
+	var green := StandardMaterial3D.new()
+	green.albedo_color = Color(0.12, 0.75, 0.32)
+	status.material_override = green
+	interaction_settings["FactoryDoor"]["prompt"] = "Enter factory"
+
+# Independent visits deliberately do not replay the crash or advance the chapter.
+# Keep Dave's boardroom position until factory navigation is authored.
+func _visit_factory_independently() -> void:
+	if not state.factory_seen:
+		_say(["DAVE: No reason to visit the factory just yet."])
+		return
+	phase = "factory_visit"
+	boardroom_root.visible = false
+	factory_root.visible = true
+	panel.visible = true
+	message.text = "Factory"
+	_buttons(["Return to boardroom"], func(_unused):
+		factory_root.visible = false
+		boardroom_root.visible = true
+		_close_inspection()
+	)
