@@ -51,6 +51,11 @@ var message: Label
 var actions: HBoxContainer
 var title_label: Label
 var factory_root: Node3D
+var active_room: Node3D
+var chapter_number := 1
+var boardroom_interactions: Dictionary = {}
+var boardroom_meshes: Dictionary = {}
+var boardroom_settings: Dictionary = {}
 var boardroom_root: Node3D
 var objects := {
 	"Martin": Vector3(2.7, 0, 0.8),
@@ -70,6 +75,10 @@ func _ready() -> void:
 	factory_root.visible = false
 	_make_strategy_board()
 	_setup_factory_door()
+	active_room = boardroom_root
+	# Hidden rooms must not contribute collision to the active room.
+	factory_root.process_mode = Node.PROCESS_MODE_DISABLED
+	_setup_factory_collision()
 	# The authored door owns its destination label; only access status changes at runtime.
 	var return_door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
 	if return_door:
@@ -278,6 +287,8 @@ func _interact(name: String) -> void:
 func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
 	current_factory_animation = failure_animation
 	boardroom_root.visible = false
+	boardroom_root.process_mode = Node.PROCESS_MODE_DISABLED
+	factory_root.process_mode = Node.PROCESS_MODE_INHERIT
 	factory_root.visible = true
 	phase = "factory"
 	panel.visible = true
@@ -306,6 +317,8 @@ func _factory_beat() -> void:
 	else:
 		_buttons(["Return to boardroom"], func(_unused):
 			factory_root.visible = false
+			factory_root.process_mode = Node.PROCESS_MODE_DISABLED
+			boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
 			boardroom_root.visible = true
 			factory_completed.call()
 		)
@@ -326,7 +339,7 @@ func _physics_process(delta: float) -> void:
 		pending_interaction = ""
 	elif auto_walk:
 		if route_pending:
-			walk_path = navigator.route(dave, boardroom_root.to_global(target))
+			walk_path = navigator.route(dave, active_room.to_global(target))
 			path_index = 0
 			route_pending = false
 			stuck_time = 0.0
@@ -427,6 +440,12 @@ func _inspect_object(name: String) -> void:
 	if name == "FactoryDoor":
 		_visit_factory_independently()
 		return
+	if name == "BoardroomDoor":
+		_return_from_factory()
+		return
+	if name == "TestBike":
+		_replay_factory_animation()
+		return
 	chapter.interact(name)
 
 func _show_inspection(name: String) -> void:
@@ -459,16 +478,6 @@ func _close_inspection() -> void:
 	auto_walk = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Until factory walking is enabled, clicking the return door is direct navigation.
-	if phase == "factory_visit" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
-		if door and event.position.distance_to(camera.unproject_position(door.global_position + Vector3.UP)) < 65.0:
-			_return_from_factory()
-			return
-		var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
-		if bike and event.position.distance_to(camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
-			_replay_factory_animation()
-			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE and panel.visible:
 			_dismiss_panel()
@@ -479,6 +488,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif phase == "dialogue" and event.keycode == KEY_SPACE:
 			_advance()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and phase == "explore":
+		# The test bike remains directly clickable while exploring the factory.
+		if active_room == factory_root:
+			var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+			if bike and event.position.distance_to(camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
+				_replay_factory_animation()
+				return
 		var origin := camera.project_ray_origin(event.position)
 		var direction := camera.project_ray_normal(event.position)
 		if absf(direction.y) < 0.0001:
@@ -496,12 +511,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		pending_interaction = ""
 		var best_screen := 42.0
 		for key in objects:
-			var screen_point := camera.unproject_position(boardroom_root.to_global(objects[key] + Vector3(0, 1.0, 0)))
+			var screen_point := camera.unproject_position(active_room.to_global(objects[key] + Vector3(0, 1.0, 0)))
 			var screen_distance: float = event.position.distance_to(screen_point)
 			if screen_distance < best_screen:
 				best_screen = screen_distance
 				pending_interaction = key
-		target = objects[pending_interaction] if pending_interaction != "" else boardroom_root.to_local(point)
+		target = objects[pending_interaction] if pending_interaction != "" else active_room.to_local(point)
 		route_pending = true
 		auto_walk = true
 
@@ -572,24 +587,58 @@ func unlock_factory_door() -> void:
 	status.material_override = green
 	interaction_settings["FactoryDoor"]["prompt"] = "Enter factory"
 
-# Independent visits deliberately do not replay the crash or advance the chapter.
-# Keep Dave's boardroom position until factory navigation is authored.
+# First independent factory entry begins Chapter 2; later entries preserve progress.
 func _visit_factory_independently() -> void:
 	if not state.factory_seen:
 		_say(["DAVE: No reason to visit the factory just yet."])
 		return
-	phase = "factory_visit"
-	boardroom_root.visible = false
-	factory_root.visible = true
-	panel.visible = true
-	message.text = "Factory | Click the test bike to replay its animation."
-	_buttons(["Return to boardroom"], func(_unused): _return_from_factory())
+	var door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
+	if not door:
+		return
+	boardroom_interactions = objects
+	boardroom_meshes = interact_meshes
+	boardroom_settings = interaction_settings
+	objects = {"BoardroomDoor": factory_root.to_local(door.get_node("Approach").global_position)}
+	interact_meshes = {"BoardroomDoor": door.get_node("Door")}
+	interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
+	_switch_playable_room(factory_root, objects["BoardroomDoor"])
+	if chapter_number == 1:
+		chapter_number = 2
+		title_label.text = "Chapter 2 | Investigate the factory failure"
 
-# Both the physical door and the accessible UI button use the same return action.
+# Restore the existing boardroom interactions without resetting Chapter 1 outcomes.
 func _return_from_factory() -> void:
-	factory_root.visible = false
-	boardroom_root.visible = true
+	objects = boardroom_interactions
+	interact_meshes = boardroom_meshes
+	interaction_settings = boardroom_settings
+	_switch_playable_room(boardroom_root, objects["FactoryDoor"])
+
+# Move the same character and proximity indicators between authored rooms.
+func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
+	var previous := active_room
+	room.process_mode = Node.PROCESS_MODE_INHERIT
+	room.visible = true
+	dave.reparent(room, false)
+	prompt.reparent(room, false)
+	highlight.reparent(room, false)
+	dave.position = Vector3(spawn.x, 0.06, spawn.z)
+	dave.velocity = Vector3.ZERO
+	previous.visible = false
+	previous.process_mode = Node.PROCESS_MODE_DISABLED
+	active_room = room
+	pending_interaction = ""
+	route_pending = false
+	walk_path.clear()
 	_close_inspection()
+	_update_interaction_hint()
+
+# Factory platforms are authored BoxMeshes; add solid collision for walking and pathfinding.
+func _setup_factory_collision() -> void:
+	for child in factory_root.get_children():
+		if child is MeshInstance3D and child.mesh is BoxMesh:
+			var size: Vector3 = child.mesh.size
+			if (is_equal_approx(size.x, 1.9) and is_equal_approx(size.z, 1.4)) or (is_equal_approx(size.x, 9.3) and is_equal_approx(size.z, 1.3)):
+				child.create_convex_collision()
 
 # Replay only the selected mechanical clip; do not rerun production or chapter callbacks.
 func _replay_factory_animation() -> void:
