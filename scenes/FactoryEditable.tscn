@@ -1,6 +1,8 @@
-[gd_scene load_steps=178 format=3 uid="uid://c73yyx5dic2i3"]
+[gd_scene load_steps=179 format=3 uid="uid://c73yyx5dic2i3"]
 
 [ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_jweig"]
+
+[ext_resource type="PackedScene" path="res://scenes/FactoryDoor.tscn" id="2_return"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
@@ -1133,3 +1135,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.24359, -0.128063, 0.959423)
 
 [node name="test_bike" parent="BikeRun" instance=ExtResource("1_jweig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.22086)
+
+[node name="TestEnd" type="Marker3D" parent="BikeRun"]
+position = Vector3(0.8, 0.728778, 2.22086)
+
+[node name="BoardroomDoor" parent="." instance=ExtResource("2_return")]
+position = Vector3(-5.05, 0, 1.1)
+rotation = Vector3(0, 1.5707963, 0)
+
