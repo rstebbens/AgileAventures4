@@ -1143,3 +1143,7 @@ position = Vector3(0.8, 0.728778, 2.22086)
 position = Vector3(-5.05, 0, 1.1)
 rotation = Vector3(0, 1.5707963, 0)
 
+[node name="SignText" parent="BoardroomDoor" index="16"]
+text = "BOARDROOM"
+
+[editable path="BoardroomDoor"]
