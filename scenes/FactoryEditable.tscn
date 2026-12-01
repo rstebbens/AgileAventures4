@@ -1124,16 +1124,16 @@ mesh = SubResource("BoxMesh_384u4")
 [node name="Node3D" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.916728, -0.86869)
 
-[node name="Bike" parent="Node3D" instance=ExtResource("1_jweig")]
+[node name="Bike" type="Node3D" parent="Node3D" instance=ExtResource("1_jweig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.992861, -0.147516, 0.959423)
 
-[node name="Bike2" parent="Node3D" instance=ExtResource("1_jweig")]
+[node name="Bike2" type="Node3D" parent="Node3D" instance=ExtResource("1_jweig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.24359, -0.128063, 0.959423)
 
 [node name="BikeRun" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.928752, 0, 0, -0.189713)
 
-[node name="test_bike" parent="BikeRun" instance=ExtResource("1_jweig")]
+[node name="test_bike" type="Node3D" parent="BikeRun" instance=ExtResource("1_jweig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.02818)
 
 [node name="TestEnd" type="Marker3D" parent="BikeRun"]
@@ -1142,7 +1142,59 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.728778, 2.22086)
 [node name="BoardroomDoor" parent="." instance=ExtResource("2_return")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 3.10552)
 
+[node name="Frame" parent="BoardroomDoor" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, 0)
+
+[node name="Door" parent="BoardroomDoor" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0.1)
+
+[node name="WindowFrame" parent="BoardroomDoor" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.18)
+
+[node name="Window" parent="BoardroomDoor" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.21)
+
+[node name="Handle" parent="BoardroomDoor" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.02, 0.23)
+
+[node name="Kickplate" parent="BoardroomDoor" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.18)
+
+[node name="Sign" parent="BoardroomDoor" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.12)
+
+[node name="AccessPanel" parent="BoardroomDoor" index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.25, 0.1)
+
+[node name="Status" parent="BoardroomDoor" index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.29, 0.16)
+
+[node name="Threshold" parent="BoardroomDoor" index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.22)
+
+[node name="Stripe0" parent="BoardroomDoor" index="10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.047, 0.22)
+
+[node name="Stripe1" parent="BoardroomDoor" index="11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.047, 0.22)
+
+[node name="Stripe2" parent="BoardroomDoor" index="12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.047, 0.22)
+
+[node name="Stripe3" parent="BoardroomDoor" index="13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.047, 0.22)
+
+[node name="Stripe4" parent="BoardroomDoor" index="14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.047, 0.22)
+
+[node name="Stripe5" parent="BoardroomDoor" index="15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.047, 0.22)
+
 [node name="SignText" parent="BoardroomDoor" index="16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.16)
 text = "BOARDROOM"
+
+[node name="Approach" parent="BoardroomDoor" index="17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
 
 [editable path="BoardroomDoor"]
