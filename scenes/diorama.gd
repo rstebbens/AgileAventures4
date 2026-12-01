@@ -68,10 +68,9 @@ func _ready() -> void:
 	factory_root.visible = false
 	_make_strategy_board()
 	_setup_factory_door()
-	# Reuse the same door geometry for the return route.
+	# The authored door owns its destination label; only access status changes at runtime.
 	var return_door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
 	if return_door:
-		return_door.get_node("SignText").text = "BOARDROOM"
 		var green := StandardMaterial3D.new()
 		green.albedo_color = Color(0.12, 0.75, 0.32)
 		return_door.get_node("Status").material_override = green
