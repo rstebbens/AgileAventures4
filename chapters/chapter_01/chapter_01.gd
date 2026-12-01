@@ -16,7 +16,8 @@ func interact(name: String) -> void:
 			martin_interaction.call()
 		"Strategy":
 			game.strategy_board.get_node("InspectionCamera").make_current()
-			game._say(game.content.lines("SC004"))
+			# Keep the strategy board unobstructed during its explanation.
+			game._say(game.content.lines("SC004"), "explore", "left")
 		_:
 			game._show_inspection(name)
 
