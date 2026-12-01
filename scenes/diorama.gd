@@ -68,6 +68,13 @@ func _ready() -> void:
 	factory_root.visible = false
 	_make_strategy_board()
 	_setup_factory_door()
+	# Reuse the same door geometry for the return route.
+	var return_door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
+	if return_door:
+		return_door.get_node("SignText").text = "BOARDROOM"
+		var green := StandardMaterial3D.new()
+		green.albedo_color = Color(0.12, 0.75, 0.32)
+		return_door.get_node("Status").material_override = green
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -450,6 +457,12 @@ func _close_inspection() -> void:
 	auto_walk = false
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Until factory walking is enabled, clicking the return door is direct navigation.
+	if phase == "factory_visit" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
+		if door and event.position.distance_to(camera.unproject_position(door.global_position + Vector3.UP)) < 65.0:
+			_return_from_factory()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE and panel.visible:
 			_dismiss_panel()
@@ -564,8 +577,10 @@ func _visit_factory_independently() -> void:
 	factory_root.visible = true
 	panel.visible = true
 	message.text = "Factory"
-	_buttons(["Return to boardroom"], func(_unused):
-		factory_root.visible = false
-		boardroom_root.visible = true
-		_close_inspection()
-	)
+	_buttons(["Return to boardroom"], func(_unused): _return_from_factory())
+
+# Both the physical door and the accessible UI button use the same return action.
+func _return_from_factory() -> void:
+	factory_root.visible = false
+	boardroom_root.visible = true
+	_close_inspection()
