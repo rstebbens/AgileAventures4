@@ -62,6 +62,8 @@ func visit_factory() -> void:
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
 	game.state.factory_seen = true
+	# The first completed test unlocks independent return visits.
+	game.unlock_factory_door()
 	game.strategy_board.visible = true
 	game.strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
 	game.objects["Strategy"] = game.boardroom_root.to_local(game.strategy_board.get_node("Approach").global_position)
