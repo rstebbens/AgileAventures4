@@ -1,7 +1,6 @@
 [gd_scene load_steps=179 format=3 uid="uid://c73yyx5dic2i3"]
 
 [ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_jweig"]
-
 [ext_resource type="PackedScene" path="res://scenes/FactoryDoor.tscn" id="2_return"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
@@ -1117,8 +1116,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.175)
 material_override = SubResource("StandardMaterial3D_gdl8d")
 mesh = SubResource("BoxMesh_cggdy")
 
-[node name="@MeshInstance3D@429" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.842992, 0, 0, 0, 1, 0, 0, 0, 1, -1.26604, 0.5, 2)
+[node name="_MeshInstance3D_429" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.842992, 0, 0, 0, 0.928435, 0, 0, 0, 0.775773, -1.31246, 0.488687, 1.69317)
 material_override = SubResource("StandardMaterial3D_ybjma")
 mesh = SubResource("BoxMesh_384u4")
 
@@ -1132,14 +1131,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.992861, -0.147516, 0.959423
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.24359, -0.128063, 0.959423)
 
 [node name="BikeRun" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.928752, 0, 0, -0.189713)
 
 [node name="test_bike" parent="BikeRun" instance=ExtResource("1_jweig")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.22086)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.02818)
 
 [node name="TestEnd" type="Marker3D" parent="BikeRun"]
-position = Vector3(0.8, 0.728778, 2.22086)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.728778, 2.22086)
 
 [node name="BoardroomDoor" parent="." instance=ExtResource("2_return")]
-position = Vector3(-5.05, 0, 1.1)
-rotation = Vector3(0, 1.5707963, 0)
-
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 3.10552)
