@@ -207,7 +207,7 @@ func _make_ui() -> void:
 	panel.anchor_right = 0.82
 	panel.offset_left = 0
 	panel.offset_right = 0
-	panel.offset_top = -20
+	panel.offset_top = -180
 	panel.offset_bottom = -20
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -235,33 +235,32 @@ func _make_ui() -> void:
 	header.add_child(close_button)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.custom_minimum_size.y = 0
+	message.custom_minimum_size.y = 40
 	message.add_theme_font_size_override("font_size", 19)
 	stack.add_child(message)
 	actions = HBoxContainer.new()
 	stack.add_child(actions)
 
-# Anchor the panel to a safe area and let its contents determine height.
+# Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
 	if placement == "left":
+		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02
 		panel.anchor_right = 0.34
-		panel.anchor_top = 0.45
-		panel.anchor_bottom = 0.45
+		panel.anchor_top = 0.28
+		panel.anchor_bottom = 0.28
 		panel.offset_top = 0
-		panel.offset_bottom = 0
-		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+		panel.offset_bottom = 220
+		panel.grow_vertical = Control.GROW_DIRECTION_END
 	else:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		panel.anchor_left = 0.12
 		panel.anchor_right = 0.88
-		panel.anchor_top = 1.0
-		panel.anchor_bottom = 1.0
-		panel.offset_top = -16
+		panel.offset_top = -180
 		panel.offset_bottom = -16
 		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.offset_left = 0
 	panel.offset_right = 0
-	panel.reset_size()
 
 func _buttons(options: Array[String], callback: Callable) -> void:
 	for child in actions.get_children():
@@ -272,8 +271,6 @@ func _buttons(options: Array[String], callback: Callable) -> void:
 		b.text = option
 		b.pressed.connect(func(): callback.call(option))
 		actions.add_child(b)
-	# Refit after the container has recalculated its wrapped text and buttons.
-	panel.call_deferred("reset_size")
 
 func _say(lines: Array[String], next_phase: String = "explore", placement: String = "bottom") -> void:
 	_set_dialogue_placement(placement)
