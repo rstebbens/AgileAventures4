@@ -57,7 +57,7 @@ func visit_factory() -> void:
 	var lines: Array[String] = []
 	lines.assign(game.content.data["factory"][game.state.choice])
 	# One representative failure is enough for Chapter 1; later chapters can name other clips.
-	game._start_factory(lines, factory_failure_completed, &"BikeFailure")
+	game._start_factory(lines, factory_failure_completed, &"BikeCrash")
 
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
