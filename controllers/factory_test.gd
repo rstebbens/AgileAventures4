@@ -3,15 +3,25 @@ extends RefCounted
 
 func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 	# Named scene nodes keep track positioning editable in Godot.
-	var bike := factory.find_child("TestBike", true, false) as Node3D
+	var bike := factory.get_node_or_null("BikeRun/test_bike") as Node3D
 	var finish := factory.find_child("TestEnd", true, false) as Marker3D
 	if not bike or not finish:
-		push_warning("Factory test needs TestBike and TestEnd nodes.")
+		push_warning("Factory test needs BikeRun/test_bike and TestEnd nodes.")
 		return false
 	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if not player or not player.has_animation(animation_name):
-		push_warning("Factory test animation missing: " + String(animation_name))
+	if not player:
+		push_warning("Factory test: no AnimationPlayer inside test_bike.")
 		return false
+	# Imported animation libraries may prefix the clip name.
+	if not player.has_animation(animation_name):
+		for clip in player.get_animation_list():
+			if String(clip).get_file() == String(animation_name):
+				animation_name = clip
+				break
+	if not player.has_animation(animation_name):
+		push_warning("Factory test animation missing: " + String(animation_name) + "; available: " + str(player.get_animation_list()))
+		return false
+	print("Factory test playing: ", animation_name)
 	# Restore the starting pose so repeat visits behave consistently.
 	var start := factory.find_child("TestStart", true, false) as Marker3D
 	if start:
@@ -22,7 +32,9 @@ func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 	player.pause()
 	# Move the complete bike independently of its imported component animation.
 	var travel := factory.create_tween()
-	travel.tween_property(bike, "global_position", finish.global_position, 2.0)
+	# Move the wrapper, not the imported root which may itself be animated.
+	var carrier := bike.get_parent() as Node3D
+	travel.tween_property(carrier, "global_position", carrier.global_position + finish.global_position - bike.global_position, 2.0)
 	await travel.finished
 	# A finite clip duration also works if the imported animation loops.
 	player.play(animation_name)
