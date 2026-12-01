@@ -42,6 +42,8 @@ var dialogue_lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
 var factory_completed: Callable
+# The cutaway controller owns bike movement and animation playback.
+var factory_test = preload("res://controllers/factory_test.gd").new()
 var panel: PanelContainer
 var message: Label
 var actions: HBoxContainer
@@ -263,7 +265,8 @@ func _advance() -> void:
 func _interact(name: String) -> void:
 	chapter.interact(name)
 
-func _start_factory(lines: Array[String], completed: Callable) -> void:
+# Present the visual consequence before the existing factory dialogue.
+func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
 	boardroom_root.visible = false
 	factory_root.visible = true
 	phase = "factory"
@@ -271,7 +274,17 @@ func _start_factory(lines: Array[String], completed: Callable) -> void:
 	dialogue_lines = lines
 	factory_completed = completed
 	line_number = 0
-	_factory_beat()
+	# Lock dismissal while the short cutaway runs; missing assets fall back to dialogue.
+	phase = "factory_test"
+	panel.visible = false
+	var played: bool = await factory_test.test_bike(factory_root, failure_animation)
+	phase = "factory"
+	panel.visible = true
+	if played:
+		message.text = "REJECTED"
+		_buttons(["Continue"], func(_unused): _factory_beat())
+	else:
+		_factory_beat()
 
 func _factory_beat() -> void:
 	message.text = dialogue_lines[line_number]
@@ -417,6 +430,9 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
+	# Prevent leaving the room midway through an awaited test animation.
+	if phase == "factory_test":
+		return
 	if phase == "factory":
 		factory_root.visible = false
 		boardroom_root.visible = true
