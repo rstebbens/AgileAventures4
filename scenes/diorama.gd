@@ -433,9 +433,9 @@ func _dismiss_panel() -> void:
 	# Prevent leaving the room midway through an awaited test animation.
 	if phase == "factory_test":
 		return
+	# Closing factory dialogue must not bypass the explicit return action.
 	if phase == "factory":
-		factory_root.visible = false
-		boardroom_root.visible = true
+		return
 	_close_inspection()
 
 func _close_inspection() -> void:
