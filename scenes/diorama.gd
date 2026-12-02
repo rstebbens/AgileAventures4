@@ -55,6 +55,11 @@ var panel: PanelContainer
 var message: Label
 var actions: HBoxContainer
 var title_label: Label
+var notebook: PanelContainer
+var notebook_objectives: Label
+var notebook_items: ItemList
+var notebook_description: Label
+var notebook_item_ids: Array[String] = []
 var factory_root: Node3D
 var active_room: Node3D
 var chapter_number := 1
@@ -201,6 +206,8 @@ func _make_ui() -> void:
 	title_label.position = Vector2(18, 15)
 	title_label.add_theme_color_override("font_color", Color("#252a31"))
 	layer.add_child(title_label)
+	title_label.hide()
+	state.set_objective("opportunity", "Understand the Halvefords opportunity")
 	var hud := Control.new()
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -262,6 +269,7 @@ func _make_ui() -> void:
 	debug_label.add_theme_constant_override("outline_size", 5)
 	debug_label.hide()
 	get_viewport().size_changed.connect(_clamp_dialogue)
+	_make_notebook(hud)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
@@ -371,6 +379,9 @@ func _factory_beat() -> void:
 		)
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(notebook) and notebook.visible:
+		dave.velocity = Vector3.ZERO
+		return
 	if drag_active:
 		return
 	if phase != "explore":
@@ -578,7 +589,96 @@ func _process(_delta: float) -> void:
 		near_text += " | local %s | %.2f m" % [str(approach), dave.position.distance_to(approach)]
 	debug_label.text = "DEBUG | F3 hide | F4 copy cursor XYZ\nRoom: %s | Phase: %s\nDave world: %.2f, %.2f, %.2f\nCursor world: %s\nNearby: %s\nPath waypoint: %d / %d" % [active_room.name, phase, p.x, p.y, p.z, cursor_text, near_text, path_index, walk_path.size()]
 
+func _make_notebook(hud: Control) -> void:
+	notebook = PanelContainer.new()
+	hud.add_child(notebook)
+	notebook.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	notebook.offset_left = -240
+	notebook.offset_right = 240
+	notebook.offset_top = -190
+	notebook.offset_bottom = 190
+	var stack := VBoxContainer.new()
+	notebook.add_child(stack)
+	var header := HBoxContainer.new()
+	stack.add_child(header)
+	var heading := Label.new()
+	heading.text = "Dave's Notebook"
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_theme_font_size_override("font_size", 24)
+	header.add_child(heading)
+	var close := Button.new()
+	close.text = "×"
+	close.pressed.connect(func(): notebook.hide())
+	header.add_child(close)
+	var objective_heading := Label.new()
+	objective_heading.text = "Objectives"
+	stack.add_child(objective_heading)
+	notebook_objectives = Label.new()
+	notebook_objectives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(notebook_objectives)
+	stack.add_child(HSeparator.new())
+	var inventory_heading := Label.new()
+	inventory_heading.text = "Inventory"
+	stack.add_child(inventory_heading)
+	notebook_items = ItemList.new()
+	notebook_items.custom_minimum_size.y = 110
+	notebook_items.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.add_child(notebook_items)
+	notebook_description = Label.new()
+	notebook_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(notebook_description)
+	notebook_items.item_selected.connect(_notebook_item_selected)
+	notebook.hide()
+
+func _notebook_item_selected(index: int) -> void:
+	if index >= 0 and index < notebook_item_ids.size():
+		notebook_description.text = str(state.inventory[notebook_item_ids[index]].get("description", ""))
+
+func _toggle_notebook() -> void:
+	if notebook.visible:
+		notebook.hide()
+		return
+	if phase != "explore":
+		return
+	auto_walk = false
+	route_pending = false
+	pending_interaction = ""
+	state.set_objective("opportunity", "Understand the Halvefords opportunity", state.choice != "")
+	if state.choice != "":
+		state.set_objective("production", "Observe the first production run", state.factory_seen)
+	if state.factory_seen:
+		state.set_objective("investigation", "Ask the team to investigate the factory failure", state.recovery_discussed)
+	if state.recovery_discussed:
+		state.set_objective("team", "Check with the team about their investigation")
+	var lines: Array[String] = []
+	for id in state.objectives:
+		var objective: Dictionary = state.objectives[id]
+		lines.append(("✓ " if objective.get("completed", false) else "○ ") + str(objective.get("label", "")))
+	notebook_objectives.text = "\n".join(lines)
+	notebook_items.clear()
+	notebook_item_ids.clear()
+	for id in state.inventory:
+		notebook_item_ids.append(str(id))
+		notebook_items.add_item(str(state.inventory[id].get("label", id)))
+	notebook_description.text = "Nothing collected yet." if notebook_item_ids.is_empty() else "Select an item to inspect it."
+	notebook.show()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_I:
+			_toggle_notebook()
+			return
+		if notebook.visible and event.keycode == KEY_ESCAPE:
+			notebook.hide()
+			return
+	if notebook.visible:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if phase == "explore" and is_instance_valid(dave):
+			var centre := camera.unproject_position(dave.global_position + Vector3(0, 0.85, 0))
+			if event.position.distance_to(centre) < 65.0:
+				_toggle_notebook()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F3:
 			debug_enabled = not debug_enabled
