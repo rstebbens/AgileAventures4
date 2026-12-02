@@ -284,4 +284,13 @@ func continue_after_dialogue(continuation: String) -> void:
 		"strategy_recovery":
 			investigation_agreed()
 
-# Present the visual consequence before the existing factory dialogue.
+
+func can_dismiss_dialogue() -> bool:
+	return game.phase not in ["factory_test", "factory", "factory_visit"]
+
+func initial_interactions() -> Dictionary:
+	return {"Martin": Vector3(2.7, 0, 0.8), "Research": Vector3(-3.5, 0, -2.25), "Order": Vector3(-1.0, 0, -2.25), "Dashboard": Vector3(3.0, 0, -2.25), "Coffee": Vector3(-4.0, 0, 1.8)}
+
+func interaction_label(id: String) -> String:
+	var labels := {"Dashboard":"View sales targets", "Research":"Examine research", "Order":"Review order", "Martin":"Talk to Martin", "Coffee":"Inspect coffee machine"}
+	return str(labels.get(id, id))
