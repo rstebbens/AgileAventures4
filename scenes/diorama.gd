@@ -7,7 +7,6 @@ var state = preload("res://scenes/game_state.gd").new()
 # Runtime coordinator for authored Godot rooms.
 var dave: CharacterBody3D
 var dave_art: Node3D
-var idle_clock := 0.0
 var emote := "neutral"
 var martin: Node3D
 var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
@@ -28,15 +27,12 @@ var interact_meshes := {}
 var interaction_settings := {}
 var interaction_points := {}
 var highlighted_mesh: MeshInstance3D
-var highlight_material: StandardMaterial3D
 @export var walk_speed := 1.5
 @export var walk_animation_speed := 2.5
 @export var idle_animation_speed := 1.5
 
 
 var strategy_board: Node3D
-
-
 
 var dialogue_lines: Array[String] = []
 var line_number := 0
@@ -54,7 +50,6 @@ var debug_enabled := false
 var panel: PanelContainer
 var message: Label
 var actions: HBoxContainer
-var title_label: Label
 var notebook
 var factory_root: Node3D
 var active_room: Node3D
@@ -76,7 +71,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 		return
-	_setup_world()
+	camera = world.setup(self)
 	_load_rooms()
 	factory_root.visible = false
 	_make_strategy_board()
@@ -95,9 +90,6 @@ func _ready() -> void:
 	_setup_interaction_hint()
 	panel.visible = false
 	chapter.start()
-
-func _setup_world() -> void:
-	camera = world.setup(self)
 
 func _spawn_dave(at: Vector3) -> void:
 	dave = CharacterBody3D.new()
@@ -197,12 +189,6 @@ func _dialogue_emote() -> void:
 func _make_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	title_label = Label.new()
-	title_label.text = "Objective: Understand the Halvefords opportunity"
-	title_label.position = Vector2(18, 15)
-	title_label.add_theme_color_override("font_color", Color("#252a31"))
-	layer.add_child(title_label)
-	title_label.hide()
 	state.set_objective("opportunity", "Understand the Halvefords opportunity")
 	var hud := Control.new()
 	layer.add_child(hud)
@@ -331,9 +317,6 @@ func _advance() -> void:
 		"strategy_recovery":
 			chapter.investigation_agreed()
 
-func _interact(name: String) -> void:
-	chapter.interact(name)
-
 # Present the visual consequence before the existing factory dialogue.
 func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
 	current_factory_animation = failure_animation
@@ -421,7 +404,7 @@ func _physics_process(delta: float) -> void:
 		dave.position.z = clampf(dave.position.z, -2.9, 3.1)
 		dave_art.rotation.y = lerp_angle(dave_art.rotation.y,atan2(move.x,move.z),minf(delta*12,1.0))
 		if dave.position.distance_to(previous) > 0.002:
-			idle_clock = 0.0
+
 			_pose_dave("walk",delta)
 		else:
 			_pose_dave("neutral",delta)
@@ -435,7 +418,7 @@ func _physics_process(delta: float) -> void:
 				pending_interaction = ""
 	else:
 		dave.velocity = Vector3.ZERO
-		idle_clock += delta
+
 		_pose_dave("neutral",delta)
 	_update_interaction_hint()
 
@@ -453,7 +436,7 @@ func _setup_interaction_hint() -> void:
 	ring.inner_radius = 0.36
 	ring.outer_radius = 0.43
 	highlight.mesh = ring
-	highlight_material = StandardMaterial3D.new()
+	var highlight_material := StandardMaterial3D.new()
 	highlight_material.albedo_color = Color("#ffff21")
 	highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	highlight.material_override = highlight_material
@@ -675,7 +658,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		route_pending = true
 		auto_walk = true
 
-# One-off scene conversion. Run BakeEnvironments.tscn from the editor.
 func _load_rooms() -> void:
 	var rooms: Array[Node3D] = world.load_rooms(self)
 	boardroom_root = rooms[0]
@@ -759,7 +741,6 @@ func _visit_factory_independently() -> void:
 	_switch_playable_room(factory_root, objects["BoardroomDoor"])
 	if chapter_number == 1:
 		chapter_number = 2
-		title_label.text = "Chapter 2 | Investigate the factory failure"
 
 # Restore the existing boardroom interactions without resetting Chapter 1 outcomes.
 func _return_from_factory() -> void:
