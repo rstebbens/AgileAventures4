@@ -46,6 +46,11 @@ var factory_completed: Callable
 var current_factory_animation: StringName = &""
 # The cutaway controller owns bike movement and animation playback.
 var factory_test = preload("res://controllers/factory_test.gd").new()
+var dialogue_moved := false
+var drag_active := false
+var drag_offset := Vector2.ZERO
+var debug_label: Label
+var debug_enabled := false
 var panel: PanelContainer
 var message: Label
 var actions: HBoxContainer
@@ -226,6 +231,14 @@ func _make_ui() -> void:
 	var header_space := Control.new()
 	header_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(header_space)
+	header_space.custom_minimum_size.y = 32
+	header_space.mouse_filter = Control.MOUSE_FILTER_STOP
+	header_space.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	header_space.gui_input.connect(_drag_dialogue)
+	var grip := Label.new()
+	grip.text = "⋮⋮  Drag dialogue"
+	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header_space.add_child(grip)
 	var close_button := Button.new()
 	close_button.text = "×"
 	close_button.tooltip_text = "Close dialogue"
@@ -240,9 +253,21 @@ func _make_ui() -> void:
 	stack.add_child(message)
 	actions = HBoxContainer.new()
 	stack.add_child(actions)
+	debug_label = Label.new()
+	layer.add_child(debug_label)
+	debug_label.position = Vector2(18, 48)
+	debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	debug_label.add_theme_color_override("font_color", Color.WHITE)
+	debug_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	debug_label.add_theme_constant_override("outline_size", 5)
+	debug_label.hide()
+	get_viewport().size_changed.connect(_clamp_dialogue)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
+	if dialogue_moved:
+		_clamp_dialogue()
+		return
 	if placement == "left":
 		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02
@@ -346,6 +371,8 @@ func _factory_beat() -> void:
 		)
 
 func _physics_process(delta: float) -> void:
+	if drag_active:
+		return
 	if phase != "explore":
 		_update_interaction_hint()
 		_pose_dave(emote,delta)
@@ -500,8 +527,68 @@ func _close_inspection() -> void:
 	panel.visible = false
 	auto_walk = false
 
+func _clamp_dialogue() -> void:
+	if not dialogue_moved or not is_instance_valid(panel):
+		return
+	var limit := get_viewport().get_visible_rect().size - panel.size
+	panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))
+
+func _drag_dialogue(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		drag_active = event.pressed
+		if drag_active:
+			drag_offset = get_viewport().get_mouse_position() - panel.position
+			var old_position := panel.position
+			var old_size := panel.size
+			panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+			panel.position = old_position
+			panel.size = old_size
+			dialogue_moved = true
+			auto_walk = false
+			route_pending = false
+			pending_interaction = ""
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and drag_active:
+		panel.position = get_viewport().get_mouse_position() - drag_offset
+		_clamp_dialogue()
+		get_viewport().set_input_as_handled()
+
+func _debug_floor_point() -> Vector3:
+	var mouse := get_viewport().get_mouse_position()
+	var origin := camera.project_ray_origin(mouse)
+	var direction := camera.project_ray_normal(mouse)
+	if absf(direction.y) < 0.0001:
+		return Vector3.INF
+	var distance := -origin.y / direction.y
+	return origin + direction * distance if distance >= 0.0 else Vector3.INF
+
+func _process(_delta: float) -> void:
+	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		drag_active = false
+	if not debug_enabled or not is_instance_valid(dave) or not is_instance_valid(camera):
+		return
+	var p := dave.global_position
+	var cursor := _debug_floor_point()
+	var cursor_text := "Outside floor plane"
+	if cursor.is_finite():
+		cursor_text = "%.2f, %.2f, %.2f" % [cursor.x, cursor.y, cursor.z]
+	var near_text := nearby if nearby != "" else "None"
+	if nearby != "" and objects.has(nearby):
+		var approach: Vector3 = objects[nearby]
+		near_text += " | local %s | %.2f m" % [str(approach), dave.position.distance_to(approach)]
+	debug_label.text = "DEBUG | F3 hide | F4 copy cursor XYZ\nRoom: %s | Phase: %s\nDave world: %.2f, %.2f, %.2f\nCursor world: %s\nNearby: %s\nPath waypoint: %d / %d" % [active_room.name, phase, p.x, p.y, p.z, cursor_text, near_text, path_index, walk_path.size()]
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F3:
+			debug_enabled = not debug_enabled
+			debug_label.visible = debug_enabled
+			return
+		if event.keycode == KEY_F4 and debug_enabled:
+			var point := _debug_floor_point()
+			if point.is_finite():
+				DisplayServer.clipboard_set("Vector3(%.3f, %.3f, %.3f)" % [point.x, point.y, point.z])
+			return
 		if event.keycode == KEY_ESCAPE and panel.visible:
 			_dismiss_panel()
 			return
