@@ -200,7 +200,7 @@ func _make_ui() -> void:
 	header_space.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	header_space.gui_input.connect(_drag_dialogue)
 	var grip := Label.new()
-	grip.text = "⋮⋮  Drag dialogue"
+	grip.text = "⋮⋮ "
 	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header_space.add_child(grip)
 	var close_button := Button.new()
@@ -237,11 +237,11 @@ func _set_dialogue_placement(placement: String) -> void:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02
 		panel.anchor_right = 0.34
-		panel.anchor_top = 0.28
+		panel.anchor_top = 2
 		panel.anchor_bottom = 0.28
-		panel.offset_top = 0
-		panel.offset_bottom = 220
-		panel.grow_vertical = Control.GROW_DIRECTION_END
+		panel.offset_top = -150
+		panel.offset_bottom = 20
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	else:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		panel.anchor_left = 0.12
@@ -433,7 +433,7 @@ func _clamp_dialogue() -> void:
 	if not dialogue_moved or not is_instance_valid(panel):
 		return
 	var limit := get_viewport().get_visible_rect().size - panel.size
-	panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))
+'panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))'
 
 func _drag_dialogue(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -608,4 +608,3 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	walk_path.clear()
 	_close_inspection()
 	_update_interaction_hint()
-

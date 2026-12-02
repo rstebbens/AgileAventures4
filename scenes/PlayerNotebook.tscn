@@ -1,18 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://8k4aftoe8mof"]
 
-[ext_resource type="Script" path="res://scenes/player_notebook.gd" id="1"]
+[ext_resource type="Script" uid="uid://biackb7jrf20c" path="res://scenes/player_notebook.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="NotebookBorder"]
-bg_color = Color(0.10, 0.12, 0.15, 0.98)
+bg_color = Color(0.1, 0.12, 0.15, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.65, 0.55, 0.40, 1)
+border_color = Color(0.65, 0.55, 0.4, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="PlayerNotebook" type="Panel"]
 visible = false
@@ -69,7 +69,6 @@ offset_left = 14.0
 offset_top = 94.0
 offset_right = 426.0
 offset_bottom = 156.0
-scroll_active = true
 
 [node name="Separator" type="HSeparator" parent="."]
 layout_mode = 0
@@ -77,7 +76,6 @@ offset_left = 14.0
 offset_top = 160.0
 offset_right = 426.0
 offset_bottom = 164.0
-
 
 [node name="InventoryHeading" type="Label" parent="."]
 layout_mode = 0
@@ -88,72 +86,64 @@ offset_bottom = 190.0
 text = "Inventory (0/6)"
 
 [node name="Items" type="Control" parent="."]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 14.0
 offset_top = 194.0
 offset_right = 426.0
 offset_bottom = 242.0
 
-
 [node name="Slot01" type="Button" parent="Items"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 64.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Slot02" type="Button" parent="Items"]
 layout_mode = 0
 offset_left = 69.0
-offset_top = 0.0
 offset_right = 133.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Slot03" type="Button" parent="Items"]
 layout_mode = 0
 offset_left = 138.0
-offset_top = 0.0
 offset_right = 202.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Slot04" type="Button" parent="Items"]
 layout_mode = 0
 offset_left = 207.0
-offset_top = 0.0
 offset_right = 271.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Slot05" type="Button" parent="Items"]
 layout_mode = 0
 offset_left = 276.0
-offset_top = 0.0
 offset_right = 340.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Slot06" type="Button" parent="Items"]
 layout_mode = 0
 offset_left = 345.0
-offset_top = 0.0
 offset_right = 409.0
 offset_bottom = 48.0
+theme_override_font_sizes/font_size = 12
 text = "Empty"
 clip_text = true
-theme_override_font_sizes/font_size = 12
 
 [node name="Description" type="RichTextLabel" parent="."]
 layout_mode = 0
@@ -161,4 +151,3 @@ offset_left = 14.0
 offset_top = 250.0
 offset_right = 426.0
 offset_bottom = 290.0
-scroll_active = true
