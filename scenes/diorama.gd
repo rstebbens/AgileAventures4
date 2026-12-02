@@ -32,16 +32,12 @@ var highlighted_mesh: MeshInstance3D
 @export var idle_animation_speed := 1.5
 
 
-var strategy_board: Node3D
 
 var dialogue_lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
-var factory_completed: Callable
-# Remember the chapter-selected clip for independent inspection.
-var current_factory_animation: StringName = &""
-# The cutaway controller owns bike movement and animation playback.
-var factory_test = preload("res://controllers/factory_test.gd").new()
+
+
 var dialogue_moved := false
 var drag_active := false
 var drag_offset := Vector2.ZERO
@@ -53,10 +49,6 @@ var actions: HBoxContainer
 var notebook
 var factory_root: Node3D
 var active_room: Node3D
-var chapter_number := 1
-var boardroom_interactions: Dictionary = {}
-var boardroom_meshes: Dictionary = {}
-var boardroom_settings: Dictionary = {}
 var boardroom_root: Node3D
 var objects := {
 	"Martin": Vector3(2.7, 0, 0.8),
@@ -73,19 +65,8 @@ func _ready() -> void:
 		return
 	camera = world.setup(self)
 	_load_rooms()
-	factory_root.visible = false
-	_make_strategy_board()
-	_setup_factory_door()
 	active_room = boardroom_root
-	# Hidden rooms must not contribute collision to the active room.
-	factory_root.process_mode = Node.PROCESS_MODE_DISABLED
-	_setup_factory_collision()
-	# The authored door owns its destination label; only access status changes at runtime.
-	var return_door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
-	if return_door:
-		var green := StandardMaterial3D.new()
-		green.albedo_color = Color(0.12, 0.75, 0.32)
-		return_door.get_node("Status").material_override = green
+	chapter.setup()
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -189,7 +170,6 @@ func _dialogue_emote() -> void:
 func _make_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	state.set_objective("opportunity", "Understand the Halvefords opportunity")
 	var hud := Control.new()
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -308,54 +288,7 @@ func _advance() -> void:
 		return
 	var continuation := after_dialogue
 	_close_inspection()
-	match continuation:
-		"decision":
-			chapter.show_decision()
-			panel.visible = true
-		"factory":
-			chapter.visit_factory()
-		"strategy_recovery":
-			chapter.investigation_agreed()
-
-# Present the visual consequence before the existing factory dialogue.
-func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
-	current_factory_animation = failure_animation
-	boardroom_root.visible = false
-	boardroom_root.process_mode = Node.PROCESS_MODE_DISABLED
-	factory_root.process_mode = Node.PROCESS_MODE_INHERIT
-	factory_root.visible = true
-	phase = "factory"
-	panel.visible = true
-	dialogue_lines = lines
-	factory_completed = completed
-	line_number = 0
-	# Lock dismissal while the short cutaway runs; missing assets fall back to dialogue.
-	phase = "factory_test"
-	panel.visible = false
-	var played: bool = await factory_test.test_bike(factory_root, failure_animation)
-	phase = "factory"
-	panel.visible = true
-	if played:
-		message.text = "REJECTED"
-		_buttons(["Continue"], func(_unused): _factory_beat())
-	else:
-		_factory_beat()
-
-func _factory_beat() -> void:
-	message.text = dialogue_lines[line_number]
-	if line_number < dialogue_lines.size() - 1:
-		_buttons(["Next"], func(_unused):
-			line_number += 1
-			_factory_beat()
-		)
-	else:
-		_buttons(["Return to boardroom"], func(_unused):
-			factory_root.visible = false
-			factory_root.process_mode = Node.PROCESS_MODE_DISABLED
-			boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
-			boardroom_root.visible = true
-			factory_completed.call()
-		)
+	chapter.continue_after_dialogue(continuation)
 
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(notebook) and notebook.visible:
@@ -475,16 +408,6 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
-	# Room access is navigation, not a replay of chapter dialogue.
-	if name == "FactoryDoor":
-		_visit_factory_independently()
-		return
-	if name == "BoardroomDoor":
-		_return_from_factory()
-		return
-	if name == "TestBike":
-		_replay_factory_animation()
-		return
 	chapter.interact(name)
 
 func _show_inspection(name: String) -> void:
@@ -581,14 +504,8 @@ func _toggle_notebook() -> void:
 	auto_walk = false
 	route_pending = false
 	pending_interaction = ""
-	state.set_objective("opportunity", "Understand the Halvefords opportunity", state.choice != "")
-	if state.choice != "":
-		state.set_objective("production", "Observe the first production run", state.factory_seen)
-	if state.factory_seen:
-		state.set_objective("investigation", "Ask the team to investigate the factory failure", state.recovery_discussed)
-	if state.recovery_discussed:
-		state.set_objective("team", "Check with the team about their investigation")
-	notebook.open_for(dave, "Dave", state, "Chapter %d | %s" % [chapter_number, "Investigating" if state.recovery_discussed else "Exploring"])
+	chapter.refresh_objectives()
+	notebook.open_for(dave, "Dave", state, chapter.status_text())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -626,12 +543,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif phase == "dialogue" and event.keycode == KEY_SPACE:
 			_advance()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and phase == "explore":
-		# The test bike remains directly clickable while exploring the factory.
-		if active_room == factory_root:
-			var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
-			if bike and event.position.distance_to(camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
-				_replay_factory_animation()
-				return
+		if chapter.handle_world_click(event.position):
+			return
 		var origin := camera.project_ray_origin(event.position)
 		var direction := camera.project_ray_normal(event.position)
 		if absf(direction.y) < 0.0001:
@@ -689,66 +602,10 @@ func _load_rooms() -> void:
 	_spawn_dave((boardroom_root.get_node("DaveSpawn") as Marker3D).position)
 
 # The editable room owns placement; the game owns unlock and strategic state.
-func _make_strategy_board() -> void:
-	strategy_board = boardroom_root.get_node_or_null("StrategyBoard") as Node3D
-	if strategy_board == null:
-		strategy_board = preload("res://scenes/StrategyBoard.tscn").instantiate() as Node3D
-		boardroom_root.add_child(strategy_board)
-		strategy_board.position = Vector3(4.1,0,-0.8)
-	interact_meshes["Strategy"] = strategy_board.get_node("BoardSurface/Paper")
-	interaction_settings["Strategy"] = {"prompt":"View strategy board","distance":1.4,"color":Color(0.65,0.35,1.0,0.25)}
-	_update_strategy_markers()
-	strategy_board.visible = false
-	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", true)
-
-func _update_strategy_markers() -> void:
-	strategy_board.call("set_orientation", state.strategy, state.autonomy)
-
 # Register the authored approach marker with the existing proximity system.
-func _setup_factory_door() -> void:
-	var door := boardroom_root.get_node_or_null("FactoryDoor") as Node3D
-	if not door:
-		return
-	objects["FactoryDoor"] = boardroom_root.to_local(door.get_node("Approach").global_position)
-	interact_meshes["FactoryDoor"] = door.get_node("Door")
-	interaction_settings["FactoryDoor"] = {"prompt": "Factory (locked)", "distance": 1.4}
-
 # Change the visual access indicator and prompt without rebuilding the door.
-func unlock_factory_door() -> void:
-	var door := boardroom_root.get_node_or_null("FactoryDoor") as Node3D
-	if not door:
-		return
-	var status := door.get_node("Status") as MeshInstance3D
-	var green := StandardMaterial3D.new()
-	green.albedo_color = Color(0.12, 0.75, 0.32)
-	status.material_override = green
-	interaction_settings["FactoryDoor"]["prompt"] = "Enter factory"
-
 # First independent factory entry begins Chapter 2; later entries preserve progress.
-func _visit_factory_independently() -> void:
-	if not state.factory_seen:
-		_say(["DAVE: No reason to visit the factory just yet."])
-		return
-	var door := factory_root.get_node_or_null("BoardroomDoor") as Node3D
-	if not door:
-		return
-	boardroom_interactions = objects
-	boardroom_meshes = interact_meshes
-	boardroom_settings = interaction_settings
-	objects = {"BoardroomDoor": factory_root.to_local(door.get_node("Approach").global_position)}
-	interact_meshes = {"BoardroomDoor": door.get_node("Door")}
-	interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
-	_switch_playable_room(factory_root, objects["BoardroomDoor"])
-	if chapter_number == 1:
-		chapter_number = 2
-
 # Restore the existing boardroom interactions without resetting Chapter 1 outcomes.
-func _return_from_factory() -> void:
-	objects = boardroom_interactions
-	interact_meshes = boardroom_meshes
-	interaction_settings = boardroom_settings
-	_switch_playable_room(boardroom_root, objects["FactoryDoor"])
-
 # Move the same character and proximity indicators between authored rooms.
 func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	var previous := active_room
@@ -769,34 +626,4 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	_update_interaction_hint()
 
 # Factory platforms are authored BoxMeshes; add solid collision for walking and pathfinding.
-func _setup_factory_collision() -> void:
-	for child in factory_root.get_children():
-		if child is MeshInstance3D and child.mesh is BoxMesh:
-			var size: Vector3 = child.mesh.size
-			if (is_equal_approx(size.x, 1.9) and is_equal_approx(size.z, 1.4)) or (is_equal_approx(size.x, 9.3) and is_equal_approx(size.z, 1.3)):
-				child.create_convex_collision()
-
 # Replay only the selected mechanical clip; do not rerun production or chapter callbacks.
-func _replay_factory_animation() -> void:
-	if current_factory_animation == &"":
-		return
-	var bike := factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
-	if not bike:
-		return
-	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if not player:
-		push_warning("Test bike has no AnimationPlayer.")
-		return
-	var clip := current_factory_animation
-	if not player.has_animation(clip):
-		for candidate in player.get_animation_list():
-			if String(candidate).get_file() == String(clip):
-				clip = candidate
-				break
-	if not player.has_animation(clip):
-		push_warning("Test bike animation missing: " + String(clip))
-		return
-	# Stop first so clicking again always starts at frame zero.
-	player.stop()
-	player.play(clip)
-	player.seek(0.0, true)
