@@ -1,46 +1,164 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/player_notebook.gd" id="1"]
 
-[node name="PlayerNotebook" type="PanelContainer"]
+[sub_resource type="StyleBoxFlat" id="NotebookBorder"]
+bg_color = Color(0.10, 0.12, 0.15, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.55, 0.40, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[node name="PlayerNotebook" type="Panel"]
 visible = false
-offset_right = 360.0
-offset_bottom = 340.0
+offset_right = 440.0
+offset_bottom = 300.0
+theme_override_styles/panel = SubResource("NotebookBorder")
 script = ExtResource("1")
 
-[node name="Stack" type="VBoxContainer" parent="."]
-theme_override_constants/separation = 8
-
-[node name="Header" type="HBoxContainer" parent="Stack"]
-
-[node name="Heading" type="Label" parent="Stack/Header"]
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+[node name="Heading" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 8.0
+offset_right = 294.0
+offset_bottom = 38.0
+theme_override_font_sizes/font_size = 20
 text = "Character notebook"
 
-[node name="Zoom" type="Button" parent="Stack/Header"]
+[node name="Zoom" type="Button" parent="."]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 8.0
+offset_right = 388.0
+offset_bottom = 38.0
 text = "Zoom in"
 
-[node name="Close" type="Button" parent="Stack/Header"]
+[node name="Close" type="Button" parent="."]
+layout_mode = 0
+offset_left = 396.0
+offset_top = 8.0
+offset_right = 426.0
+offset_bottom = 38.0
 text = "×"
 
-[node name="Status" type="Label" parent="Stack"]
+[node name="Status" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 43.0
+offset_right = 426.0
+offset_bottom = 67.0
 text = "Status"
+text_overrun_behavior = 3
 
-[node name="ObjectiveHeading" type="Label" parent="Stack"]
+[node name="ObjectiveHeading" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 70.0
+offset_right = 426.0
+offset_bottom = 92.0
 text = "Objectives"
 
-[node name="Objectives" type="Label" parent="Stack"]
-autowrap_mode = 3
+[node name="Objectives" type="RichTextLabel" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 94.0
+offset_right = 426.0
+offset_bottom = 156.0
+scroll_active = true
 
-[node name="Separator" type="HSeparator" parent="Stack"]
+[node name="Separator" type="HSeparator" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 160.0
+offset_right = 426.0
+offset_bottom = 164.0
 
-[node name="InventoryHeading" type="Label" parent="Stack"]
-text = "Inventory"
 
-[node name="Items" type="ItemList" parent="Stack"]
-custom_minimum_size = Vector2(0, 100)
-size_flags_vertical = 3
+[node name="InventoryHeading" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 168.0
+offset_right = 426.0
+offset_bottom = 190.0
+text = "Inventory (0/6)"
 
-[node name="Description" type="Label" parent="Stack"]
-autowrap_mode = 3
+[node name="Items" type="Control" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 194.0
+offset_right = 426.0
+offset_bottom = 242.0
+
+
+[node name="Slot01" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 64.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Slot02" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 69.0
+offset_top = 0.0
+offset_right = 133.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Slot03" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 138.0
+offset_top = 0.0
+offset_right = 202.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Slot04" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 207.0
+offset_top = 0.0
+offset_right = 271.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Slot05" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 276.0
+offset_top = 0.0
+offset_right = 340.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Slot06" type="Button" parent="Items"]
+layout_mode = 0
+offset_left = 345.0
+offset_top = 0.0
+offset_right = 409.0
+offset_bottom = 48.0
+text = "Empty"
+clip_text = true
+theme_override_font_sizes/font_size = 12
+
+[node name="Description" type="RichTextLabel" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 250.0
+offset_right = 426.0
+offset_bottom = 290.0
+scroll_active = true
