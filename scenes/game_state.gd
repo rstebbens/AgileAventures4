@@ -5,3 +5,16 @@ var factory_seen := false
 var strategy := Vector3(0.45, 0.10, 0.45)
 var autonomy := 0.25
 var recovery_discussed := false
+
+# Player-owned records, independent of the room and presentation.
+var inventory: Dictionary = {}
+var objectives: Dictionary = {}
+
+func collect_item(id: String, label: String, description: String = "") -> bool:
+	if inventory.has(id):
+		return false
+	inventory[id] = {"label": label, "description": description}
+	return true
+
+func set_objective(id: String, label: String, completed: bool = false) -> void:
+	objectives[id] = {"label": label, "completed": completed}
