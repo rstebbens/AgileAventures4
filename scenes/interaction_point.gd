@@ -21,3 +21,7 @@ func next_dialogue() -> String:
 func set_dialogue(lines: Array[String]) -> void:
 	dialogue_cycle = lines.duplicate()
 	_dialogue_index = 0
+
+@export var collectible_id: String = ""
+@export var collectible_label: String = ""
+@export_multiline var collectible_description: String = ""
