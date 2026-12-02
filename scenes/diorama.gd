@@ -38,6 +38,7 @@ var line_number := 0
 var after_dialogue := ""
 
 
+# Dialogue position persistence is temporarily disabled. Keep this flag for drag clamping.
 var dialogue_moved := false
 var drag_active := false
 var drag_offset := Vector2.ZERO
@@ -230,9 +231,13 @@ func _make_ui() -> void:
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
-	if dialogue_moved:
-		_clamp_dialogue()
-		return
+	# Temporarily disabled: reuse the player's last manually dragged position.
+	# Restore this guard to retain custom placement across dialogue windows.
+	# if dialogue_moved:
+	# 	_clamp_dialogue()
+	# 	return
+	# Reset the drag flag when applying the intended placement; dragging itself remains enabled.
+	dialogue_moved = false
 	if placement == "left":
 		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02
