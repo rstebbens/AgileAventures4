@@ -50,13 +50,7 @@ var notebook
 var factory_root: Node3D
 var active_room: Node3D
 var boardroom_root: Node3D
-var objects := {
-	"Martin": Vector3(2.7, 0, 0.8),
-	"Research": Vector3(-3.5, 0, -2.25),
-	"Order": Vector3(-1.0, 0, -2.25),
-	"Dashboard": Vector3(3.0, 0, -2.25),
-	"Coffee": Vector3(-4.0, 0, 1.8)
-}
+var objects: Dictionary = {}
 func _ready() -> void:
 	if not content.load_content():
 		push_error("Narrative content could not be loaded; stopping AA4 startup.")
@@ -64,6 +58,7 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	camera = world.setup(self)
+	objects = chapter.initial_interactions()
 	_load_rooms()
 	active_room = boardroom_root
 	chapter.setup()
@@ -392,8 +387,7 @@ func _update_interaction_hint() -> void:
 	highlight.visible = nearby != ""
 	if nearby == "":
 		return
-	var labels := {"Dashboard":"View sales targets", "Research":"Examine research", "Order":"Review order", "Martin":"Talk to Martin", "Coffee":"Inspect coffee machine"}
-	prompt.text = "[E] " + str(interaction_settings.get(nearby, {}).get("prompt", labels.get(nearby, nearby)))
+	prompt.text = "[E] " + str(interaction_settings.get(nearby, {}).get("prompt", chapter.interaction_label(nearby)))
 	var at: Vector3 = objects[nearby]
 	prompt.position = at + Vector3(0,2.25,0)
 	highlight.position = at + Vector3(0,0.09,0)
@@ -425,13 +419,8 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
-	# Prevent leaving the room midway through an awaited test animation.
-	if phase == "factory_test":
-		return
-	# Closing factory dialogue must not bypass the explicit return action.
-	if phase == "factory" or phase == "factory_visit":
-		return
-	_close_inspection()
+	if chapter.can_dismiss_dialogue():
+		_close_inspection()
 
 func _close_inspection() -> void:
 	_set_dialogue_placement("bottom")
@@ -601,11 +590,6 @@ func _load_rooms() -> void:
 			interact_meshes[key] = mesh
 	_spawn_dave((boardroom_root.get_node("DaveSpawn") as Marker3D).position)
 
-# The editable room owns placement; the game owns unlock and strategic state.
-# Register the authored approach marker with the existing proximity system.
-# Change the visual access indicator and prompt without rebuilding the door.
-# First independent factory entry begins Chapter 2; later entries preserve progress.
-# Restore the existing boardroom interactions without resetting Chapter 1 outcomes.
 # Move the same character and proximity indicators between authored rooms.
 func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	var previous := active_room
@@ -625,5 +609,3 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	_close_inspection()
 	_update_interaction_hint()
 
-# Factory platforms are authored BoxMeshes; add solid collision for walking and pathfinding.
-# Replay only the selected mechanical clip; do not rerun production or chapter callbacks.
