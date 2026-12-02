@@ -68,7 +68,6 @@ func factory_failure_completed() -> void:
 	game.strategy_board.visible = true
 	game.strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
 	game.objects["Strategy"] = game.boardroom_root.to_local(game.strategy_board.get_node("Approach").global_position)
-	game.title_label.text = "3 produced / 0 accepted | Strategy board unlocked"
 	martin_interaction = investigation
 	set_coffee_dialogue(["Three bikes. Three failures. Excellent start.", "Perhaps we should understand what went wrong.", "Have we actually agreed on a strategy?"])
 	game._say(game.content.lines("SC003"))
