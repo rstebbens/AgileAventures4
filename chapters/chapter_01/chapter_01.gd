@@ -2,6 +2,14 @@ extends RefCounted
 
 # Chapter 1: The absence of strategy.
 var game
+var boardroom_settings: Dictionary = {}
+var boardroom_meshes: Dictionary = {}
+var boardroom_interactions: Dictionary = {}
+var chapter_number := 1
+var strategy_board: Node3D
+var factory_test = preload("res://controllers/factory_test.gd").new()
+var current_factory_animation: StringName = &""
+var factory_completed: Callable
 var martin_interaction: Callable
 
 func _init(controller) -> void:
@@ -12,10 +20,16 @@ func start() -> void:
 
 func interact(name: String) -> void:
 	match name:
+		"FactoryDoor":
+			_visit_factory_independently()
+		"BoardroomDoor":
+			_return_from_factory()
+		"TestBike":
+			_replay_factory_animation()
 		"Martin":
 			martin_interaction.call()
 		"Strategy":
-			game.strategy_board.get_node("InspectionCamera").make_current()
+			strategy_board.get_node("InspectionCamera").make_current()
 			# Keep the strategy board unobstructed during its explanation.
 			game._say(game.content.lines("SC004"), "explore", "left")
 		_:
@@ -44,7 +58,7 @@ func decide(value: String) -> void:
 			game.state.strategy = Vector3(0.2, 0.7, 0.1)
 		"Cost":
 			game.state.strategy = Vector3(0.7, 0.1, 0.2)
-	game._update_strategy_markers()
+	_update_strategy_markers()
 	martin_interaction = committed_conversation
 	set_coffee_dialogue(["Well, we've made a decision.", "Perhaps we should see what's happening in the factory."])
 	game._say(game.content.lines("commit", {"choice": value.to_lower()}), "factory")
@@ -58,16 +72,16 @@ func visit_factory() -> void:
 	var lines: Array[String] = []
 	lines.assign(game.content.data["factory"][game.state.choice])
 	# One representative failure is enough for Chapter 1; later chapters can name other clips.
-	game._start_factory(lines, factory_failure_completed, &"BikeCrash")
+	_start_factory(lines, factory_failure_completed, &"BikeCrash")
 
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
 	game.state.factory_seen = true
 	# The first completed test unlocks independent return visits.
-	game.unlock_factory_door()
-	game.strategy_board.visible = true
-	game.strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
-	game.objects["Strategy"] = game.boardroom_root.to_local(game.strategy_board.get_node("Approach").global_position)
+	unlock_factory_door()
+	strategy_board.visible = true
+	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
+	game.objects["Strategy"] = game.boardroom_root.to_local(strategy_board.get_node("Approach").global_position)
 	martin_interaction = investigation
 	set_coffee_dialogue(["Three bikes. Three failures. Excellent start.", "Perhaps we should understand what went wrong.", "Have we actually agreed on a strategy?"])
 	game._say(game.content.lines("SC003"))
@@ -79,7 +93,7 @@ func investigation() -> void:
 func investigation_agreed() -> void:
 	game.state.recovery_discussed = true
 	game.state.autonomy = clampf(game.state.autonomy + 0.2, 0.0, 1.0)
-	game._update_strategy_markers()
+	_update_strategy_markers()
 	martin_interaction = investigation_pending
 	set_coffee_dialogue(["Finally, we're asking some sensible questions.", "I wonder what the team knows that Martin doesn't.", "Perhaps I should go and speak to the team."])
 
@@ -98,3 +112,176 @@ func inspection_text(name: String) -> String:
 		var outcomes: Dictionary = game.content.data.get("results", {})
 		result += "\nOutcome: " + str(outcomes.get(game.state.choice, ""))
 	return result
+
+func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
+	current_factory_animation = failure_animation
+	game.boardroom_root.visible = false
+	game.boardroom_root.process_mode = Node.PROCESS_MODE_DISABLED
+	game.factory_root.process_mode = Node.PROCESS_MODE_INHERIT
+	game.factory_root.visible = true
+	game.phase = "factory"
+	game.panel.visible = true
+	game.dialogue_lines = lines
+	factory_completed = completed
+	game.line_number = 0
+	# Lock dismissal while the short cutaway runs; missing assets fall back to dialogue.
+	game.phase = "factory_test"
+	game.panel.visible = false
+	var played: bool = await factory_test.test_bike(game.factory_root, failure_animation)
+	game.phase = "factory"
+	game.panel.visible = true
+	if played:
+		game.message.text = "REJECTED"
+		game._buttons(["Continue"], func(_unused): _factory_beat())
+	else:
+		_factory_beat()
+
+func _factory_beat() -> void:
+	game.message.text = game.dialogue_lines[game.line_number]
+	if game.line_number < game.dialogue_lines.size() - 1:
+		game._buttons(["Next"], func(_unused):
+			game.line_number += 1
+			_factory_beat()
+		)
+	else:
+		game._buttons(["Return to boardroom"], func(_unused):
+			game.factory_root.visible = false
+			game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
+			game.boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
+			game.boardroom_root.visible = true
+			factory_completed.call()
+		)
+
+func _make_strategy_board() -> void:
+	strategy_board = game.boardroom_root.get_node_or_null("StrategyBoard") as Node3D
+	if strategy_board == null:
+		strategy_board = preload("res://scenes/StrategyBoard.tscn").instantiate() as Node3D
+		game.boardroom_root.add_child(strategy_board)
+		strategy_board.position = Vector3(4.1,0,-0.8)
+	game.interact_meshes["Strategy"] = strategy_board.get_node("BoardSurface/Paper")
+	game.interaction_settings["Strategy"] = {"prompt":"View strategy board","distance":1.4,"color":Color(0.65,0.35,1.0,0.25)}
+	_update_strategy_markers()
+	strategy_board.visible = false
+	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", true)
+
+func _update_strategy_markers() -> void:
+	strategy_board.call("set_orientation", game.state.strategy, game.state.autonomy)
+
+func _setup_factory_door() -> void:
+	var door := game.boardroom_root.get_node_or_null("FactoryDoor") as Node3D
+	if not door:
+		return
+	game.objects["FactoryDoor"] = game.boardroom_root.to_local(door.get_node("Approach").global_position)
+	game.interact_meshes["FactoryDoor"] = door.get_node("Door")
+	game.interaction_settings["FactoryDoor"] = {"prompt": "Factory (locked)", "distance": 1.4}
+
+func unlock_factory_door() -> void:
+	var door := game.boardroom_root.get_node_or_null("FactoryDoor") as Node3D
+	if not door:
+		return
+	var status := door.get_node("Status") as MeshInstance3D
+	var green := StandardMaterial3D.new()
+	green.albedo_color = Color(0.12, 0.75, 0.32)
+	status.material_override = green
+	game.interaction_settings["FactoryDoor"]["prompt"] = "Enter factory"
+
+func _visit_factory_independently() -> void:
+	if not game.state.factory_seen:
+		game._say(["DAVE: No reason to visit the factory just yet."])
+		return
+	var door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
+	if not door:
+		return
+	boardroom_interactions = game.objects
+	boardroom_meshes = game.interact_meshes
+	boardroom_settings = game.interaction_settings
+	game.objects = {"BoardroomDoor": game.factory_root.to_local(door.get_node("Approach").global_position)}
+	game.interact_meshes = {"BoardroomDoor": door.get_node("Door")}
+	game.interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
+	game._switch_playable_room(game.factory_root, game.objects["BoardroomDoor"])
+	if chapter_number == 1:
+		chapter_number = 2
+
+func _return_from_factory() -> void:
+	game.objects = boardroom_interactions
+	game.interact_meshes = boardroom_meshes
+	game.interaction_settings = boardroom_settings
+	game._switch_playable_room(game.boardroom_root, game.objects["FactoryDoor"])
+
+func _setup_factory_collision() -> void:
+	for child in game.factory_root.get_children():
+		if child is MeshInstance3D and child.mesh is BoxMesh:
+			var size: Vector3 = child.mesh.size
+			if (is_equal_approx(size.x, 1.9) and is_equal_approx(size.z, 1.4)) or (is_equal_approx(size.x, 9.3) and is_equal_approx(size.z, 1.3)):
+				child.create_convex_collision()
+
+func _replay_factory_animation() -> void:
+	if current_factory_animation == &"":
+		return
+	var bike := game.factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+	if not bike:
+		return
+	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not player:
+		push_warning("Test bike has no AnimationPlayer.")
+		return
+	var clip := current_factory_animation
+	if not player.has_animation(clip):
+		for candidate in player.get_animation_list():
+			if String(candidate).get_file() == String(clip):
+				clip = candidate
+				break
+	if not player.has_animation(clip):
+		push_warning("Test bike animation missing: " + String(clip))
+		return
+	# Stop first so clicking again always starts at frame zero.
+	player.stop()
+	player.play(clip)
+	player.seek(0.0, true)
+
+func setup() -> void:
+	game.factory_root.visible = false
+	_make_strategy_board()
+	_setup_factory_door()
+	# Hidden rooms must not contribute collision to the active room.
+	game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
+	_setup_factory_collision()
+	# The authored door owns its destination label; only access status changes at runtime.
+	var return_door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
+	if return_door:
+		var green := StandardMaterial3D.new()
+		green.albedo_color = Color(0.12, 0.75, 0.32)
+		return_door.get_node("Status").material_override = green
+
+func refresh_objectives() -> void:
+	game.state.set_objective("opportunity", "Understand the Halvefords opportunity", game.state.choice != "")
+	if game.state.choice != "":
+		game.state.set_objective("production", "Observe the first production run", game.state.factory_seen)
+	if game.state.factory_seen:
+		game.state.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
+	if game.state.recovery_discussed:
+		game.state.set_objective("team", "Check with the team about their investigation")
+
+func status_text() -> String:
+	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]
+
+func handle_world_click(at: Vector2) -> bool:
+	# The test bike remains directly clickable while exploring the factory.
+	if game.active_room == game.factory_root:
+		var bike := game.factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+		if bike and at.distance_to(game.camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
+			_replay_factory_animation()
+			return true
+	return false
+
+func continue_after_dialogue(continuation: String) -> void:
+	match continuation:
+		"decision":
+			show_decision()
+			game.panel.visible = true
+		"factory":
+			visit_factory()
+		"strategy_recovery":
+			investigation_agreed()
+
+# Present the visual consequence before the existing factory dialogue.
