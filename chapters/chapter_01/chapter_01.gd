@@ -132,19 +132,19 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 	game.panel.visible = true
 	if played:
 		game.message.text = "REJECTED"
-		game._buttons(["Continue"], func(_unused): _factory_beat())
+		game._buttons(["Continue"] as Array[String], func(_unused): _factory_beat())
 	else:
 		_factory_beat()
 
 func _factory_beat() -> void:
 	game.message.text = game.dialogue_lines[game.line_number]
 	if game.line_number < game.dialogue_lines.size() - 1:
-		game._buttons(["Next"], func(_unused):
+		game._buttons(["Next"] as Array[String], func(_unused):
 			game.line_number += 1
 			_factory_beat()
 		)
 	else:
-		game._buttons(["Return to boardroom"], func(_unused):
+		game._buttons(["Return to boardroom"] as Array[String], func(_unused):
 			game.factory_root.visible = false
 			game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
 			game.boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
@@ -187,7 +187,8 @@ func unlock_factory_door() -> void:
 
 func _visit_factory_independently() -> void:
 	if not game.state.factory_seen:
-		game._say(["DAVE: No reason to visit the factory just yet."])
+		var lines: Array[String] = ["DAVE: No reason to visit the factory just yet."]
+		game._say(lines)
 		return
 	var door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
 	if not door:
