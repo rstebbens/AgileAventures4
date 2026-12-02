@@ -7,11 +7,12 @@ var autonomy := 0.25
 var recovery_discussed := false
 
 # Player-owned records, independent of the room and presentation.
+const INVENTORY_CAPACITY := 6
 var inventory: Dictionary = {}
 var objectives: Dictionary = {}
 
 func collect_item(id: String, label: String, description: String = "") -> bool:
-	if inventory.has(id):
+	if inventory.has(id) or inventory.size() >= INVENTORY_CAPACITY:
 		return false
 	inventory[id] = {"label": label, "description": description}
 	return true
