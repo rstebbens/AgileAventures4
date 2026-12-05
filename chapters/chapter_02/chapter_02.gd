@@ -61,7 +61,7 @@ func advance() -> void:
 			labels.append(option["label"])
 		game.phase = "chapter_02_choice"
 		game.panel.visible = true
-		game.message.text = "DAVE:"
+		game.message.text = str(pending["lines"][-1])
 		game._buttons(labels, choose)
 	else:
 		game.state.chapter_02_decided = true
