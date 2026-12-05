@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3 uid="uid://d3rvkqf4qif8t"]
+
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_sn0x2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t62gy"]
+albedo_color = Color(0.682353, 0.709804, 0.729412, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_ip6ns"]
+size = Vector3(0.65, 0.045, 0.46)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_00ml1"]
+albedo_color = Color(0.713726, 0.745098, 0.764706, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_c7cha"]
+size = Vector3(0.65, 0.45, 0.045)
+
+[node name="OrderLaptop" type="Node3D"]
+metadata/_edit_group_ = true
+
+[node name="_MeshInstance3D_282" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97, 0)
+material_override = SubResource("StandardMaterial3D_t62gy")
+mesh = SubResource("BoxMesh_ip6ns")
+
+[node name="OrderHighlight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 1.21, -0.21)
+material_override = SubResource("StandardMaterial3D_00ml1")
+mesh = SubResource("BoxMesh_c7cha")
+
+[node name="Order" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+script = ExtResource("1_sn0x2")
+interaction_id = "Order"
+prompt_text = "Review order"
+highlight_mesh = NodePath("../OrderHighlight")
+dialogue_cycle = Array[String](["A deadline is not a product vision.", "One thousand two hundred bikes. But what makes a good bike?", "Christmas is not getting any further away."])
