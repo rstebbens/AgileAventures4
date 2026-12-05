@@ -25,3 +25,7 @@ func set_dialogue(lines: Array[String]) -> void:
 @export var collectible_id: String = ""
 @export var collectible_label: String = ""
 @export_multiline var collectible_description: String = ""
+
+## Optional authored inspection camera and emissive outline.
+@export var inspection_camera: NodePath
+@export var proximity_outline: NodePath
