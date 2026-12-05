@@ -197,7 +197,7 @@ script = ExtResource("5_npc")
 transform = Transform3D(-0.79872, 0, -0.0452288, 0, 0.8, 0, 0.0452288, 0, -0.79872, 0, 0.76712, 0)
 
 [node name="KevinApproach" type="Marker3D" parent="Kevin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0572186, 0, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0572186, 0, -0.105891)
 
 [node name="TestStart" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.6768, 1.83847)
