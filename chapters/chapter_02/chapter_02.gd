@@ -53,7 +53,10 @@ func interact(id: String) -> void:
 func say_pending() -> void:
 	var lines: Array[String] = []
 	lines.assign(pending["lines"])
-	game._say(lines, "chapter_02_next")
+	if pending.has("options"):
+		game._say(lines, "chapter_02_next", "bottom", advance)
+	else:
+		game._say(lines, "chapter_02_next")
 
 func advance() -> void:
 	if pending.has("options"):
@@ -62,7 +65,6 @@ func advance() -> void:
 			labels.append(option["label"])
 		game.phase = "chapter_02_choice"
 		game.panel.visible = true
-		game.message.text = str(pending["lines"][-1])
 		game._buttons(labels, choose)
 	else:
 		game.state.chapter_02_decided = true
@@ -88,9 +90,9 @@ func production() -> void:
 	game.phase = "factory_test"
 	game.panel.hide()
 	game.state.elapsed_days += 1
-	for i in range(3):
-		var passed: bool = i < game.state.chapter_02_accepted
-		await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
+	# Show one representative test; QA totals still cover all three bikes.
+	var passed: bool = game.state.chapter_02_accepted == 3
+	await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
 	game.state.bikes_produced += 3
 	game.state.bikes_accepted += game.state.chapter_02_accepted
 	game.state.bikes_waste += 3 - game.state.chapter_02_accepted

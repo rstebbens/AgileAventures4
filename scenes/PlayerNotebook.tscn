@@ -17,7 +17,7 @@ corner_radius_bottom_left = 8
 [node name="PlayerNotebook" type="Panel"]
 visible = false
 offset_right = 440.0
-offset_bottom = 300.0
+offset_bottom = 360.0
 theme_override_styles/panel = SubResource("NotebookBorder")
 script = ExtResource("1")
 
@@ -68,29 +68,29 @@ layout_mode = 0
 offset_left = 14.0
 offset_top = 94.0
 offset_right = 426.0
-offset_bottom = 156.0
+offset_bottom = 196.0
 
 [node name="Separator" type="HSeparator" parent="."]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 160.0
+offset_top = 200.0
 offset_right = 426.0
-offset_bottom = 164.0
+offset_bottom = 204.0
 
 [node name="InventoryHeading" type="Label" parent="."]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 168.0
+offset_top = 208.0
 offset_right = 426.0
-offset_bottom = 190.0
+offset_bottom = 230.0
 text = "Inventory (0/6)"
 
 [node name="Items" type="Control" parent="."]
 anchors_preset = 0
 offset_left = 14.0
-offset_top = 194.0
+offset_top = 234.0
 offset_right = 426.0
-offset_bottom = 242.0
+offset_bottom = 282.0
 
 [node name="Slot01" type="Button" parent="Items"]
 layout_mode = 0
@@ -154,6 +154,6 @@ expand_icon = true
 [node name="Description" type="RichTextLabel" parent="."]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 250.0
+offset_top = 290.0
 offset_right = 426.0
-offset_bottom = 290.0
+offset_bottom = 350.0

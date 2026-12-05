@@ -8,8 +8,14 @@ var original_camera: Camera3D
 var inspection_camera: Camera3D
 var records: Dictionary = {}
 var item_ids: Array[String] = []
+var manually_positioned := false
+var dragging := false
+var drag_offset := Vector2.ZERO
 
 func _ready() -> void:
+	$Heading.mouse_filter = Control.MOUSE_FILTER_STOP
+	$Heading.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
 	$Zoom.pressed.connect(toggle_zoom)
 	for index in range($Items.get_child_count()):
@@ -17,6 +23,8 @@ func _ready() -> void:
 		slot.pressed.connect(inspect_item.bind(index))
 
 func open_for(character: Node3D, character_name: String, player_state, status: String) -> void:
+	manually_positioned = false
+	dragging = false
 	subject = character
 	original_camera = get_viewport().get_camera_3d()
 	$Heading.text = character_name + "'s Notebook"
@@ -62,8 +70,21 @@ func inspect_item(index: int) -> void:
 			$Description.text = str(dialogue[cursor])
 			record["dialogue_index"] = (cursor + 1) % dialogue.size()
 
+func _drag_heading(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		dragging = event.pressed
+		if dragging:
+			manually_positioned = true
+			drag_offset = get_global_mouse_position() - position
+		accept_event()
+
 func _process(_delta: float) -> void:
 	if visible:
+		if dragging:
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				position = get_global_mouse_position() - drag_offset
+			else:
+				dragging = false
 		reposition()
 
 func reposition() -> void:
@@ -75,6 +96,9 @@ func reposition() -> void:
 	var fit := minf(1.0, minf(bounds.x * 0.95 / size.x, bounds.y * 0.65 / size.y))
 	scale = Vector2.ONE * fit
 	var popup_size := size * scale
+	if manually_positioned:
+		position = position.clamp(Vector2.ZERO, (bounds - popup_size).max(Vector2.ZERO))
+		return
 	var x := anchor.x + popup_gap
 	if x + popup_size.x > bounds.x:
 		x = anchor.x - popup_gap - popup_size.x
@@ -107,5 +131,6 @@ func restore_camera() -> void:
 	$Zoom.text = "Zoom in"
 
 func close() -> void:
+	dragging = false
 	restore_camera()
 	hide()

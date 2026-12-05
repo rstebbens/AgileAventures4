@@ -272,7 +272,10 @@ func _buttons(options: Array[String], callback: Callable) -> void:
 		b.pressed.connect(func(): callback.call(option))
 		actions.add_child(b)
 
-func _say(lines: Array[String], next_phase: String = "explore", placement: String = "bottom") -> void:
+var final_line_action: Callable = Callable()
+
+func _say(lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable()) -> void:
+	final_line_action = on_final_line
 	_set_dialogue_placement(placement)
 	dialogue_lines = lines
 	line_number = 0
@@ -284,6 +287,11 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 func _show_line() -> void:
 	message.text = dialogue_lines[line_number]
 	_dialogue_emote()
+	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
+		var action: Callable = final_line_action
+		final_line_action = Callable()
+		action.call()
+		return
 	_buttons(["Continue"], func(_unused): _advance())
 
 func _advance() -> void:
@@ -433,6 +441,7 @@ func _dismiss_panel() -> void:
 		_close_inspection()
 
 func _close_inspection() -> void:
+	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
 	camera.make_current()
 	phase = "explore"
