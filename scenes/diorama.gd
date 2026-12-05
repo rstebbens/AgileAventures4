@@ -67,6 +67,10 @@ func _ready() -> void:
 	_setup_interaction_hint()
 	panel.visible = false
 	chapter.start()
+	if OS.is_debug_build():
+		var tools = preload("res://debug/DeveloperTools.tscn").instantiate()
+		add_child(tools)
+		tools.attach(self)
 
 func _spawn_dave(at: Vector3) -> void:
 	dave = CharacterBody3D.new()

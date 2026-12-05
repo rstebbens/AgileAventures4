@@ -11,10 +11,10 @@ const INVENTORY_CAPACITY := 6
 var inventory: Dictionary = {}
 var objectives: Dictionary = {}
 
-func collect_item(id: String, label: String, description: String = "") -> bool:
+func collect_item(id: String, label: String, description: String = "", icon_path: String = "", dialogue: Array = []) -> bool:
 	if inventory.has(id) or inventory.size() >= INVENTORY_CAPACITY:
 		return false
-	inventory[id] = {"label": label, "description": description}
+	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
 	return true
 
 func set_objective(id: String, label: String, completed: bool = false) -> void:

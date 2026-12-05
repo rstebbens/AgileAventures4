@@ -1,0 +1,72 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://debug/developer_tools.gd" id="1"]
+
+[node name="DeveloperTools" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1")
+
+[node name="Menu" type="PanelContainer" parent="."]
+visible = false
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 440.0
+offset_bottom = 350.0
+
+[node name="Stack" type="VBoxContainer" parent="Menu"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Menu/Stack"]
+text = "AA4 Developer Tools (F5)"
+
+[node name="ChapterLabel" type="Label" parent="Menu/Stack"]
+text = "Chapter"
+
+[node name="Chapter" type="OptionButton" parent="Menu/Stack"]
+item_count = 2
+popup/item_0/text = "Chapter 1"
+popup/item_0/id = 0
+popup/item_1/text = "Chapter 2"
+popup/item_1/id = 1
+selected = 1
+
+[node name="PriorityLabel" type="Label" parent="Menu/Stack"]
+text = "Previous strategic decision"
+
+[node name="Priority" type="OptionButton" parent="Menu/Stack"]
+item_count = 3
+popup/item_0/text = "Speed"
+popup/item_0/id = 0
+popup/item_1/text = "Comfort"
+popup/item_1/id = 1
+popup/item_2/text = "Cost"
+popup/item_2/id = 2
+selected = 1
+
+[node name="CheckpointLabel" type="Label" parent="Menu/Stack"]
+text = "Chapter 2 checkpoint"
+
+[node name="Checkpoint" type="OptionButton" parent="Menu/Stack"]
+item_count = 4
+popup/item_0/text = "Enter factory"
+popup/item_0/id = 0
+popup/item_1/text = "Speak to Kevin"
+popup/item_1/id = 1
+popup/item_2/text = "Production and QA"
+popup/item_2/id = 2
+popup/item_3/text = "Closing boardroom conversation"
+popup/item_3/id = 3
+selected = 0
+
+[node name="AcceptedLabel" type="Label" parent="Menu/Stack"]
+text = "QA accepted (QA and closing checkpoints only)"
+
+[node name="Accepted" type="SpinBox" parent="Menu/Stack"]
+max_value = 3.0
+value = 3.0
+
+[node name="Load" type="Button" parent="Menu/Stack"]
+text = "Reset session and load scenario"
+
+[node name="Close" type="Button" parent="Menu/Stack"]
+text = "Close"

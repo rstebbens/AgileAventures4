@@ -35,12 +35,17 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
 		slot.disabled = index >= item_ids.size()
-		slot.text = "Empty"
+		slot.text = ""
+		slot.icon = null
 		slot.tooltip_text = ""
 		if not slot.disabled:
 			var id := item_ids[index]
-			slot.text = str(records[id].get("label", id))
-			slot.tooltip_text = slot.text
+			slot.tooltip_text = str(records[id].get("label", id))
+			var path: String = str(records[id].get("icon_path", ""))
+			if not path.is_empty() and ResourceLoader.exists(path):
+				slot.icon = load(path) as Texture2D
+			else:
+				slot.icon = preload("res://assets/inventory/item.svg")
 	$InventoryHeading.text = "Inventory (%d/%d)" % [item_ids.size(), $Items.get_child_count()]
 	$Description.text = "Nothing collected yet." if item_ids.is_empty() else "Select an item to inspect it."
 	show()
@@ -48,7 +53,14 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 
 func inspect_item(index: int) -> void:
 	if index >= 0 and index < item_ids.size():
-		$Description.text = str(records[item_ids[index]].get("description", ""))
+		var record: Dictionary = records[item_ids[index]]
+		var dialogue: Array = record.get("dialogue", [])
+		if dialogue.is_empty():
+			$Description.text = str(record.get("description", ""))
+		else:
+			var cursor: int = int(record.get("dialogue_index", 0)) % dialogue.size()
+			$Description.text = str(dialogue[cursor])
+			record["dialogue_index"] = (cursor + 1) % dialogue.size()
 
 func _process(_delta: float) -> void:
 	if visible:
