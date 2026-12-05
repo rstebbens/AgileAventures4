@@ -27,6 +27,8 @@ var interact_meshes := {}
 var interaction_settings := {}
 var interaction_points := {}
 var highlighted_mesh: MeshInstance3D
+var highlighted_outline: Node3D
+var previous_inspection_camera: Camera3D
 @export var walk_speed := 1.5
 @export var walk_animation_speed := 2.5
 @export var idle_animation_speed := 1.5
@@ -398,6 +400,9 @@ func _update_interaction_hint() -> void:
 			if dist < best and dist < float(interaction_settings.get(key, {}).get("distance", 1.85)):
 				best = dist
 				nearby = key
+	if is_instance_valid(highlighted_outline):
+		highlighted_outline.hide()
+		highlighted_outline = null
 	if is_instance_valid(highlighted_mesh):
 		highlighted_mesh.material_overlay = null
 		highlighted_mesh = null
@@ -409,6 +414,13 @@ func _update_interaction_hint() -> void:
 	var at: Vector3 = objects[nearby]
 	prompt.position = at + Vector3(0,2.25,0)
 	highlight.position = at + Vector3(0,0.09,0)
+	if interaction_points.has(nearby):
+		var marker = interaction_points[nearby]
+		if not marker.proximity_outline.is_empty():
+			highlighted_outline = marker.get_node_or_null(marker.proximity_outline) as Node3D
+			if is_instance_valid(highlighted_outline):
+				highlighted_outline.show()
+				return
 	if interact_meshes.has(nearby):
 		highlighted_mesh = interact_meshes[nearby]
 		var glow := StandardMaterial3D.new()
@@ -420,6 +432,16 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
+	if interaction_points.has(name):
+		var marker = interaction_points[name]
+		if not marker.inspection_camera.is_empty():
+			var view := marker.get_node_or_null(marker.inspection_camera) as Camera3D
+			if is_instance_valid(view):
+				previous_inspection_camera = get_viewport().get_camera_3d()
+				view.make_current()
+				phase = "inspect"
+				panel.hide()
+				return
 	chapter.interact(name)
 
 func _show_inspection(name: String) -> void:
@@ -443,7 +465,11 @@ func _dismiss_panel() -> void:
 func _close_inspection() -> void:
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
-	camera.make_current()
+	if is_instance_valid(previous_inspection_camera):
+		previous_inspection_camera.make_current()
+		previous_inspection_camera = null
+	else:
+		camera.make_current()
 	phase = "explore"
 	panel.visible = false
 	auto_walk = false
@@ -526,6 +552,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if notebook.visible:
 		return
+	if is_instance_valid(previous_inspection_camera):
+		if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
+			_close_inspection()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		if phase == "explore" and is_instance_valid(dave):
 			var centre := camera.unproject_position(dave.global_position + Vector3(0, 0.85, 0))
@@ -570,7 +600,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		pending_interaction = ""
 		var best_screen := 42.0
 		for key in objects:
-			var screen_point := camera.unproject_position(active_room.to_global(objects[key] + Vector3(0, 1.0, 0)))
+			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 1.0, 0))
+			if interaction_points.has(key):
+				var marker = interaction_points[key]
+				if not marker.inspection_camera.is_empty():
+					click_position = marker.get_parent().global_position
+			var screen_point := camera.unproject_position(click_position)
 			var screen_distance: float = event.position.distance_to(screen_point)
 			if screen_distance < best_screen:
 				best_screen = screen_distance

@@ -262,6 +262,9 @@ func _replay_factory_animation() -> void:
 func setup() -> void:
 	game.factory_root.visible = false
 	_make_strategy_board()
+	var monitor := game.boardroom_root.get_node_or_null("SalesMonitor") as Node3D
+	if monitor:
+		monitor.call("bind_state", game.state)
 	_setup_factory_door()
 	# Hidden rooms must not contribute collision to the active room.
 	game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
