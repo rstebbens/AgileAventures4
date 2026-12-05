@@ -3,6 +3,7 @@ extends RefCounted
 const SCANNER_DIALOGUE = ["A barcode scanner. How very 1996.","No idea why I picked that up.","Finally, some technology that doesn't require a steering committee.","I wonder if it works on management."]
 var game
 var pending: Dictionary = {}
+var production_running := false
 var branches: Dictionary = {}
 var test = preload("res://controllers/factory_test.gd").new()
 
@@ -40,6 +41,8 @@ func interact(id: String) -> void:
 			game.interaction_settings.erase(id)
 		return
 	if game.state.chapter_02_decided:
+		var lines: Array[String] = ["KEVIN: Come back later, when we have more bikes."]
+		game._say(lines)
 		return
 	if not branches.has(game.state.choice):
 		push_warning("Chapter 2 dialogue missing for current choice")
@@ -59,6 +62,8 @@ func say_pending() -> void:
 		game._say(lines, "chapter_02_next")
 
 func advance() -> void:
+	if game.state.chapter_02_decided or pending.is_empty():
+		return
 	if pending.has("options"):
 		var labels: Array[String] = []
 		for option in pending["options"]:
@@ -86,13 +91,18 @@ func choose(label: String) -> void:
 			say_pending()
 			return
 
-func production() -> void:
+func production() -> bool:
+	if production_running or game.state.chapter_02_complete or not game.state.chapter_02_decided:
+		return false
+	production_running = true
 	game.phase = "factory_test"
 	game.panel.hide()
 	game.state.elapsed_days += 1
 	# Show one representative test; QA totals still cover all three bikes.
 	var passed: bool = game.state.chapter_02_accepted == 3
-	await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
+	var played: bool = await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
+	if not played:
+		push_warning("Chapter 2 animation failed; showing agreed QA result instead.")
 	game.state.bikes_produced += 3
 	game.state.bikes_accepted += game.state.chapter_02_accepted
 	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
@@ -100,6 +110,8 @@ func production() -> void:
 	game.phase = "factory"
 	game.panel.show()
 	game.message.text = "QA: %d/3 accepted" % game.state.chapter_02_accepted
+	production_running = false
+	return true
 
 func closing() -> void:
 	var lines: Array[String] = ["MARTIN: Even if we get three good bikes out every day, it'll take us 400 days to fulfil the order. We've got until Christmas."]

@@ -52,7 +52,7 @@ func show_decision() -> void:
 
 # 2. Commit to a production priority.
 func decide(value: String) -> void:
-	if game.state.choice != "":
+	if value not in ["Speed", "Comfort", "Cost"] or game.state.choice != "":
 		return
 	game.state.choice = value
 	match value:
@@ -80,6 +80,8 @@ func visit_factory() -> void:
 
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
+	if game.state.factory_seen:
+		return
 	game.state.factory_seen = true
 	game.state.bikes_produced = 3
 	game.state.bikes_waste = 3
@@ -97,6 +99,8 @@ func investigation() -> void:
 	game._say(game.content.lines("SC005"), "strategy_recovery")
 
 func investigation_agreed() -> void:
+	if game.state.recovery_discussed:
+		return
 	game.state.recovery_discussed = true
 	game.state.autonomy = clampf(game.state.autonomy + 0.2, 0.0, 1.0)
 	_update_strategy_markers()
@@ -212,7 +216,8 @@ func _visit_factory_independently() -> void:
 
 func _return_from_factory() -> void:
 	if game.state.chapter_02_decided and not game.state.chapter_02_complete:
-		await chapter_two.production()
+		if not await chapter_two.production():
+			return
 		_update_strategy_markers()
 		var options: Array[String] = ["Return to boardroom"]
 		game._buttons(options, func(_unused):
