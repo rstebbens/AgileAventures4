@@ -1,0 +1,31 @@
+extends RefCounted
+
+# Debug fixtures only. The normal game never calls these.
+static func apply(game: Node, config: Dictionary) -> void:
+	if not OS.is_debug_build() or int(config["chapter"]) == 0:
+		return
+	var chapter = game.chapter
+	chapter.decide(str(config["priority"]))
+	chapter.factory_failure_completed()
+	chapter.investigation_agreed()
+	game._close_inspection()
+	chapter._visit_factory_independently()
+	match int(config["checkpoint"]):
+		1:
+			if game.objects.has("Kevin"):
+				game.dave.position = game.objects["Kevin"]
+				chapter.chapter_two.interact("Kevin")
+		2:
+			game.state.chapter_02_decided = true
+			game.state.chapter_02_accepted = int(config["accepted"])
+			chapter._return_from_factory()
+		3:
+			game.state.chapter_02_decided = true
+			game.state.chapter_02_accepted = int(config["accepted"])
+			game.state.chapter_02_complete = true
+			game.state.elapsed_days += 1
+			game.state.bikes_produced += 3
+			game.state.bikes_accepted += game.state.chapter_02_accepted
+			game.state.bikes_waste += 3 - game.state.chapter_02_accepted
+			chapter._restore_boardroom()
+			chapter.chapter_two.closing()
