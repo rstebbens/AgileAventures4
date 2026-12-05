@@ -120,7 +120,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.928752, 0, 0, -0.189713)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.02818)
 
 [node name="TestEnd" type="Marker3D" parent="BikeRun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.728778, 2.22086)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.31676, 0.728778, 2.22086)
 
 [node name="BoardroomDoor" parent="." instance=ExtResource("2_return")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 3.10552)
@@ -187,7 +187,7 @@ transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 1.96665,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03399, 0.751619, 0.591766)
 
 [node name="ScannerApproach" type="Marker3D" parent="BoardroomDoor/Node3D/Scanner"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.751619, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122393, -0.751619, 0.9)
 
 [node name="Kevin" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17875, 0, 1.13888)
@@ -197,7 +197,7 @@ script = ExtResource("5_npc")
 transform = Transform3D(-0.79872, 0, -0.0452288, 0, 0.8, 0, 0.0452288, 0, -0.79872, 0, 0.76712, 0)
 
 [node name="KevinApproach" type="Marker3D" parent="Kevin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0572186, 0, 0.6)
 
 [node name="TestStart" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.6768, 1.83847)

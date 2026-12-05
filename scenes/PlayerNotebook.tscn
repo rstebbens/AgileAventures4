@@ -97,9 +97,9 @@ layout_mode = 0
 offset_right = 64.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Slot02" type="Button" parent="Items"]
 layout_mode = 0
@@ -107,9 +107,9 @@ offset_left = 69.0
 offset_right = 133.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Slot03" type="Button" parent="Items"]
 layout_mode = 0
@@ -117,9 +117,9 @@ offset_left = 138.0
 offset_right = 202.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Slot04" type="Button" parent="Items"]
 layout_mode = 0
@@ -127,9 +127,9 @@ offset_left = 207.0
 offset_right = 271.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Slot05" type="Button" parent="Items"]
 layout_mode = 0
@@ -137,9 +137,9 @@ offset_left = 276.0
 offset_right = 340.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Slot06" type="Button" parent="Items"]
 layout_mode = 0
@@ -147,9 +147,9 @@ offset_left = 345.0
 offset_right = 409.0
 offset_bottom = 48.0
 theme_override_font_sizes/font_size = 12
-expand_icon = true
-icon_alignment = 1
 clip_text = true
+icon_alignment = 1
+expand_icon = true
 
 [node name="Description" type="RichTextLabel" parent="."]
 layout_mode = 0
