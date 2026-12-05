@@ -90,9 +90,9 @@ func production() -> void:
 	game.phase = "factory_test"
 	game.panel.hide()
 	game.state.elapsed_days += 1
-	for i in range(3):
-		var passed: bool = i < game.state.chapter_02_accepted
-		await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
+	# Show one representative test; QA totals still cover all three bikes.
+	var passed: bool = game.state.chapter_02_accepted == 3
+	await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
 	game.state.bikes_produced += 3
 	game.state.bikes_accepted += game.state.chapter_02_accepted
 	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
