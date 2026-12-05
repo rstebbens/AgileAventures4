@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://mbrtw15m2egf" path="res://Models/TechRigged.glb" id="3_2h2uv"]
 [ext_resource type="PackedScene" uid="uid://dc3dykimhux4r" path="res://Models/Scanner.glb" id="3_4rcl4"]
 
+[ext_resource type="Script" path="res://scenes/martin.gd" id="5_npc"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
 roughness = 0.85
@@ -186,9 +188,19 @@ transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 1.96665,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03399, 0.751619, 0.591766)
 
 [node name="Kevin" type="Node3D" parent="."]
+script = ExtResource("5_npc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17875, 0, 1.13888)
 
 [node name="TechRigged" parent="Kevin" instance=ExtResource("3_2h2uv")]
 transform = Transform3D(-0.79872, 0, -0.0452288, 0, 0.8, 0, 0.0452288, 0, -0.79872, 0, 0.76712, 0)
+
+[node name="KevinApproach" type="Marker3D" parent="Kevin"]
+position = Vector3(-0.9, 0, 0.6)
+
+[node name="ScannerApproach" type="Marker3D" parent="BoardroomDoor/Node3D/Scanner"]
+position = Vector3(0, -0.751619, 0.9)
+
+[node name="TestStart" type="Marker3D" parent="."]
+position = Vector3(-2.52431, 0.6768, 1.838467)
 
 [editable path="BoardroomDoor"]

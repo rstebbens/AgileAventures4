@@ -3,10 +3,10 @@ extends RefCounted
 
 func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 	# Named scene nodes keep track positioning editable in Godot.
-	var bike := factory.get_node_or_null("BikeRun/test_bike") as Node3D
+	var bike := factory.get_node_or_null("BikeRun/Bike") as Node3D
 	var finish := factory.find_child("TestEnd", true, false) as Marker3D
 	if not bike or not finish:
-		push_warning("Factory test needs BikeRun/test_bike and TestEnd nodes.")
+		push_warning("Factory test needs BikeRun/Bike and TestEnd nodes.")
 		return false
 	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if not player:
@@ -25,7 +25,8 @@ func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 	# Restore the starting pose so repeat visits behave consistently.
 	var start := factory.find_child("TestStart", true, false) as Marker3D
 	if start:
-		bike.global_position = start.global_position
+		var wrapper := bike.get_parent() as Node3D
+		wrapper.global_position += start.global_position - bike.global_position
 	player.stop()
 	player.play(animation_name)
 	player.seek(0.0, true)

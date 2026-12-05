@@ -19,3 +19,13 @@ func collect_item(id: String, label: String, description: String = "") -> bool:
 
 func set_objective(id: String, label: String, completed: bool = false) -> void:
 	objectives[id] = {"label": label, "completed": completed}
+
+# Production and Chapter 2 persistence.
+var chapter_02_decided := false
+var chapter_02_complete := false
+var chapter_02_accepted := 0
+var clarity_discovered := false
+var elapsed_days := 0
+var bikes_produced := 0
+var bikes_accepted := 0
+var bikes_waste := 0

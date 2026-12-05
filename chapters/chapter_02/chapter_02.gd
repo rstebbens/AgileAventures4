@@ -1,0 +1,103 @@
+extends RefCounted
+# Chapter 2: agreed C2-07 through C2-39 narrative.
+var game
+var pending: Dictionary = {}
+var branches: Dictionary = {}
+var test = preload("res://controllers/factory_test.gd").new()
+
+func _init(controller) -> void:
+	game = controller
+	var file := FileAccess.open("res://content/chapter_02.json", FileAccess.READ)
+	if file:
+		var parsed = JSON.parse_string(file.get_as_text())
+		if parsed is Dictionary:
+			branches = parsed
+
+func register_factory() -> void:
+	if not game.state.recovery_discussed:
+		return
+	for id in ["Kevin", "Scanner"]:
+		if id == "Scanner" and game.state.inventory.has("scanner"):
+			continue
+		var marker := game.factory_root.find_child(id + "Approach", true, false) as Marker3D
+		if marker:
+			game.objects[id] = game.factory_root.to_local(marker.global_position)
+			game.interaction_settings[id] = {"prompt": "Talk to Kevin" if id == "Kevin" else "Pick up scanner", "distance": 1.4}
+			var subject := marker.get_parent() as Node3D
+			var meshes := subject.find_children("*", "MeshInstance3D", true, false)
+			if not meshes.is_empty():
+				game.interact_meshes[id] = meshes[0]
+
+func interact(id: String) -> void:
+	if id == "Scanner":
+		if game.state.collect_item("scanner", "Hand scanner"):
+			var scanner := game.factory_root.find_child("Scanner", true, false) as Node3D
+			if scanner:
+				scanner.hide()
+			game.objects.erase(id)
+			game.interact_meshes.erase(id)
+			game.interaction_settings.erase(id)
+		return
+	if game.state.chapter_02_decided:
+		return
+	if not branches.has(game.state.choice):
+		push_warning("Chapter 2 dialogue missing for current choice")
+		return
+	var kevin := game.factory_root.get_node_or_null("Kevin")
+	if kevin and kevin.has_method("think"):
+		kevin.think()
+	pending = branches[game.state.choice]
+	say_pending()
+
+func say_pending() -> void:
+	var lines: Array[String] = []
+	lines.assign(pending["lines"])
+	game._say(lines, "chapter_02_next")
+
+func advance() -> void:
+	if pending.has("options"):
+		var labels: Array[String] = []
+		for option in pending["options"]:
+			labels.append(option["label"])
+		game.phase = "chapter_02_choice"
+		game.panel.visible = true
+		game.message.text = "DAVE:"
+		game._buttons(labels, choose)
+	else:
+		game.state.chapter_02_decided = true
+		game.state.chapter_02_accepted = int(pending["accepted"])
+		var s: Vector3 = game.state.strategy
+		var cost: float = float(pending.get("cost", 0.0))
+		var quality: float = float(pending.get("quality", 0.0))
+		s.x += cost
+		s.y += quality
+		s.z = maxf(0.0, s.z - cost - quality)
+		game.state.strategy = s / (s.x + s.y + s.z)
+		game.state.autonomy = clampf(game.state.autonomy + float(pending.get("autonomy", 0.0)), 0.0, 1.0)
+		game.state.clarity_discovered = bool(pending.get("clarity", false))
+
+func choose(label: String) -> void:
+	for option in pending["options"]:
+		if option["label"] == label:
+			pending = option
+			say_pending()
+			return
+
+func production() -> void:
+	game.phase = "factory_test"
+	game.panel.hide()
+	game.state.elapsed_days += 1
+	for i in range(3):
+		var passed: bool = i < game.state.chapter_02_accepted
+		await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
+	game.state.bikes_produced += 3
+	game.state.bikes_accepted += game.state.chapter_02_accepted
+	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
+	game.state.chapter_02_complete = true
+	game.phase = "factory"
+	game.panel.show()
+	game.message.text = "QA: %d/3 accepted" % game.state.chapter_02_accepted
+
+func closing() -> void:
+	var lines: Array[String] = ["MARTIN: Even if we get three good bikes out every day, it'll take us 400 days to fulfil the order. We've got until Christmas."]
+	game._say(lines, "chapter_02_end")

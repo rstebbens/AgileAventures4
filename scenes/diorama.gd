@@ -46,7 +46,7 @@ var debug_label: Label
 var debug_enabled := false
 var panel: PanelContainer
 var message: Label
-var actions: HBoxContainer
+var actions: VBoxContainer
 var notebook
 var factory_root: Node3D
 var active_room: Node3D
@@ -216,7 +216,7 @@ func _make_ui() -> void:
 	message.custom_minimum_size.y = 40
 	message.add_theme_font_size_override("font_size", 19)
 	stack.add_child(message)
-	actions = HBoxContainer.new()
+	actions = VBoxContainer.new()
 	stack.add_child(actions)
 	debug_label = Label.new()
 	layer.add_child(debug_label)
@@ -264,6 +264,7 @@ func _buttons(options: Array[String], callback: Callable) -> void:
 	for option in options:
 		var b := Button.new()
 		b.text = option
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(func(): callback.call(option))
 		actions.add_child(b)
 
@@ -438,7 +439,7 @@ func _clamp_dialogue() -> void:
 	if not dialogue_moved or not is_instance_valid(panel):
 		return
 	var limit := get_viewport().get_visible_rect().size - panel.size
-'panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))'
+	panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))
 
 func _drag_dialogue(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

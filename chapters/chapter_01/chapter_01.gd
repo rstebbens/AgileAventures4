@@ -6,6 +6,7 @@ var boardroom_settings: Dictionary = {}
 var boardroom_meshes: Dictionary = {}
 var boardroom_interactions: Dictionary = {}
 var chapter_number := 1
+var chapter_two
 var strategy_board: Node3D
 var factory_test = preload("res://controllers/factory_test.gd").new()
 var current_factory_animation: StringName = &""
@@ -14,12 +15,15 @@ var martin_interaction: Callable
 
 func _init(controller) -> void:
 	game = controller
+	chapter_two = preload("res://chapters/chapter_02/chapter_02.gd").new(game)
 
 func start() -> void:
 	martin_interaction = halvefords_conversation
 
 func interact(name: String) -> void:
 	match name:
+		"Kevin", "Scanner":
+			chapter_two.interact(name)
 		"FactoryDoor":
 			_visit_factory_independently()
 		"BoardroomDoor":
@@ -77,6 +81,8 @@ func visit_factory() -> void:
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
 	game.state.factory_seen = true
+	game.state.bikes_produced = 3
+	game.state.bikes_waste = 3
 	# The first completed test unlocks independent return visits.
 	unlock_factory_door()
 	strategy_board.visible = true
@@ -200,10 +206,23 @@ func _visit_factory_independently() -> void:
 	game.interact_meshes = {"BoardroomDoor": door.get_node("Door")}
 	game.interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
 	game._switch_playable_room(game.factory_root, game.objects["BoardroomDoor"])
-	if chapter_number == 1:
+	if game.state.recovery_discussed:
 		chapter_number = 2
+		chapter_two.register_factory()
 
 func _return_from_factory() -> void:
+	if game.state.chapter_02_decided and not game.state.chapter_02_complete:
+		await chapter_two.production()
+		_update_strategy_markers()
+		var options: Array[String] = ["Return to boardroom"]
+		game._buttons(options, func(_unused):
+			_restore_boardroom()
+			chapter_two.closing()
+		)
+		return
+	_restore_boardroom()
+
+func _restore_boardroom() -> void:
 	game.objects = boardroom_interactions
 	game.interact_meshes = boardroom_meshes
 	game.interaction_settings = boardroom_settings
@@ -219,7 +238,7 @@ func _setup_factory_collision() -> void:
 func _replay_factory_animation() -> void:
 	if current_factory_animation == &"":
 		return
-	var bike := game.factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+	var bike := game.factory_root.get_node_or_null("BikeRun/Bike") as Node3D
 	if not bike:
 		return
 	var player := bike.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -261,7 +280,7 @@ func refresh_objectives() -> void:
 	if game.state.factory_seen:
 		game.state.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
 	if game.state.recovery_discussed:
-		game.state.set_objective("team", "Check with the team about their investigation")
+		game.state.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided)
 
 func status_text() -> String:
 	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]
@@ -269,7 +288,7 @@ func status_text() -> String:
 func handle_world_click(at: Vector2) -> bool:
 	# The test bike remains directly clickable while exploring the factory.
 	if game.active_room == game.factory_root:
-		var bike := game.factory_root.get_node_or_null("BikeRun/test_bike") as Node3D
+		var bike := game.factory_root.get_node_or_null("BikeRun/Bike") as Node3D
 		if bike and at.distance_to(game.camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
 			_replay_factory_animation()
 			return true
@@ -277,6 +296,10 @@ func handle_world_click(at: Vector2) -> bool:
 
 func continue_after_dialogue(continuation: String) -> void:
 	match continuation:
+		"chapter_02_next":
+			chapter_two.advance()
+		"chapter_02_end":
+			game.dave_art.rotation.y = 0.78
 		"decision":
 			show_decision()
 			game.panel.visible = true
@@ -287,7 +310,7 @@ func continue_after_dialogue(continuation: String) -> void:
 
 
 func can_dismiss_dialogue() -> bool:
-	return game.phase not in ["factory_test", "factory", "factory_visit"]
+	return game.phase not in ["factory_test", "factory", "factory_visit", "chapter_02_choice"]
 
 func initial_interactions() -> Dictionary:
 	return {"Martin": Vector3(2.7, 0, 0.8), "Research": Vector3(-3.5, 0, -2.25), "Order": Vector3(-1.0, 0, -2.25), "Dashboard": Vector3(3.0, 0, -2.25), "Coffee": Vector3(-4.0, 0, 1.8)}

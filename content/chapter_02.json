@@ -1,0 +1,111 @@
+{
+  "Speed": {
+    "lines": [
+      "KEVIN: Morning. You're the management consultant, then? Martin said someone was coming down to improve our productivity. We're actually producing them 30% faster now. Bloody shame about the brakes, though.",
+      "DAVE: Why are we not including brakes?",
+      "KEVIN: Martin told us speed was the priority. Brake installation was slowing down the assembly line, so we removed that step. Look, we're exceeding our production targets now. Isn't that what you wanted?",
+      "DAVE: Not exactly. Did you not think about stopping?",
+      "KEVIN: Stopping the bikes or stopping production? Neither seemed particularly high on management's list of priorities. We did raise concerns, but Martin said we had a Christmas deadline and needed to stop putting obstacles in the way. So, what would you like us to do differently?"
+    ],
+    "options": [
+      {
+        "label": "Don't drop quality.",
+        "lines": [
+          "KEVIN: OK."
+        ],
+        "accepted": 0,
+        "quality": 0.02
+      },
+      {
+        "label": "What do you think the business will think of bikes with no brakes?",
+        "lines": [
+          "KEVIN: Well, they're not going to sell many, are they? And I imagine Halvefords will send them straight back. Come to think of it, we're measured on how many bikes leave the production line, not how many the customer actually accepts. Nobody's ever explained what a successful bicycle looks like to the business. We just get production targets. Do you actually know what Halvefords wants from us?"
+        ],
+        "accepted": 2,
+        "clarity": true
+      }
+    ]
+  },
+  "Cost": {
+    "lines": [
+      "KEVIN: Morning. Martin said you might be coming down. We've managed to get the manufacturing cost down by 15%. We've even found a way to generate recurring revenue from the brakes. Basic braking comes as standard. For an additional £4.99 a month, customers can unlock premium stopping power. Clever, isn't it?",
+      "DAVE: Why would anyone pay for that?",
+      "KEVIN: Well, presumably people who want to stop a bit quicker. Martin wanted us to reduce costs and improve margins. We thought this was a rather innovative way of doing both. Besides, if we included everything in the purchase price, what would we sell them afterwards?"
+    ],
+    "options": [
+      {
+        "label": "Is there a way to reduce costs without dropping quality?",
+        "lines": [
+          "KEVIN: Probably. We could negotiate with suppliers, reduce waste or simplify the assembly process. We could remove the suspension, actually. That would save us a fair bit. Although I'm not entirely sure why we've got suspension in the first place. Shall I get the team to start looking for cheaper components?"
+        ],
+        "options": [
+          {
+            "label": "Yes",
+            "lines": [
+              "KEVIN: Brilliant. I'll tell the team to source cheaper components."
+            ],
+            "accepted": 0,
+            "cost": 0.02
+          },
+          {
+            "label": "No",
+            "lines": [
+              "KEVIN: Fair enough. We'll stick with what we've got for now."
+            ],
+            "accepted": 0
+          }
+        ]
+      },
+      {
+        "label": "Is margin a target?",
+        "lines": [
+          "KEVIN: Well, Martin keeps telling us to improve margins, but nobody's actually given us a target. We don't even know what Halvefords are paying for the bikes. We're just told to make them cheaper. How are we supposed to know when they're cheap enough?",
+          "DAVE: Did you consider asking anyone?",
+          "KEVIN: You know what? No. We just assumed Martin knew what he wanted. I'll check with him before we make any more changes. It would be useful to understand what we're actually aiming for."
+        ],
+        "accepted": 2,
+        "clarity": true
+      }
+    ]
+  },
+  "Comfort": {
+    "lines": [
+      "KEVIN: Morning! Martin told us to prioritise comfort, so we've fitted premium suspension to every bike. It's added quite a bit to the manufacturing cost, and they're taking twice as long to assemble. We're thinking about heated handlebars next. What do you reckon?",
+      "DAVE: Riiight, was it part of the requirements?",
+      "KEVIN: The suspension? No, not specifically. Martin said comfort was the priority, so we interpreted that as making the bikes as comfortable as possible. We haven't actually seen the customer requirements. We just thought Halvefords would appreciate the extra features. Surely giving the customer more than they asked for is a good thing?"
+    ],
+    "options": [
+      {
+        "label": "Did you consider checking with Martin?",
+        "lines": [
+          "KEVIN: No, should I have?"
+        ],
+        "accepted": 1,
+        "autonomy": -0.05
+      },
+      {
+        "label": "Have you considered checking the requirements?",
+        "lines": [
+          "KEVIN: Well, we normally get a list of things to build from Martin. I've never actually seen what Halvefords asked for. If we had access to the original requirements, we could probably make some of these decisions ourselves rather than waiting for Martin to tell us what to do. Do you know where we can find them?"
+        ],
+        "options": [
+          {
+            "label": "Yes",
+            "lines": [
+              "KEVIN: Great. Could you send them over? We'll review what we've built against the requirements."
+            ],
+            "accepted": 2
+          },
+          {
+            "label": "No",
+            "lines": [
+              "KEVIN: Fair enough. I'll find out who has them. It would probably save us a lot of time if we had access to them ourselves anyway."
+            ],
+            "accepted": 3,
+            "autonomy": 0.05
+          }
+        ]
+      }
+    ]
+  }
+}
