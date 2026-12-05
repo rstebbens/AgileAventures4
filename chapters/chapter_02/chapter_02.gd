@@ -1,5 +1,6 @@
 extends RefCounted
 # Chapter 2: agreed C2-07 through C2-39 narrative.
+const SCANNER_DIALOGUE = ["A barcode scanner. How very 1996.","No idea why I picked that up.","Finally, some technology that doesn't require a steering committee.","I wonder if it works on management."]
 var game
 var pending: Dictionary = {}
 var branches: Dictionary = {}
@@ -30,7 +31,7 @@ func register_factory() -> void:
 
 func interact(id: String) -> void:
 	if id == "Scanner":
-		if game.state.collect_item("scanner", "Hand scanner"):
+		if game.state.collect_item("scanner", "Hand scanner", "", "res://assets/inventory/scanner.svg", SCANNER_DIALOGUE):
 			var scanner := game.factory_root.find_child("Scanner", true, false) as Node3D
 			if scanner:
 				scanner.hide()
