@@ -43,7 +43,7 @@ func interact(id: String) -> void:
 	if not branches.has(game.state.choice):
 		push_warning("Chapter 2 dialogue missing for current choice")
 		return
-	var kevin := game.factory_root.get_node_or_null("Kevin")
+	var kevin := game.factory_root.get_node_or_null("Kevin") as Node3D
 	if kevin and kevin.has_method("think"):
 		kevin.think()
 	pending = branches[game.state.choice]
