@@ -1,26 +1,14 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=23 format=3 uid="uid://b2e4ev4l2p8j2"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_metal"]
 albedo_color = Color(0.19, 0.24, 0.26, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_blue"]
-albedo_color = Color(0.32, 0.43, 0.47, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_glass"]
-albedo_color = Color(0.53, 0.72, 0.78, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_silver"]
-albedo_color = Color(0.65, 0.69, 0.70, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_red"]
-albedo_color = Color(0.8, 0.12, 0.10, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_yellow"]
-albedo_color = Color(0.86, 0.68, 0.22, 1)
-
 [sub_resource type="BoxMesh" id="Mesh_Frame"]
 material = SubResource("Mat_metal")
 size = Vector3(1.25, 2.25, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_blue"]
+albedo_color = Color(0.32, 0.43, 0.47, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_Door"]
 material = SubResource("Mat_blue")
@@ -30,9 +18,15 @@ size = Vector3(1.08, 2.08, 0.12)
 material = SubResource("Mat_metal")
 size = Vector3(0.6, 0.66, 0.035)
 
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+albedo_color = Color(0.53, 0.72, 0.78, 1)
+
 [sub_resource type="BoxMesh" id="Mesh_Window"]
 material = SubResource("Mat_glass")
 size = Vector3(0.52, 0.58, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Mat_silver"]
+albedo_color = Color(0.65, 0.69, 0.7, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_Handle"]
 material = SubResource("Mat_silver")
@@ -50,9 +44,15 @@ size = Vector3(0.94, 0.25, 0.06)
 material = SubResource("Mat_metal")
 size = Vector3(0.16, 0.25, 0.08)
 
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.8, 0.12, 0.1, 1)
+
 [sub_resource type="BoxMesh" id="Mesh_Status"]
 material = SubResource("Mat_red")
 size = Vector3(0.085, 0.085, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="Mat_yellow"]
+albedo_color = Color(0.86, 0.68, 0.22, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_Threshold"]
 material = SubResource("Mat_yellow")
@@ -85,75 +85,75 @@ size = Vector3(0.09, 0.008, 0.28)
 [node name="FactoryDoor" type="Node3D"]
 
 [node name="Frame" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.125, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, 0)
 mesh = SubResource("Mesh_Frame")
 
 [node name="Door" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.04, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0.1)
 mesh = SubResource("Mesh_Door")
 
 [node name="WindowFrame" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.53, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.18)
 mesh = SubResource("Mesh_WindowFrame")
 
 [node name="Window" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.53, 0.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.21)
 mesh = SubResource("Mesh_Window")
 
 [node name="Handle" type="MeshInstance3D" parent="."]
-position = Vector3(0.38, 1.02, 0.23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.02, 0.23)
 mesh = SubResource("Mesh_Handle")
 
 [node name="Kickplate" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.16, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.18)
 mesh = SubResource("Mesh_Kickplate")
 
 [node name="Sign" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.39, 0.12)
+transform = Transform3D(1.35488, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.12)
 mesh = SubResource("Mesh_Sign")
 
 [node name="AccessPanel" type="MeshInstance3D" parent="."]
-position = Vector3(0.76, 1.25, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.25, 0.1)
 mesh = SubResource("Mesh_AccessPanel")
 
 [node name="Status" type="MeshInstance3D" parent="."]
-position = Vector3(0.76, 1.29, 0.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.29, 0.16)
 mesh = SubResource("Mesh_Status")
 
 [node name="Threshold" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.025, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.22)
 mesh = SubResource("Mesh_Threshold")
 
 [node name="Stripe0" type="MeshInstance3D" parent="."]
-position = Vector3(-0.5, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe0")
 
 [node name="Stripe1" type="MeshInstance3D" parent="."]
-position = Vector3(-0.3, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe1")
 
 [node name="Stripe2" type="MeshInstance3D" parent="."]
-position = Vector3(-0.09999999999999998, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe2")
 
 [node name="Stripe3" type="MeshInstance3D" parent="."]
-position = Vector3(0.10000000000000009, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe3")
 
 [node name="Stripe4" type="MeshInstance3D" parent="."]
-position = Vector3(0.30000000000000004, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe4")
 
 [node name="Stripe5" type="MeshInstance3D" parent="."]
-position = Vector3(0.5, 0.047, 0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe5")
 
 [node name="SignText" type="Label3D" parent="."]
-position = Vector3(0, 2.39, 0.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.16)
+pixel_size = 0.004
 text = "FACTORY"
 font_size = 48
-pixel_size = 0.004
 outline_size = 0
 
 [node name="Approach" type="Marker3D" parent="."]
-position = Vector3(0, 0, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
