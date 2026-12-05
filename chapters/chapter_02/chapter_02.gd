@@ -53,7 +53,10 @@ func interact(id: String) -> void:
 func say_pending() -> void:
 	var lines: Array[String] = []
 	lines.assign(pending["lines"])
-	game._say(lines, "chapter_02_next")
+	if pending.has("options"):
+		game._say(lines, "chapter_02_next", "bottom", advance)
+	else:
+		game._say(lines, "chapter_02_next")
 
 func advance() -> void:
 	if pending.has("options"):
@@ -62,7 +65,6 @@ func advance() -> void:
 			labels.append(option["label"])
 		game.phase = "chapter_02_choice"
 		game.panel.visible = true
-		game.message.text = str(pending["lines"][-1])
 		game._buttons(labels, choose)
 	else:
 		game.state.chapter_02_decided = true
