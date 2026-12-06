@@ -928,10 +928,11 @@ mesh = SubResource("M38")
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -5.74, 2.1, 2)
 
 [node name="Frame" type="MeshInstance3D" parent="SalesDashboard"]
+transform = Transform3D(1.18482, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("M39")
 
 [node name="Display" type="MeshInstance3D" parent="SalesDashboard"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.07)
+transform = Transform3D(1.21373, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0700002)
 mesh = SubResource("M40")
 
 [node name="Heading" type="Label3D" parent="SalesDashboard"]
