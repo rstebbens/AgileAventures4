@@ -1,0 +1,3172 @@
+[gd_scene load_steps=64 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.31, 0.36, 0.39, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.58, 0.39, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="card"]
+albedo_color = Color(0.71, 0.51, 0.29, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="card2"]
+albedo_color = Color(0.83, 0.65, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="tape"]
+albedo_color = Color(0.91, 0.82, 0.61, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.12, 0.37, 0.58, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.13, 0.43, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="orange"]
+albedo_color = Color(0.78, 0.31, 0.12, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.48, 0.49, 0.47, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.79, 0.81, 0.8, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.57, 0.58, 0.57, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.93, 0.93, 0.87, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M12"]
+material = SubResource("floor")
+size = Vector3(12, 0.44, 10)
+
+[sub_resource type="BoxShape3D" id="S13"]
+size = Vector3(12, 0.44, 10)
+
+[sub_resource type="BoxMesh" id="M14"]
+material = SubResource("wall")
+size = Vector3(12, 3.3, 0.2)
+
+[sub_resource type="BoxShape3D" id="S15"]
+size = Vector3(12, 3.3, 0.2)
+
+[sub_resource type="BoxMesh" id="M16"]
+material = SubResource("wall")
+size = Vector3(0.2, 3.3, 10)
+
+[sub_resource type="BoxShape3D" id="S17"]
+size = Vector3(0.2, 3.3, 10)
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("steel")
+size = Vector3(0.075, 2.76, 0.075)
+
+[sub_resource type="BoxMesh" id="M19"]
+material = SubResource("steel")
+size = Vector3(2.4, 0.075, 0.9)
+
+[sub_resource type="BoxMesh" id="M20"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("paper")
+size = Vector3(0.1824, 0.09, 0.012)
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("tape")
+size = Vector3(0.065, 0.008, 0.68)
+
+[sub_resource type="BoxMesh" id="M23"]
+material = SubResource("card")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M26"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("green")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("blue")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M29"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("card")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("green")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("blue")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("card")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M37"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxShape3D" id="S38"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxMesh" id="M39"]
+material = SubResource("blue")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M40"]
+material = SubResource("green")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxShape3D" id="S41"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S42"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S43"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S44"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S45"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S46"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S47"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxShape3D" id="S48"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[sub_resource type="BoxMesh" id="M49"]
+material = SubResource("wood")
+size = Vector3(1.8, 0.12, 0.85)
+
+[sub_resource type="BoxShape3D" id="S50"]
+size = Vector3(1.8, 0.12, 0.85)
+
+[sub_resource type="BoxMesh" id="M51"]
+material = SubResource("steel")
+size = Vector3(0.12, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="M52"]
+material = SubResource("grey")
+size = Vector3(0.55, 0.4, 0.1)
+
+[sub_resource type="BoxMesh" id="M53"]
+material = SubResource("steel")
+size = Vector3(0.12, 0.2, 0.15)
+
+[sub_resource type="BoxMesh" id="M54"]
+material = SubResource("blue")
+size = Vector3(0.4, 0.09, 0.3)
+
+[sub_resource type="BoxMesh" id="M55"]
+material = SubResource("paper")
+size = Vector3(0.28, 0.025, 0.36)
+
+[sub_resource type="BoxMesh" id="M56"]
+material = SubResource("wood")
+size = Vector3(1.5, 0.12, 0.23)
+
+[sub_resource type="BoxMesh" id="M57"]
+material = SubResource("card")
+size = Vector3(0.65, 0.37, 0.52)
+
+[sub_resource type="BoxMesh" id="M58"]
+material = SubResource("paper")
+size = Vector3(0.24700000000000003, 0.09, 0.012)
+
+[sub_resource type="BoxMesh" id="M59"]
+material = SubResource("tape")
+size = Vector3(0.065, 0.008, 0.52)
+
+[sub_resource type="BoxMesh" id="M60"]
+material = SubResource("card2")
+size = Vector3(0.65, 0.37, 0.52)
+
+[sub_resource type="BoxShape3D" id="S61"]
+size = Vector3(1.5, 1.3, 1.2)
+
+[node name="WarehouseEditable" type="Node3D"]
+
+[node name="RoomShell" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("M12")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/Floor"]
+position = Vector3(0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body"]
+shape = SubResource("S13")
+
+[node name="BackWall" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(0, 1.65, -4.9)
+mesh = SubResource("M14")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall"]
+position = Vector3(0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body"]
+shape = SubResource("S15")
+
+[node name="LeftWall" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(-5.9, 1.65, 0)
+mesh = SubResource("M16")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall"]
+position = Vector3(0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body"]
+shape = SubResource("S17")
+
+[node name="Rack01" type="Node3D" parent="."]
+position = Vector3(-4.4, 0, -4.1)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack01"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package0_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package0_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package0_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_1" type="Node3D" parent="Rack01"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package0_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package0_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package0_1"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_2" type="Node3D" parent="Rack01"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package0_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package0_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="Rack01"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package0_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package0_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack01"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package1_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package1_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack01"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package1_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package1_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack01"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package1_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package1_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack01"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package1_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package1_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package1_3"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack01"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package2_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package2_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package2_0"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_1" type="Node3D" parent="Rack01"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package2_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package2_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package2_1"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_2" type="Node3D" parent="Rack01"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package2_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package2_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="Rack01"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package2_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package2_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack01"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package3_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package3_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack01"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package3_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package3_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack01"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package3_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package3_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack01"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package3_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package3_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package3_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack01"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack01"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package4_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package4_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package4_0"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_1" type="Node3D" parent="Rack01"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package4_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package4_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack01/Package4_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_2" type="Node3D" parent="Rack01"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package4_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package4_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="Rack01"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack01/Package4_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack01/Package4_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack01"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack01/Body"]
+shape = SubResource("S38")
+
+[node name="Rack02" type="Node3D" parent="."]
+position = Vector3(-1.8, 0, -4.1)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack02"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package0_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package0_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack02"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package0_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package0_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package0_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_2" type="Node3D" parent="Rack02"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package0_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package0_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package0_2"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_3" type="Node3D" parent="Rack02"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package0_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package0_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack02"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package1_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package1_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack02"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package1_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package1_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack02"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package1_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package1_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack02"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package1_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package1_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack02"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package2_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package2_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack02"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package2_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package2_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package2_1"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_2" type="Node3D" parent="Rack02"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package2_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package2_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package2_2"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_3" type="Node3D" parent="Rack02"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package2_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package2_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack02"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package3_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package3_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack02"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package3_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package3_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack02"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package3_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package3_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack02"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package3_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package3_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack02"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack02"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package4_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package4_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack02"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package4_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package4_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package4_1"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_2" type="Node3D" parent="Rack02"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package4_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package4_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack02/Package4_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_3" type="Node3D" parent="Rack02"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack02/Package4_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack02/Package4_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack02"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack02/Body"]
+shape = SubResource("S41")
+
+[node name="Rack03" type="Node3D" parent="."]
+position = Vector3(0.8, 0, -4.1)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack03"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package0_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package0_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack03"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package0_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package0_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_2" type="Node3D" parent="Rack03"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package0_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package0_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package0_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_3" type="Node3D" parent="Rack03"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package0_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package0_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package0_3"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack03"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package1_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package1_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package1_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_1" type="Node3D" parent="Rack03"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package1_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package1_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack03"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package1_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package1_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack03"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package1_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package1_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack03"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package2_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package2_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack03"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package2_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package2_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_2" type="Node3D" parent="Rack03"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package2_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package2_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package2_2"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_3" type="Node3D" parent="Rack03"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package2_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package2_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package2_3"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack03"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package3_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package3_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package3_0"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_1" type="Node3D" parent="Rack03"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package3_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package3_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack03"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package3_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package3_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack03"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package3_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package3_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack03"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack03"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package4_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package4_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack03"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package4_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package4_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_2" type="Node3D" parent="Rack03"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package4_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package4_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package4_2"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_3" type="Node3D" parent="Rack03"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack03/Package4_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack03/Package4_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack03/Package4_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Body" type="StaticBody3D" parent="Rack03"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack03/Body"]
+shape = SubResource("S42")
+
+[node name="Rack04" type="Node3D" parent="."]
+position = Vector3(3.4, 0, -4.1)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack04"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package0_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package0_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack04"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package0_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package0_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_2" type="Node3D" parent="Rack04"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package0_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package0_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="Rack04"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package0_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package0_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package0_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack04"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package1_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package1_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package1_0"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_1" type="Node3D" parent="Rack04"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package1_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package1_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package1_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_2" type="Node3D" parent="Rack04"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package1_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package1_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack04"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package1_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package1_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack04"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package2_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package2_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack04"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package2_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package2_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_2" type="Node3D" parent="Rack04"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package2_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package2_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="Rack04"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package2_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package2_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package2_3"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack04"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package3_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package3_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package3_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_1" type="Node3D" parent="Rack04"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package3_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package3_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package3_1"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_2" type="Node3D" parent="Rack04"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package3_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package3_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack04"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package3_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package3_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack04"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack04"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package4_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package4_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack04"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package4_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package4_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_2" type="Node3D" parent="Rack04"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package4_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package4_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="Rack04"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack04/Package4_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack04/Package4_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack04/Package4_3"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Body" type="StaticBody3D" parent="Rack04"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack04/Body"]
+shape = SubResource("S43")
+
+[node name="Rack05" type="Node3D" parent="."]
+position = Vector3(-4.8, 0, -1.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack05"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package0_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package0_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack05"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package0_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package0_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_2" type="Node3D" parent="Rack05"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package0_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package0_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="Rack05"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package0_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package0_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack05"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package1_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package1_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack05"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package1_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package1_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack05/Package1_1"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_2" type="Node3D" parent="Rack05"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package1_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package1_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack05/Package1_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_3" type="Node3D" parent="Rack05"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package1_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package1_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack05"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package2_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package2_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack05"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package2_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package2_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_2" type="Node3D" parent="Rack05"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package2_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package2_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="Rack05"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package2_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package2_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack05"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package3_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package3_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack05"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package3_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package3_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack05/Package3_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_2" type="Node3D" parent="Rack05"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package3_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package3_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack05/Package3_2"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_3" type="Node3D" parent="Rack05"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package3_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package3_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack05"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack05"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package4_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package4_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack05"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package4_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package4_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_2" type="Node3D" parent="Rack05"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package4_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package4_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="Rack05"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack05/Package4_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack05/Package4_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack05"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack05/Body"]
+shape = SubResource("S44")
+
+[node name="Rack06" type="Node3D" parent="."]
+position = Vector3(-4.8, 0, 1.3)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack06"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package0_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package0_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package0_0"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_1" type="Node3D" parent="Rack06"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package0_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package0_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_2" type="Node3D" parent="Rack06"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package0_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package0_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="Rack06"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package0_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package0_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack06"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package1_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package1_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack06"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package1_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package1_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack06"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package1_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package1_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package1_2"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_3" type="Node3D" parent="Rack06"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package1_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package1_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package1_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack06"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package2_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package2_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package2_0"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_1" type="Node3D" parent="Rack06"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package2_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package2_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_2" type="Node3D" parent="Rack06"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package2_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package2_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="Rack06"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package2_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package2_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack06"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package3_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package3_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack06"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package3_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package3_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack06"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package3_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package3_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package3_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_3" type="Node3D" parent="Rack06"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package3_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package3_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package3_3"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack06"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack06"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package4_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package4_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack06/Package4_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_1" type="Node3D" parent="Rack06"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package4_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package4_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_2" type="Node3D" parent="Rack06"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package4_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package4_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="Rack06"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack06/Package4_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack06/Package4_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack06"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack06/Body"]
+shape = SubResource("S45")
+
+[node name="Rack07" type="Node3D" parent="."]
+position = Vector3(-2.5, 0, -0.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack07"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package0_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package0_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package0_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_1" type="Node3D" parent="Rack07"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package0_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package0_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package0_1"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_2" type="Node3D" parent="Rack07"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package0_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package0_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="Rack07"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package0_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package0_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack07"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package1_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package1_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack07"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package1_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package1_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack07"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package1_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package1_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack07"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package1_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package1_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package1_3"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack07"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package2_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package2_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package2_0"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_1" type="Node3D" parent="Rack07"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package2_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package2_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package2_1"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_2" type="Node3D" parent="Rack07"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package2_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package2_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="Rack07"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package2_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package2_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack07"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package3_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package3_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack07"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package3_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package3_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack07"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package3_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package3_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack07"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package3_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package3_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package3_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack07"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack07"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package4_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package4_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package4_0"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_1" type="Node3D" parent="Rack07"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package4_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package4_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack07/Package4_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_2" type="Node3D" parent="Rack07"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package4_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package4_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="Rack07"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack07/Package4_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack07/Package4_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack07"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack07/Body"]
+shape = SubResource("S46")
+
+[node name="Rack08" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.7)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack08"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package0_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package0_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack08"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package0_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package0_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package0_1"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_2" type="Node3D" parent="Rack08"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package0_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package0_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package0_2"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_3" type="Node3D" parent="Rack08"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package0_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package0_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack08"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package1_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package1_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="Rack08"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package1_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package1_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack08"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package1_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package1_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack08"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package1_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package1_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack08"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package2_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package2_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack08"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package2_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package2_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package2_1"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_2" type="Node3D" parent="Rack08"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package2_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package2_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package2_2"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_3" type="Node3D" parent="Rack08"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package2_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package2_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack08"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package3_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package3_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="Rack08"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package3_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package3_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack08"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package3_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package3_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack08"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package3_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package3_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack08"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack08"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package4_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package4_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack08"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package4_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package4_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package4_1"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_2" type="Node3D" parent="Rack08"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package4_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package4_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack08/Package4_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_3" type="Node3D" parent="Rack08"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack08/Package4_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Rack08/Package4_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="Rack08"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack08/Body"]
+shape = SubResource("S47")
+
+[node name="Rack09" type="Node3D" parent="."]
+position = Vector3(2.5, 0, -0.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(-1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(-1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="Rack09"]
+position = Vector3(-0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package0_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package0_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_1" type="Node3D" parent="Rack09"]
+position = Vector3(-0.29000000000000004, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package0_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package0_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package0_2" type="Node3D" parent="Rack09"]
+position = Vector3(0.2899999999999999, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package0_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package0_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package0_2"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_3" type="Node3D" parent="Rack09"]
+position = Vector3(0.8699999999999998, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package0_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package0_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package0_3"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf1" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(0, 0.7000000000000001, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="Rack09"]
+position = Vector3(-0.87, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package1_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package1_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package1_0"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package1_1" type="Node3D" parent="Rack09"]
+position = Vector3(-0.29000000000000004, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package1_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package1_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="Rack09"]
+position = Vector3(0.2899999999999999, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package1_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package1_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="Rack09"]
+position = Vector3(0.8699999999999998, 0.7400000000000001, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package1_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package1_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf2" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="Rack09"]
+position = Vector3(-0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package2_0"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package2_0"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_1" type="Node3D" parent="Rack09"]
+position = Vector3(-0.29000000000000004, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package2_1"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package2_1"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package2_2" type="Node3D" parent="Rack09"]
+position = Vector3(0.2899999999999999, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package2_2"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package2_2"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package2_2"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_3" type="Node3D" parent="Rack09"]
+position = Vector3(0.8699999999999998, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package2_3"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package2_3"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package2_3"]
+position = Vector3(0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf3" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="Rack09"]
+position = Vector3(-0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package3_0"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package3_0"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package3_0"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package3_1" type="Node3D" parent="Rack09"]
+position = Vector3(-0.29000000000000004, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package3_1"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package3_1"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="Rack09"]
+position = Vector3(0.2899999999999999, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package3_2"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package3_2"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="Rack09"]
+position = Vector3(0.8699999999999998, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package3_3"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package3_3"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Shelf4" type="MeshInstance3D" parent="Rack09"]
+position = Vector3(0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="Rack09"]
+position = Vector3(-0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package4_0"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M40")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package4_0"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_1" type="Node3D" parent="Rack09"]
+position = Vector3(-0.29000000000000004, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package4_1"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("M39")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package4_1"]
+position = Vector3(0, 0.2795, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Package4_2" type="Node3D" parent="Rack09"]
+position = Vector3(0.2899999999999999, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package4_2"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package4_2"]
+position = Vector3(0, 0.195, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package4_2"]
+position = Vector3(0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_3" type="Node3D" parent="Rack09"]
+position = Vector3(0.8699999999999998, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Rack09/Package4_3"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Rack09/Package4_3"]
+position = Vector3(0, 0.24700000000000003, 0.34500000000000003)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Rack09/Package4_3"]
+position = Vector3(0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Body" type="StaticBody3D" parent="Rack09"]
+position = Vector3(0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Rack09/Body"]
+shape = SubResource("S48")
+
+[node name="StockControlDesk" type="Node3D" parent="."]
+position = Vector3(4.35, 0, 2.8)
+
+[node name="Top" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(0, 0.94, 0)
+mesh = SubResource("M49")
+
+[node name="Body" type="StaticBody3D" parent="StockControlDesk/Top"]
+position = Vector3(0, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="StockControlDesk/Top/Body"]
+shape = SubResource("S50")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(-0.75, 0.45, 0)
+mesh = SubResource("M51")
+
+[node name="RightLeg" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(0.75, 0.45, 0)
+mesh = SubResource("M51")
+
+[node name="Monitor" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(0.35, 1.34, -0.18)
+mesh = SubResource("M52")
+
+[node name="Stand" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(0.35, 1.08, -0.18)
+mesh = SubResource("M53")
+
+[node name="Directory" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(-0.5, 1.01, 0.12)
+mesh = SubResource("M54")
+
+[node name="PickingList" type="MeshInstance3D" parent="StockControlDesk"]
+position = Vector3(0, 1.01, 0.18)
+mesh = SubResource("M55")
+
+[node name="PalletStock" type="Node3D" parent="."]
+position = Vector3(-2.6, 0, 3.3)
+
+[node name="Slat0" type="MeshInstance3D" parent="PalletStock"]
+position = Vector3(0, 0.09, -0.45)
+mesh = SubResource("M56")
+
+[node name="Slat1" type="MeshInstance3D" parent="PalletStock"]
+position = Vector3(0, 0.09, -0.15000000000000002)
+mesh = SubResource("M56")
+
+[node name="Slat2" type="MeshInstance3D" parent="PalletStock"]
+position = Vector3(0, 0.09, 0.14999999999999997)
+mesh = SubResource("M56")
+
+[node name="Slat3" type="MeshInstance3D" parent="PalletStock"]
+position = Vector3(0, 0.09, 0.4499999999999999)
+mesh = SubResource("M56")
+
+[node name="Carton000" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.15, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton000"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton000"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton000"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton001" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.15, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton001"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton001"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton001"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton010" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.15, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton010"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton010"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton010"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton011" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.15, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton011"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton011"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton011"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton100" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.52, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton100"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton100"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton100"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton101" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.52, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton101"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton101"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton101"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton110" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.52, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton110"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton110"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton110"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton111" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.52, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton111"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M57")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton111"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton111"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton200" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.89, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton200"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M60")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton200"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton200"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton201" type="Node3D" parent="PalletStock"]
+position = Vector3(-0.35, 0.89, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton201"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M60")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton201"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton201"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton210" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.89, -0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton210"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M60")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton210"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton210"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Carton211" type="Node3D" parent="PalletStock"]
+position = Vector3(0.35, 0.89, 0.28)
+
+[node name="Box" type="MeshInstance3D" parent="PalletStock/Carton211"]
+position = Vector3(0, 0.185, 0)
+mesh = SubResource("M60")
+
+[node name="Label" type="MeshInstance3D" parent="PalletStock/Carton211"]
+position = Vector3(0, 0.2405, 0.265)
+mesh = SubResource("M58")
+
+[node name="Tape" type="MeshInstance3D" parent="PalletStock/Carton211"]
+position = Vector3(0, 0.374, 0)
+mesh = SubResource("M59")
+
+[node name="Body" type="StaticBody3D" parent="PalletStock"]
+position = Vector3(0, 0.65, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="PalletStock/Body"]
+shape = SubResource("S61")
+
+[node name="Workbench" parent="." instance=ExtResource("1")]
+position = Vector3(4.5, 0, -1.9)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(1.6, 0, 4.1)
+
+[node name="SuzyPosition" type="Marker3D" parent="."]
+position = Vector3(4.3, 0, 1.5)
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+position = Vector3(15, 13, 15)
+rotation_degrees = Vector3(-31, 45, 0)
+projection = 1
+size = 17.5
+
+[node name="PreviewLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+shadow_enabled = true
