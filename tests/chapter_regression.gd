@@ -19,6 +19,9 @@ func run() -> void:
 	var finance = preload("res://scenes/FinanceEditable.tscn").instantiate()
 	check(finance.has_node("ManagerDesk") and finance.has_node("Entry"), "Finance editable room and entry")
 	finance.free()
+	var sales = preload("res://scenes/SalesEditable.tscn").instantiate()
+	check(sales.has_node("HeroBike/DisplayBike") and sales.has_node("Entry"), "Sales showroom bike and entry")
+	sales.free()
 	var scene = load("res://scenes/diorama.tscn")
 	check(scene != null, "Main scene loads")
 	if scene == null:
