@@ -1,0 +1,17 @@
+{
+  "scanner": {
+    "Coffee": {
+      "action": "Use scanner",
+      "source": "inspection_cycle",
+      "prefix": "SCANNER: "
+    },
+    "Martin": {
+      "action": "Use scanner",
+      "prefix": "SCANNER — MARTIN'S THOUGHTS: ",
+      "lines": [
+        "Ohh, looking forward to dinner tonight.",
+        "Dave seems like a nice guy."
+      ]
+    }
+  }
+}

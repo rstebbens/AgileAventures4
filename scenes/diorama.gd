@@ -2,6 +2,7 @@ extends Node3D
 
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()
+var item_usage = preload("res://controllers/item_usage.gd").new()
 var state = preload("res://scenes/game_state.gd").new()
 
 # Runtime coordinator for authored Godot rooms.
@@ -432,6 +433,29 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
+	if item_usage.available(state, name):
+		phase = "item_menu"
+		panel.show()
+		message.text = chapter.interaction_label(name)
+		var normal: String = chapter.interaction_label(name)
+		var use_label: String = item_usage.action_label(state, name)
+		var options: Array[String] = [normal, use_label, "Cancel"]
+		_buttons(options, func(option):
+			_close_inspection()
+			if option == normal:
+				_inspect_normal(name)
+			elif option == use_label:
+				var response: String = item_usage.use_item(state, name, interaction_points.get(name))
+				if not response.is_empty():
+					phase = "inspect"
+					message.text = response
+					panel.show()
+					_buttons([], func(_unused): pass)
+		)
+		return
+	_inspect_normal(name)
+
+func _inspect_normal(name: String) -> void:
 	if interaction_points.has(name):
 		var marker = interaction_points[name]
 		if not marker.inspection_camera.is_empty():

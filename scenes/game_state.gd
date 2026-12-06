@@ -29,3 +29,14 @@ var elapsed_days := 0
 var bikes_produced := 0
 var bikes_accepted := 0
 var bikes_waste := 0
+
+# Equipped item is runtime state, not a visual attachment.
+var equipped_item := ""
+func equip_item(id: String) -> bool:
+	if not inventory.has(id):
+		return false
+	equipped_item = id
+	return true
+
+func unequip_item() -> void:
+	equipped_item = ""
