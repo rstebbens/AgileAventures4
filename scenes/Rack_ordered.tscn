@@ -1,0 +1,417 @@
+[gd_scene load_steps=31 format=3 uid="uid://sknhdvmv816i"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.31, 0.36, 0.39, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("steel")
+size = Vector3(0.075, 2.76, 0.075)
+
+[sub_resource type="BoxMesh" id="M19"]
+material = SubResource("steel")
+size = Vector3(2.4, 0.075, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="card2"]
+albedo_color = Color(0.83, 0.65, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M20"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.93, 0.93, 0.87, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("paper")
+size = Vector3(0.1824, 0.09, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="tape"]
+albedo_color = Color(0.91, 0.82, 0.61, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("tape")
+size = Vector3(0.065, 0.008, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="card"]
+albedo_color = Color(0.71, 0.51, 0.29, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M23"]
+material = SubResource("card")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="orange"]
+albedo_color = Color(0.2, 0.498039, 0.823529, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.48, 0.49, 0.47, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M26"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.669075, 0.460515, 0.204887, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("green")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.12, 0.37, 0.58, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("blue")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M29"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("card2")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("card")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("grey")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("green")
+size = Vector3(0.48, 0.43, 0.68)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("blue")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("card")
+size = Vector3(0.48, 0.3, 0.68)
+
+[sub_resource type="BoxMesh" id="M37"]
+material = SubResource("orange")
+size = Vector3(0.48, 0.38, 0.68)
+
+[sub_resource type="BoxShape3D" id="S46"]
+size = Vector3(2.4, 2.76, 0.9)
+
+[node name="Rack07" type="Node3D"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0, 0)
+
+[node name="UprightLB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightLF" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.38, -0.42)
+mesh = SubResource("M18")
+
+[node name="UprightRF" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.38, 0.42)
+mesh = SubResource("M18")
+
+[node name="Shelf0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M19")
+
+[node name="Package0_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package0_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Package0_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package0_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package0_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0)
+mesh = SubResource("M23")
+
+[node name="Label" type="MeshInstance3D" parent="Package0_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package0_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package0_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package0_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M24")
+
+[node name="Label" type="MeshInstance3D" parent="Package0_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package0_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.19, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package0_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Package0_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("M19")
+
+[node name="Package1_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0.74, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package1_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73757, 0.215, 7.59515e-08)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Package1_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package1_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.74, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package1_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M27")
+
+[node name="Label" type="MeshInstance3D" parent="Package1_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package1_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.74, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package1_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("M28")
+
+[node name="Label" type="MeshInstance3D" parent="Package1_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package1_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.74, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.71654, 0.215, -7.50325e-08)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Package1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("M19")
+
+[node name="Package2_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package2_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M30")
+
+[node name="Label" type="MeshInstance3D" parent="Package2_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package2_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package2_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("M31")
+
+[node name="Label" type="MeshInstance3D" parent="Package2_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package2_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Package2_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package2_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0)
+mesh = SubResource("M32")
+
+[node name="Label" type="MeshInstance3D" parent="Package2_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package2_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 1.29, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package2_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M33")
+
+[node name="Label" type="MeshInstance3D" parent="Package2_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("M19")
+
+[node name="Package3_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package3_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7613, 0.19, 7.69889e-08)
+mesh = SubResource("M25")
+
+[node name="Label" type="MeshInstance3D" parent="Package3_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package3_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package3_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0)
+mesh = SubResource("M34")
+
+[node name="Label" type="MeshInstance3D" parent="Package3_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package3_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package3_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M35")
+
+[node name="Label" type="MeshInstance3D" parent="Package3_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package3_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 1.84, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package3_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74111, 0.19, -7.61066e-08)
+mesh = SubResource("M20")
+
+[node name="Label" type="MeshInstance3D" parent="Package3_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package3_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.384, 0)
+mesh = SubResource("M22")
+
+[node name="Shelf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+mesh = SubResource("M19")
+
+[node name="Package4_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package4_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0)
+mesh = SubResource("M29")
+
+[node name="Label" type="MeshInstance3D" parent="Package4_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package4_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.434, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package4_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("M36")
+
+[node name="Label" type="MeshInstance3D" parent="Package4_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.195, 0.345)
+mesh = SubResource("M21")
+
+[node name="Tape" type="MeshInstance3D" parent="Package4_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.304, 0)
+mesh = SubResource("M22")
+
+[node name="Package4_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package4_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("M37")
+
+[node name="Label" type="MeshInstance3D" parent="Package4_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.247, 0.345)
+mesh = SubResource("M21")
+
+[node name="Package4_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 2.39, 0)
+
+[node name="Box" type="MeshInstance3D" parent="Package4_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, 0)
+mesh = SubResource("M26")
+
+[node name="Label" type="MeshInstance3D" parent="Package4_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, 0.345)
+mesh = SubResource("M21")
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+shape = SubResource("S46")
