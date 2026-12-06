@@ -32,11 +32,19 @@ var bikes_waste := 0
 
 # Equipped item is runtime state, not a visual attachment.
 var equipped_item := ""
+var last_equipped_item := ""
 func equip_item(id: String) -> bool:
 	if not inventory.has(id):
 		return false
 	equipped_item = id
+	last_equipped_item = id
 	return true
 
 func unequip_item() -> void:
 	equipped_item = ""
+
+func toggle_equipped() -> void:
+	if not equipped_item.is_empty():
+		unequip_item()
+	elif inventory.has(last_equipped_item):
+		equip_item(last_equipped_item)

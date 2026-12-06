@@ -90,6 +90,7 @@ func _spawn_dave(at: Vector3) -> void:
 	dave_art = _make_dave(dave)
 
 # Imported character, fitted to the existing room in world units.
+var held_item = preload("res://controllers/held_item.gd").new()
 var dave_animation: AnimationPlayer
 var dave_wave_active := false
 const DAVE_HEIGHT := 1.8
@@ -433,25 +434,12 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
-	if item_usage.available(state, name):
-		phase = "item_menu"
+	if not state.equipped_item.is_empty() and not name.ends_with("Door"):
+		var response: String = item_usage.use_item(state, name, interaction_points.get(name))
+		phase = "inspect"
+		message.text = response if not response.is_empty() else "No useful result."
 		panel.show()
-		message.text = chapter.interaction_label(name)
-		var normal: String = chapter.interaction_label(name)
-		var use_label: String = item_usage.action_label(state, name)
-		var options: Array[String] = [normal, use_label, "Cancel"]
-		_buttons(options, func(option):
-			_close_inspection()
-			if option == normal:
-				_inspect_normal(name)
-			elif option == use_label:
-				var response: String = item_usage.use_item(state, name, interaction_points.get(name))
-				if not response.is_empty():
-					phase = "inspect"
-					message.text = response
-					panel.show()
-					_buttons([], func(_unused): pass)
-		)
+		_buttons([], func(_unused): pass)
 		return
 	_inspect_normal(name)
 
@@ -534,6 +522,8 @@ func _debug_floor_point() -> Vector3:
 	return origin + direction * distance if distance >= 0.0 else Vector3.INF
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(dave_art):
+		held_item.sync(dave_art, state.equipped_item)
 	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		drag_active = false
 	if not debug_enabled or not is_instance_valid(dave) or not is_instance_valid(camera):
@@ -568,6 +558,9 @@ func _toggle_notebook() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Q and phase == "explore" and not notebook.visible:
+			state.toggle_equipped()
+			return
 		if event.keycode == KEY_I:
 			_toggle_notebook()
 			return

@@ -89,6 +89,13 @@ func run() -> void:
 	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Scanning does not advance game")
 	game.state.unequip_item()
 	check(not usage.available(game.state, "Martin"), "Unequip removes usage")
+	game.state.toggle_equipped()
+	check(game.state.equipped_item == "scanner", "Quick toggle restores scanner")
+	game._inspect_object("Martin")
+	check(game.phase == "inspect" and game.actions.get_child_count() == 0, "Equipped scanner acts directly without menu")
+	game._close_inspection()
+	game.state.toggle_equipped()
+	check(game.state.equipped_item.is_empty(), "Quick toggle unequips")
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
