@@ -30,6 +30,9 @@ jobs:
       - name: Import assets
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
+      - name: Required chapter regression tests
+        timeout-minutes: 3
+        run: timeout 170 godot --headless --path . --script res://tests/chapter_regression.gd
       - name: Export HTML5
         run: |
           mkdir -p web
