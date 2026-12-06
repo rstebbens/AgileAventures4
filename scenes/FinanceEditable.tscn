@@ -1,0 +1,1703 @@
+[gd_scene load_steps=208 format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.48, 0.29, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="leather"]
+albedo_color = Color(0.12, 0.09, 0.07, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.19, 0.21, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.94, 0.91, 0.82, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.18, 0.43, 0.19, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pot"]
+albedo_color = Color(0.64, 0.32, 0.18, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.88, 0.85, 0.78, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.42, 0.4, 0.37, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="screen"]
+albedo_color = Color(0.12, 0.25, 0.31, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.77, 0.77, 0.73, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.68, 0.49, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh11"]
+material = SubResource("floor")
+size = Vector3(10, 0.44, 7.5)
+
+[sub_resource type="BoxShape3D" id="shape12"]
+size = Vector3(10, 0.44, 7.5)
+
+[sub_resource type="BoxMesh" id="mesh13"]
+material = SubResource("wall")
+size = Vector3(10, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape14"]
+size = Vector3(10, 3.2, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh15"]
+material = SubResource("wall")
+size = Vector3(0.2, 3.2, 7.5)
+
+[sub_resource type="BoxShape3D" id="shape16"]
+size = Vector3(0.2, 3.2, 7.5)
+
+[sub_resource type="BoxMesh" id="mesh17"]
+material = SubResource("wood")
+size = Vector3(2.2, 0.12, 0.95)
+
+[sub_resource type="BoxShape3D" id="shape18"]
+size = Vector3(2.2, 0.12, 0.95)
+
+[sub_resource type="BoxMesh" id="mesh19"]
+material = SubResource("wood")
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxShape3D" id="shape20"]
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxMesh" id="mesh21"]
+material = SubResource("wood")
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxShape3D" id="shape22"]
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxMesh" id="mesh23"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh24"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh25"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh26"]
+material = SubResource("metal")
+size = Vector3(0.67, 0.43, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh27"]
+material = SubResource("screen")
+size = Vector3(0.62, 0.37, 0.015)
+
+[sub_resource type="BoxMesh" id="mesh28"]
+material = SubResource("metal")
+size = Vector3(0.09, 0.24, 0.09)
+
+[sub_resource type="BoxMesh" id="mesh29"]
+material = SubResource("metal")
+size = Vector3(0.32, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh30"]
+material = SubResource("metal")
+size = Vector3(0.67, 0.43, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh31"]
+material = SubResource("screen")
+size = Vector3(0.62, 0.37, 0.015)
+
+[sub_resource type="BoxMesh" id="mesh32"]
+material = SubResource("metal")
+size = Vector3(0.09, 0.24, 0.09)
+
+[sub_resource type="BoxMesh" id="mesh33"]
+material = SubResource("metal")
+size = Vector3(0.32, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh34"]
+material = SubResource("metal")
+size = Vector3(0.46, 0.04, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh35"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh36"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh37"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh38"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh39"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh40"]
+material = SubResource("pot")
+size = Vector3(0.32, 0.32, 0.32)
+
+[sub_resource type="BoxMesh" id="mesh41"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh42"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh43"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh44"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh45"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh46"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh47"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh48"]
+material = SubResource("leather")
+size = Vector3(0.64, 0.19, 0.61)
+
+[sub_resource type="BoxShape3D" id="shape49"]
+size = Vector3(0.64, 0.19, 0.61)
+
+[sub_resource type="BoxMesh" id="mesh50"]
+material = SubResource("leather")
+size = Vector3(0.64, 0.8, 0.19)
+
+[sub_resource type="BoxMesh" id="mesh51"]
+material = SubResource("leather")
+size = Vector3(0.43, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="mesh52"]
+material = SubResource("leather")
+size = Vector3(0.13, 0.14, 0.58)
+
+[sub_resource type="BoxMesh" id="mesh53"]
+material = SubResource("leather")
+size = Vector3(0.13, 0.14, 0.58)
+
+[sub_resource type="BoxMesh" id="mesh54"]
+material = SubResource("metal")
+size = Vector3(0.12, 0.43, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh55"]
+material = SubResource("metal")
+size = Vector3(0.78, 0.09, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh56"]
+material = SubResource("metal")
+size = Vector3(0.12, 0.09, 0.78)
+
+[sub_resource type="BoxMesh" id="mesh57"]
+material = SubResource("wood")
+size = Vector3(2.2, 0.12, 0.95)
+
+[sub_resource type="BoxShape3D" id="shape58"]
+size = Vector3(2.2, 0.12, 0.95)
+
+[sub_resource type="BoxMesh" id="mesh59"]
+material = SubResource("wood")
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxShape3D" id="shape60"]
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxMesh" id="mesh61"]
+material = SubResource("wood")
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxShape3D" id="shape62"]
+size = Vector3(0.44, 0.8, 0.83)
+
+[sub_resource type="BoxMesh" id="mesh63"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh64"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh65"]
+material = SubResource("gold")
+size = Vector3(0.38, 0.17, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh66"]
+material = SubResource("metal")
+size = Vector3(0.67, 0.43, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh67"]
+material = SubResource("screen")
+size = Vector3(0.62, 0.37, 0.015)
+
+[sub_resource type="BoxMesh" id="mesh68"]
+material = SubResource("metal")
+size = Vector3(0.09, 0.24, 0.09)
+
+[sub_resource type="BoxMesh" id="mesh69"]
+material = SubResource("metal")
+size = Vector3(0.32, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh70"]
+material = SubResource("metal")
+size = Vector3(0.67, 0.43, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh71"]
+material = SubResource("screen")
+size = Vector3(0.62, 0.37, 0.015)
+
+[sub_resource type="BoxMesh" id="mesh72"]
+material = SubResource("metal")
+size = Vector3(0.09, 0.24, 0.09)
+
+[sub_resource type="BoxMesh" id="mesh73"]
+material = SubResource("metal")
+size = Vector3(0.32, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh74"]
+material = SubResource("metal")
+size = Vector3(0.46, 0.04, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh75"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh76"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh77"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh78"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh79"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh80"]
+material = SubResource("pot")
+size = Vector3(0.32, 0.32, 0.32)
+
+[sub_resource type="BoxMesh" id="mesh81"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh82"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh83"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh84"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh85"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh86"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh87"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh88"]
+material = SubResource("leather")
+size = Vector3(0.64, 0.19, 0.61)
+
+[sub_resource type="BoxShape3D" id="shape89"]
+size = Vector3(0.64, 0.19, 0.61)
+
+[sub_resource type="BoxMesh" id="mesh90"]
+material = SubResource("leather")
+size = Vector3(0.64, 0.8, 0.19)
+
+[sub_resource type="BoxMesh" id="mesh91"]
+material = SubResource("leather")
+size = Vector3(0.43, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="mesh92"]
+material = SubResource("leather")
+size = Vector3(0.13, 0.14, 0.58)
+
+[sub_resource type="BoxMesh" id="mesh93"]
+material = SubResource("leather")
+size = Vector3(0.13, 0.14, 0.58)
+
+[sub_resource type="BoxMesh" id="mesh94"]
+material = SubResource("metal")
+size = Vector3(0.12, 0.43, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh95"]
+material = SubResource("metal")
+size = Vector3(0.78, 0.09, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh96"]
+material = SubResource("metal")
+size = Vector3(0.12, 0.09, 0.78)
+
+[sub_resource type="BoxMesh" id="mesh97"]
+material = SubResource("white")
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxShape3D" id="shape98"]
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxMesh" id="mesh99"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh100"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh101"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh102"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh103"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh104"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh105"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh106"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh107"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh108"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh109"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh110"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh111"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh112"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh113"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh114"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh115"]
+material = SubResource("white")
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxShape3D" id="shape116"]
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxMesh" id="mesh117"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh118"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh119"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh120"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh121"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh122"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh123"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh124"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh125"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh126"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh127"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh128"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh129"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh130"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh131"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh132"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh133"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh134"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh135"]
+material = SubResource("white")
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxShape3D" id="shape136"]
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxMesh" id="mesh137"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh138"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh139"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh140"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh141"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh142"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh143"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh144"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh145"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh146"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh147"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh148"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh149"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh150"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh151"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh152"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh153"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh154"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh155"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh156"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh157"]
+material = SubResource("white")
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxShape3D" id="shape158"]
+size = Vector3(1.45, 1.3, 0.65)
+
+[sub_resource type="BoxMesh" id="mesh159"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh160"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh161"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh162"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh163"]
+material = SubResource("metal")
+size = Vector3(1.35, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh164"]
+material = SubResource("gold")
+size = Vector3(0.24, 0.05, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh165"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh166"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh167"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh168"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh169"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh170"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh171"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh172"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh173"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh174"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh175"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh176"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh177"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh178"]
+material = SubResource("white")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh179"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh180"]
+material = SubResource("paper")
+size = Vector3(0.31, 0.045, 0.23)
+
+[sub_resource type="BoxMesh" id="mesh181"]
+material = SubResource("pot")
+size = Vector3(0.32, 0.32, 0.32)
+
+[sub_resource type="BoxMesh" id="mesh182"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh183"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh184"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh185"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh186"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh187"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh188"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh189"]
+material = SubResource("pot")
+size = Vector3(0.32, 0.32, 0.32)
+
+[sub_resource type="BoxMesh" id="mesh190"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh191"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh192"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh193"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh194"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh195"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh196"]
+material = SubResource("green")
+size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh197"]
+material = SubResource("metal")
+size = Vector3(0.12, 1.35, 2.5)
+
+[sub_resource type="BoxMesh" id="mesh198"]
+material = SubResource("paper")
+size = Vector3(0.03, 1.23, 2.36)
+
+[sub_resource type="BoxMesh" id="mesh199"]
+material = SubResource("green")
+size = Vector3(0.025, 0.25, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh200"]
+material = SubResource("green")
+size = Vector3(0.025, 0.33999999999999997, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh201"]
+material = SubResource("green")
+size = Vector3(0.025, 0.43, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh202"]
+material = SubResource("green")
+size = Vector3(0.025, 0.52, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh203"]
+material = SubResource("green")
+size = Vector3(0.025, 0.61, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh204"]
+material = SubResource("green")
+size = Vector3(0.025, 0.7, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh205"]
+material = SubResource("green")
+size = Vector3(0.025, 0.79, 0.15)
+
+[sub_resource type="BoxMesh" id="mesh206"]
+material = SubResource("green")
+size = Vector3(0.025, 0.88, 0.15)
+
+[node name="FinanceEditable" type="Node3D"]
+
+[node name="RoomShell" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("mesh11")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/Floor"]
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body"]
+shape = SubResource("shape12")
+
+[node name="BackWall" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(0, 1.6, -3.65)
+mesh = SubResource("mesh13")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall"]
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body"]
+shape = SubResource("shape14")
+
+[node name="LeftWall" type="MeshInstance3D" parent="RoomShell"]
+position = Vector3(-4.9, 1.6, 0)
+mesh = SubResource("mesh15")
+
+[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall"]
+
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body"]
+shape = SubResource("shape16")
+
+[node name="ManagerDesk" type="Node3D" parent="."]
+position = Vector3(-2.6, 0, -0.8)
+
+[node name="Worktop" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("mesh17")
+
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/Worktop"]
+
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/Worktop/Body"]
+shape = SubResource("shape18")
+
+[node name="LeftPedestal" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(-0.83, 0.4, 0)
+mesh = SubResource("mesh19")
+
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/LeftPedestal"]
+
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/LeftPedestal/Body"]
+shape = SubResource("shape20")
+
+[node name="RightPedestal" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.83, 0.4, 0)
+mesh = SubResource("mesh21")
+
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/RightPedestal"]
+
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/RightPedestal/Body"]
+shape = SubResource("shape22")
+
+[node name="Drawer0" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.83, 0.18, 0.43)
+mesh = SubResource("mesh23")
+
+[node name="Drawer1" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.83, 0.4, 0.43)
+mesh = SubResource("mesh24")
+
+[node name="Drawer2" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.83, 0.62, 0.43)
+mesh = SubResource("mesh25")
+
+[node name="Monitor0" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(-0.4, 1.29, -0.23)
+mesh = SubResource("mesh26")
+
+[node name="Display0" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(-0.4, 1.29, -0.185)
+mesh = SubResource("mesh27")
+
+[node name="Stand0" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(-0.4, 1.02, -0.23)
+mesh = SubResource("mesh28")
+
+[node name="Base0" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(-0.4, 0.94, -0.23)
+mesh = SubResource("mesh29")
+
+[node name="Monitor1" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.31999999999999995, 1.29, -0.23)
+mesh = SubResource("mesh30")
+
+[node name="Display1" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.31999999999999995, 1.29, -0.185)
+mesh = SubResource("mesh31")
+
+[node name="Stand1" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.31999999999999995, 1.02, -0.23)
+mesh = SubResource("mesh32")
+
+[node name="Base1" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0.31999999999999995, 0.94, -0.23)
+mesh = SubResource("mesh33")
+
+[node name="Keyboard" type="MeshInstance3D" parent="ManagerDesk"]
+position = Vector3(0, 0.94, 0.17)
+mesh = SubResource("mesh34")
+
+[node name="Paperwork" type="Node3D" parent="ManagerDesk"]
+position = Vector3(-0.83, 0.92, 0.22)
+
+[node name="Bundle0" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh35")
+
+[node name="Bundle1" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh36")
+
+[node name="Bundle2" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh37")
+
+[node name="Bundle3" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh38")
+
+[node name="Bundle4" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh39")
+
+[node name="DeskPlant" type="Node3D" parent="ManagerDesk"]
+position = Vector3(0.85, 0.92, -0.25)
+
+[node name="Pot" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("mesh40")
+
+[node name="Leaf0" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(0.19, 0.38, 0)
+mesh = SubResource("mesh41")
+
+[node name="Leaf1" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(-0.14010480595283664, 0.425, 0.12833800430471867)
+mesh = SubResource("mesh42")
+
+[node name="Leaf2" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(0.016624806853494815, 0.47, -0.18927127567880972)
+mesh = SubResource("mesh43")
+
+[node name="Leaf3" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(0.1155867497611285, 0.515, 0.150796894131339)
+mesh = SubResource("mesh44")
+
+[node name="Leaf4" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(-0.18709069260088412, 0.56, -0.03312208843236614)
+mesh = SubResource("mesh45")
+
+[node name="Leaf5" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(0.16033225215917352, 0.605, -0.10194885442008264)
+mesh = SubResource("mesh46")
+
+[node name="Leaf6" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+position = Vector3(-0.04936529768061328, 0.65, 0.18347497754436282)
+mesh = SubResource("mesh47")
+
+[node name="ExecutiveChair" type="Node3D" parent="ManagerDesk"]
+position = Vector3(0, 0, 0.97)
+
+[node name="Seat" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 0.53, 0)
+mesh = SubResource("mesh48")
+
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/ExecutiveChair/Seat"]
+
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/ExecutiveChair/Seat/Body"]
+shape = SubResource("shape49")
+
+[node name="Backrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 0.99, 0.28)
+mesh = SubResource("mesh50")
+
+[node name="Headrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 1.42, 0.28)
+mesh = SubResource("mesh51")
+
+[node name="LeftArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(-0.38, 0.75, 0)
+mesh = SubResource("mesh52")
+
+[node name="RightArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0.38, 0.75, 0)
+mesh = SubResource("mesh53")
+
+[node name="Pedestal" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("mesh54")
+
+[node name="BaseX" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("mesh55")
+
+[node name="BaseZ" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("mesh56")
+
+[node name="AnalystDesk" type="Node3D" parent="."]
+position = Vector3(1.2, 0, -0.8)
+
+[node name="Worktop" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("mesh57")
+
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/Worktop"]
+
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/Worktop/Body"]
+shape = SubResource("shape58")
+
+[node name="LeftPedestal" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(-0.83, 0.4, 0)
+mesh = SubResource("mesh59")
+
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/LeftPedestal"]
+
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/LeftPedestal/Body"]
+shape = SubResource("shape60")
+
+[node name="RightPedestal" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.83, 0.4, 0)
+mesh = SubResource("mesh61")
+
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/RightPedestal"]
+
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/RightPedestal/Body"]
+shape = SubResource("shape62")
+
+[node name="Drawer0" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.83, 0.18, 0.43)
+mesh = SubResource("mesh63")
+
+[node name="Drawer1" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.83, 0.4, 0.43)
+mesh = SubResource("mesh64")
+
+[node name="Drawer2" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.83, 0.62, 0.43)
+mesh = SubResource("mesh65")
+
+[node name="Monitor0" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(-0.4, 1.29, -0.23)
+mesh = SubResource("mesh66")
+
+[node name="Display0" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(-0.4, 1.29, -0.185)
+mesh = SubResource("mesh67")
+
+[node name="Stand0" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(-0.4, 1.02, -0.23)
+mesh = SubResource("mesh68")
+
+[node name="Base0" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(-0.4, 0.94, -0.23)
+mesh = SubResource("mesh69")
+
+[node name="Monitor1" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.31999999999999995, 1.29, -0.23)
+mesh = SubResource("mesh70")
+
+[node name="Display1" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.31999999999999995, 1.29, -0.185)
+mesh = SubResource("mesh71")
+
+[node name="Stand1" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.31999999999999995, 1.02, -0.23)
+mesh = SubResource("mesh72")
+
+[node name="Base1" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0.31999999999999995, 0.94, -0.23)
+mesh = SubResource("mesh73")
+
+[node name="Keyboard" type="MeshInstance3D" parent="AnalystDesk"]
+position = Vector3(0, 0.94, 0.17)
+mesh = SubResource("mesh74")
+
+[node name="Paperwork" type="Node3D" parent="AnalystDesk"]
+position = Vector3(-0.83, 0.92, 0.22)
+
+[node name="Bundle0" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh75")
+
+[node name="Bundle1" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh76")
+
+[node name="Bundle2" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh77")
+
+[node name="Bundle3" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh78")
+
+[node name="Bundle4" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh79")
+
+[node name="DeskPlant" type="Node3D" parent="AnalystDesk"]
+position = Vector3(0.85, 0.92, -0.25)
+
+[node name="Pot" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("mesh80")
+
+[node name="Leaf0" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(0.19, 0.38, 0)
+mesh = SubResource("mesh81")
+
+[node name="Leaf1" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(-0.14010480595283664, 0.425, 0.12833800430471867)
+mesh = SubResource("mesh82")
+
+[node name="Leaf2" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(0.016624806853494815, 0.47, -0.18927127567880972)
+mesh = SubResource("mesh83")
+
+[node name="Leaf3" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(0.1155867497611285, 0.515, 0.150796894131339)
+mesh = SubResource("mesh84")
+
+[node name="Leaf4" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(-0.18709069260088412, 0.56, -0.03312208843236614)
+mesh = SubResource("mesh85")
+
+[node name="Leaf5" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(0.16033225215917352, 0.605, -0.10194885442008264)
+mesh = SubResource("mesh86")
+
+[node name="Leaf6" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+position = Vector3(-0.04936529768061328, 0.65, 0.18347497754436282)
+mesh = SubResource("mesh87")
+
+[node name="ExecutiveChair" type="Node3D" parent="AnalystDesk"]
+position = Vector3(0, 0, 0.97)
+
+[node name="Seat" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 0.53, 0)
+mesh = SubResource("mesh88")
+
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/ExecutiveChair/Seat"]
+
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/ExecutiveChair/Seat/Body"]
+shape = SubResource("shape89")
+
+[node name="Backrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 0.99, 0.28)
+mesh = SubResource("mesh90")
+
+[node name="Headrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 1.42, 0.28)
+mesh = SubResource("mesh91")
+
+[node name="LeftArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(-0.38, 0.75, 0)
+mesh = SubResource("mesh92")
+
+[node name="RightArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0.38, 0.75, 0)
+mesh = SubResource("mesh93")
+
+[node name="Pedestal" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("mesh94")
+
+[node name="BaseX" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("mesh95")
+
+[node name="BaseZ" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("mesh96")
+
+[node name="FilingCabinet1" type="Node3D" parent="."]
+position = Vector3(-3.5, 0, -3.05)
+
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("mesh97")
+
+[node name="Body" type="StaticBody3D" parent="FilingCabinet1/Cabinet"]
+
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet1/Cabinet/Body"]
+shape = SubResource("shape98")
+
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 0.25, 0.34)
+mesh = SubResource("mesh99")
+
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 0.25, 0.38)
+mesh = SubResource("mesh100")
+
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 0.65, 0.34)
+mesh = SubResource("mesh101")
+
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 0.65, 0.38)
+mesh = SubResource("mesh102")
+
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 1.05, 0.34)
+mesh = SubResource("mesh103")
+
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet1"]
+position = Vector3(0, 1.05, 0.38)
+mesh = SubResource("mesh104")
+
+[node name="Reports" type="Node3D" parent="FilingCabinet1"]
+position = Vector3(-0.35, 1.3, 0)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh105")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh106")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh107")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh108")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh109")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh110")
+
+[node name="Invoices" type="Node3D" parent="FilingCabinet1"]
+position = Vector3(0.35, 1.3, 0.03)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh111")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh112")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh113")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh114")
+
+[node name="FilingCabinet2" type="Node3D" parent="."]
+position = Vector3(-1.7, 0, -3.05)
+
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("mesh115")
+
+[node name="Body" type="StaticBody3D" parent="FilingCabinet2/Cabinet"]
+
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet2/Cabinet/Body"]
+shape = SubResource("shape116")
+
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 0.25, 0.34)
+mesh = SubResource("mesh117")
+
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 0.25, 0.38)
+mesh = SubResource("mesh118")
+
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 0.65, 0.34)
+mesh = SubResource("mesh119")
+
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 0.65, 0.38)
+mesh = SubResource("mesh120")
+
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 1.05, 0.34)
+mesh = SubResource("mesh121")
+
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet2"]
+position = Vector3(0, 1.05, 0.38)
+mesh = SubResource("mesh122")
+
+[node name="Reports" type="Node3D" parent="FilingCabinet2"]
+position = Vector3(-0.35, 1.3, 0)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh123")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh124")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh125")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh126")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh127")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh128")
+
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+position = Vector3(-0.025, 0.29500000000000004, 0)
+mesh = SubResource("mesh129")
+
+[node name="Invoices" type="Node3D" parent="FilingCabinet2"]
+position = Vector3(0.35, 1.3, 0.03)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh130")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh131")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh132")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh133")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh134")
+
+[node name="FilingCabinet3" type="Node3D" parent="."]
+position = Vector3(0.10000000000000009, 0, -3.05)
+
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("mesh135")
+
+[node name="Body" type="StaticBody3D" parent="FilingCabinet3/Cabinet"]
+
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet3/Cabinet/Body"]
+shape = SubResource("shape136")
+
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 0.25, 0.34)
+mesh = SubResource("mesh137")
+
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 0.25, 0.38)
+mesh = SubResource("mesh138")
+
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 0.65, 0.34)
+mesh = SubResource("mesh139")
+
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 0.65, 0.38)
+mesh = SubResource("mesh140")
+
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 1.05, 0.34)
+mesh = SubResource("mesh141")
+
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet3"]
+position = Vector3(0, 1.05, 0.38)
+mesh = SubResource("mesh142")
+
+[node name="Reports" type="Node3D" parent="FilingCabinet3"]
+position = Vector3(-0.35, 1.3, 0)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh143")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh144")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh145")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh146")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh147")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh148")
+
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(-0.025, 0.29500000000000004, 0)
+mesh = SubResource("mesh149")
+
+[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+position = Vector3(0, 0.34, 0.035)
+mesh = SubResource("mesh150")
+
+[node name="Invoices" type="Node3D" parent="FilingCabinet3"]
+position = Vector3(0.35, 1.3, 0.03)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh151")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh152")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh153")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh154")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh155")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh156")
+
+[node name="FilingCabinet4" type="Node3D" parent="."]
+position = Vector3(1.9000000000000004, 0, -3.05)
+
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("mesh157")
+
+[node name="Body" type="StaticBody3D" parent="FilingCabinet4/Cabinet"]
+
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet4/Cabinet/Body"]
+shape = SubResource("shape158")
+
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 0.25, 0.34)
+mesh = SubResource("mesh159")
+
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 0.25, 0.38)
+mesh = SubResource("mesh160")
+
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 0.65, 0.34)
+mesh = SubResource("mesh161")
+
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 0.65, 0.38)
+mesh = SubResource("mesh162")
+
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 1.05, 0.34)
+mesh = SubResource("mesh163")
+
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet4"]
+position = Vector3(0, 1.05, 0.38)
+mesh = SubResource("mesh164")
+
+[node name="Reports" type="Node3D" parent="FilingCabinet4"]
+position = Vector3(-0.35, 1.3, 0)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh165")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh166")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh167")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh168")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh169")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh170")
+
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(-0.025, 0.29500000000000004, 0)
+mesh = SubResource("mesh171")
+
+[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0, 0.34, 0.035)
+mesh = SubResource("mesh172")
+
+[node name="Bundle8" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+position = Vector3(0.025, 0.385, 0)
+mesh = SubResource("mesh173")
+
+[node name="Invoices" type="Node3D" parent="FilingCabinet4"]
+position = Vector3(0.35, 1.3, 0.03)
+
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(-0.025, 0.025, 0)
+mesh = SubResource("mesh174")
+
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(0, 0.07, 0.035)
+mesh = SubResource("mesh175")
+
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(0.025, 0.11499999999999999, 0)
+mesh = SubResource("mesh176")
+
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(-0.025, 0.16, 0.035)
+mesh = SubResource("mesh177")
+
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(0, 0.205, 0)
+mesh = SubResource("mesh178")
+
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(0.025, 0.24999999999999997, 0.035)
+mesh = SubResource("mesh179")
+
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+position = Vector3(-0.025, 0.29500000000000004, 0)
+mesh = SubResource("mesh180")
+
+[node name="FloorPlant" type="Node3D" parent="."]
+position = Vector3(4.15, 0, -2.6)
+
+[node name="Pot" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("mesh181")
+
+[node name="Leaf0" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(0.19, 0.38, 0)
+mesh = SubResource("mesh182")
+
+[node name="Leaf1" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(-0.14010480595283664, 0.425, 0.12833800430471867)
+mesh = SubResource("mesh183")
+
+[node name="Leaf2" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(0.016624806853494815, 0.47, -0.18927127567880972)
+mesh = SubResource("mesh184")
+
+[node name="Leaf3" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(0.1155867497611285, 0.515, 0.150796894131339)
+mesh = SubResource("mesh185")
+
+[node name="Leaf4" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(-0.18709069260088412, 0.56, -0.03312208843236614)
+mesh = SubResource("mesh186")
+
+[node name="Leaf5" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(0.16033225215917352, 0.605, -0.10194885442008264)
+mesh = SubResource("mesh187")
+
+[node name="Leaf6" type="MeshInstance3D" parent="FloorPlant"]
+position = Vector3(-0.04936529768061328, 0.65, 0.18347497754436282)
+mesh = SubResource("mesh188")
+
+[node name="EntrancePlant" type="Node3D" parent="."]
+position = Vector3(-4.1, 0, 2.6)
+
+[node name="Pot" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("mesh189")
+
+[node name="Leaf0" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(0.19, 0.38, 0)
+mesh = SubResource("mesh190")
+
+[node name="Leaf1" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(-0.14010480595283664, 0.425, 0.12833800430471867)
+mesh = SubResource("mesh191")
+
+[node name="Leaf2" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(0.016624806853494815, 0.47, -0.18927127567880972)
+mesh = SubResource("mesh192")
+
+[node name="Leaf3" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(0.1155867497611285, 0.515, 0.150796894131339)
+mesh = SubResource("mesh193")
+
+[node name="Leaf4" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(-0.18709069260088412, 0.56, -0.03312208843236614)
+mesh = SubResource("mesh194")
+
+[node name="Leaf5" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(0.16033225215917352, 0.605, -0.10194885442008264)
+mesh = SubResource("mesh195")
+
+[node name="Leaf6" type="MeshInstance3D" parent="EntrancePlant"]
+position = Vector3(-0.04936529768061328, 0.65, 0.18347497754436282)
+mesh = SubResource("mesh196")
+
+[node name="BudgetBoard" type="Node3D" parent="."]
+position = Vector3(-4.75, 1.9, -0.8)
+
+[node name="Frame" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("mesh197")
+
+[node name="Surface" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.07, 0, 0)
+mesh = SubResource("mesh198")
+
+[node name="Bar0" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.355, -0.94)
+mesh = SubResource("mesh199")
+
+[node name="Bar1" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.31, -0.6799999999999999)
+mesh = SubResource("mesh200")
+
+[node name="Bar2" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.265, -0.41999999999999993)
+mesh = SubResource("mesh201")
+
+[node name="Bar3" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.21999999999999997, -0.15999999999999992)
+mesh = SubResource("mesh202")
+
+[node name="Bar4" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.175, 0.10000000000000009)
+mesh = SubResource("mesh203")
+
+[node name="Bar5" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.13, 0.3600000000000001)
+mesh = SubResource("mesh204")
+
+[node name="Bar6" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.08499999999999996, 0.6200000000000001)
+mesh = SubResource("mesh205")
+
+[node name="Bar7" type="MeshInstance3D" parent="BudgetBoard"]
+position = Vector3(0.1, -0.03999999999999998, 0.8800000000000001)
+mesh = SubResource("mesh206")
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(3.6, 0, 2.6)
+
+[node name="FinanceManagerPosition" type="Marker3D" parent="."]
+position = Vector3(-2.6, 0, -2)
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+position = Vector3(12, 11, 12)
+rotation_degrees = Vector3(-32, 45, 0)
+projection = 1
+size = 13.5
+
+[node name="PreviewLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+shadow_enabled = true
