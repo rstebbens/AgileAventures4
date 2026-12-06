@@ -1,10 +1,22 @@
 name: Godot regression
 on: [push, pull_request]
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     container: barichello/godot-ci:4.4.1
     steps:
       - uses: actions/checkout@v4
-      - run: godot --headless --editor --import --path . --quit
+      - name: Exclude Blender source files from CI import
+        run: |
+          if grep -RInE '\.blend"' --include='*.tscn' --include='*.tres' --include='*.gd' .; then
+            echo 'Direct Blender dependency detected'; exit 1
+          fi
+          find . -type f \( -name '*.blend' -o -name '*.blend.import' \) -delete
+      - name: Import assets
+        timeout-minutes: 5
+        run: godot --headless --editor --import --path . --quit --verbose
       - run: timeout 180 godot --headless --path . --script res://tests/chapter_regression.gd

@@ -13,6 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: chickensoft-games/setup-godot@v2
@@ -20,8 +21,15 @@ jobs:
           version: 4.4.1
           use-dotnet: false
           include-templates: true
+      - name: Exclude Blender source files from CI import
+        run: |
+          if grep -RInE '\.blend"' --include='*.tscn' --include='*.tres' --include='*.gd' .; then
+            echo 'Direct Blender dependency detected'; exit 1
+          fi
+          find . -type f \( -name '*.blend' -o -name '*.blend.import' \) -delete
       - name: Import assets
-        run: godot --headless --editor --path . --quit
+        timeout-minutes: 5
+        run: godot --headless --editor --import --path . --quit --verbose
       - name: Export HTML5
         run: |
           mkdir -p web
