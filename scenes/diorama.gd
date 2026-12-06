@@ -46,6 +46,9 @@ var drag_active := false
 var drag_offset := Vector2.ZERO
 var debug_label: Label
 var debug_enabled := false
+var close_button: Button
+var dialogue_owner := ""
+var suspended_dialogue := {}
 var panel: PanelContainer
 var message: Label
 var actions: VBoxContainer
@@ -210,7 +213,7 @@ func _make_ui() -> void:
 	grip.text = "⋮⋮ "
 	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header_space.add_child(grip)
-	var close_button := Button.new()
+	close_button = Button.new()
 	close_button.text = "×"
 	close_button.tooltip_text = "Close dialogue"
 	close_button.custom_minimum_size = Vector2(38, 32)
@@ -430,6 +433,24 @@ func _update_interaction_hint() -> void:
 		highlighted_mesh.material_overlay = glow
 
 func _inspect_object(name: String) -> void:
+	if suspended_dialogue.has(name):
+		var saved: Dictionary = suspended_dialogue[name]
+		suspended_dialogue.erase(name)
+		dialogue_owner = name
+		dialogue_lines = saved.lines
+		line_number = saved.line
+		after_dialogue = saved.next
+		final_line_action = saved.final
+		phase = saved.phase
+		message.text = saved.text
+		for child in actions.get_children():
+			actions.remove_child(child)
+			child.queue_free()
+		for button in saved.buttons:
+			actions.add_child(button)
+		panel.show()
+		return
+	dialogue_owner = name
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
 	if interaction_points.has(name):
@@ -459,10 +480,19 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
-	if chapter.can_dismiss_dialogue():
-		_close_inspection()
+	if not chapter.can_dismiss_dialogue():
+		return
+	if phase in ["dialogue", "decision", "chapter_02_choice"] and not dialogue_owner.is_empty():
+		var buttons := actions.get_children()
+		for button in buttons:
+			actions.remove_child(button)
+		suspended_dialogue[dialogue_owner] = {"lines": dialogue_lines, "line": line_number, "next": after_dialogue, "final": final_line_action, "phase": phase, "text": message.text, "buttons": buttons}
+	_close_inspection()
 
 func _close_inspection() -> void:
+	drag_active = false
+	route_pending = false
+	pending_interaction = ""
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
 	if is_instance_valid(previous_inspection_camera):
@@ -510,6 +540,8 @@ func _debug_floor_point() -> Vector3:
 	return origin + direction * distance if distance >= 0.0 else Vector3.INF
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(close_button):
+		close_button.visible = chapter.can_dismiss_dialogue()
 	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		drag_active = false
 	if not debug_enabled or not is_instance_valid(dave) or not is_instance_valid(camera):
@@ -662,3 +694,9 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	walk_path.clear()
 	_close_inspection()
 	_update_interaction_hint()
+
+func _exit_tree() -> void:
+	for saved in suspended_dialogue.values():
+		for button in saved.buttons:
+			if is_instance_valid(button):
+				button.free()

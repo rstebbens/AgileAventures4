@@ -32,6 +32,18 @@ func run() -> void:
 		check(branches.has(choice), "Chapter 2 branch: " + choice)
 		if branches.has(choice):
 			validate_branch(branches[choice])
+	game._inspect_object("Martin")
+	var first_line: String = game.message.text
+	game._dismiss_panel()
+	check(not game.panel.visible and game.phase == "explore", "X closes narrative")
+	check(game.state.choice == "", "X does not commit choice")
+	game._inspect_object("Martin")
+	check(game.panel.visible and game.message.text == first_line, "Conversation resumes")
+	game.chapter.show_decision()
+	game._dismiss_panel()
+	check(not game.panel.visible and game.state.choice == "", "X closes decision without commitment")
+	game._inspect_object("Martin")
+	check(game.phase == "decision" and game.actions.get_child_count() == 3, "Decision resumes")
 	game.chapter.decide("Invalid")
 	check(game.state.choice == "", "Invalid choice rejected")
 	game.chapter.decide("Speed")

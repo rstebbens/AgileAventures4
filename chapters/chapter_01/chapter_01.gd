@@ -80,6 +80,7 @@ func visit_factory() -> void:
 
 # 4. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
+	game.dialogue_owner = "Martin"
 	if game.state.factory_seen:
 		return
 	game.state.factory_seen = true
@@ -222,6 +223,7 @@ func _return_from_factory() -> void:
 		var options: Array[String] = ["Return to boardroom"]
 		game._buttons(options, func(_unused):
 			_restore_boardroom()
+			game.dialogue_owner = "Martin"
 			chapter_two.closing()
 		)
 		return
@@ -318,7 +320,7 @@ func continue_after_dialogue(continuation: String) -> void:
 
 
 func can_dismiss_dialogue() -> bool:
-	return game.phase not in ["factory_test", "factory", "factory_visit", "chapter_02_choice"]
+	return game.phase not in ["factory_test", "factory", "factory_visit"]
 
 func initial_interactions() -> Dictionary:
 	return {"Martin": Vector3(2.7, 0, 0.8), "Research": Vector3(-3.5, 0, -2.25), "Order": Vector3(-1.0, 0, -2.25), "Dashboard": Vector3(3.0, 0, -2.25), "Coffee": Vector3(-4.0, 0, 1.8)}
