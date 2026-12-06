@@ -55,6 +55,12 @@ func run() -> void:
 		game.actions.get_child(0).pressed.emit()
 	check(game.active_room == game.boardroom_root, "Return to boardroom")
 	check("400 days" in game.message.text, "Martin closing dialogue")
+	var closing_line: String = game.message.text
+	var days: int = game.state.elapsed_days
+	game._advance()
+	game.chapter.interact("Martin")
+	check(game.message.text == closing_line, "Martin repeats delivery warning after Chapter 2")
+	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
 	game.chapter._visit_factory_independently()
 	game.chapter.chapter_two.interact("Kevin")
 	check("Come back later" in game.message.text, "Kevin repeat dialogue")

@@ -31,7 +31,10 @@ func interact(name: String) -> void:
 		"TestBike":
 			_replay_factory_animation()
 		"Martin":
-			martin_interaction.call()
+			if game.state.chapter_02_complete:
+				chapter_two.closing()
+			else:
+				martin_interaction.call()
 		"Strategy":
 			strategy_board.get_node("InspectionCamera").make_current()
 			# Keep the strategy board unobstructed during its explanation.
