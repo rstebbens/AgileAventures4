@@ -6,6 +6,8 @@ extends Panel
 var subject: Node3D
 var original_camera: Camera3D
 var inspection_camera: Camera3D
+var player_state_ref
+var selected_item := ""
 var records: Dictionary = {}
 var item_ids: Array[String] = []
 var manually_positioned := false
@@ -18,6 +20,7 @@ func _ready() -> void:
 	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
 	$Zoom.pressed.connect(toggle_zoom)
+	$Equip.pressed.connect(_toggle_equip)
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
 		slot.pressed.connect(inspect_item.bind(index))
@@ -34,6 +37,10 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 		var objective: Dictionary = player_state.objectives[id]
 		lines.append(("✓ " if objective.get("completed", false) else "○ ") + str(objective.get("label", "")))
 	$Objectives.text = "\n".join(lines)
+	player_state_ref = player_state
+	selected_item = ""
+	$Equip.disabled = true
+	$Equip.text = "Equip"
 	records = player_state.inventory
 	item_ids.clear()
 	for id in records:
@@ -49,6 +56,7 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 		if not slot.disabled:
 			var id := item_ids[index]
 			slot.tooltip_text = str(records[id].get("label", id))
+			slot.text = "Equipped" if player_state.equipped_item == id else ""
 			var path: String = str(records[id].get("icon_path", ""))
 			if not path.is_empty() and ResourceLoader.exists(path):
 				slot.icon = load(path) as Texture2D
@@ -61,7 +69,10 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 
 func inspect_item(index: int) -> void:
 	if index >= 0 and index < item_ids.size():
-		var record: Dictionary = records[item_ids[index]]
+		selected_item = item_ids[index]
+		$Equip.disabled = false
+		$Equip.text = "Unequip" if player_state_ref.equipped_item == selected_item else "Equip"
+		var record: Dictionary = records[selected_item]
 		var dialogue: Array = record.get("dialogue", [])
 		if dialogue.is_empty():
 			$Description.text = str(record.get("description", ""))
@@ -134,3 +145,14 @@ func close() -> void:
 	dragging = false
 	restore_camera()
 	hide()
+
+func _toggle_equip() -> void:
+	if selected_item.is_empty() or not records.has(selected_item):
+		return
+	if player_state_ref.equipped_item == selected_item:
+		player_state_ref.unequip_item()
+	else:
+		player_state_ref.equip_item(selected_item)
+	$Equip.text = "Unequip" if player_state_ref.equipped_item == selected_item else "Equip"
+	for index in range(item_ids.size()):
+		$Items.get_child(index).text = "Equipped" if item_ids[index] == player_state_ref.equipped_item else ""

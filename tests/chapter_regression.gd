@@ -66,6 +66,26 @@ func run() -> void:
 	check("Come back later" in game.message.text, "Kevin repeat dialogue")
 	check(not await game.chapter.chapter_two.production(), "Production cannot repeat")
 	check(game.state.bikes_produced == 6, "Production totals unchanged")
+	game._close_inspection()
+	game.chapter._restore_boardroom()
+	check(not game.state.equip_item("missing"), "Cannot equip unowned item")
+	game.state.collect_item("scanner", "Hand scanner")
+	check(game.state.equip_item("scanner"), "Equip owned scanner")
+	var usage = game.item_usage
+	check(usage.available(game.state, "Martin"), "Martin scanner available")
+	check(not usage.available(game.state, "Kevin"), "Unspecified target unavailable")
+	var first: String = usage.use_item(game.state, "Martin")
+	check("dinner tonight" in first, "First thought")
+	check("nice guy" in usage.use_item(game.state, "Martin"), "Second thought")
+	check(usage.use_item(game.state, "Martin") == first, "Thoughts loop")
+	var coffee = game.interaction_points["Coffee"]
+	var coffee_lines: Array = coffee.dialogue_cycle
+	check(not coffee_lines.is_empty(), "Coffee cycle exists")
+	for line in coffee_lines:
+		check(usage.use_item(game.state, "Coffee", coffee) == "SCANNER: " + str(line), "Coffee scan reuses dialogue")
+	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Scanning does not advance game")
+	game.state.unequip_item()
+	check(not usage.available(game.state, "Martin"), "Unequip removes usage")
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
