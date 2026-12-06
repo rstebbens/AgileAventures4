@@ -16,6 +16,9 @@ func run() -> void:
 		check(state.collect_item(str(i), str(i)), "Inventory slot")
 	check(not state.collect_item("0", "Duplicate"), "Duplicate item")
 	check(not state.collect_item("overflow", "Overflow"), "Inventory capacity")
+	var finance = preload("res://scenes/FinanceEditable.tscn").instantiate()
+	check(finance.has_node("ManagerDesk") and finance.has_node("Entry"), "Finance editable room and entry")
+	finance.free()
 	var scene = load("res://scenes/diorama.tscn")
 	check(scene != null, "Main scene loads")
 	if scene == null:
