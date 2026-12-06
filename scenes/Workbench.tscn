@@ -1,0 +1,425 @@
+[gd_scene load_steps=49 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.48, 0.31, 0.17, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.20, 0.25, 0.29, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Board"]
+albedo_color = Color(0.60, 0.49, 0.34, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Chrome"]
+albedo_color = Color(0.66, 0.70, 0.73, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.65, 0.16, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.15, 0.35, 0.52, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.09, 0.11, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_Worktop"]
+size = Vector3(1.8, 0.10, 0.65)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg1"]
+size = Vector3(0.08, 0.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg2"]
+size = Vector3(0.08, 0.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg3"]
+size = Vector3(0.08, 0.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg4"]
+size = Vector3(0.08, 0.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_LowerShelf"]
+size = Vector3(1.65, 0.06, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_DrawerCabinet"]
+size = Vector3(0.55, 0.60, 0.54)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer0"]
+size = Vector3(0.51, 0.16, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle0"]
+size = Vector3(0.19, 0.035, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer1"]
+size = Vector3(0.51, 0.16, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle1"]
+size = Vector3(0.19, 0.035, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Drawer2"]
+size = Vector3(0.51, 0.16, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Handle2"]
+size = Vector3(0.19, 0.035, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Pegboard"]
+size = Vector3(1.74, 0.85, 0.055)
+
+[sub_resource type="BoxMesh" id="Mesh_Upright0"]
+size = Vector3(0.055, 0.96, 0.055)
+
+[sub_resource type="BoxMesh" id="Mesh_Upright1"]
+size = Vector3(0.055, 0.96, 0.055)
+
+[sub_resource type="BoxMesh" id="Mesh_Shaft0"]
+size = Vector3(0.045, 0.28, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_JawL0"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_JawR0"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Shaft1"]
+size = Vector3(0.045, 0.28, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_JawL1"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_JawR1"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Shaft2"]
+size = Vector3(0.045, 0.28, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_JawL2"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_JawR2"]
+size = Vector3(0.04, 0.09, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_Grip0"]
+size = Vector3(0.07, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Tip0"]
+size = Vector3(0.025, 0.18, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Grip1"]
+size = Vector3(0.07, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Tip1"]
+size = Vector3(0.025, 0.18, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Grip2"]
+size = Vector3(0.07, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Tip2"]
+size = Vector3(0.025, 0.18, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_ViceBase"]
+size = Vector3(0.30, 0.07, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_ViceBody"]
+size = Vector3(0.22, 0.13, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FixedJaw"]
+size = Vector3(0.075, 0.10, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_MovingJaw"]
+size = Vector3(0.075, 0.10, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_TrayBase"]
+size = Vector3(0.42, 0.035, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_TraySide0"]
+size = Vector3(0.035, 0.08, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_TrayEnd0"]
+size = Vector3(0.42, 0.08, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_TraySide1"]
+size = Vector3(0.035, 0.08, 0.26)
+
+[sub_resource type="BoxMesh" id="Mesh_TrayEnd1"]
+size = Vector3(0.42, 0.08, 0.035)
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(1.8, 1.0, 0.65)
+
+[node name="Workbench" type="Node3D"]
+metadata/_edit_group_ = true
+
+[node name="Worktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Worktop")
+material_override = SubResource("Wood")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.45, -0.25)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Leg1")
+material_override = SubResource("Steel")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.45, 0.25)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Leg2")
+material_override = SubResource("Steel")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 0.45, -0.25)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Leg3")
+material_override = SubResource("Steel")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 0.45, 0.25)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Leg4")
+material_override = SubResource("Steel")
+
+[node name="LowerShelf" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_LowerShelf")
+material_override = SubResource("Steel")
+
+[node name="DrawerCabinet" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.58, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_DrawerCabinet")
+material_override = SubResource("Steel")
+
+[node name="Drawer0" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.4, 0.28)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Drawer0")
+material_override = SubResource("Blue")
+
+[node name="Handle0" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.4, 0.31)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Handle0")
+material_override = SubResource("Chrome")
+
+[node name="Drawer1" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.5800000000000001, 0.28)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Drawer1")
+material_override = SubResource("Blue")
+
+[node name="Handle1" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.5800000000000001, 0.31)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Handle1")
+material_override = SubResource("Chrome")
+
+[node name="Drawer2" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.76, 0.28)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Drawer2")
+material_override = SubResource("Blue")
+
+[node name="Handle2" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.76, 0.31)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Handle2")
+material_override = SubResource("Chrome")
+
+[node name="Pegboard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.48, -0.30)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Pegboard")
+material_override = SubResource("Board")
+
+[node name="Upright0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.84, 1.45, -0.33)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Upright0")
+material_override = SubResource("Steel")
+
+[node name="Upright1" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 1.45, -0.33)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Upright1")
+material_override = SubResource("Steel")
+
+[node name="Spanner0" type="Node3D" parent="."]
+position = Vector3(-0.64, 1.48, -0.25)
+
+[node name="Shaft0" type="MeshInstance3D" parent="Spanner0"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Shaft0")
+material_override = SubResource("Chrome")
+
+[node name="JawL0" type="MeshInstance3D" parent="Spanner0"]
+position = Vector3(-0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, -20)
+mesh = SubResource("Mesh_JawL0")
+material_override = SubResource("Chrome")
+
+[node name="JawR0" type="MeshInstance3D" parent="Spanner0"]
+position = Vector3(0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, 20)
+mesh = SubResource("Mesh_JawR0")
+material_override = SubResource("Chrome")
+
+[node name="Spanner1" type="Node3D" parent="."]
+position = Vector3(-0.46, 1.48, -0.25)
+
+[node name="Shaft1" type="MeshInstance3D" parent="Spanner1"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Shaft1")
+material_override = SubResource("Chrome")
+
+[node name="JawL1" type="MeshInstance3D" parent="Spanner1"]
+position = Vector3(-0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, -20)
+mesh = SubResource("Mesh_JawL1")
+material_override = SubResource("Chrome")
+
+[node name="JawR1" type="MeshInstance3D" parent="Spanner1"]
+position = Vector3(0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, 20)
+mesh = SubResource("Mesh_JawR1")
+material_override = SubResource("Chrome")
+
+[node name="Spanner2" type="Node3D" parent="."]
+position = Vector3(-0.28, 1.48, -0.25)
+
+[node name="Shaft2" type="MeshInstance3D" parent="Spanner2"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Shaft2")
+material_override = SubResource("Chrome")
+
+[node name="JawL2" type="MeshInstance3D" parent="Spanner2"]
+position = Vector3(-0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, -20)
+mesh = SubResource("Mesh_JawL2")
+material_override = SubResource("Chrome")
+
+[node name="JawR2" type="MeshInstance3D" parent="Spanner2"]
+position = Vector3(0.04, 0.15, 0)
+rotation_degrees = Vector3(0, 0, 20)
+mesh = SubResource("Mesh_JawR2")
+material_override = SubResource("Chrome")
+
+[node name="Screwdriver0" type="Node3D" parent="."]
+position = Vector3(0.05, 1.47, -0.25)
+
+[node name="Grip0" type="MeshInstance3D" parent="Screwdriver0"]
+position = Vector3(0, 0.07, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Grip0")
+material_override = SubResource("Red")
+
+[node name="Tip0" type="MeshInstance3D" parent="Screwdriver0"]
+position = Vector3(0, -0.09, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Tip0")
+material_override = SubResource("Chrome")
+
+[node name="Screwdriver1" type="Node3D" parent="."]
+position = Vector3(0.22999999999999998, 1.47, -0.25)
+
+[node name="Grip1" type="MeshInstance3D" parent="Screwdriver1"]
+position = Vector3(0, 0.07, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Grip1")
+material_override = SubResource("Blue")
+
+[node name="Tip1" type="MeshInstance3D" parent="Screwdriver1"]
+position = Vector3(0, -0.09, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Tip1")
+material_override = SubResource("Chrome")
+
+[node name="Screwdriver2" type="Node3D" parent="."]
+position = Vector3(0.41, 1.47, -0.25)
+
+[node name="Grip2" type="MeshInstance3D" parent="Screwdriver2"]
+position = Vector3(0, 0.07, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Grip2")
+material_override = SubResource("Red")
+
+[node name="Tip2" type="MeshInstance3D" parent="Screwdriver2"]
+position = Vector3(0, -0.09, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_Tip2")
+material_override = SubResource("Chrome")
+
+[node name="Vice" type="Node3D" parent="."]
+position = Vector3(-0.62, 1.0, 0.16)
+
+[node name="ViceBase" type="MeshInstance3D" parent="Vice"]
+position = Vector3(0, 0.035, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_ViceBase")
+material_override = SubResource("Steel")
+
+[node name="ViceBody" type="MeshInstance3D" parent="Vice"]
+position = Vector3(0, 0.13, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_ViceBody")
+material_override = SubResource("Blue")
+
+[node name="FixedJaw" type="MeshInstance3D" parent="Vice"]
+position = Vector3(-0.10, 0.23, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_FixedJaw")
+material_override = SubResource("Chrome")
+
+[node name="MovingJaw" type="MeshInstance3D" parent="Vice"]
+position = Vector3(0.10, 0.23, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_MovingJaw")
+material_override = SubResource("Chrome")
+
+[node name="PartsTray" type="Node3D" parent="."]
+position = Vector3(0.40, 1.02, 0.04)
+
+[node name="TrayBase" type="MeshInstance3D" parent="PartsTray"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_TrayBase")
+material_override = SubResource("Red")
+
+[node name="TraySide0" type="MeshInstance3D" parent="PartsTray"]
+position = Vector3(-0.2, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_TraySide0")
+material_override = SubResource("Red")
+
+[node name="TrayEnd0" type="MeshInstance3D" parent="PartsTray"]
+position = Vector3(0, 0.04, -0.12)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_TrayEnd0")
+material_override = SubResource("Red")
+
+[node name="TraySide1" type="MeshInstance3D" parent="PartsTray"]
+position = Vector3(0.2, 0.04, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_TraySide1")
+material_override = SubResource("Red")
+
+[node name="TrayEnd1" type="MeshInstance3D" parent="PartsTray"]
+position = Vector3(0, 0.04, 0.12)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Mesh_TrayEnd1")
+material_override = SubResource("Red")
+
+[node name="PhysicalBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PhysicalBody"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Collision")
