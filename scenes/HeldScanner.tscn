@@ -3,5 +3,7 @@
 [ext_resource type="PackedScene" path="res://Models/Scanner.glb" id="1"]
 
 [node name="HeldScanner" type="Node3D"]
+rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
+scale = Vector3(100, 100, 100)
 
 [node name="Scanner" parent="." instance=ExtResource("1")]

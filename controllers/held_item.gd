@@ -24,7 +24,4 @@ func sync(actor: Node3D, item: String) -> void:
 		return
 	held = ITEMS[item].instantiate() as Node3D
 	socket.add_child(held)
-	for child in socket.get_children():
-		if child is MeshInstance3D:
-			held.transform = child.transform
-			break
+	# Preserve the item scene grip transform relative to the authored socket.
