@@ -27,6 +27,24 @@ func run() -> void:
 	var game = scene.instantiate()
 	root.add_child(game)
 	await process_frame
+	var zoom = game.camera_controls
+	for i in range(20):
+		zoom.adjust(1)
+	check(is_equal_approx(zoom.magnification, zoom.maximum_zoom), "Global zoom upper limit")
+	for i in range(20):
+		zoom.adjust(-1)
+	check(is_equal_approx(zoom.magnification, zoom.minimum_zoom), "Global zoom lower limit")
+	zoom.adjust(1)
+	var saved_zoom: float = zoom.magnification
+	var inspection := Camera3D.new()
+	game.add_child(inspection)
+	inspection.make_current()
+	zoom.adjust(1)
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection overrides global zoom")
+	game.camera.make_current()
+	inspection.queue_free()
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection restores zoom")
+	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
 	check(is_instance_valid(game.chapter.strategy_board), "Strategy board exists")
 	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
 	check(game.factory_root.has_node("FactoryWorker1"), "Factory worker exists")
@@ -48,6 +66,9 @@ func run() -> void:
 	game.chapter.investigation_agreed()
 	check(game.state.autonomy == autonomy, "Investigation effect applied once")
 	game.chapter._visit_factory_independently()
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Room transition preserves zoom")
+	zoom.reset_zoom()
+	check(is_equal_approx(zoom.magnification, 1.0), "Reset zoom")
 	check(game.objects.has("Kevin"), "Kevin registered")
 	game.state.chapter_02_decided = true
 	game.state.chapter_02_accepted = 3

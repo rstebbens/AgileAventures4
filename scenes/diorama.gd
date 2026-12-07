@@ -12,6 +12,7 @@ var emote := "neutral"
 var martin: Node3D
 var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
 var camera: Camera3D
+var camera_controls
 var target := Vector3.ZERO
 var auto_walk := false
 var navigator = preload("res://scenes/player_navigation.gd").new()
@@ -236,6 +237,9 @@ func _make_ui() -> void:
 	debug_label.hide()
 	get_viewport().size_changed.connect(_clamp_dialogue)
 	_make_notebook(hud)
+	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
+	hud.add_child(camera_controls)
+	camera_controls.attach(camera)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
