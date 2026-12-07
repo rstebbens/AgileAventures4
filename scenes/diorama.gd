@@ -121,7 +121,7 @@ func _make_dave(parent: Node3D) -> Node3D:
 			var short_name := String(clip).get_file().to_lower()
 			if short_name == "idle" or short_name == "walk":
 				animation.loop_mode = Animation.LOOP_LINEAR
-			elif short_name == "wave":
+			elif short_name in ["wave", "point"]:
 				animation.loop_mode = Animation.LOOP_NONE
 	else:
 		push_warning("DaveRigged has no AnimationPlayer.")
@@ -136,7 +136,7 @@ func _dave_clip(wanted: String) -> StringName:
 	return &""
 
 func _pose_dave(state: String, _dt: float) -> void:
-	if not is_instance_valid(dave_animation):
+	if not is_instance_valid(dave_animation) or phase == "scanning":
 		return
 	var wanted := "Idle"
 	if state == "walk":
@@ -435,6 +435,8 @@ func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
 	if not state.equipped_item.is_empty() and not name.ends_with("Door"):
+		if state.equipped_item == "scanner":
+			await _play_scan_pose(name)
 		var response: String = item_usage.use_item(state, name, interaction_points.get(name))
 		phase = "inspect"
 		message.text = response if not response.is_empty() else "No useful result."
@@ -442,6 +444,22 @@ func _inspect_object(name: String) -> void:
 		_buttons([], func(_unused): pass)
 		return
 	_inspect_normal(name)
+
+func _play_scan_pose(name: String) -> void:
+	phase = "scanning"
+	panel.hide()
+	route_pending = false
+	pending_interaction = ""
+	if objects.has(name):
+		var direction: Vector3 = objects[name] - dave.position
+		if Vector2(direction.x, direction.z).length() > 0.01:
+			dave_art.rotation.y = atan2(direction.x, direction.z)
+	held_item.sync(dave_art, state.equipped_item)
+	var clip := _dave_clip("point")
+	if clip != &"" and is_instance_valid(dave_animation):
+		dave_animation.play(clip, 0.1, 1.0)
+		await dave_animation.animation_finished
+	emote = "neutral"
 
 func _inspect_normal(name: String) -> void:
 	if interaction_points.has(name):
