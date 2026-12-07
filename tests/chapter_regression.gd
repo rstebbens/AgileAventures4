@@ -27,6 +27,45 @@ func run() -> void:
 	var game = scene.instantiate()
 	root.add_child(game)
 	await process_frame
+	var zoom = game.camera_controls
+	for i in range(20):
+		zoom.adjust(1)
+	check(is_equal_approx(zoom.magnification, zoom.maximum_zoom), "Global zoom upper limit")
+	for i in range(20):
+		zoom.adjust(-1)
+	check(is_equal_approx(zoom.magnification, zoom.minimum_zoom), "Global zoom lower limit")
+	zoom.adjust(1)
+	var saved_zoom: float = zoom.magnification
+	var initial_camera: Transform3D = game.camera.global_transform
+	zoom.rotate_view(1)
+	check(zoom.orientation == 1, "Rotate right 90 degrees")
+	zoom._process(10.0)
+	check(game.camera.global_position.is_equal_approx(Vector3(14, 13, -14)), "Camera orbits room centre")
+	var screen_right: Vector3 = zoom.screen_move(Vector3.RIGHT)
+	check(screen_right.dot(game.camera.global_basis.x) > 0.99, "Keyboard right follows camera")
+	var screen_down: Vector3 = zoom.screen_move(Vector3.BACK)
+	check(screen_down.dot(Vector3(game.camera.global_basis.z.x, 0, game.camera.global_basis.z.z).normalized()) > 0.99, "Keyboard down follows camera")
+	zoom.rotate_view(-1)
+	check(zoom.orientation == 0, "Rotate left")
+	for i in range(4):
+		zoom.rotate_view(1)
+	check(zoom.orientation == 0, "Full rotation wraps")
+	zoom._process(10.0)
+	check(game.camera.global_transform.is_equal_approx(initial_camera), "Full orbit restores camera")
+	zoom.rotate_view(-1)
+	check(zoom.orientation == 3, "Negative rotation wraps")
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Rotation preserves zoom")
+	var inspection := Camera3D.new()
+	game.add_child(inspection)
+	inspection.make_current()
+	zoom.adjust(1)
+	zoom.rotate_view(1)
+	check(zoom.orientation == 3, "Inspection overrides rotation")
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection overrides global zoom")
+	game.camera.make_current()
+	inspection.queue_free()
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection restores zoom")
+	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
 	check(is_instance_valid(game.chapter.strategy_board), "Strategy board exists")
 	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
 	check(game.factory_root.has_node("FactoryWorker1"), "Factory worker exists")
@@ -48,6 +87,11 @@ func run() -> void:
 	game.chapter.investigation_agreed()
 	check(game.state.autonomy == autonomy, "Investigation effect applied once")
 	game.chapter._visit_factory_independently()
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Room transition preserves zoom")
+	check(zoom.orientation == 3, "Room transition preserves rotation")
+	zoom.reset_zoom()
+	check(zoom.orientation == 0, "Reset orientation")
+	check(is_equal_approx(zoom.magnification, 1.0), "Reset zoom")
 	check(game.objects.has("Kevin"), "Kevin registered")
 	game.state.chapter_02_decided = true
 	game.state.chapter_02_accepted = 3

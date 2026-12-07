@@ -2,10 +2,7 @@ extends Panel
 
 @export var character_offset := Vector3(0, 1.3, 0)
 @export var popup_gap := 55.0
-@export_range(0.2, 0.9) var zoom_factor := 0.5
 var subject: Node3D
-var original_camera: Camera3D
-var inspection_camera: Camera3D
 var player_state_ref
 var selected_item := ""
 var records: Dictionary = {}
@@ -19,7 +16,6 @@ func _ready() -> void:
 	$Heading.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
-	$Zoom.pressed.connect(toggle_zoom)
 	$Equip.pressed.connect(_toggle_equip)
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
@@ -29,7 +25,6 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 	manually_positioned = false
 	dragging = false
 	subject = character
-	original_camera = get_viewport().get_camera_3d()
 	$Heading.text = character_name + "'s Notebook"
 	$Status.text = status
 	var lines: Array[String] = []
@@ -115,35 +110,8 @@ func reposition() -> void:
 		x = anchor.x - popup_gap - popup_size.x
 	position = Vector2(x, anchor.y - popup_size.y * 0.5).clamp(Vector2.ZERO, (bounds - popup_size).max(Vector2.ZERO))
 
-func toggle_zoom() -> void:
-	if is_instance_valid(inspection_camera):
-		restore_camera()
-		return
-	if not is_instance_valid(original_camera) or not is_instance_valid(subject):
-		return
-	inspection_camera = Camera3D.new()
-	subject.add_child(inspection_camera)
-	inspection_camera.top_level = true
-	var focus := subject.global_position + character_offset
-	inspection_camera.global_position = focus + (original_camera.global_position - focus) * zoom_factor
-	inspection_camera.projection = original_camera.projection
-	inspection_camera.fov = original_camera.fov
-	inspection_camera.size = original_camera.size * zoom_factor
-	inspection_camera.look_at(focus, Vector3.UP)
-	inspection_camera.make_current()
-	$Zoom.text = "Zoom out"
-
-func restore_camera() -> void:
-	if is_instance_valid(original_camera):
-		original_camera.make_current()
-	if is_instance_valid(inspection_camera):
-		inspection_camera.queue_free()
-		inspection_camera = null
-	$Zoom.text = "Zoom in"
-
 func close() -> void:
 	dragging = false
-	restore_camera()
 	hide()
 
 func _toggle_equip() -> void:

@@ -25,18 +25,10 @@ script = ExtResource("1")
 layout_mode = 0
 offset_left = 14.0
 offset_top = 8.0
-offset_right = 294.0
+offset_right = 388.0
 offset_bottom = 38.0
 theme_override_font_sizes/font_size = 20
 text = "Character notebook"
-
-[node name="Zoom" type="Button" parent="."]
-layout_mode = 0
-offset_left = 310.0
-offset_top = 8.0
-offset_right = 388.0
-offset_bottom = 38.0
-text = "Zoom in"
 
 [node name="Close" type="Button" parent="."]
 layout_mode = 0
