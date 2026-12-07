@@ -327,6 +327,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): move.z -= 1
 	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): move.z += 1
 	if move.length() > 0:
+		move = camera_controls.screen_move(move)
 		auto_walk = false
 		route_pending = false
 		pending_interaction = ""
