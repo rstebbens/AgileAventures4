@@ -3,10 +3,12 @@ extends VBoxContainer
 @export_range(1.0, 2.0) var maximum_zoom := 1.6
 @export var zoom_step := 0.15
 @export var smoothing := 10.0
+@export_range(0.0, 180.0, 1.0) var rotation_limit_degrees := 45.0
+@export_range(1.0, 90.0, 1.0) var rotation_step_degrees := 45.0
 var camera: Camera3D
 var default_size := 13.5
 var magnification := 1.0
-var orientation := 0
+var orientation := 0.0
 var orbit_angle := 0.0
 var target_angle := 0.0
 var initial_transform: Transform3D
@@ -35,12 +37,12 @@ func reset_zoom() -> void:
 	if available():
 		magnification = 1.0
 		orientation = 0
-		target_angle = orbit_angle + wrapf(-orbit_angle, -PI, PI)
+		target_angle = 0.0
 
 func rotate_view(direction: int) -> void:
 	if available():
-		orientation = posmod(orientation + direction, 4)
-		target_angle += direction * PI / 2.0
+		orientation = clampf(orientation + direction * rotation_step_degrees, -rotation_limit_degrees, rotation_limit_degrees)
+		target_angle = deg_to_rad(orientation)
 
 # Screen-relative ground movement; preserve diagonal speed.
 func screen_move(input: Vector3) -> Vector3:
@@ -61,6 +63,8 @@ func _process(delta: float) -> void:
 		camera.size = lerpf(camera.size, default_size / magnification, 1.0 - exp(-smoothing * delta))
 		$ZoomIn.disabled = magnification >= maximum_zoom
 		$ZoomOut.disabled = magnification <= minimum_zoom
+		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
+		$RotateRight.disabled = orientation >= rotation_limit_degrees
 
 func _unhandled_input(event: InputEvent) -> void:
 	if available() and event is InputEventMouseButton and event.pressed:
