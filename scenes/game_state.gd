@@ -23,6 +23,7 @@ func set_objective(id: String, label: String, completed: bool = false) -> void:
 # Production and Chapter 2 persistence.
 var chapter_02_decided := false
 var chapter_02_complete := false
+var chapter_03_unlocked := false
 var chapter_02_accepted := 0
 var clarity_discovered := false
 var elapsed_days := 0

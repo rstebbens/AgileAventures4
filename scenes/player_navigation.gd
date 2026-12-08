@@ -2,17 +2,17 @@ extends RefCounted
 # Rebuild a flat navigation grid from actual room physics on each click.
 # This automatically includes newly enabled furniture collision.
 const STEP := 0.2
-const WIDTH := 46
-const HEIGHT := 31
-const MIN_X := -4.5
-const MIN_Z := -2.9
+var bounds := Rect2(-4.5, -2.9, 9, 6)
 
 func _point(id: Vector2i, y: float) -> Vector3:
-	return Vector3(MIN_X + id.x * STEP, y, MIN_Z + id.y * STEP)
+	return Vector3(bounds.position.x + id.x * STEP, y, bounds.position.y + id.y * STEP)
 
-func route(player: CharacterBody3D, destination: Vector3) -> PackedVector3Array:
+func route(player: CharacterBody3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5, -2.9, 9, 6)) -> PackedVector3Array:
+	bounds = room_bounds
+	var width := int(floor(bounds.size.x / STEP)) + 1
+	var height := int(floor(bounds.size.y / STEP)) + 1
 	var grid := AStarGrid2D.new()
-	grid.region = Rect2i(0, 0, WIDTH, HEIGHT)
+	grid.region = Rect2i(0, 0, width, height)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
 	var shape := CapsuleShape3D.new()
@@ -26,8 +26,8 @@ func route(player: CharacterBody3D, destination: Vector3) -> PackedVector3Array:
 	var start := Vector2i(-1, -1)
 	var best_start := INF
 	var candidates: Array[Vector2i] = []
-	for x in range(WIDTH):
-		for z in range(HEIGHT):
+	for x in range(width):
+		for z in range(height):
 			var id := Vector2i(x, z)
 			var p := _point(id, player.global_position.y)
 			query.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.85, 0))

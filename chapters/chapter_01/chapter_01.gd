@@ -214,7 +214,7 @@ func _visit_factory_independently() -> void:
 	game.interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
 	game._switch_playable_room(game.factory_root, game.objects["BoardroomDoor"])
 	if game.state.recovery_discussed:
-		chapter_number = 2
+		chapter_number = 3 if game.state.chapter_03_unlocked else 2
 		chapter_two.register_factory()
 
 func _return_from_factory() -> void:
@@ -311,6 +311,8 @@ func continue_after_dialogue(continuation: String) -> void:
 			chapter_two.advance()
 		"chapter_02_end":
 			game.dave_art.rotation.y = 0.78
+			game.departments.unlock()
+			chapter_number = 3
 		"decision":
 			show_decision()
 			game.panel.visible = true

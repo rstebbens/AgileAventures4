@@ -105,9 +105,16 @@ func run() -> void:
 		game.actions.get_child(0).pressed.emit()
 	check(game.active_room == game.boardroom_root, "Return to boardroom")
 	check("400 days" in game.message.text, "Martin closing dialogue")
+	check(not game.state.chapter_03_unlocked and not game.objects.has("FinanceExit"), "Departments locked before closing dialogue")
+	game._dismiss_panel()
+	check(not game.state.chapter_03_unlocked, "Closing dialogue dismissal does not unlock")
+	game.chapter.interact("Martin")
 	var closing_line: String = game.message.text
 	var days: int = game.state.elapsed_days
 	game._advance()
+	check(game.state.chapter_03_unlocked, "Closing dialogue unlocks departments")
+	for id in ["Finance", "Sales", "Warehouse"]:
+		check(game.objects.has(id + "Exit"), "Department exit unlocked: " + id)
 	game.chapter.interact("Martin")
 	check(game.message.text == closing_line, "Martin repeats delivery warning after Chapter 2")
 	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
@@ -153,6 +160,18 @@ func run() -> void:
 	check(game.state.equipped_item.is_empty(), "Quick toggle unequips")
 	game.held_item.sync(game.dave_art, "")
 	check(not is_instance_valid(game.held_item.held), "Unequip removes held model")
+	game.state.equip_item("scanner")
+	var saved_strategy: Vector3 = game.state.strategy
+	var saved_autonomy: float = game.state.autonomy
+	for id in ["Finance", "Sales", "Warehouse"]:
+		game._inspect_object(id + "Exit")
+		check(game.active_room == game.departments.rooms[id], "Enter " + id)
+		check(game.objects.has("BoardroomExit") and not game.objects.has("Martin"), "Department interaction isolation")
+		check(game.state.equipped_item == "scanner", "Equipment preserved")
+		game._inspect_object("BoardroomExit")
+		check(game.active_room == game.boardroom_root and game.objects.has("Martin"), "Return from " + id)
+		check(game.state.elapsed_days == days and game.state.bikes_produced == 6 and game.state.bikes_accepted == 3, "Navigation has no production effects")
+		check(game.state.strategy == saved_strategy and game.state.autonomy == saved_autonomy, "Navigation preserves strategy")
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
