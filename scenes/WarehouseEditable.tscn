@@ -1,4 +1,6 @@
-[gd_scene load_steps=61 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=63 format=3 uid="uid://cvud2aiq1iamk"]
+
+[ext_resource type="Script" path="res://controllers/wandering_actor.gd" id="wander"]
 
 [ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
@@ -214,6 +216,10 @@ size = Vector3(0.4, 0.09, 0.3)
 [sub_resource type="BoxMesh" id="M55"]
 material = SubResource("paper")
 size = Vector3(0.28, 0.025, 0.36)
+
+[sub_resource type="CapsuleShape3D" id="SuzyCapsule"]
+radius = 0.28
+height = 1.65
 
 [node name="WarehouseEditable" type="Node3D"]
 
@@ -2648,8 +2654,36 @@ size = 17.5
 transform = Transform3D(0.819152, 0.469846, -0.32899, 0, 0.573576, 0.819152, 0.573576, -0.67101, 0.469846, 0, 0, 0)
 shadow_enabled = true
 
-[node name="SuzyRigged" parent="." instance=ExtResource("4_yi02i")]
-transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 2.34813, 0.75552, 3.92723)
+[node name="Suzy" type="CharacterBody3D" parent="."]
+position = Vector3(2.34813, 0.06, 3.92723)
+motion_mode = 1
+script = ExtResource("wander")
+waypoint_group = NodePath("../SuzyWaypoints")
+model_path = NodePath("SuzyRigged")
+
+[node name="Collision" type="CollisionShape3D" parent="Suzy"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("SuzyCapsule")
+
+[node name="SuzyRigged" parent="Suzy" instance=ExtResource("4_yi02i")]
+transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 0, 0.69552, 0)
+
+[node name="SuzyWaypoints" type="Node3D" parent="."]
+
+[node name="FrontAisle" type="Marker3D" parent="SuzyWaypoints"]
+position = Vector3(0, 0.06, 4.1)
+
+[node name="RightAisle" type="Marker3D" parent="SuzyWaypoints"]
+position = Vector3(3.3, 0.06, 1.4)
+
+[node name="RearAisle" type="Marker3D" parent="SuzyWaypoints"]
+position = Vector3(0, 0.06, -4.1)
+
+[node name="LeftAisle" type="Marker3D" parent="SuzyWaypoints"]
+position = Vector3(-5, 0.06, 0)
+
+[node name="FrontRight" type="Marker3D" parent="SuzyWaypoints"]
+position = Vector3(3.5, 0.06, 4.1)
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
 position = Vector3(1.6, 0, 4.1)

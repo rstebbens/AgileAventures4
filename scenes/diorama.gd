@@ -22,6 +22,7 @@ var path_index := 0
 var route_pending := false
 var pending_interaction := ""
 var stuck_time := 0.0
+var pursuit_refresh := 0.0
 var phase := "explore"
 var nearby := ""
 var prompt: Label3D
@@ -314,6 +315,7 @@ func _advance() -> void:
 	chapter.continue_after_dialogue(continuation)
 
 func _physics_process(delta: float) -> void:
+	departments.refresh_actors()
 	if is_instance_valid(notebook) and notebook.visible:
 		dave.velocity = Vector3.ZERO
 		return
@@ -334,6 +336,17 @@ func _physics_process(delta: float) -> void:
 		route_pending = false
 		pending_interaction = ""
 	elif auto_walk:
+		if interaction_settings.get(pending_interaction, {}).get("moving_actor", false):
+			var current_target: Vector3 = objects[pending_interaction]
+			if dave.position.distance_to(current_target) < float(interaction_settings[pending_interaction]["distance"]):
+				_inspect_object(pending_interaction)
+				pending_interaction = ""
+				return
+			pursuit_refresh -= delta
+			if pursuit_refresh <= 0.0 and (target.distance_to(current_target) > 0.5 or path_index >= walk_path.size()):
+				target = current_target
+				route_pending = true
+				pursuit_refresh = 0.5
 		if route_pending:
 			walk_path = navigator.route(dave, active_room.to_global(target), departments.bounds())
 			path_index = 0
@@ -444,6 +457,8 @@ func _inspect_object(name: String) -> void:
 	dave.velocity = Vector3.ZERO
 	if departments.interact(name):
 		return
+	if state.equipped_item.is_empty() and departments.engage(name):
+		return
 	if not state.equipped_item.is_empty() and not name.ends_with("Door"):
 		if state.equipped_item == "scanner":
 			await _play_scan_pose(name)
@@ -503,6 +518,7 @@ func _dismiss_panel() -> void:
 		_close_inspection()
 
 func _close_inspection() -> void:
+	departments.release_actor()
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
 	if is_instance_valid(previous_inspection_camera):
