@@ -1,0 +1,84 @@
+{
+  "source": "AA4 Narrative Database C3-W01–W07",
+  "opening": [
+    "Suzy: Hello! Martin said you might be coming down. Everything's in part number order. Took me six months to get it like this.",
+    "Suzy: What are you after? If you've got the part number, I can probably find it.",
+    "Dave: Wow. This place is something. I need a set of brake pads.",
+    "Suzy: Brake pads? Right. Have you got the part number?",
+    "Suzy picks up clipboard: I think they're 8472-B. Or is that the mudguard bracket? Hang on. Won't be a minute.",
+    "Suzy searches racks.",
+    "Dave: Does it always take this long?",
+    "Suzy: Only when people don't know the part number. It's normally much quicker than this. I did have a spreadsheet with all the part numbers on it, but someone keeps moving things. Actually, that might have been me.",
+    "Suzy returns with rear brake pad.",
+    "Dave: Actually I wanted a front brake, not a rear.",
+    "Suzy sighs: Well, you could have said that in the first place.",
+    "Suzy searches again."
+  ],
+  "initial_choices": [
+    "Wouldn't it be easier to organise everything alphabetically?",
+    "Have you ever watched the guys in the factory build a bike?",
+    "Couldn't we just give everyone a list of the part numbers?"
+  ],
+  "branches": {
+    "A": {
+      "lines": [
+        "Suzy: Alphabetically? I suppose it would save me having to remember all these bloody numbers. That's going to take a couple of days, though. I'll need some help moving everything. And what do you do with brake cables? B for brakes or C for cables?"
+      ],
+      "choices": [
+        "Cables, probably.",
+        "Actually, have you ever watched the guys in the factory build a bike?",
+        "Would it be easier just to give everyone a list of part numbers?"
+      ],
+      "ending": [
+        "Suzy: Right. Cables it is. Although someone's going to have to decide whether it's a saddle or a seat.",
+        "Dave looks at camera. End."
+      ],
+      "effect": {
+        "disruption_days": 2,
+        "disruption_multiplier": 0.75,
+        "throughput_multiplier": 1.1,
+        "autonomy_delta": 0
+      }
+    },
+    "B": {
+      "lines": [
+        "Suzy: No. Why would I? I work in the warehouse. They come in here asking for bits all day. Half the time they don't even know what they're called. What are you getting at?",
+        "Dave: I mean, you must be worn out by the end of the day. You certainly get your step count in.",
+        "Suzy: Tell me about it. And it's always the same bloody parts. They'll come in for a frame, then five minutes later they're back for something else. I suppose if I knew what order they needed everything in, I could put those things together. Never really thought about it. I'd probably need to speak to someone in the factory."
+      ],
+      "choices": [
+        "I still think alphabetical order would be easier.",
+        "Sounds like a conversation worth having.",
+        "Or we could just give everyone a list of the part numbers."
+      ],
+      "ending": [],
+      "effect": {
+        "disruption_days": 3,
+        "disruption_multiplier": 0.75,
+        "throughput_multiplier": 1.25,
+        "autonomy_delta": 0.1
+      }
+    },
+    "C": {
+      "lines": [
+        "Suzy: Well, we've already got a spreadsheet. I could print a copy for everyone.",
+        "Suzy pulls out enormous ring binder: I'll laminate them as well. Last time someone left theirs in the canteen covered in baked beans.",
+        "Dave: Is the spreadsheet up to date?",
+        "Suzy: What month are we in?",
+        "Dave looks at camera."
+      ],
+      "choices": [
+        "Perhaps alphabetical order would be easier after all.",
+        "Wouldn't it be worth speaking to the people assembling the bikes?",
+        "Just update the spreadsheet and get some copies printed."
+      ],
+      "ending": [],
+      "effect": {
+        "disruption_days": 0,
+        "disruption_multiplier": 1,
+        "throughput_multiplier": 1.05,
+        "autonomy_delta": 0
+      }
+    }
+  }
+}
