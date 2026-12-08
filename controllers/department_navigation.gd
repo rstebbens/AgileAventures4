@@ -4,6 +4,8 @@ var game
 var rooms: Dictionary = {}
 var boardroom_records: Array = []
 var return_position := Vector3.ZERO
+var actors: Dictionary = {}
+var engaged_actor: CharacterBody3D
 var greyscale = preload("res://controllers/character_greyscale.gd").new()
 
 func setup(controller) -> void:
@@ -14,6 +16,9 @@ func setup(controller) -> void:
 		room.process_mode = Node.PROCESS_MODE_DISABLED
 		game.add_child(room)
 		rooms[id] = room
+		for actor in room.find_children("*", "CharacterBody3D", true, false):
+			if actor.get_script() == preload("res://controllers/wandering_actor.gd"):
+				actors[String(actor.name)] = actor
 		var preview := room.get_node_or_null("PreviewLight") as Light3D
 		if preview:
 			preview.hide()
@@ -36,6 +41,32 @@ func register_exits(room: Node3D) -> void:
 		game.objects[id] = room.to_local(marker.global_position)
 		game.interaction_settings[id] = {"prompt": "Return to boardroom" if marker.destination == "Boardroom" else "Enter " + marker.destination, "distance": marker.activation_distance, "floor_exit": true}
 
+func refresh_actors() -> void:
+	for id in actors:
+		var actor: CharacterBody3D = actors[id]
+		if actor.get_parent() == game.active_room:
+			game.objects[id] = actor.position
+			game.interaction_settings[id] = {"prompt": "Talk to " + id, "distance": 1.4, "moving_actor": true}
+
+func engage(id: String) -> bool:
+	if not actors.has(id) or not game.objects.has(id):
+		return false
+	var actor: CharacterBody3D = actors[id]
+	if actor.get_parent() != game.active_room or game.dave.position.distance_to(actor.position) >= 1.4:
+		return false
+	engaged_actor = actor
+	actor.face_player(game.dave.global_position)
+	game.phase = "inspect"
+	game.message.text = id
+	game.panel.show()
+	game._buttons([], func(_unused): pass)
+	return true
+
+func release_actor() -> void:
+	if is_instance_valid(engaged_actor):
+		engaged_actor.paused = false
+		engaged_actor = null
+
 func interact(id: String) -> bool:
 	if not id.ends_with("Exit"):
 		return false
@@ -57,6 +88,7 @@ func interact(id: String) -> bool:
 		game.interaction_settings = {}
 		register_exits(room)
 		game._switch_playable_room(room, room.get_node("Entry").position)
+		refresh_actors()
 		if destination == "Finance":
 			greyscale.apply(game.dave_art)
 	return true
