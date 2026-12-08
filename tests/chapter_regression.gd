@@ -172,6 +172,36 @@ func run() -> void:
 		check(game.active_room == game.boardroom_root and game.objects.has("Martin"), "Return from " + id)
 		check(game.state.elapsed_days == days and game.state.bikes_produced == 6 and game.state.bikes_accepted == 3, "Navigation has no production effects")
 		check(game.state.strategy == saved_strategy and game.state.autonomy == saved_autonomy, "Navigation preserves strategy")
+	game.state.unequip_item()
+	game._inspect_object("WarehouseExit")
+	check(game.objects.has("Suzy"), "Suzy registered")
+	game._inspect_object("Suzy")
+	check(game.phase == "dialogue", "Suzy opens conversation")
+	for i in range(game.dialogue_lines.size() - 1):
+		game._advance()
+	check(game.phase == "warehouse_choice", "Warehouse initial choices")
+	game.warehouse.choose("A")
+	game.warehouse.choose("B")
+	game.warehouse.choose("C")
+	check(game.state.warehouse_commitment.is_empty() and game.state.elapsed_days == days, "Redirects have no effects")
+	game.warehouse.choose("B")
+	game.warehouse.choose("B")
+	check(game.state.warehouse_commitment == "B", "Assembly commitment")
+	check(game.state.elapsed_days == days + 1, "Commit advances one day")
+	check(is_equal_approx(game.state.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
+	game.warehouse.choose("A")
+	check(game.state.elapsed_days == days + 1, "Commit cannot repeat")
+	for key in ["A", "B", "C"]:
+		var trial = preload("res://scenes/game_state.gd").new()
+		trial.chapter_03_unlocked = true
+		trial.chapter_02_accepted = 3
+		var effect: Dictionary = game.warehouse.data["branches"][key]["effect"]
+		check(trial.commit_warehouse(key, effect), "Commit " + key)
+		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
+		for i in range(3):
+			trial.advance_production_day()
+		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
+		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
