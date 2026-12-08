@@ -49,3 +49,38 @@ func toggle_equipped() -> void:
 		unequip_item()
 	elif inventory.has(last_equipped_item):
 		equip_item(last_equipped_item)
+
+# Chapter 3 daily production: independent of visual presentation.
+var warehouse_commitment := ""
+var production_modifiers: Dictionary = {}
+var production_carry := 0.0
+var acceptance_carry := 0.0
+const BASE_DAILY_CAPACITY := 3.0
+
+func commit_warehouse(key: String, effect: Dictionary) -> bool:
+	if not chapter_03_unlocked or not warehouse_commitment.is_empty() or not key in ["A", "B", "C"]:
+		return false
+	warehouse_commitment = key
+	autonomy = clampf(autonomy + float(effect["autonomy_delta"]), 0.0, 1.0)
+	var duration := int(effect["disruption_days"])
+	if duration > 0:
+		production_modifiers["warehouse_disruption"] = {"multiplier": float(effect["disruption_multiplier"]), "start": elapsed_days, "end": elapsed_days + duration}
+	production_modifiers["warehouse_throughput"] = {"multiplier": float(effect["throughput_multiplier"]), "start": elapsed_days + duration, "end": -1}
+	advance_production_day()
+	return true
+
+func advance_production_day() -> void:
+	var capacity := BASE_DAILY_CAPACITY
+	for modifier in production_modifiers.values():
+		if elapsed_days >= int(modifier["start"]) and (int(modifier["end"]) < 0 or elapsed_days < int(modifier["end"])):
+			capacity *= float(modifier["multiplier"])
+	production_carry += capacity
+	var produced := floori(production_carry + 0.000001)
+	production_carry -= produced
+	acceptance_carry += produced * clampf(chapter_02_accepted / 3.0, 0.0, 1.0)
+	var accepted := mini(produced, floori(acceptance_carry + 0.000001))
+	acceptance_carry -= accepted
+	bikes_produced += produced
+	bikes_accepted += accepted
+	bikes_waste += produced - accepted
+	elapsed_days += 1
