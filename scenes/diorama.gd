@@ -1,5 +1,6 @@
 extends Node3D
 
+var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()
 var item_usage = preload("res://controllers/item_usage.gd").new()
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_load_rooms()
 	active_room = boardroom_root
 	chapter.setup()
+	departments.setup(self)
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -333,7 +335,7 @@ func _physics_process(delta: float) -> void:
 		pending_interaction = ""
 	elif auto_walk:
 		if route_pending:
-			walk_path = navigator.route(dave, active_room.to_global(target))
+			walk_path = navigator.route(dave, active_room.to_global(target), departments.bounds())
 			path_index = 0
 			route_pending = false
 			stuck_time = 0.0
@@ -355,8 +357,9 @@ func _physics_process(delta: float) -> void:
 		var previous := dave.position
 		dave.velocity = move.normalized() * walk_speed
 		dave.move_and_slide()
-		dave.position.x = clampf(dave.position.x, -4.55, 4.55)
-		dave.position.z = clampf(dave.position.z, -2.9, 3.1)
+		var bounds: Rect2 = departments.bounds()
+		dave.position.x = clampf(dave.position.x, bounds.position.x, bounds.end.x)
+		dave.position.z = clampf(dave.position.z, bounds.position.y, bounds.end.y)
 		dave_art.rotation.y = lerp_angle(dave_art.rotation.y,atan2(move.x,move.z),minf(delta*12,1.0))
 		if dave.position.distance_to(previous) > 0.002:
 
@@ -421,7 +424,7 @@ func _update_interaction_hint() -> void:
 	var at: Vector3 = objects[nearby]
 	prompt.position = at + Vector3(0,2.25,0)
 	highlight.position = at + Vector3(0,0.09,0)
-	if interaction_points.has(nearby):
+	if interaction_points.has(nearby) and active_room == boardroom_root:
 		var marker = interaction_points[nearby]
 		if not marker.proximity_outline.is_empty():
 			highlighted_outline = marker.get_node_or_null(marker.proximity_outline) as Node3D
@@ -439,6 +442,8 @@ func _update_interaction_hint() -> void:
 func _inspect_object(name: String) -> void:
 	auto_walk = false
 	dave.velocity = Vector3.ZERO
+	if departments.interact(name):
+		return
 	if not state.equipped_item.is_empty() and not name.ends_with("Door"):
 		if state.equipped_item == "scanner":
 			await _play_scan_pose(name)
@@ -640,8 +645,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		pending_interaction = ""
 		var best_screen := 42.0
 		for key in objects:
-			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 1.0, 0))
-			if interaction_points.has(key):
+			var floor_exit: bool = interaction_settings.get(key, {}).get("floor_exit", false)
+			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 0.08 if floor_exit else 1.0, 0))
+			if interaction_points.has(key) and active_room == boardroom_root:
 				var marker = interaction_points[key]
 				if not marker.inspection_camera.is_empty():
 					click_position = marker.get_parent().global_position

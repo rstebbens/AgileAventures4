@@ -1,4 +1,6 @@
-[gd_scene load_steps=60 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=61 format=3 uid="uid://cvud2aiq1iamk"]
+
+[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
@@ -2648,3 +2650,8 @@ shadow_enabled = true
 
 [node name="SuzyRigged" parent="." instance=ExtResource("4_yi02i")]
 transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 2.34813, 0.75552, 3.92723)
+
+[node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
+position = Vector3(1.6, 0, 4.1)
+destination = "Boardroom"
+letter = "B"
