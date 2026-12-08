@@ -38,11 +38,11 @@ focus_mode = 0
 [node name="RotateLeft" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
 text = "↶"
-tooltip_text = "Rotate left 90 degrees"
+tooltip_text = "Rotate left"
 focus_mode = 0
 
 [node name="RotateRight" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
 text = "↷"
-tooltip_text = "Rotate right 90 degrees"
+tooltip_text = "Rotate right"
 focus_mode = 0
