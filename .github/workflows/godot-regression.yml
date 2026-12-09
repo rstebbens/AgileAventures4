@@ -19,4 +19,9 @@ jobs:
       - name: Import assets
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
+      - name: Check script compilation
+        run: |
+          godot --headless --path . --script res://scenes/diorama.gd --check-only > /tmp/godot-check.log 2>&1 || { cat /tmp/godot-check.log; exit 1; }
+          cat /tmp/godot-check.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/godot-check.log; then exit 1; fi
       - run: timeout 180 godot --headless --path . --script res://tests/chapter_regression.gd
