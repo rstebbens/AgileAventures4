@@ -196,7 +196,10 @@ func _buttons(options: Array[String], callback: Callable) -> void:
 
 var final_line_action: Callable = Callable()
 
-func _say(lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable()) -> void:
+var dialogue_line_action: Callable
+
+func _say(lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:
+	dialogue_line_action = on_line
 	final_line_action = on_final_line
 	_set_dialogue_placement(placement)
 	dialogue_lines = lines
@@ -209,6 +212,11 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 func _show_line() -> void:
 	message.text = dialogue_lines[line_number]
 	_dialogue_emote()
+	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
+		return
+	_finish_dialogue_line()
+
+func _finish_dialogue_line() -> void:
 	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
 		var action: Callable = final_line_action
 		final_line_action = Callable()
@@ -217,6 +225,8 @@ func _show_line() -> void:
 	_buttons(["Continue"], func(_unused): _advance())
 
 func _advance() -> void:
+	if phase == "character_action":
+		return
 	line_number += 1
 	if line_number < dialogue_lines.size():
 		_show_line()
@@ -416,6 +426,9 @@ func _dismiss_panel() -> void:
 		_close_inspection()
 
 func _close_inspection() -> void:
+	if phase == "character_action":
+		chapter_03.warehouse.cancel_search()
+	dialogue_line_action = Callable()
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
 	if is_instance_valid(previous_inspection_camera):
