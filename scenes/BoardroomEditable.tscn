@@ -2509,6 +2509,6 @@ destination = "Sales"
 letter = "Sales"
 
 [node name="WarehouseExit" parent="." instance=ExtResource("room_exit")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.16263, 0.44849, 3.72547)
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 3.73306, 0.44849, 4.16548)
 destination = "Warehouse"
 letter = "Warehouse"
