@@ -295,62 +295,7 @@ func _physics_process(delta: float) -> void:
 		_update_interaction_hint()
 		_pose_dave(emote,delta)
 		return
-	var move := Vector3.ZERO
-	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): move.x -= 1
-	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): move.x += 1
-	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): move.z -= 1
-	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): move.z += 1
-	if move.length() > 0:
-		move = camera_controls.screen_move(move)
-		auto_walk = false
-		route_pending = false
-		pending_interaction = ""
-	elif auto_walk:
-		if route_pending:
-			walk_path = navigator.route(dave, active_room.to_global(target), departments.bounds())
-			path_index = 0
-			route_pending = false
-			stuck_time = 0.0
-		while path_index < walk_path.size():
-			move = walk_path[path_index] - dave.global_position
-			move.y = 0
-			if move.length() > 0.08:
-				break
-			path_index += 1
-		if path_index >= walk_path.size():
-			auto_walk = false
-			move = Vector3.ZERO
-			var destination_id := pending_interaction
-			pending_interaction = ""
-			if destination_id != "" and objects.has(destination_id) and dave.position.distance_to(objects[destination_id]) < float(interaction_settings.get(destination_id, {}).get("distance", 1.85)):
-				_inspect_object(destination_id)
-				return
-	if move.length() > 0:
-		var previous := dave.position
-		dave.velocity = move.normalized() * walk_speed
-		dave.move_and_slide()
-		var bounds: Rect2 = departments.bounds()
-		dave.position.x = clampf(dave.position.x, bounds.position.x, bounds.end.x)
-		dave.position.z = clampf(dave.position.z, bounds.position.y, bounds.end.y)
-		dave_art.rotation.y = lerp_angle(dave_art.rotation.y,atan2(move.x,move.z),minf(delta*12,1.0))
-		if dave.position.distance_to(previous) > 0.002:
-
-			_pose_dave("walk",delta)
-		else:
-			_pose_dave("neutral",delta)
-		if auto_walk:
-			if dave.position.distance_to(previous) < 0.002:
-				stuck_time += delta
-			else:
-				stuck_time = 0.0
-			if stuck_time > 0.5:
-				auto_walk = false
-				pending_interaction = ""
-	else:
-		dave.velocity = Vector3.ZERO
-
-		_pose_dave("neutral",delta)
-	_update_interaction_hint()
+	dave_controller.move_player(delta)
 
 func _setup_interaction_hint() -> void:
 	prompt = Label3D.new()
