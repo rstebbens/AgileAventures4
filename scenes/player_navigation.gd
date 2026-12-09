@@ -7,7 +7,7 @@ var bounds := Rect2(-4.5, -2.9, 9, 6)
 func _point(id: Vector2i, y: float) -> Vector3:
 	return Vector3(bounds.position.x + id.x * STEP, y, bounds.position.y + id.y * STEP)
 
-func route(player: CharacterBody3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5, -2.9, 9, 6)) -> PackedVector3Array:
+func route(player: Node3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5, -2.9, 9, 6), ground_y: float = NAN) -> PackedVector3Array:
 	bounds = room_bounds
 	var width := int(floor(bounds.size.x / STEP)) + 1
 	var height := int(floor(bounds.size.y / STEP)) + 1
@@ -20,8 +20,11 @@ func route(player: CharacterBody3D, destination: Vector3, room_bounds: Rect2 = R
 	shape.height = 1.65
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
-	query.collision_mask = player.collision_mask
-	query.exclude = [player.get_rid()]
+	query.collision_mask = 1
+	if player is CollisionObject3D:
+		query.collision_mask = player.collision_mask
+		query.exclude = [player.get_rid()]
+	var y := player.global_position.y if is_nan(ground_y) else ground_y
 	var space := player.get_world_3d().direct_space_state
 	var start := Vector2i(-1, -1)
 	var best_start := INF
@@ -29,7 +32,7 @@ func route(player: CharacterBody3D, destination: Vector3, room_bounds: Rect2 = R
 	for x in range(width):
 		for z in range(height):
 			var id := Vector2i(x, z)
-			var p := _point(id, player.global_position.y)
+			var p := _point(id, y)
 			query.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.85, 0))
 			if not space.intersect_shape(query, 1).is_empty():
 				grid.set_point_solid(id)
@@ -41,13 +44,13 @@ func route(player: CharacterBody3D, destination: Vector3, room_bounds: Rect2 = R
 				start = id
 	if start.x < 0:
 		return PackedVector3Array()
-	candidates.sort_custom(func(a: Vector2i, b: Vector2i): return _point(a, player.global_position.y).distance_squared_to(destination) < _point(b, player.global_position.y).distance_squared_to(destination))
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i): return _point(a, y).distance_squared_to(destination) < _point(b, y).distance_squared_to(destination))
 	for goal in candidates:
 		var ids := grid.get_id_path(start, goal)
 		if ids.is_empty():
 			continue
 		var result := PackedVector3Array()
 		for id in ids:
-			result.append(_point(id, player.global_position.y))
+			result.append(_point(id, y))
 		return result
 	return PackedVector3Array()
