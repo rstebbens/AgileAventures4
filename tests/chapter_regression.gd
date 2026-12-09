@@ -213,6 +213,15 @@ func run() -> void:
 			trial.advance_production_day()
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
 		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
+	var debug_game = scene.instantiate()
+	root.add_child(debug_game)
+	await process_frame
+	preload("res://debug/test_scenarios.gd").apply(debug_game, {"chapter": 2, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
+	check(debug_game.state.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
+	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
+	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
+	check(debug_game.state.choice == "Comfort" and debug_game.objects.has("Suzy"), "Debug warehouse strategy and interaction")
+	debug_game.queue_free()
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
