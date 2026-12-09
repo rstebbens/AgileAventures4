@@ -2473,7 +2473,7 @@ mesh = SubResource("BoxMesh_xm1r5")
 transform = Transform3D(-0.979005, 0, -0.203834, 0, 1, 0, 0.203834, 0, -0.979005, 3.35, 1.07056, 0.8)
 
 [node name="Dave" parent="." instance=ExtResource("9_b3td1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.06, 1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 1.04385, 1.35)
 
 [node name="@StaticBody3D@324" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0.91, 0.8)
