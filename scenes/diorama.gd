@@ -247,6 +247,16 @@ func _physics_process(delta: float) -> void:
 		dave.route_pending = false
 		dave.pending_interaction = ""
 	elif dave.auto_walk:
+		if dave.pending_interaction == "Suzy" and objects.has("Suzy"):
+			var current: Vector3 = objects["Suzy"]
+			if dave.position.distance_to(current) < 1.85:
+				dave.auto_walk = false
+				dave.pending_interaction = ""
+				_inspect_object("Suzy")
+				return
+			if dave.target.distance_to(current) > 0.5:
+				dave.target = current
+				dave.route_pending = true
 		if dave.route_pending:
 			dave.walk_path = dave.navigator.route(dave, active_room.to_global(dave.target), departments.bounds())
 			dave.path_index = 0

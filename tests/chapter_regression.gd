@@ -176,6 +176,7 @@ func run() -> void:
 	game._inspect_object("WarehouseExit")
 	check(game.objects.has("Suzy"), "Suzy registered")
 	var suzy: Node3D = game.active_room.get_node("SuzyRigged")
+	suzy.set_engaged(true)
 	var original_position := suzy.position
 	var original_interaction: Vector3 = game.objects["Suzy"]
 	suzy.position.x += 0.5
@@ -185,6 +186,8 @@ func run() -> void:
 	game.chapter_03.refresh_interactions()
 	game._inspect_object("Suzy")
 	check(game.phase == "dialogue", "Suzy opens conversation")
+	game.chapter_03.refresh_interactions()
+	check(suzy.engaged, "Suzy pauses during dialogue")
 	for i in range(game.dialogue_lines.size() - 1):
 		game._advance()
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
