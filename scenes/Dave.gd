@@ -1,1 +1,93 @@
 extends CharacterBody3D
+
+@export var walk_speed := 1.5
+@export var walk_animation_speed := 2.5
+@export var idle_animation_speed := 1.5
+@export var dave_facing_offset_degrees := 180.0
+const DAVE_HEIGHT := 1.8
+var dave_animation: AnimationPlayer
+var dave_wave_active := false
+var emote := "neutral"
+@onready var dave_art: Node3D = $DaveArt
+
+func configure_model() -> Node3D:
+	var root := get_node("DaveArt") as Node3D
+	var model := root.get_node("DaveRigged") as Node3D
+	var bounds := AABB()
+	var found := false
+	for child in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := child as MeshInstance3D
+		var local_bounds: AABB = (root.global_transform.affine_inverse() * mesh_node.global_transform) * mesh_node.get_aabb()
+		bounds = bounds.merge(local_bounds) if found else local_bounds
+		found = true
+	if found and bounds.size.y > 0.001:
+		var factor := DAVE_HEIGHT / bounds.size.y
+		model.scale *= factor
+		model.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+	model.rotation.y += deg_to_rad(dave_facing_offset_degrees)
+	dave_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if dave_animation != null:
+		for clip in dave_animation.get_animation_list():
+			var animation := dave_animation.get_animation(clip)
+			var short_name := String(clip).get_file().to_lower()
+			if short_name == "idle" or short_name == "walk":
+				animation.loop_mode = Animation.LOOP_LINEAR
+			elif short_name in ["wave", "point"]:
+				animation.loop_mode = Animation.LOOP_NONE
+	else:
+		push_warning("DaveRigged has no AnimationPlayer.")
+	root.rotation.y = 0.78
+	return root
+
+func _dave_clip(wanted: String) -> StringName:
+	if dave_animation != null:
+		for clip in dave_animation.get_animation_list():
+			if String(clip).get_file().to_lower() == wanted.to_lower():
+				return clip
+	return &""
+
+func _pose_dave(state: String, _dt: float) -> void:
+	if not is_instance_valid(dave_animation):
+		return
+	var wanted := "Idle"
+	if state == "walk":
+		wanted = "Walk"
+	elif state == "welcome":
+		wanted = "Wave"
+		if dave_wave_active:
+			if dave_animation.is_playing() and dave_animation.current_animation == _dave_clip("Wave"):
+				return
+			wanted = "Idle"
+		dave_wave_active = true
+	if state != "welcome":
+		dave_wave_active = false
+	var clip := _dave_clip(wanted)
+	if clip == &"":
+		clip = _dave_clip("Idle")
+	if clip != &"" and (dave_animation.current_animation != clip or not dave_animation.is_playing()):
+		dave_animation.play(clip, 0.18, walk_animation_speed if wanted == "Walk" else idle_animation_speed)
+
+func react_to_dialogue(words: String) -> void:
+	words = words.to_lower()
+	emote = "neutral"
+	if "to camera" in words or "demographic" in words:
+		emote = "confused"
+		dave_art.rotation.y = 0.78
+	elif "sample size" in words or "research" in words:
+		emote = "thinking"
+	elif "removed" in words or "no brakes" in words:
+		emote = "frustrated"
+	elif "nobody" in words:
+		emote = "sad"
+	elif "coffee" in words:
+		emote = "welcome"
+
+
+func move_character(direction: Vector3, bounds: Rect2, delta: float) -> bool:
+	var previous := position
+	velocity = direction.normalized() * walk_speed
+	move_and_slide()
+	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
+	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
+	dave_art.rotation.y = lerp_angle(dave_art.rotation.y, atan2(direction.x, direction.z), minf(delta * 12, 1.0))
+	return position.distance_to(previous) > 0.002
