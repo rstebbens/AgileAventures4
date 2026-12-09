@@ -14,6 +14,8 @@ func register_room(room: Node3D) -> void:
 func refresh_interactions() -> void:
 	if game.active_room == game.departments.rooms.get("Warehouse"):
 		register_room(game.active_room)
+		var suzy = game.active_room.get_node("SuzyRigged")
+		suzy.set_engaged(game.phase != "explore")
 
 func interact(id: String) -> bool:
 	return warehouse.interact(id)
