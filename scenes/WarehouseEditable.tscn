@@ -1,11 +1,11 @@
-[gd_scene load_steps=61 format=3 uid="uid://cvud2aiq1iamk"]
-
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
+[gd_scene load_steps=62 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
 [ext_resource type="PackedScene" uid="uid://djbfefmxoav3o" path="res://scenes/pallet_stock.tscn" id="2_qm6tv"]
 [ext_resource type="PackedScene" uid="uid://cowqs4qy5wfml" path="res://Models/SuzyRigged.glb" id="4_yi02i"]
+[ext_resource type="Script" uid="uid://boecrf4hdg1d7" path="res://Models/suzy_rigged.gd" id="5_3kq5s"]
+[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.57, 0.58, 0.57, 1)
@@ -2646,11 +2646,44 @@ transform = Transform3D(0.819152, 0.469846, -0.32899, 0, 0.573576, 0.819152, 0.5
 shadow_enabled = true
 
 [node name="SuzyRigged" parent="." instance=ExtResource("4_yi02i")]
-transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 2.34813, 0.75552, 3.92723)
+transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 3.62063, 0.75552, 3.92723)
+script = ExtResource("5_3kq5s")
+
+[node name="Skeleton3D" parent="SuzyRigged/Armature" index="0"]
+bones/2/rotation = Quaternion(8.30229e-06, -1.6495e-07, 0.591435, 0.806353)
+bones/3/rotation = Quaternion(2.04971e-07, -2.36425e-08, 0.0141635, 0.9999)
+bones/4/rotation = Quaternion(1.49434e-06, -3.70124e-08, 0.103808, 0.994597)
+bones/6/rotation = Quaternion(8.06682e-06, 1.70887e-07, -0.574423, 0.818559)
+bones/7/rotation = Quaternion(2.04983e-07, 2.36501e-08, -0.0141635, 0.9999)
+bones/8/rotation = Quaternion(1.49444e-06, 3.70578e-08, -0.103808, 0.994597)
+bones/9/rotation = Quaternion(-2.06867e-08, -3.3625e-08, 0.00419779, 0.999991)
+bones/18/rotation = Quaternion(-0.607743, -0.032881, -0.0429085, 0.792292)
+bones/19/rotation = Quaternion(-0.0121143, -9.22631e-05, 0.101821, 0.994729)
+bones/20/rotation = Quaternion(0.426302, 0.217479, -0.489976, 0.728624)
+bones/22/rotation = Quaternion(-0.607743, 0.0328811, 0.0429085, 0.792291)
+bones/23/rotation = Quaternion(-0.0121142, 9.22618e-05, -0.101821, 0.994729)
+
+[node name="Brow_L" parent="SuzyRigged/Armature/Skeleton3D" index="0"]
+transform = Transform3D(1, -4.64829e-10, -1.15506e-10, 4.65765e-10, 1, -1.6452e-09, 1.15506e-10, 1.64521e-09, 1, 0.101986, 0.699097, -0.226668)
+
+[node name="Brow_R" parent="SuzyRigged/Armature/Skeleton3D" index="1"]
+transform = Transform3D(1, -4.64829e-10, -1.15506e-10, 4.65765e-10, 1, -1.6452e-09, 1.15506e-10, 1.64521e-09, 1, -0.101986, 0.699097, -0.22319)
+
+[node name="Eye_L" parent="SuzyRigged/Armature/Skeleton3D" index="2"]
+transform = Transform3D(-0.697222, 0.348495, -0.452751, 0.249409, 0.698994, 0.500821, -0.39658, -0.173086, 1.11094, 0.105332, 0.56849, -0.26043)
+
+[node name="Eye_R" parent="SuzyRigged/Armature/Skeleton3D" index="3"]
+transform = Transform3D(0.85, -3.38559e-10, -2.18279e-10, 3.65399e-10, 0.818965, 0.348073, 4.72937e-11, -0.227586, 1.25254, -0.0932564, 0.562356, -0.252548)
+
+[node name="Hair" parent="SuzyRigged/Armature/Skeleton3D" index="4"]
+transform = Transform3D(0.285539, -0.155607, -0.0228768, 0.157828, 0.28223, -0.00710321, 0.0234606, -0.00476691, 0.32622, 0.0139437, 1.37546, 0.137944)
+
+[node name="Mouth_smile_001" parent="SuzyRigged/Armature/Skeleton3D" index="5"]
+transform = Transform3D(1.26338, -0.662294, 0.287044, 0.694779, 1.27266, -0.121569, -0.195729, 0.242618, 1.42126, 0.0916247, 0.382506, -0.29693)
 
 [node name="InteractionPoint" type="Marker3D" parent="SuzyRigged"]
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
-position = Vector3(1.6, 0, 4.1)
-destination = "Boardroom"
-letter = "B"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 4.1)
+
+[editable path="SuzyRigged"]

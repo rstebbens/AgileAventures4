@@ -1,7 +1,5 @@
 [gd_scene load_steps=405 format=3 uid="uid://dietgrg8463a"]
 
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
-
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_bapqf"]
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_interact"]
 [ext_resource type="PackedScene" uid="uid://0ii307yy4atn" path="res://scenes/martin_3d.tscn" id="2_re03l"]
@@ -13,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/SalesMonitor.tscn" id="5_salesmonitor"]
 [ext_resource type="PackedScene" uid="uid://d3rvkqf4qif8t" path="res://scenes/order_laptop.tscn" id="6_b3td1"]
 [ext_resource type="PackedScene" uid="uid://c213i8dhtxnjq" path="res://scenes/clock.tscn" id="7_vq8v3"]
+[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8u664"]
 albedo_color = Color(0.329412, 0.282353, 0.243137, 1)
@@ -2496,16 +2495,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.23744, 0, 3.26378)
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 1.1)
 
 [node name="FinanceExit" parent="." instance=ExtResource("room_exit")]
-position = Vector3(-3, 0, 2.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.8)
 destination = "Finance"
 letter = "F"
 
 [node name="SalesExit" parent="." instance=ExtResource("room_exit")]
-position = Vector3(0, 0, 2.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.8)
 destination = "Sales"
 letter = "S"
 
 [node name="WarehouseExit" parent="." instance=ExtResource("room_exit")]
-position = Vector3(3, 0, 2.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.8)
 destination = "Warehouse"
 letter = "W"
