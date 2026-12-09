@@ -1,4 +1,4 @@
-[gd_scene load_steps=407 format=3 uid="uid://dietgrg8463a"]
+[gd_scene load_steps=406 format=3 uid="uid://dietgrg8463a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_bapqf"]
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_interact"]
@@ -2473,7 +2473,7 @@ mesh = SubResource("BoxMesh_xm1r5")
 transform = Transform3D(-0.979005, 0, -0.203834, 0, 1, 0, 0.203834, 0, -0.979005, 3.35, 1.07056, 0.8)
 
 [node name="Dave" parent="." instance=ExtResource("9_b3td1")]
-position = Vector3(-3.3, 0.06, 1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.06, 1.35)
 
 [node name="@StaticBody3D@324" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0.91, 0.8)
@@ -2499,16 +2499,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.23744, 0, 3.26378)
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 1.1)
 
 [node name="FinanceExit" parent="." instance=ExtResource("room_exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.8)
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -2.25764, 0, 3.355)
 destination = "Finance"
-letter = "F"
+letter = "Finance"
 
 [node name="SalesExit" parent="." instance=ExtResource("room_exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.8)
+transform = Transform3D(0.7993, -0.0294754, -0.0158142, 0.0291252, 0.799275, -0.017651, 0.0164502, 0.0170599, 0.799649, 0.530576, 0, 3.38491)
 destination = "Sales"
-letter = "S"
+letter = "Sales"
 
 [node name="WarehouseExit" parent="." instance=ExtResource("room_exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.8)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.16263, 0.44849, 3.72547)
 destination = "Warehouse"
-letter = "W"
+letter = "Warehouse"
