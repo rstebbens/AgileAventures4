@@ -63,3 +63,61 @@ func _play_scan_pose(name: String) -> void:
 		await game.dave_animation.animation_finished
 	game.emote = "neutral"
 
+
+func move_player(delta: float) -> void:
+	var move := Vector3.ZERO
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): move.x -= 1
+	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): move.x += 1
+	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): move.z -= 1
+	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): move.z += 1
+	if move.length() > 0:
+		move = game.camera_controls.screen_move(move)
+		game.auto_walk = false
+		game.route_pending = false
+		game.pending_interaction = ""
+	elif game.auto_walk:
+		if game.route_pending:
+			game.walk_path = game.navigator.route(game.dave, game.active_room.to_global(game.target), game.departments.bounds())
+			game.path_index = 0
+			game.route_pending = false
+			game.stuck_time = 0.0
+		while game.path_index < game.walk_path.size():
+			move = game.walk_path[game.path_index] - game.dave.global_position
+			move.y = 0
+			if move.length() > 0.08:
+				break
+			game.path_index += 1
+		if game.path_index >= game.walk_path.size():
+			game.auto_walk = false
+			move = Vector3.ZERO
+			var destination_id: String = game.pending_interaction
+			game.pending_interaction = ""
+			if destination_id != "" and game.objects.has(destination_id) and game.dave.position.distance_to(game.objects[destination_id]) < float(game.interaction_settings.get(destination_id, {}).get("distance", 1.85)):
+				game._inspect_object(destination_id)
+				return
+	if move.length() > 0:
+		var previous: Vector3 = game.dave.position
+		game.dave.velocity = move.normalized() * game.walk_speed
+		game.dave.move_and_slide()
+		var bounds: Rect2 = game.departments.bounds()
+		game.dave.position.x = clampf(game.dave.position.x, bounds.position.x, bounds.end.x)
+		game.dave.position.z = clampf(game.dave.position.z, bounds.position.y, bounds.end.y)
+		game.dave_art.rotation.y = lerp_angle(game.dave_art.rotation.y,atan2(move.x,move.z),minf(delta*12,1.0))
+		if game.dave.position.distance_to(previous) > 0.002:
+
+			_pose_dave("walk",delta)
+		else:
+			_pose_dave("neutral",delta)
+		if game.auto_walk:
+			if game.dave.position.distance_to(previous) < 0.002:
+				game.stuck_time += delta
+			else:
+				game.stuck_time = 0.0
+			if game.stuck_time > 0.5:
+				game.auto_walk = false
+				game.pending_interaction = ""
+	else:
+		game.dave.velocity = Vector3.ZERO
+
+		_pose_dave("neutral",delta)
+	game._update_interaction_hint()
