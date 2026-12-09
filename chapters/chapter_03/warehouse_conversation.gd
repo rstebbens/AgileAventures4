@@ -3,6 +3,8 @@ extends RefCounted
 var game
 var data: Dictionary = {}
 var discussion := ""
+var search_home := Vector3.ZERO
+var search_generation := 0
 const KEYS := ["A", "B", "C"]
 
 func setup(controller) -> void:
@@ -31,7 +33,10 @@ func interact(id: String) -> bool:
 	discussion = ""
 	var lines: Array[String] = []
 	lines.assign(data["opening"])
-	game._say(lines, "explore", "bottom", show_choices)
+	var suzy = game.active_room.get_node("SuzyRigged")
+	suzy.set_engaged(true)
+	search_home = suzy.global_position
+	game._say(lines, "explore", "bottom", show_choices, opening_action)
 	return true
 
 func show_choices() -> void:
@@ -62,3 +67,51 @@ func commit(key: String) -> void:
 	game.state.commit_warehouse(key, data["branches"][key]["effect"])
 	game._close_inspection()
 	discussion = ""
+
+# Presentation cues correspond to the existing opening dialogue indices.
+func opening_action(index: int) -> bool:
+	if not index in [5, 8, 11]:
+		return false
+	var suzy = game.active_room.get_node("SuzyRigged")
+	var stops: Node3D = game.active_room.get_node("SuzyPatrol")
+	var destinations: Array[Vector3] = []
+	match index:
+		5: destinations.append(stops.get_node("Stop3").global_position)
+		8: destinations.append(search_home)
+		11:
+			destinations.append(stops.get_node("Stop4").global_position)
+			destinations.append(search_home)
+	search_generation += 1
+	var generation := search_generation
+	game.phase = "character_action"
+	game._buttons([], Callable())
+	_run_search(suzy, destinations, generation)
+	return true
+
+func _run_search(suzy: Node3D, destinations: Array[Vector3], generation: int) -> void:
+	for destination in destinations:
+		await game.get_tree().physics_frame
+		if generation != search_generation or game.phase != "character_action":
+			return
+		suzy.start_scripted_walk(destination)
+		var frames := 0
+		while suzy.scripted and frames < 3600:
+			await game.get_tree().physics_frame
+			if generation != search_generation or game.phase != "character_action":
+				suzy.cancel_scripted_walk()
+				return
+			frames += 1
+		if suzy.scripted or not suzy.scripted_success:
+			suzy.cancel_scripted_walk()
+			push_warning("Suzy search destination not reached")
+		if destination != search_home:
+			await game.get_tree().create_timer(0.8, false).timeout
+		if generation != search_generation or game.phase != "character_action":
+			return
+	game.phase = "dialogue"
+	game._finish_dialogue_line()
+
+func cancel_search() -> void:
+	search_generation += 1
+	if game.active_room == game.departments.rooms.get("Warehouse"):
+		game.active_room.get_node("SuzyRigged").cancel_scripted_walk()
