@@ -10,6 +10,8 @@ func attach(controller: Node) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	$Menu/Stack/Load.pressed.connect(load_scenario)
 	$Menu/Stack/Close.pressed.connect(close_menu)
+	$Menu/Stack/Chapter.item_selected.connect(_chapter_selected)
+	_chapter_selected($Menu/Stack/Chapter.selected)
 	if Engine.has_meta("aa4_debug_scenario"):
 		var config: Dictionary = Engine.get_meta("aa4_debug_scenario")
 		Engine.remove_meta("aa4_debug_scenario")
@@ -39,3 +41,6 @@ func load_scenario() -> void:
 	})
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+func _chapter_selected(index: int) -> void:
+	$Menu/Stack/Checkpoint.disabled = index != 1
