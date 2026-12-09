@@ -91,3 +91,34 @@ func move_character(direction: Vector3, bounds: Rect2, delta: float) -> bool:
 	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
 	dave_art.rotation.y = lerp_angle(dave_art.rotation.y, atan2(direction.x, direction.z), minf(delta * 12, 1.0))
 	return position.distance_to(previous) > 0.002
+
+var target := Vector3.ZERO
+
+var auto_walk := false
+
+var navigator = preload("res://scenes/player_navigation.gd").new()
+
+var walk_path := PackedVector3Array()
+
+var path_index := 0
+
+var route_pending := false
+
+var pending_interaction := ""
+
+var stuck_time := 0.0
+
+var held_item = preload("res://controllers/held_item.gd").new()
+
+func sync_equipment(item: String) -> void:
+	held_item.sync(dave_art, item)
+
+func play_scan(direction: Vector3, item: String) -> void:
+	if Vector2(direction.x, direction.z).length() > 0.01:
+		dave_art.rotation.y = atan2(direction.x, direction.z)
+	sync_equipment(item)
+	var clip := _dave_clip("point")
+	if clip != &"" and is_instance_valid(dave_animation):
+		dave_animation.play(clip, 0.1, 1.0)
+		await dave_animation.animation_finished
+	emote = "neutral"
