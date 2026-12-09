@@ -1,6 +1,6 @@
 extends Node3D
 
-var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
+var chapter_03 = preload("res://chapters/chapter_03/chapter_03.gd").new()
 var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()
@@ -70,7 +70,7 @@ func _ready() -> void:
 	active_room = boardroom_root
 	chapter.setup()
 	departments.setup(self)
-	warehouse.setup(self)
+	chapter_03.setup(self)
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -316,6 +316,7 @@ func _advance() -> void:
 	chapter.continue_after_dialogue(continuation)
 
 func _physics_process(delta: float) -> void:
+	chapter_03.refresh_interactions()
 	if is_instance_valid(notebook) and notebook.visible:
 		dave.velocity = Vector3.ZERO
 		return
@@ -484,7 +485,7 @@ func _inspect_normal(name: String) -> void:
 				phase = "inspect"
 				panel.hide()
 				return
-	if warehouse.interact(name):
+	if chapter_03.interact(name):
 		return
 	chapter.interact(name)
 
