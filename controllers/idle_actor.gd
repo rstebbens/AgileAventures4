@@ -1,15 +1,7 @@
-extends Node3D
+extends "res://controllers/character_actor.gd"
 
-@export var idle_clip: String = "idle"
+# Character-specific actions belong here; common animations are inherited.
 
 func _ready() -> void:
-	var player := find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if not player:
-		push_warning("Idle actor has no AnimationPlayer: " + str(name))
-		return
-	for clip in player.get_animation_list():
-		if String(clip).get_file().to_lower() == idle_clip.to_lower():
-			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			player.play(clip)
-			return
-	push_warning("Idle animation missing on " + str(name) + ": " + str(player.get_animation_list()))
+	animation_blend = 0.0
+	idle()
