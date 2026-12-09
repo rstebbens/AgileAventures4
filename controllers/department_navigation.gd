@@ -56,6 +56,8 @@ func interact(id: String) -> bool:
 		game.interact_meshes = {}
 		game.interaction_settings = {}
 		register_exits(room)
+		if destination == "Warehouse":
+			game.warehouse.register(room)
 		game._switch_playable_room(room, room.get_node("Entry").position)
 		if destination == "Finance":
 			greyscale.apply(game.dave_art)

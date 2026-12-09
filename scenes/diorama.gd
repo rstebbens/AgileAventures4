@@ -1,5 +1,6 @@
 extends Node3D
 
+var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
 var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()
@@ -69,6 +70,7 @@ func _ready() -> void:
 	active_room = boardroom_root
 	chapter.setup()
 	departments.setup(self)
+	warehouse.setup(self)
 	_make_ui()
 	_setup_interaction_hint()
 	panel.visible = false
@@ -482,6 +484,8 @@ func _inspect_normal(name: String) -> void:
 				phase = "inspect"
 				panel.hide()
 				return
+	if warehouse.interact(name):
+		return
 	chapter.interact(name)
 
 func _show_inspection(name: String) -> void:
