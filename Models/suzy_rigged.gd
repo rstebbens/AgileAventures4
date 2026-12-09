@@ -27,3 +27,59 @@ func _clip(wanted: String) -> StringName:
 			if String(clip).get_file().to_lower() == wanted.to_lower():
 				return clip
 	return &""
+
+@export var walk_speed := 1.0
+@export var walk_animation_speed := 1.67
+@export var pause_min := 1.0
+@export var pause_max := 3.0
+@export var patrol_bounds := Rect2(-5.5, -4.5, 11, 9)
+@export var patrol_points: Node3D
+var navigator = preload("res://scenes/player_navigation.gd").new()
+var path := PackedVector3Array()
+var waypoint := 0
+var pause_left := 1.0
+var engaged := false
+var last_marker: Node3D
+
+func set_engaged(value: bool) -> void:
+	if engaged == value:
+		return
+	engaged = value
+	path.clear()
+	waypoint = 0
+	pause_left = pause_min
+	idle()
+
+func _physics_process(delta: float) -> void:
+	if engaged or not is_visible_in_tree() or not is_instance_valid(patrol_points):
+		return
+	if waypoint >= path.size():
+		pause_left -= delta
+		if pause_left > 0.0:
+			return
+		var choices: Array[Node3D] = []
+		for marker in patrol_points.get_children():
+			if marker is Marker3D and marker != last_marker:
+				choices.append(marker)
+		if choices.is_empty():
+			return
+		last_marker = choices.pick_random()
+		path = navigator.route(self, last_marker.global_position, patrol_bounds, 0.06)
+		waypoint = 0
+		pause_left = randf_range(pause_min, pause_max)
+		if path.is_empty():
+			idle()
+			return
+	var direction := path[waypoint] - global_position
+	direction.y = 0.0
+	if direction.length() < 0.08:
+		waypoint += 1
+		if waypoint >= path.size():
+			idle()
+		return
+	var clip := _clip("Walk")
+	if clip != &"" and animation_player.current_animation != clip:
+		animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		animation_player.play(clip, 0.2, walk_animation_speed)
+	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z) + PI, minf(delta * 12.0, 1.0))
+	global_position += direction.normalized() * minf(walk_speed * delta, direction.length())
