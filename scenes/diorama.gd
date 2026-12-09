@@ -1,5 +1,7 @@
 extends Node3D
 
+var dave_controller = preload("res://controllers/dave_controller.gd").new()
+
 var chapter_03 = preload("res://chapters/chapter_03/chapter_03.gd").new()
 var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
@@ -59,6 +61,7 @@ var active_room: Node3D
 var boardroom_root: Node3D
 var objects: Dictionary = {}
 func _ready() -> void:
+	dave_controller.setup(self)
 	if not content.load_content():
 		push_error("Narrative content could not be loaded; stopping AA4 startup.")
 		set_physics_process(false)
@@ -134,47 +137,13 @@ func _make_dave(parent: Node3D) -> Node3D:
 	return root
 
 func _dave_clip(wanted: String) -> StringName:
-	if dave_animation != null:
-		for clip in dave_animation.get_animation_list():
-			if String(clip).get_file().to_lower() == wanted.to_lower():
-				return clip
-	return &""
+	return dave_controller._dave_clip(wanted)
 
 func _pose_dave(state: String, _dt: float) -> void:
-	if not is_instance_valid(dave_animation) or phase == "scanning":
-		return
-	var wanted := "Idle"
-	if state == "walk":
-		wanted = "Walk"
-	elif state == "welcome":
-		wanted = "Wave"
-		if dave_wave_active:
-			if dave_animation.is_playing() and dave_animation.current_animation == _dave_clip("Wave"):
-				return
-			wanted = "Idle"
-		dave_wave_active = true
-	if state != "welcome":
-		dave_wave_active = false
-	var clip := _dave_clip(wanted)
-	if clip == &"":
-		clip = _dave_clip("Idle")
-	if clip != &"" and (dave_animation.current_animation != clip or not dave_animation.is_playing()):
-		dave_animation.play(clip, 0.18, walk_animation_speed if wanted == "Walk" else idle_animation_speed)
+	dave_controller._pose_dave(state, _dt)
 
 func _dialogue_emote() -> void:
-	var words := message.text.to_lower()
-	emote = "neutral"
-	if "to camera" in words or "demographic" in words:
-		emote = "confused"
-		dave_art.rotation.y = 0.78
-	elif "sample size" in words or "research" in words:
-		emote = "thinking"
-	elif "removed" in words or "no brakes" in words:
-		emote = "frustrated"
-	elif "nobody" in words:
-		emote = "sad"
-	elif "coffee" in words:
-		emote = "welcome"
+	dave_controller._dialogue_emote()
 
 func _make_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -459,20 +428,7 @@ func _inspect_object(name: String) -> void:
 	_inspect_normal(name)
 
 func _play_scan_pose(name: String) -> void:
-	phase = "scanning"
-	panel.hide()
-	route_pending = false
-	pending_interaction = ""
-	if objects.has(name):
-		var direction: Vector3 = objects[name] - dave.position
-		if Vector2(direction.x, direction.z).length() > 0.01:
-			dave_art.rotation.y = atan2(direction.x, direction.z)
-	held_item.sync(dave_art, state.equipped_item)
-	var clip := _dave_clip("point")
-	if clip != &"" and is_instance_valid(dave_animation):
-		dave_animation.play(clip, 0.1, 1.0)
-		await dave_animation.animation_finished
-	emote = "neutral"
+	await dave_controller._play_scan_pose(name)
 
 func _inspect_normal(name: String) -> void:
 	if interaction_points.has(name):
