@@ -81,17 +81,8 @@ func _ready() -> void:
 		tools.attach(self)
 
 func _spawn_dave(at: Vector3) -> void:
-	dave = CharacterBody3D.new()
-	boardroom_root.add_child(dave)
+	dave = boardroom_root.get_node("Dave") as CharacterBody3D
 	dave.position = at
-	dave.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	var body_shape = CollisionShape3D.new()
-	var capsule = CapsuleShape3D.new()
-	capsule.radius = 0.28
-	capsule.height = 1.65
-	body_shape.shape = capsule
-	body_shape.position.y = 0.85
-	dave.add_child(body_shape)
 	dave_art = _make_dave(dave)
 
 # Imported character, fitted to the existing room in world units.
@@ -102,11 +93,8 @@ const DAVE_HEIGHT := 1.8
 @export var dave_facing_offset_degrees := 180.0
 
 func _make_dave(parent: Node3D) -> Node3D:
-	var root := Node3D.new()
-	root.name = "DaveArt"
-	parent.add_child(root)
-	var model := preload("res://Models/DaveRigged.glb").instantiate() as Node3D
-	root.add_child(model)
+	var root := parent.get_node("DaveArt") as Node3D
+	var model := root.get_node("DaveRigged") as Node3D
 	var bounds := AABB()
 	var found := false
 	for child in model.find_children("*", "MeshInstance3D", true, false):
