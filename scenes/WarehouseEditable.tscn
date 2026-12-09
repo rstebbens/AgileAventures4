@@ -2636,9 +2636,6 @@ transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 4.5, 0
 [node name="Entry" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 4.1)
 
-[node name="SuzyPosition" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 1.5)
-
 [node name="PreviewCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.707107, -0.364187, 0.606109, 0, 0.857167, 0.515038, -0.707107, -0.364187, 0.606109, 15, 13, 15)
 projection = 1
@@ -2650,6 +2647,8 @@ shadow_enabled = true
 
 [node name="SuzyRigged" parent="." instance=ExtResource("4_yi02i")]
 transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 2.34813, 0.75552, 3.92723)
+
+[node name="InteractionPoint" type="Marker3D" parent="SuzyRigged"]
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
 position = Vector3(1.6, 0, 4.1)

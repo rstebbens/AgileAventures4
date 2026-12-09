@@ -175,27 +175,35 @@ func run() -> void:
 	game.state.unequip_item()
 	game._inspect_object("WarehouseExit")
 	check(game.objects.has("Suzy"), "Suzy registered")
+	var suzy: Node3D = game.active_room.get_node("SuzyRigged")
+	var original_position := suzy.position
+	var original_interaction: Vector3 = game.objects["Suzy"]
+	suzy.position.x += 0.5
+	game.chapter_03.refresh_interactions()
+	check(is_equal_approx(game.objects["Suzy"].x, original_interaction.x + 0.5), "Suzy interaction follows character")
+	suzy.position = original_position
+	game.chapter_03.refresh_interactions()
 	game._inspect_object("Suzy")
 	check(game.phase == "dialogue", "Suzy opens conversation")
 	for i in range(game.dialogue_lines.size() - 1):
 		game._advance()
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
-	game.warehouse.choose("A")
-	game.warehouse.choose("B")
-	game.warehouse.choose("C")
+	game.chapter_03.warehouse.choose("A")
+	game.chapter_03.warehouse.choose("B")
+	game.chapter_03.warehouse.choose("C")
 	check(game.state.warehouse_commitment.is_empty() and game.state.elapsed_days == days, "Redirects have no effects")
-	game.warehouse.choose("B")
-	game.warehouse.choose("B")
+	game.chapter_03.warehouse.choose("B")
+	game.chapter_03.warehouse.choose("B")
 	check(game.state.warehouse_commitment == "B", "Assembly commitment")
 	check(game.state.elapsed_days == days + 1, "Commit advances one day")
 	check(is_equal_approx(game.state.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
-	game.warehouse.choose("A")
+	game.chapter_03.warehouse.choose("A")
 	check(game.state.elapsed_days == days + 1, "Commit cannot repeat")
 	for key in ["A", "B", "C"]:
 		var trial = preload("res://scenes/game_state.gd").new()
 		trial.chapter_03_unlocked = true
 		trial.chapter_02_accepted = 3
-		var effect: Dictionary = game.warehouse.data["branches"][key]["effect"]
+		var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
 		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
 		for i in range(3):
