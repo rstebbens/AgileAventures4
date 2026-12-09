@@ -8,7 +8,8 @@ var item_usage = preload("res://controllers/item_usage.gd").new()
 var state = preload("res://scenes/game_state.gd").new()
 
 # Runtime coordinator for authored Godot rooms.
-var dave: preload("res://scenes/Dave.gd")
+const DaveController = preload("res://scenes/Dave.gd")
+var dave: DaveController
 var dave_art: Node3D
 var martin: Node3D
 var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
@@ -69,7 +70,7 @@ func _ready() -> void:
 		tools.attach(self)
 
 func _spawn_dave(at: Vector3) -> void:
-	dave = boardroom_root.get_node("Dave") as preload("res://scenes/Dave.gd")
+	dave = boardroom_root.get_node("Dave") as DaveController
 	dave.position = at
 	dave_art = dave.configure_model()
 
