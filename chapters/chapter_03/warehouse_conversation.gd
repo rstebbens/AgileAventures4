@@ -14,9 +14,11 @@ func setup(controller) -> void:
 		push_error("Warehouse narrative unavailable")
 
 func register(room: Node3D) -> void:
-	var marker := room.get_node_or_null("SuzyPosition") as Marker3D
+	var marker := room.get_node_or_null("SuzyRigged/InteractionPoint") as Marker3D
 	if marker != null:
-		game.objects["Suzy"] = room.to_local(marker.global_position)
+		var point := room.to_local(marker.global_position)
+		point.y = 0.0
+		game.objects["Suzy"] = point
 		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85}
 
 func interact(id: String) -> bool:
