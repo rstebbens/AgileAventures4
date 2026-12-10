@@ -188,8 +188,18 @@ func run() -> void:
 	check(game.phase == "dialogue", "Suzy opens conversation")
 	game.chapter_03.refresh_interactions()
 	check(suzy.engaged, "Suzy pauses during dialogue")
+	suzy.walk_speed = 30.0
 	for i in range(game.dialogue_lines.size() - 1):
 		game._advance()
+		if game.phase == "character_action":
+			var action_line: int = game.line_number
+			game._advance()
+			check(game.line_number == action_line, "Search cannot be skipped")
+			var frames := 0
+			while game.phase == "character_action" and frames < 1800:
+				await physics_frame
+				frames += 1
+			check(game.phase != "character_action", "Search completes")
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
 	game.chapter_03.warehouse.choose("A")
 	game.chapter_03.warehouse.choose("B")

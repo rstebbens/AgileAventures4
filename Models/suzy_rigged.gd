@@ -39,6 +39,9 @@ var path := PackedVector3Array()
 var waypoint := 0
 var pause_left := 1.0
 var engaged := false
+var scripted := false
+var scripted_goal := Vector3.ZERO
+var scripted_success := false
 var last_marker: Node3D
 
 func set_engaged(value: bool) -> void:
@@ -51,9 +54,14 @@ func set_engaged(value: bool) -> void:
 	idle()
 
 func _physics_process(delta: float) -> void:
-	if engaged or not is_visible_in_tree() or not is_instance_valid(patrol_points):
+	if (engaged and not scripted) or not is_visible_in_tree() or not is_instance_valid(patrol_points):
 		return
 	if waypoint >= path.size():
+		if scripted:
+			scripted_success = Vector2(global_position.x - scripted_goal.x, global_position.z - scripted_goal.z).length() < 0.45
+			scripted = false
+			idle()
+			return
 		pause_left -= delta
 		if pause_left > 0.0:
 			return
@@ -83,3 +91,18 @@ func _physics_process(delta: float) -> void:
 		animation_player.play(clip, 0.2, walk_animation_speed)
 	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z) + PI, minf(delta * 12.0, 1.0))
 	global_position += direction.normalized() * minf(walk_speed * delta, direction.length())
+
+# Called during physics processing by the conversation controller.
+func start_scripted_walk(destination: Vector3) -> void:
+	set_engaged(true)
+	scripted_goal = destination
+	scripted_success = false
+	path = navigator.route(self, destination, patrol_bounds, 0.06)
+	waypoint = 0
+	scripted = true
+
+func cancel_scripted_walk() -> void:
+	scripted = false
+	path.clear()
+	waypoint = 0
+	idle()
