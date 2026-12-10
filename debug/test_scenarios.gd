@@ -10,7 +10,8 @@ static func apply(game: Node, config: Dictionary) -> void:
 	chapter.investigation_agreed()
 	game._close_inspection()
 	chapter._visit_factory_independently()
-	match int(config["checkpoint"]):
+	var warehouse_start := int(config["chapter"]) == 2
+	match 3 if warehouse_start else int(config["checkpoint"]):
 		1:
 			if game.objects.has("Kevin"):
 				game.dave.position = game.objects["Kevin"]
@@ -29,3 +30,6 @@ static func apply(game: Node, config: Dictionary) -> void:
 			game.state.bikes_waste += 3 - game.state.chapter_02_accepted
 			chapter._restore_boardroom()
 			chapter.chapter_two.closing()
+			if warehouse_start:
+				game._advance()
+				game.departments.interact("WarehouseExit")

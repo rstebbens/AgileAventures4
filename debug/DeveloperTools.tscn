@@ -23,11 +23,13 @@ text = "AA4 Developer Tools (F5)"
 text = "Chapter"
 
 [node name="Chapter" type="OptionButton" parent="Menu/Stack"]
-item_count = 2
+item_count = 3
 popup/item_0/text = "Chapter 1"
 popup/item_0/id = 0
 popup/item_1/text = "Chapter 2"
 popup/item_1/id = 1
+popup/item_2/text = "Chapter 3 - Warehouse"
+popup/item_2/id = 2
 selected = 1
 
 [node name="PriorityLabel" type="Label" parent="Menu/Stack"]
@@ -59,7 +61,7 @@ popup/item_3/id = 3
 selected = 0
 
 [node name="AcceptedLabel" type="Label" parent="Menu/Stack"]
-text = "QA accepted (QA and closing checkpoints only)"
+text = "QA accepted (QA, closing and Chapter 3)"
 
 [node name="Accepted" type="SpinBox" parent="Menu/Stack"]
 max_value = 3.0
