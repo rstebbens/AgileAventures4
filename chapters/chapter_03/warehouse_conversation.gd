@@ -84,7 +84,8 @@ func opening_action(index: int) -> bool:
 	search_generation += 1
 	var generation := search_generation
 	game.phase = "character_action"
-	game._buttons([], Callable())
+	var no_buttons: Array[String] = []
+	game._buttons(no_buttons, Callable())
 	_run_search(suzy, destinations, generation)
 	return true
 
