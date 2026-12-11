@@ -102,6 +102,10 @@ var last_production: Dictionary = {}
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)
 
+func warehouse_busy() -> bool:
+	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
+	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
+
 func warehouse_improvement() -> float:
 	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
 	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
