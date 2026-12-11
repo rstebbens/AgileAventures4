@@ -18,11 +18,11 @@ func present(game, result: Dictionary) -> void:
 	factory.process_mode = Node.PROCESS_MODE_INHERIT
 	var played: bool = await test.test_bike(factory, &"BikePass" if int(result["rejected"]) == 0 else &"BikeCrash")
 	if not played:
-		push_warning("Daily production animation unavailable; showing calculated QA")
+		push_warning("Daily production animation unavailable; returning to exploration")
 	factory.visible = old_visible
 	factory.process_mode = old_mode
 	room.show()
 	game.phase = "explore"
 	running = false
-	var lines: Array[String] = ["Daily production: %d attempted | %d accepted | %d rejected\nProductivity: %.0f%%" % [result["produced"], result["accepted"], result["rejected"], 100.0 * float(result["productivity"])]]
+	var lines: Array[String] = ["Check back in the boardroom for an update on progress."]
 	game._say(lines)
