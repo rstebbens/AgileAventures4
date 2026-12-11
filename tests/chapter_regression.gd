@@ -209,6 +209,11 @@ func run() -> void:
 	game.chapter_03.warehouse.choose("B")
 	check(game.state.warehouse_commitment == "B", "Assembly commitment")
 	check(game.state.elapsed_days == days + 1, "Commit advances one day")
+	check(game.state.days_remaining() == 113 - days - 1, "Delivery countdown")
+	check(game.state.last_production.produced == 2, "Disrupted daily output")
+	while game.chapter_03.production.running:
+		await process_frame
+	check(game.active_room == game.departments.rooms["Warehouse"], "Production preserves warehouse room")
 	check(is_equal_approx(game.state.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
 	game.chapter_03.warehouse.choose("A")
 	check(game.state.elapsed_days == days + 1, "Commit cannot repeat")
@@ -219,8 +224,11 @@ func run() -> void:
 		var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
 		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
+		check(trial.days_remaining() == 112, "Single day countdown " + key)
+		check(is_equal_approx(trial.warehouse_improvement(), 1.05 if key == "C" else 1.0), "Improvement timing " + key)
 		for i in range(3):
 			trial.advance_production_day()
+		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
 		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
 	var debug_game = scene.instantiate()

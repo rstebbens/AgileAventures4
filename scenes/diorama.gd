@@ -154,6 +154,9 @@ func _make_ui() -> void:
 	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera)
+	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
+	hud.add_child(countdown)
+	countdown.state = state
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
@@ -422,6 +425,8 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
+	if phase == "daily_production":
+		return
 	if chapter.can_dismiss_dialogue():
 		_close_inspection()
 
