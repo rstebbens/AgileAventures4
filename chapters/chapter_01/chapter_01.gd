@@ -38,7 +38,13 @@ func interact(name: String) -> void:
 		"Strategy":
 			strategy_board.get_node("InspectionCamera").make_current()
 			# Keep the strategy board unobstructed during its explanation.
-			game._say(game.content.lines("SC004"), "explore", "left")
+			_update_strategy_markers()
+			if not game.state.strategy_inspected:
+				game.state.strategy_inspected = true
+				game._say(game.content.lines("SC004"), "explore", "left")
+			else:
+				var lines: Array[String] = [game.state.latest_strategy_text()]
+				game._say(lines, "explore", "left")
 		_:
 			game._show_inspection(name)
 
@@ -57,6 +63,7 @@ func show_decision() -> void:
 func decide(value: String) -> void:
 	if value not in ["Speed", "Comfort", "Cost"] or game.state.choice != "":
 		return
+	var before: Dictionary = game.state.strategic_snapshot()
 	game.state.choice = value
 	match value:
 		"Speed":
@@ -65,6 +72,7 @@ func decide(value: String) -> void:
 			game.state.strategy = Vector3(0.2, 0.7, 0.1)
 		"Cost":
 			game.state.strategy = Vector3(0.7, 0.1, 0.2)
+	game.state.record_strategy_change("priority", "Production priority: " + value, before)
 	_update_strategy_markers()
 	martin_interaction = committed_conversation
 	set_coffee_dialogue(["Well, we've made a decision.", "Perhaps we should see what's happening in the factory."])
@@ -104,8 +112,10 @@ func investigation() -> void:
 func investigation_agreed() -> void:
 	if game.state.recovery_discussed:
 		return
+	var before: Dictionary = game.state.strategic_snapshot()
 	game.state.recovery_discussed = true
 	game.state.autonomy = clampf(game.state.autonomy + 0.2, 0.0, 1.0)
+	game.state.record_strategy_change("investigation", "Team investigation agreed", before)
 	_update_strategy_markers()
 	martin_interaction = investigation_pending
 	set_coffee_dialogue(["Finally, we're asking some sensible questions.", "I wonder what the team knows that Martin doesn't.", "Perhaps I should go and speak to the team."])
@@ -290,8 +300,8 @@ func refresh_objectives() -> void:
 		game.state.set_objective("production", "Observe the first production run", game.state.factory_seen)
 	if game.state.factory_seen:
 		game.state.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
-	if game.state.recovery_discussed:
-		game.state.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided)
+	if game.state.factory_seen:
+		game.state.set_objective("strategy_review", "Review the strategy board", game.state.strategy_inspected)
 
 func status_text() -> String:
 	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]
