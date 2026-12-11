@@ -21,3 +21,10 @@ func refresh_interactions() -> void:
 
 func interact(id: String) -> bool:
 	return warehouse.interact(id)
+
+func refresh_objectives() -> void:
+	if not game.state.chapter_03_unlocked:
+		return
+	game.state.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
+	game.state.set_objective("sales", "Investigate customer requirements with Sales & Marketing", false, 3)
+	game.state.set_objective("finance", "Investigate financial constraints", false, 3)
