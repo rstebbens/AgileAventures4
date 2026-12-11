@@ -18,7 +18,8 @@ func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 			if String(clip).get_file() == String(animation_name):
 				animation_name = clip
 				break
-	if not player.has_animation(animation_name):
+	var travel_only := animation_name == &"BikePass" and not player.has_animation(animation_name)
+	if not player.has_animation(animation_name) and not travel_only:
 		push_warning("Factory test animation missing: " + String(animation_name) + "; available: " + str(player.get_animation_list()))
 		return false
 	print("Factory test playing: ", animation_name)
@@ -28,15 +29,24 @@ func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 		var wrapper := bike.get_parent() as Node3D
 		wrapper.global_position += start.global_position - bike.global_position
 	player.stop()
-	player.play(animation_name)
-	player.seek(0.0, true)
-	player.pause()
+	if travel_only:
+		# Reset to the authored pre-crash pose for a successful straight run.
+		if player.has_animation(&"BikeCrash"):
+			player.play(&"BikeCrash")
+			player.seek(0.0, true)
+			player.pause()
+	else:
+		player.play(animation_name)
+		player.seek(0.0, true)
+		player.pause()
 	# Move the complete bike independently of its imported component animation.
 	var travel := factory.create_tween()
 	# Move the wrapper, not the imported root which may itself be animated.
 	var carrier := bike.get_parent() as Node3D
 	travel.tween_property(carrier, "global_position", carrier.global_position + finish.global_position - bike.global_position, 2.0)
 	await travel.finished
+	if travel_only:
+		return true
 	# A finite clip duration also works if the imported animation loops.
 	player.play(animation_name)
 	await factory.get_tree().create_timer(player.get_animation(animation_name).length / maxf(absf(player.speed_scale), 0.01)).timeout
