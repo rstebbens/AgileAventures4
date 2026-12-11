@@ -69,11 +69,25 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	advance_production_day()
 	return true
 
-func advance_production_day() -> void:
+const DELIVERY_DAYS := 113
+var last_production: Dictionary = {}
+
+func days_remaining() -> int:
+	return maxi(0, DELIVERY_DAYS - elapsed_days)
+
+func warehouse_improvement() -> float:
+	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
+	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
+
+func daily_capacity() -> float:
 	var capacity := BASE_DAILY_CAPACITY
 	for modifier in production_modifiers.values():
 		if elapsed_days >= int(modifier["start"]) and (int(modifier["end"]) < 0 or elapsed_days < int(modifier["end"])):
 			capacity *= float(modifier["multiplier"])
+	return capacity
+
+func advance_production_day() -> void:
+	var capacity := daily_capacity()
 	production_carry += capacity
 	var produced := floori(production_carry + 0.000001)
 	production_carry -= produced
@@ -83,4 +97,5 @@ func advance_production_day() -> void:
 	bikes_produced += produced
 	bikes_accepted += accepted
 	bikes_waste += produced - accepted
+	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
 	elapsed_days += 1
