@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://6v2n880jff1"]
 
 [ext_resource type="PackedScene" uid="uid://ck88c03v0wdip" path="res://Models/DaveRigged.glb" id="1_cikce"]
-[ext_resource type="Script" path="res://scenes/Dave.gd" id="2_dave"]
+[ext_resource type="Script" uid="uid://c1l01pkq3jhlu" path="res://scenes/Dave.gd" id="2_dave"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_dave"]
 radius = 0.28
@@ -12,10 +12,10 @@ motion_mode = 1
 script = ExtResource("2_dave")
 
 [node name="DaveArt" type="Node3D" parent="."]
-rotation = Vector3(0, 0.78, 0)
+transform = Transform3D(0.710914, 0, 0.703279, 0, 1, 0, -0.703279, 0, 0.710914, 0, 0, 0)
 
 [node name="DaveRigged" parent="DaveArt" instance=ExtResource("1_cikce")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("Capsule_dave")
