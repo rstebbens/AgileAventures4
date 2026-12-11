@@ -34,6 +34,21 @@ func _clip(wanted: String) -> StringName:
 @export var pause_max := 3.0
 @export var patrol_bounds := Rect2(-5.5, -4.5, 11, 9)
 @export var patrol_points: Node3D
+@export var alphabetical_rest := Vector2(3, 5)
+@export var assembly_rest := Vector2(4, 6)
+@export var list_rest := Vector2(2, 4)
+var productivity_multiplier := 1.0
+var rest_override := Vector2.ZERO
+
+func apply_productivity(multiplier: float, decision: String) -> void:
+	productivity_multiplier = multiplier
+	rest_override = Vector2.ZERO
+	if multiplier > 1.0:
+		match decision:
+			"A": rest_override = alphabetical_rest
+			"B": rest_override = assembly_rest
+			"C": rest_override = list_rest
+
 var navigator = preload("res://scenes/player_navigation.gd").new()
 var path := PackedVector3Array()
 var waypoint := 0
@@ -74,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		last_marker = choices.pick_random()
 		path = navigator.route(self, last_marker.global_position, patrol_bounds, 0.06)
 		waypoint = 0
-		pause_left = randf_range(pause_min, pause_max)
+		pause_left = randf_range(rest_override.x, rest_override.y) if rest_override != Vector2.ZERO else randf_range(pause_min, pause_max)
 		if path.is_empty():
 			idle()
 			return
@@ -88,9 +103,9 @@ func _physics_process(delta: float) -> void:
 	var clip := _clip("Walk")
 	if clip != &"" and animation_player.current_animation != clip:
 		animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-		animation_player.play(clip, 0.2, walk_animation_speed)
+		animation_player.play(clip, 0.2, walk_animation_speed * productivity_multiplier)
 	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z) + PI, minf(delta * 12.0, 1.0))
-	global_position += direction.normalized() * minf(walk_speed * delta, direction.length())
+	global_position += direction.normalized() * minf(walk_speed * productivity_multiplier * delta, direction.length())
 
 # Called during physics processing by the conversation controller.
 func start_scripted_walk(destination: Vector3) -> void:
