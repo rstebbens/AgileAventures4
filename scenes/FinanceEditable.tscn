@@ -1,4 +1,6 @@
-[gd_scene load_steps=212 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=213 format=3 uid="uid://bj6kqd1mt0d8a"]
+
+[ext_resource type="Script" path="res://controllers/room_colour.gd" id="room_colour"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/Stapler.tscn" id="2_rtb1w"]
@@ -819,6 +821,8 @@ material = SubResource("green")
 size = Vector3(0.025, 0.88, 0.15)
 
 [node name="FinanceEditable" type="Node3D"]
+script = ExtResource("room_colour")
+colour_groups = Array[NodePath]([NodePath("ManagerDesk/DeskPlant"), NodePath("AnalystDesk/DeskPlant"), NodePath("FloorPlant"), NodePath("EntrancePlant"), NodePath("ManagerDesk"), NodePath("AnalystDesk"), NodePath("BudgetBoard"), NodePath("RoomShell")])
 
 [node name="RoomShell" type="Node3D" parent="."]
 
