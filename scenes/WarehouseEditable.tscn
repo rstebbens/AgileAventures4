@@ -1,10 +1,11 @@
-[gd_scene load_steps=62 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=63 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
 [ext_resource type="PackedScene" uid="uid://djbfefmxoav3o" path="res://scenes/pallet_stock.tscn" id="2_qm6tv"]
 [ext_resource type="PackedScene" uid="uid://cowqs4qy5wfml" path="res://Models/SuzyRigged.glb" id="4_yi02i"]
 [ext_resource type="Script" uid="uid://boecrf4hdg1d7" path="res://Models/suzy_rigged.gd" id="5_3kq5s"]
+[ext_resource type="PackedScene" uid="uid://cknup13vniag0" path="res://Models/Checklist.glb" id="7_ptvfo"]
 [ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
@@ -2703,5 +2704,8 @@ transform = Transform3D(1.23508, -0.711839, 0.291603, 0.743934, 1.24562, -0.1101
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.30735, 0, 4.40341)
+
+[node name="Checklist" parent="." instance=ExtResource("7_ptvfo")]
+transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.243998, 4.33588, 1.07189, 2.99902)
 
 [editable path="SuzyRigged"]
