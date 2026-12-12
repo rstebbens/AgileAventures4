@@ -22,6 +22,12 @@ func use_item(state, target: String, marker = null) -> String:
 	var rule: Dictionary = rules[state.equipped_item][target]
 	var key: String = state.equipped_item + ":" + target
 	var lines: Array = rule.get("lines", [])
+	if rule.get("source", "") == "warehouse_reflection":
+		if state.warehouse_busy():
+			return str(rule.get("prefix", "")) + str(lines[0])
+		var completed: Dictionary = rule.get("completed", {})
+		if completed.has(state.warehouse_commitment):
+			return str(rule.get("prefix", "")) + str(completed[state.warehouse_commitment])
 	if rule.get("source", "") == "inspection_cycle" and is_instance_valid(marker):
 		lines = marker.dialogue_cycle
 	if lines.is_empty():
