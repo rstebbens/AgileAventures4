@@ -16,6 +16,15 @@ func setup(controller) -> void:
 		push_error("Warehouse narrative unavailable")
 
 func register(room: Node3D) -> void:
+	var checklist := room.get_node_or_null("Checklist") as Node3D
+	if checklist != null:
+		var checklist_point := room.to_local(checklist.global_position)
+		checklist_point.y = 0.0
+		game.objects["Checklist"] = checklist_point
+		game.interaction_settings["Checklist"] = {"prompt": "Inspect checklist", "distance": 1.85}
+		var mesh := checklist.find_child("*", true, false) as MeshInstance3D
+		if mesh != null:
+			game.interact_meshes["Checklist"] = mesh
 	var marker := room.get_node_or_null("SuzyRigged/InteractionPoint") as Marker3D
 	if marker != null:
 		var point := room.to_local(marker.global_position)
