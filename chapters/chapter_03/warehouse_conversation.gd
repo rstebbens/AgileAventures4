@@ -29,6 +29,9 @@ func interact(id: String) -> bool:
 	if data.is_empty():
 		return true
 	if not game.state.warehouse_commitment.is_empty():
+		if game.state.warehouse_busy():
+			var busy_lines: Array[String] = ["I'm busy right now, come back later."]
+			game._say(busy_lines)
 		return true
 	discussion = ""
 	var lines: Array[String] = []

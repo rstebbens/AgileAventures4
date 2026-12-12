@@ -17,8 +17,33 @@ func collect_item(id: String, label: String, description: String = "", icon_path
 	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
 	return true
 
-func set_objective(id: String, label: String, completed: bool = false) -> void:
-	objectives[id] = {"label": label, "completed": completed}
+func set_objective(id: String, label: String, completed: bool = false, chapter_id: int = 1) -> void:
+	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
+
+func unlocked_chapter() -> int:
+	return 3 if chapter_03_unlocked else 2 if recovery_discussed else 1
+
+var strategy_inspected := false
+var strategic_changes: Array[Dictionary] = []
+
+func strategic_snapshot() -> Dictionary:
+	return {"priorities": strategy, "autonomy": autonomy, "clarity": clarity_discovered}
+
+func record_strategy_change(id: String, label: String, before: Dictionary) -> void:
+	for entry in strategic_changes:
+		if entry["id"] == id:
+			return
+	strategic_changes.append({"id": id, "label": label, "before": before.duplicate(true), "after": strategic_snapshot(), "day": elapsed_days})
+
+func latest_strategy_text() -> String:
+	if strategic_changes.is_empty():
+		return "No committed strategic changes yet."
+	var entry: Dictionary = strategic_changes.back()
+	var before: Dictionary = entry["before"]
+	var after: Dictionary = entry["after"]
+	var p: Vector3 = before["priorities"]
+	var q: Vector3 = after["priorities"]
+	return "%s\nCost %.0f%% → %.0f%% | Quality %.0f%% → %.0f%% | Speed %.0f%% → %.0f%%\nAutonomy %.0f%% → %.0f%% | Clarity: %s" % [entry["label"], p.x*100, q.x*100, p.y*100, q.y*100, p.z*100, q.z*100, float(before["autonomy"])*100, float(after["autonomy"])*100, "discovered" if after["clarity"] else "not discovered"]
 
 # Production and Chapter 2 persistence.
 var chapter_02_decided := false
@@ -60,12 +85,14 @@ const BASE_DAILY_CAPACITY := 3.0
 func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	if not chapter_03_unlocked or not warehouse_commitment.is_empty() or not key in ["A", "B", "C"]:
 		return false
+	var before := strategic_snapshot()
 	warehouse_commitment = key
 	autonomy = clampf(autonomy + float(effect["autonomy_delta"]), 0.0, 1.0)
 	var duration := int(effect["disruption_days"])
 	if duration > 0:
 		production_modifiers["warehouse_disruption"] = {"multiplier": float(effect["disruption_multiplier"]), "start": elapsed_days, "end": elapsed_days + duration}
 	production_modifiers["warehouse_throughput"] = {"multiplier": float(effect["throughput_multiplier"]), "start": elapsed_days + duration, "end": -1}
+	record_strategy_change("warehouse", {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
 	advance_production_day()
 	return true
 
@@ -74,6 +101,10 @@ var last_production: Dictionary = {}
 
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)
+
+func warehouse_busy() -> bool:
+	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
+	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
 
 func warehouse_improvement() -> float:
 	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})

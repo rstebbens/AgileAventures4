@@ -5,6 +5,7 @@ extends Panel
 var subject: Node3D
 var player_state_ref
 var selected_item := ""
+var chapter_page := 1
 var records: Dictionary = {}
 var item_ids: Array[String] = []
 var manually_positioned := false
@@ -17,22 +18,20 @@ func _ready() -> void:
 	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
 	$Equip.pressed.connect(_toggle_equip)
+	$PreviousChapter.pressed.connect(_change_chapter.bind(-1))
+	$NextChapter.pressed.connect(_change_chapter.bind(1))
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
 		slot.pressed.connect(inspect_item.bind(index))
 
-func open_for(character: Node3D, character_name: String, player_state, status: String) -> void:
+func open_for(character: Node3D, character_name: String, player_state, _status: String) -> void:
 	manually_positioned = false
 	dragging = false
 	subject = character
 	$Heading.text = character_name + "'s Notebook"
-	$Status.text = status
-	var lines: Array[String] = []
-	for id in player_state.objectives:
-		var objective: Dictionary = player_state.objectives[id]
-		lines.append(("✓ " if objective.get("completed", false) else "○ ") + str(objective.get("label", "")))
-	$Objectives.text = "\n".join(lines)
 	player_state_ref = player_state
+	chapter_page = player_state.unlocked_chapter()
+	_render_chapter()
 	selected_item = ""
 	$Equip.disabled = true
 	$Equip.text = "Equip"
@@ -61,6 +60,26 @@ func open_for(character: Node3D, character_name: String, player_state, status: S
 	$Description.text = "Nothing collected yet." if item_ids.is_empty() else "Select an item to inspect it."
 	show()
 	reposition()
+
+func _change_chapter(direction: int) -> void:
+	chapter_page = clampi(chapter_page + direction, 1, player_state_ref.unlocked_chapter())
+	_render_chapter()
+
+func _render_chapter() -> void:
+	var names := ["The boardroom", "The factory", "Beyond the factory"]
+	$Status.text = "Chapter %d | %s" % [chapter_page, names[chapter_page - 1]]
+	$PreviousChapter.disabled = chapter_page <= 1
+	$NextChapter.disabled = chapter_page >= player_state_ref.unlocked_chapter()
+	var lines: Array[String] = []
+	var completed := 0
+	for objective in player_state_ref.objectives.values():
+		if int(objective.get("chapter", 1)) != chapter_page:
+			continue
+		var done: bool = objective.get("completed", false)
+		completed += int(done)
+		lines.append(("✓ " if done else "○ ") + str(objective.get("label", "")))
+	$ObjectiveHeading.text = "Objectives (%d/%d)" % [completed, lines.size()]
+	$Objectives.text = "\n".join(lines)
 
 func inspect_item(index: int) -> void:
 	if index >= 0 and index < item_ids.size():
