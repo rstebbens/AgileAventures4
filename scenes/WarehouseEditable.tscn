@@ -2668,37 +2668,23 @@ transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0
 script = ExtResource("5_3kq5s")
 patrol_points = NodePath("../SuzyPatrol")
 
-[node name="Skeleton3D" parent="SuzyRigged/Armature" index="0"]
-bones/2/rotation = Quaternion(8.13263e-06, -1.68727e-07, 0.579178, 0.815201)
-bones/3/rotation = Quaternion(-3.33594e-07, -3.13738e-08, -0.0237065, 0.999719)
-bones/4/rotation = Quaternion(1.41957e-06, -3.81811e-08, 0.0985838, 0.995129)
-bones/6/rotation = Quaternion(8.05193e-06, 1.71204e-07, -0.573346, 0.819313)
-bones/7/rotation = Quaternion(2.04983e-07, 2.36501e-08, -0.0141635, 0.9999)
-bones/8/rotation = Quaternion(1.26159e-06, 4.06654e-08, -0.0875236, 0.996163)
-bones/9/rotation = Quaternion(2.45971e-07, -3.4187e-08, 0.0238672, 0.999715)
-bones/18/rotation = Quaternion(-0.607743, -0.032881, -0.0429085, 0.792292)
-bones/19/rotation = Quaternion(-0.0121143, -9.2263e-05, 0.101821, 0.994729)
-bones/20/rotation = Quaternion(0.426302, 0.217479, -0.489976, 0.728624)
-bones/22/rotation = Quaternion(-0.607743, 0.0328811, 0.0429085, 0.792291)
-bones/23/rotation = Quaternion(-0.0121142, 9.22618e-05, -0.101821, 0.994729)
-
 [node name="Brow_L" parent="SuzyRigged/Armature/Skeleton3D" index="0"]
-transform = Transform3D(0.999226, -0.0393332, -5.3351e-09, 0.0393332, 0.999226, -1.71894e-09, 5.39876e-09, 1.50777e-09, 1, 0.0842649, 0.702286, -0.226668)
+transform = Transform3D(1, -4.64829e-10, -1.15506e-10, 4.65765e-10, 1, -1.6452e-09, 1.15506e-10, 1.64521e-09, 1, 0.101986, 0.699097, -0.226668)
 
 [node name="Brow_R" parent="SuzyRigged/Armature/Skeleton3D" index="1"]
-transform = Transform3D(0.999226, -0.0393332, -5.3351e-09, 0.0393332, 0.999226, -1.71894e-09, 5.39876e-09, 1.50777e-09, 1, -0.11955, 0.694263, -0.22319)
+transform = Transform3D(1, -4.64829e-10, -1.15506e-10, 4.65765e-10, 1, -1.6452e-09, 1.15506e-10, 1.64521e-09, 1, -0.101986, 0.699097, -0.22319)
 
 [node name="Eye_L" parent="SuzyRigged/Armature/Skeleton3D" index="2"]
-transform = Transform3D(-0.706493, 0.320731, -0.4721, 0.221792, 0.712161, 0.482625, -0.39658, -0.173086, 1.11094, 0.0927457, 0.571911, -0.26043)
+transform = Transform3D(-0.697222, 0.348495, -0.452751, 0.249409, 0.698994, 0.500821, -0.39658, -0.173086, 1.11094, 0.105332, 0.56849, -0.26043)
 
 [node name="Eye_R" parent="SuzyRigged/Armature/Skeleton3D" index="3"]
-transform = Transform3D(0.849342, -0.0322125, -0.0136908, 0.0334332, 0.818332, 0.347804, 4.53747e-09, -0.227586, 1.25254, -0.105448, 0.55797, -0.252548)
+transform = Transform3D(0.85, -3.38559e-10, -2.18279e-10, 3.65399e-10, 0.818965, 0.348073, 4.72937e-11, -0.227586, 1.25254, -0.0932564, 0.562356, -0.252548)
 
 [node name="Hair" parent="SuzyRigged/Armature/Skeleton3D" index="4"]
-transform = Transform3D(0.279111, -0.166588, -0.0225797, 0.168937, 0.275891, -0.00799754, 0.0234606, -0.00476691, 0.32622, -0.030313, 1.37466, 0.137944)
+transform = Transform3D(0.285539, -0.155607, -0.0228768, 0.157828, 0.28223, -0.00710321, 0.0234606, -0.00476691, 0.32622, -0.00338717, 0.56763, 0.0911465)
 
 [node name="Mouth_smile_001" parent="SuzyRigged/Armature/Skeleton3D" index="5"]
-transform = Transform3D(1.23508, -0.711839, 0.291603, 0.743934, 1.24562, -0.110185, -0.195729, 0.242618, 1.42126, 0.086364, 0.385532, -0.29693)
+transform = Transform3D(1.26338, -0.662294, 0.287044, 0.694779, 1.27266, -0.121569, -0.195729, 0.242618, 1.42126, 0.0418989, 0.3938, -0.22189)
 
 [node name="InteractionPoint" type="Marker3D" parent="SuzyRigged"]
 
