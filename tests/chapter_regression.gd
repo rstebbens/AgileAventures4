@@ -227,13 +227,24 @@ func run() -> void:
 		trial.chapter_03_unlocked = true
 		trial.chapter_02_accepted = 3
 		var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
+		trial.collect_item("scanner", "Scanner")
+		trial.equip_item("scanner")
+		var scanner = preload("res://controllers/item_usage.gd").new()
+		var initial: String = scanner.use_item(trial, "Suzy")
+		check(initial.contains("bloody part numbers"), "Suzy initial thought")
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
 		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
 		check(trial.warehouse_busy() == (key != "C"), "Warehouse busy during disruption " + key)
 		check(trial.days_remaining() == 112, "Single day countdown " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), 1.05 if key == "C" else 1.0), "Improvement timing " + key)
+		if key != "C":
+			check(scanner.use_item(trial, "Suzy") == initial, "No premature reflection " + key)
 		for i in range(3):
 			trial.advance_production_day()
+		var scan_day: int = trial.elapsed_days
+		var reflection: String = scanner.use_item(trial, "Suzy")
+		check(reflection.contains({"A": "watch them build a bike", "B": "understand theirs", "C": "ages to collect"}[key]), "Suzy completed reflection " + key)
+		check(scanner.use_item(trial, "Suzy") == reflection and trial.elapsed_days == scan_day, "Repeat scan has no time effect " + key)
 		check(not trial.warehouse_busy(), "Warehouse no longer busy " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
