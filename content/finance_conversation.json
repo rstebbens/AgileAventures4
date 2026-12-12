@@ -19,7 +19,7 @@
     "HELEN: About £18,000 a month. But that's a different budget.",
     "HELEN: Retention is bloody awful, actually. We recruit people, spend three months getting them up to speed and then they leave.",
     "DAVE: So who's doing the work?",
-    "HELEN: Contractors, mostly. They're considerably more expensive, but fortunately contracting costs come out of a different budget.",
+    "HELEN: The remaining staff. We're relying heavily on overtime. Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
     "HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
     "Dave looks at the camera."
   ],
@@ -116,5 +116,23 @@
       "C": "C4-10"
     },
     "days": 1
+  },
+  "contractors": {
+    "lines": [
+      "DAVE: How many contractors have we actually got?",
+      "HELEN: One.",
+      "DAVE: One? Who?",
+      "HELEN: Suzy. In the warehouse.",
+      "DAVE: Who else knows where everything is?",
+      "HELEN: Nobody, as far as I'm aware.",
+      "DAVE: What happens if Suzy goes on holiday?",
+      "HELEN: We try not to order anything.",
+      "Dave looks at the camera.",
+      "DAVE: Perhaps we should keep Suzy.",
+      "HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
+      "Dave looks at the camera again."
+    ],
+    "days": 1,
+    "terminal": true
   }
 }
