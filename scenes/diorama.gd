@@ -512,6 +512,8 @@ func _toggle_notebook() -> void:
 	dave.route_pending = false
 	dave.pending_interaction = ""
 	chapter.refresh_objectives()
+	chapter.chapter_two.refresh_objectives()
+	chapter_03.refresh_objectives()
 	notebook.open_for(dave, "Dave", state, chapter.status_text())
 
 

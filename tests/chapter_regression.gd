@@ -214,6 +214,11 @@ func run() -> void:
 	while game.chapter_03.production.running:
 		await process_frame
 	check(game.active_room == game.departments.rooms["Warehouse"], "Production preserves warehouse room")
+	check(game.dialogue_lines.has("Check back in the boardroom for an update on progress."), "Production directs player to boardroom")
+	game._close_inspection()
+	game.chapter_03.warehouse.interact("Suzy")
+	check(game.dialogue_lines.has("I'm busy right now, come back later."), "Suzy busy dialogue")
+	game._close_inspection()
 	check(is_equal_approx(game.state.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
 	game.chapter_03.warehouse.choose("A")
 	check(game.state.elapsed_days == days + 1, "Commit cannot repeat")
@@ -222,12 +227,25 @@ func run() -> void:
 		trial.chapter_03_unlocked = true
 		trial.chapter_02_accepted = 3
 		var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
+		trial.collect_item("scanner", "Scanner")
+		trial.equip_item("scanner")
+		var scanner = preload("res://controllers/item_usage.gd").new()
+		var initial: String = scanner.use_item(trial, "Suzy")
+		check(initial.contains("bloody part numbers"), "Suzy initial thought")
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
 		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
+		check(trial.warehouse_busy() == (key != "C"), "Warehouse busy during disruption " + key)
 		check(trial.days_remaining() == 112, "Single day countdown " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), 1.05 if key == "C" else 1.0), "Improvement timing " + key)
+		if key != "C":
+			check(scanner.use_item(trial, "Suzy") == initial, "No premature reflection " + key)
 		for i in range(3):
 			trial.advance_production_day()
+		var scan_day: int = trial.elapsed_days
+		var reflection: String = scanner.use_item(trial, "Suzy")
+		check(reflection.contains({"A": "watch them build a bike", "B": "understand theirs", "C": "ages to collect"}[key]), "Suzy completed reflection " + key)
+		check(scanner.use_item(trial, "Suzy") == reflection and trial.elapsed_days == scan_day, "Repeat scan has no time effect " + key)
+		check(not trial.warehouse_busy(), "Warehouse no longer busy " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
 		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
@@ -240,6 +258,19 @@ func run() -> void:
 	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
 	check(debug_game.state.choice == "Comfort" and debug_game.objects.has("Suzy"), "Debug warehouse strategy and interaction")
 	debug_game.queue_free()
+	game.chapter.refresh_objectives()
+	game.chapter.chapter_two.refresh_objectives()
+	game.chapter_03.refresh_objectives()
+	check(game.state.objectives["warehouse"]["completed"], "Warehouse objective completed")
+	check(game.state.objectives["warehouse"]["chapter"] == 3, "Chapter objective ownership")
+	game.state.set_objective("warehouse", "Warehouse", false, 3)
+	check(game.state.objectives["warehouse"]["completed"], "Objective completion persists")
+	check(game.state.strategic_changes.back()["id"] == "warehouse", "Latest strategic change recorded")
+	game.notebook.open_for(game.dave, "Dave", game.state, "")
+	check(game.notebook.chapter_page == 3, "Notebook opens current chapter")
+	game.notebook._change_chapter(-1)
+	check(game.notebook.chapter_page == 2, "Notebook previous chapter")
+	game.notebook.close()
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 

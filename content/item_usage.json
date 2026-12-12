@@ -12,6 +12,19 @@
         "Ohh, looking forward to dinner tonight.",
         "Dave seems like a nice guy."
       ]
+    },
+    "Suzy": {
+      "action": "Use scanner",
+      "prefix": "SCANNER — SUZY'S THOUGHTS: ",
+      "source": "warehouse_reflection",
+      "lines": [
+        "If they'd just learn the bloody part numbers, I could get on with my job."
+      ],
+      "completed": {
+        "A": "Easier to find things now, but they're still walking backwards and forwards. Perhaps I should watch them build a bike.",
+        "B": "Funny how much easier my job is when I understand theirs.",
+        "C": "They know where everything is now. Still takes them bloody ages to collect it all, though."
+      }
     }
   }
 }

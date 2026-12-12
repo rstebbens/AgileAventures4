@@ -40,12 +40,26 @@ text = "×"
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 0
-offset_left = 14.0
+offset_left = 48.0
 offset_top = 43.0
-offset_right = 426.0
+offset_right = 392.0
 offset_bottom = 67.0
 text = "Status"
 text_overrun_behavior = 3
+
+[node name="PreviousChapter" type="Button" parent="."]
+offset_left = 14.0
+offset_top = 40.0
+offset_right = 44.0
+offset_bottom = 68.0
+text = "‹"
+
+[node name="NextChapter" type="Button" parent="."]
+offset_left = 396.0
+offset_top = 40.0
+offset_right = 426.0
+offset_bottom = 68.0
+text = "›"
 
 [node name="ObjectiveHeading" type="Label" parent="."]
 layout_mode = 0
