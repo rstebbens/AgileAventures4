@@ -25,6 +25,13 @@
         "B": "Funny how much easier my job is when I understand theirs.",
         "C": "They know where everything is now. Still takes them bloody ages to collect it all, though."
       }
+    },
+    "Checklist": {
+      "action": "Use scanner",
+      "prefix": "SCANNER: ",
+      "lines": [
+        "Bike assembly checklist."
+      ]
     }
   }
 }
