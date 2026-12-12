@@ -17,12 +17,13 @@ func setup(controller) -> void:
 
 func register(room: Node3D) -> void:
 	var checklist := room.get_node_or_null("Checklist") as Node3D
-	if checklist != null:
+	if checklist != null and not game.state.inventory.has("checklist"):
 		var checklist_point := room.to_local(checklist.global_position)
 		checklist_point.y = 0.0
 		game.objects["Checklist"] = checklist_point
 		game.interaction_settings["Checklist"] = {"prompt": "Inspect checklist", "distance": 1.85}
-		var mesh := checklist.find_child("*", true, false) as MeshInstance3D
+		var meshes := checklist.find_children("*", "MeshInstance3D", true, false)
+		var mesh := meshes[0] as MeshInstance3D if not meshes.is_empty() else null
 		if mesh != null:
 			game.interact_meshes["Checklist"] = mesh
 	var marker := room.get_node_or_null("SuzyRigged/InteractionPoint") as Marker3D
@@ -33,6 +34,20 @@ func register(room: Node3D) -> void:
 		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85}
 
 func interact(id: String) -> bool:
+	if id == "Checklist" and game.active_room == game.departments.rooms.get("Warehouse"):
+		if game.state.inventory.has("checklist"):
+			return true
+		var lines: Array[String] = []
+		if game.state.collect_item("checklist", "Bike assembly checklist", "A checklist showing the bike assembly sequence."):
+			game.active_room.get_node("Checklist").hide()
+			game.objects.erase("Checklist")
+			game.interact_meshes.erase("Checklist")
+			game.interaction_settings.erase("Checklist")
+			lines.append("Collected: Bike assembly checklist.")
+		else:
+			lines.append("Inventory is full.")
+		game._say(lines)
+		return true
 	if id != "Suzy" or game.active_room != game.departments.rooms.get("Warehouse"):
 		return false
 	if data.is_empty():
