@@ -76,5 +76,45 @@
       "HELEN: Fine. I'll leave the money where it is.",
       "DAVE: I'll come back to you."
     ]
-  ]
+  ],
+  "retention": {
+    "lines": [
+      "DAVE: Why are people leaving after we've spent three months training them?",
+      "HELEN: Better opportunities elsewhere, presumably.",
+      "DAVE: Better pay?",
+      "HELEN: Possibly.",
+      "DAVE: Better working conditions?",
+      "HELEN: Could be.",
+      "DAVE: Have we asked them?",
+      "HELEN: We send them an exit questionnaire.",
+      "DAVE: And what does that tell us?",
+      "HELEN: Not a great deal. Most people don't fill it in.",
+      "DAVE: What about the people who haven't left yet?",
+      "HELEN: What about them?",
+      "DAVE: Have we asked them what might make them leave?",
+      "HELEN: No. We normally wait until they've resigned.",
+      "Dave looks at the camera."
+    ],
+    "choices": [
+      "Are we paying people enough?",
+      "Perhaps we should speak to the people who actually work here.",
+      "How much does it cost us every time someone leaves?"
+    ],
+    "pay": [
+      "DAVE: Are we paying people enough?",
+      "HELEN: We're broadly in line with the market.",
+      "DAVE: Do the factory workers get a bonus if we have a successful year?",
+      "HELEN: No.",
+      "DAVE: But Sales do?",
+      "HELEN: Of course. We need to incentivise people to sell bicycles.",
+      "DAVE: But not to build them?",
+      "HELEN: That's what we pay them a salary for.",
+      "Dave looks at the camera."
+    ],
+    "deferred": {
+      "B": "C4-09",
+      "C": "C4-10"
+    },
+    "days": 1
+  }
 }
