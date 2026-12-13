@@ -1,0 +1,58 @@
+name: Branch housekeeping
+on:
+  schedule:
+    - cron: '30 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only (no deletions)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: branch-housekeeping
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Inspect and clean merged branches
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          cutoff=$(date -u -d '7 days ago' +%s)
+          echo '### Branch housekeeping' >> "$GITHUB_STEP_SUMMARY"
+          echo "Dry run: $DRY_RUN" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r ref; do
+            branch=${ref#refs/remotes/origin/}
+            case "${branch,,}" in
+              head|main|master|develop|development|backup*|release*|production|staging|gh-pages)
+                printf -- '- Protected: `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+                continue ;;
+            esac
+            sha=$(git rev-parse "$ref")
+            if ! git merge-base --is-ancestor "$sha" refs/remotes/origin/main; then
+              printf -- '- Unmerged: `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if (( $(git show -s --format=%ct "$sha") > cutoff )); then
+              printf -- '- Recent: `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if [[ "$DRY_RUN" == true ]]; then
+              printf -- '- Would delete: `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+            elif git push --force-with-lease="refs/heads/$branch:$sha" origin ":refs/heads/$branch"; then
+              printf -- '- Deleted: `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+            else
+              printf -- '- Retained (remote changed or deletion refused): `%s`\n' "$branch" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/remotes/origin/)
