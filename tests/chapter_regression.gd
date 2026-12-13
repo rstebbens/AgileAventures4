@@ -161,6 +161,12 @@ func run() -> void:
 	check(game.state.equipped_item.is_empty(), "Quick toggle unequips")
 	game.dave.held_item.sync(game.dave_art, "")
 	check(not is_instance_valid(game.dave.held_item.held), "Unequip removes held model")
+	game.dave.held_item.sync(game.dave_art, "checklist")
+	check(is_instance_valid(game.dave.held_item.held), "Checklist attaches to hand")
+	check(game.dave.held_item.held.get_parent() == game.dave.held_item.socket, "Checklist uses authored socket")
+	game.dave.held_item.sync(game.dave_art, "scanner")
+	check(game.dave.held_item.held.name == "HeldScanner", "Switch checklist back to scanner")
+	game.dave.held_item.sync(game.dave_art, "")
 	game.state.equip_item("scanner")
 	var saved_strategy: Vector3 = game.state.strategy
 	var saved_autonomy: float = game.state.autonomy
