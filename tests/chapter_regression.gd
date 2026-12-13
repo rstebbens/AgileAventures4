@@ -28,6 +28,14 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var zoom = game.camera_controls
+	zoom.apply_device_profile(true)
+	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
+	check(zoom.get_node("Inventory").custom_minimum_size.x >= 64, "Touch inventory target")
+	zoom.apply_device_profile(false)
+	zoom.get_node("Inventory").pressed.emit()
+	check(game.notebook.visible, "Inventory button opens existing notebook")
+	zoom.get_node("Inventory").pressed.emit()
+	check(not game.notebook.visible, "Inventory button closes notebook")
 	for i in range(20):
 		zoom.adjust(1)
 	check(is_equal_approx(zoom.magnification, zoom.maximum_zoom), "Global zoom upper limit")
