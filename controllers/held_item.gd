@@ -3,7 +3,10 @@ extends RefCounted
 var socket: Node3D
 var held: Node3D
 var current := ""
-const ITEMS = {"scanner": preload("res://scenes/HeldScanner.tscn")}
+const ITEMS = {
+	"scanner": preload("res://scenes/HeldScanner.tscn"),
+	"checklist": preload("res://scenes/HeldChecklist.tscn"),
+}
 
 func sync(actor: Node3D, item: String) -> void:
 	if not is_instance_valid(socket):
