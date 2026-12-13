@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.43, 0.24, 0.65, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[node name="ChapterTab" type="Button"]
+custom_minimum_size = Vector2(134, 38)
+toggle_mode = true
+theme_override_styles/pressed = SubResource("Selected")
+theme_override_font_sizes/font_size = 12

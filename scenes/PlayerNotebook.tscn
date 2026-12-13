@@ -38,41 +38,29 @@ offset_right = 426.0
 offset_bottom = 38.0
 text = "×"
 
-[node name="Status" type="Label" parent="."]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 43.0
-offset_right = 392.0
-offset_bottom = 67.0
-text = "Status"
-text_overrun_behavior = 3
-
-[node name="PreviousChapter" type="Button" parent="."]
+[node name="ChapterScroll" type="ScrollContainer" parent="."]
 offset_left = 14.0
-offset_top = 40.0
-offset_right = 44.0
-offset_bottom = 68.0
-text = "‹"
-
-[node name="NextChapter" type="Button" parent="."]
-offset_left = 396.0
-offset_top = 40.0
+offset_top = 42.0
 offset_right = 426.0
-offset_bottom = 68.0
-text = "›"
+offset_bottom = 94.0
+follow_focus = true
+vertical_scroll_mode = 0
+
+[node name="Tabs" type="HBoxContainer" parent="ChapterScroll"]
+theme_override_constants/separation = 5
 
 [node name="ObjectiveHeading" type="Label" parent="."]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 70.0
+offset_top = 96.0
 offset_right = 426.0
-offset_bottom = 92.0
+offset_bottom = 118.0
 text = "Objectives"
 
 [node name="Objectives" type="RichTextLabel" parent="."]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 94.0
+offset_top = 120.0
 offset_right = 426.0
 offset_bottom = 196.0
 

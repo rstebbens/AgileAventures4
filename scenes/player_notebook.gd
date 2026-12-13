@@ -6,6 +6,8 @@ var subject: Node3D
 var player_state_ref
 var selected_item := ""
 var chapter_page := 1
+@export var chapter_names: Array[String] = ["Boardroom", "Factory", "Beyond the factory"]
+const CHAPTER_TAB = preload("res://scenes/NotebookChapterTab.tscn")
 var records: Dictionary = {}
 var item_ids: Array[String] = []
 var manually_positioned := false
@@ -18,8 +20,6 @@ func _ready() -> void:
 	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
 	$Equip.pressed.connect(_toggle_equip)
-	$PreviousChapter.pressed.connect(_change_chapter.bind(-1))
-	$NextChapter.pressed.connect(_change_chapter.bind(1))
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
 		slot.pressed.connect(inspect_item.bind(index))
@@ -31,6 +31,7 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 	$Heading.text = character_name + "'s Notebook"
 	player_state_ref = player_state
 	chapter_page = player_state.unlocked_chapter()
+	_build_chapter_tabs()
 	_render_chapter()
 	selected_item = ""
 	$Equip.disabled = true
@@ -59,17 +60,34 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 	$InventoryHeading.text = "Inventory (%d/%d)" % [item_ids.size(), $Items.get_child_count()]
 	$Description.text = "Nothing collected yet." if item_ids.is_empty() else "Select an item to inspect it."
 	show()
+	_scroll_to_chapter.call_deferred()
 	reposition()
 
-func _change_chapter(direction: int) -> void:
-	chapter_page = clampi(chapter_page + direction, 1, player_state_ref.unlocked_chapter())
+func _build_chapter_tabs() -> void:
+	for child in $ChapterScroll/Tabs.get_children():
+		$ChapterScroll/Tabs.remove_child(child)
+		child.queue_free()
+	for page in range(1, maxi(chapter_names.size(), player_state_ref.unlocked_chapter()) + 1):
+		var tab := CHAPTER_TAB.instantiate() as Button
+		var chapter_name := chapter_names[page - 1] if page <= chapter_names.size() else ""
+		tab.text = "Chapter %d\n%s" % [page, chapter_name]
+		tab.pressed.connect(_select_chapter.bind(page))
+		$ChapterScroll/Tabs.add_child(tab)
+
+func _scroll_to_chapter() -> void:
+	if visible and chapter_page <= $ChapterScroll/Tabs.get_child_count():
+		$ChapterScroll.ensure_control_visible($ChapterScroll/Tabs.get_child(chapter_page - 1))
+
+func _select_chapter(page: int) -> void:
+	chapter_page = clampi(page, 1, player_state_ref.unlocked_chapter())
 	_render_chapter()
 
 func _render_chapter() -> void:
-	var names := ["The boardroom", "The factory", "Beyond the factory"]
-	$Status.text = "Chapter %d | %s" % [chapter_page, names[chapter_page - 1]]
-	$PreviousChapter.disabled = chapter_page <= 1
-	$NextChapter.disabled = chapter_page >= player_state_ref.unlocked_chapter()
+	for index in range($ChapterScroll/Tabs.get_child_count()):
+		var page := index + 1
+		var tab := $ChapterScroll/Tabs.get_child(index) as Button
+		tab.disabled = page > player_state_ref.unlocked_chapter()
+		tab.set_pressed_no_signal(page == chapter_page)
 	var lines: Array[String] = []
 	var completed := 0
 	for objective in player_state_ref.objectives.values():
