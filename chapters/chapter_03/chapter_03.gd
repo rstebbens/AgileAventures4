@@ -1,6 +1,7 @@
 extends RefCounted
 # Coordinates departmental challenges without owning their narrative.
 var game
+var layout = preload("res://chapters/chapter_03/warehouse_layout.gd").new()
 var production = preload("res://controllers/daily_production.gd").new()
 var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
 
@@ -11,6 +12,7 @@ func setup(controller) -> void:
 func register_room(room: Node3D) -> void:
 	if room == game.departments.rooms.get("Warehouse"):
 		warehouse.register(room)
+		layout.refresh(room, game.state)
 
 func refresh_interactions() -> void:
 	if game.active_room == game.departments.rooms.get("Warehouse"):
