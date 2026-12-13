@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=64 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cowqs4qy5wfml" path="res://Models/SuzyRigged.glb" id="4_yi02i"]
 [ext_resource type="Script" uid="uid://boecrf4hdg1d7" path="res://Models/suzy_rigged.gd" id="5_3kq5s"]
 [ext_resource type="PackedScene" uid="uid://cknup13vniag0" path="res://Models/Checklist.glb" id="7_ptvfo"]
+[ext_resource type="PackedScene" uid="uid://csaypj41oa63x" path="res://Models/ScrewDriver.glb" id="8_vowgt"]
 [ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
@@ -2693,5 +2694,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.30735, 0, 4.40341)
 
 [node name="Checklist" parent="." instance=ExtResource("7_ptvfo")]
 transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.243998, 4.33588, 1.07189, 2.99902)
+
+[node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
+transform = Transform3D(0.223636, -0.0736483, 0.185911, 0.192175, 0.00205455, -0.230358, 0.0552783, 0.290812, 0.0487093, -3.18967, 1.27758, 2.57154)
 
 [editable path="SuzyRigged"]
