@@ -1,0 +1,130 @@
+extends SceneTree
+# Validate shipped narrative contracts without loading scenes or rendering.
+var errors: Array[String] = []
+
+func require(ok: bool, location: String) -> void:
+	if not ok:
+		errors.append(location)
+
+func read_content(name: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/" + name + ".json"))
+	require(parsed is Dictionary, name + ": missing or invalid JSON")
+	return parsed if parsed is Dictionary else {}
+
+func lines(value: Variant, location: String, allow_empty := false) -> void:
+	if not value is Array:
+		require(false, location + ": expected dialogue array")
+		return
+	require(allow_empty or not value.is_empty(), location + ": empty dialogue")
+	for entry in value:
+		require(entry is String and not str(entry).strip_edges().is_empty(), location + ": blank or invalid entry")
+
+func choices(value: Variant, location: String, count := -1) -> void:
+	lines(value, location)
+	if value is Array:
+		require(count < 0 or value.size() == count, location + ": incorrect choice count")
+		var seen := {}
+		for entry in value:
+			require(not seen.has(str(entry)), location + ": duplicate choice")
+			seen[str(entry)] = true
+
+func factory_options(value: Variant, location: String) -> void:
+	if not value is Array or value.is_empty():
+		require(false, location + ": missing options")
+		return
+	var seen := {}
+	for entry in value:
+		if not entry is Dictionary:
+			require(false, location + ": invalid option")
+			continue
+		var label := str(entry.get("label", ""))
+		require(not label.strip_edges().is_empty() and not seen.has(label), location + ": blank or duplicate label")
+		seen[label] = true
+		lines(entry.get("lines"), location + "/" + label)
+		if entry.has("options"):
+			factory_options(entry["options"], location + "/" + label)
+		else:
+			var accepted: Variant = entry.get("accepted")
+			require((accepted is float or accepted is int) and float(accepted) in [0.0, 1.0, 2.0, 3.0], location + "/" + label + ": missing or invalid accepted-bike consequence")
+
+func validate_factory(first: Dictionary, second: Dictionary) -> void:
+	var decision: Dictionary = first.get("decision", {})
+	var options: Variant = decision.get("options")
+	choices(options, "Halvefords decision")
+	if not options is Array:
+		return
+	for section in ["dialogue", "details", "results", "factory"]:
+		require(first.get(section) is Dictionary, "Halvefords: missing " + section)
+	for key in first.get("dialogue", {}):
+		lines(first["dialogue"][key], "Dialogue/" + key)
+	for option in options:
+		var key := str(option)
+		require(not str(first.get("results", {}).get(key, "")).strip_edges().is_empty(), key + ": missing consequence")
+		lines(first.get("factory", {}).get(key), key + ": factory dialogue")
+		var branch: Dictionary = second.get(key, {})
+		lines(branch.get("lines"), key + ": Kevin dialogue")
+		factory_options(branch.get("options"), key)
+
+func validate_warehouse(data: Dictionary) -> void:
+	lines(data.get("opening"), "Warehouse opening")
+	choices(data.get("initial_choices"), "Warehouse initial choices", 3)
+	for key in ["A", "B", "C"]:
+		var branch: Dictionary = data.get("branches", {}).get(key, {})
+		lines(branch.get("lines"), "Warehouse/" + key)
+		choices(branch.get("choices"), "Warehouse/" + key + "/choices", 3)
+		lines(branch.get("ending"), "Warehouse/" + key + "/ending", true)
+		var effect: Dictionary = branch.get("effect", {})
+		for field in ["disruption_days", "disruption_multiplier", "throughput_multiplier", "autonomy_delta"]:
+			var value: Variant = effect.get(field)
+			require(value is float or value is int, "Warehouse/" + key + ": missing numeric " + field)
+
+func validate_finance(data: Dictionary) -> void:
+	for key in ["opening", "freeze", "recruitment"]:
+		lines(data.get(key), "Finance/" + key)
+	for key in ["initial", "freeze_choices", "choices"]:
+		choices(data.get(key), "Finance/" + key, 3)
+	var endings: Variant = data.get("endings")
+	require(endings is Array and endings.size() == 3, "Finance: missing recruitment ending")
+	if endings is Array:
+		for ending in endings:
+			lines(ending, "Finance recruitment ending")
+	var retention: Dictionary = data.get("retention", {})
+	lines(retention.get("lines"), "Finance retention")
+	choices(retention.get("choices"), "Finance retention choices", 3)
+	lines(retention.get("pay"), "Finance retention pay")
+	for key in ["B", "C"]:
+		require(not str(retention.get("deferred", {}).get(key, "")).is_empty(), "Finance retention: missing deferred reference " + key)
+	var contractors: Dictionary = data.get("contractors", {})
+	lines(contractors.get("lines"), "Finance contractors")
+	require(contractors.get("terminal") == true, "Finance contractors: missing terminal marker")
+
+func _initialize() -> void:
+	var first := read_content("halvefords")
+	var second := read_content("chapter_02")
+	var warehouse := read_content("warehouse_conversation")
+	validate_factory(first, second)
+	validate_warehouse(warehouse)
+	validate_finance(read_content("finance_conversation"))
+	# Negative controls: prove missing outcomes and branches are detected.
+	var baseline := errors.duplicate()
+	var broken := first.duplicate(true)
+	if broken.get("results") is Dictionary:
+		broken["results"].erase("Speed")
+		errors.clear()
+		validate_factory(broken, second)
+		var detected := errors.has("Speed: missing consequence")
+		errors.assign(baseline)
+		require(detected, "Self-test: missing consequence not detected")
+	var broken_warehouse := warehouse.duplicate(true)
+	if broken_warehouse.get("branches") is Dictionary:
+		broken_warehouse["branches"].erase("B")
+		baseline = errors.duplicate()
+		errors.clear()
+		validate_warehouse(broken_warehouse)
+		var detected := not errors.is_empty()
+		errors.assign(baseline)
+		require(detected, "Self-test: missing warehouse branch not detected")
+	for error in errors:
+		printerr("NARRATIVE ERROR: " + error)
+	print("Narrative V1: ", errors.size(), " errors; deferred chapter references require review.")
+	quit(0 if errors.is_empty() else 1)

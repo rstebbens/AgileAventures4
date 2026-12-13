@@ -16,6 +16,8 @@ jobs:
             echo 'Direct Blender dependency detected'; exit 1
           fi
           find . -type f \( -name '*.blend' -o -name '*.blend.import' \) -delete
+      - name: Validate narrative content
+        run: godot --headless --path . --script res://tests/narrative_validator.gd
       - name: Import assets
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
