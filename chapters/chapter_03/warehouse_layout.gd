@@ -1,0 +1,22 @@
+extends RefCounted
+# Authored targets retain rack geometry, contents and collision bodies.
+var applied_room: Node3D
+var applied_key := ""
+
+func refresh(room: Node3D, state) -> void:
+	var key: String = state.warehouse_commitment
+	if not key in ["A", "B"] or state.warehouse_busy():
+		return
+	if applied_room == room and applied_key == key:
+		return
+	var targets := room.get_node("OrganisedRackPositions")
+	for index in range(10):
+		var rack_name := "Rack%02d" % (index + 1)
+		var rack := room.get_node(("RoomShell/" if index == 9 else "") + rack_name) as Node3D
+		var target := targets.get_node(rack_name) as Marker3D
+		rack.global_transform = target.global_transform
+		var sign := rack.get_node("OrganisationLabel") as Label3D
+		sign.text = String.chr(65 + index) if key == "A" else str(index + 1)
+		sign.show()
+	applied_room = room
+	applied_key = key
