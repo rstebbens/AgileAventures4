@@ -47,7 +47,7 @@ func interact(id: String) -> bool:
 		if game.state.inventory.has("screwdriver"):
 			return true
 		var lines: Array[String] = []
-		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "", ["I'm not sure why I picked this up.", "Seems kinda useless.", "I wonder if there's any tartan paint.", "I still need to find a long weight."]):
+		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "res://assets/inventory/screwdriver.svg", ["I'm not sure why I picked this up.", "Seems kinda useless.", "I wonder if there's any tartan paint.", "I still need to find a long weight."]):
 			game.active_room.get_node("ScrewDriver").hide()
 			game.objects.erase(id)
 			game.interact_meshes.erase(id)
@@ -61,7 +61,7 @@ func interact(id: String) -> bool:
 		if game.state.inventory.has("checklist"):
 			return true
 		var lines: Array[String] = []
-		if game.state.collect_item("checklist", "Bike assembly checklist", "A checklist showing the bike assembly sequence."):
+		if game.state.collect_item("checklist", "Bike assembly checklist", "A checklist showing the bike assembly sequence.", "res://assets/inventory/checklist.svg"):
 			game.active_room.get_node("Checklist").hide()
 			game.objects.erase("Checklist")
 			game.interact_meshes.erase("Checklist")
