@@ -25,9 +25,28 @@ func setup(game: Node3D) -> Camera3D:
 	camera.make_current()
 	return camera
 
-func load_rooms(game: Node3D) -> Array[Node3D]:
-	var boardroom_root := (load("res://scenes/BoardroomEditable.tscn") as PackedScene).instantiate() as Node3D
-	var factory_root := (load("res://scenes/FactoryEditable.tscn") as PackedScene).instantiate() as Node3D
-	game.add_child(boardroom_root)
-	game.add_child(factory_root)
-	return [boardroom_root, factory_root]
+const FACTORY_PATH = "res://scenes/FactoryEditable.tscn"
+var factory_requested := false
+
+func load_boardroom(game: Node3D) -> Node3D:
+	var room := (load("res://scenes/BoardroomEditable.tscn") as PackedScene).instantiate() as Node3D
+	game.add_child(room)
+	return room
+
+func prepare_factory() -> void:
+	# Web exports without threads use the on-demand fallback.
+	if not OS.has_feature("web") and not factory_requested:
+		factory_requested = ResourceLoader.load_threaded_request(FACTORY_PATH) == OK
+
+func load_factory(game: Node3D) -> Node3D:
+	var packed: PackedScene
+	if factory_requested:
+		packed = ResourceLoader.load_threaded_get(FACTORY_PATH) as PackedScene
+	if packed == null:
+		packed = load(FACTORY_PATH) as PackedScene
+	var room := packed.instantiate() as Node3D
+	room.hide()
+	room.process_mode = Node.PROCESS_MODE_DISABLED
+	game.add_child(room)
+	game.camera.make_current()
+	return room

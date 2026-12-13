@@ -50,6 +50,7 @@ func interact(name: String) -> void:
 
 # 1. Introduce the opportunity.
 func halvefords_conversation() -> void:
+	game.world.prepare_factory()
 	game._say(game.content.lines("SC001"), "decision")
 
 func show_decision() -> void:
@@ -137,6 +138,7 @@ func inspection_text(name: String) -> String:
 	return result
 
 func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
+	ensure_factory()
 	current_factory_animation = failure_animation
 	game.boardroom_root.visible = false
 	game.boardroom_root.process_mode = Node.PROCESS_MODE_DISABLED
@@ -213,6 +215,7 @@ func _visit_factory_independently() -> void:
 		var lines: Array[String] = ["DAVE: No reason to visit the factory just yet."]
 		game._say(lines)
 		return
+	ensure_factory()
 	var door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
 	if not door:
 		return
@@ -278,12 +281,16 @@ func _replay_factory_animation() -> void:
 	player.seek(0.0, true)
 
 func setup() -> void:
-	game.factory_root.visible = false
 	_make_strategy_board()
 	var monitor := game.boardroom_root.get_node_or_null("SalesMonitor") as Node3D
 	if monitor:
 		monitor.call("bind_state", game.state)
 	_setup_factory_door()
+
+func ensure_factory() -> void:
+	if is_instance_valid(game.factory_root):
+		return
+	game.factory_root = game.world.load_factory(game)
 	# Hidden rooms must not contribute collision to the active room.
 	game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
 	_setup_factory_collision()

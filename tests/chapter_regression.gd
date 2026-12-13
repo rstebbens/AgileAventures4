@@ -70,8 +70,8 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection restores zoom")
 	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
 	check(is_instance_valid(game.chapter.strategy_board), "Strategy board exists")
-	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
-	check(game.factory_root.has_node("FactoryWorker1"), "Factory worker exists")
+	check(game.factory_root == null, "Factory not instantiated at startup")
+	check(game.departments.rooms.is_empty(), "Departments not instantiated at startup")
 	var branches: Dictionary = game.chapter.chapter_two.branches
 	for choice in ["Speed", "Comfort", "Cost"]:
 		check(branches.has(choice), "Chapter 2 branch: " + choice)
@@ -90,6 +90,9 @@ func run() -> void:
 	game.chapter.investigation_agreed()
 	check(game.state.autonomy == autonomy, "Investigation effect applied once")
 	game.chapter._visit_factory_independently()
+	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
+	check(game.factory_root.has_node("FactoryWorker1"), "Factory worker exists")
+	var cached_factory: Node3D = game.factory_root
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Room transition preserves zoom")
 	check(is_equal_approx(zoom.orientation, -45.0), "Room transition preserves rotation")
 	zoom.reset_zoom()
@@ -119,6 +122,7 @@ func run() -> void:
 	check(game.message.text == closing_line, "Martin repeats delivery warning after Chapter 2")
 	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
 	game.chapter._visit_factory_independently()
+	check(game.factory_root == cached_factory, "Factory instance retained")
 	game.chapter.chapter_two.interact("Kevin")
 	check("Come back later" in game.message.text, "Kevin repeat dialogue")
 	check(not await game.chapter.chapter_two.production(), "Production cannot repeat")
@@ -177,15 +181,21 @@ func run() -> void:
 	game.state.equip_item("scanner")
 	var saved_strategy: Vector3 = game.state.strategy
 	var saved_autonomy: float = game.state.autonomy
+	check(game.departments.rooms.is_empty(), "Unlock does not load departments")
 	for id in ["Finance", "Sales", "Warehouse"]:
+		check(not game.departments.rooms.has(id), "Department not loaded before visit: " + id)
 		game._inspect_object(id + "Exit")
 		check(game.active_room == game.departments.rooms[id], "Enter " + id)
+		var cached_room: Node3D = game.active_room
 		check(game.objects.has("BoardroomExit") and not game.objects.has("Martin"), "Department interaction isolation")
 		check(game.state.equipped_item == "scanner", "Equipment preserved")
 		game._inspect_object("BoardroomExit")
 		check(game.active_room == game.boardroom_root and game.objects.has("Martin"), "Return from " + id)
 		check(game.state.elapsed_days == days and game.state.bikes_produced == 6 and game.state.bikes_accepted == 3, "Navigation has no production effects")
 		check(game.state.strategy == saved_strategy and game.state.autonomy == saved_autonomy, "Navigation preserves strategy")
+		game._inspect_object(id + "Exit")
+		check(game.active_room == cached_room, "Department instance retained: " + id)
+		game._inspect_object("BoardroomExit")
 	game.state.unequip_item()
 	game._inspect_object("WarehouseExit")
 	check(game.objects.has("Suzy"), "Suzy registered")
