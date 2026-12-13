@@ -158,11 +158,25 @@ func _make_ui() -> void:
 	camera_controls.attach(camera)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
 	if camera_controls.touch_mode:
-		message.add_theme_font_size_override("font_size", 24)
+		get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		notebook.touch_mode = true
+		message.add_theme_font_size_override("font_size", 28)
 		close_button.custom_minimum_size = Vector2(64, 64)
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
+	if camera_controls.touch_mode:
+		countdown.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		countdown.offset_left = -260
+		countdown.offset_right = -12
+		countdown.offset_top = 8
+		countdown.offset_bottom = 80
+		countdown.add_theme_font_size_override("font_size", 26)
+		notebook.visibility_changed.connect(func():
+			camera_controls.ui_blocked = notebook.visible
+			countdown.visible = not notebook.visible)
+		panel.visibility_changed.connect(func():
+			camera_controls.ui_blocked = panel.visible or notebook.visible)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
@@ -173,6 +187,13 @@ func _set_dialogue_placement(placement: String) -> void:
 	# 	return
 	# Reset the drag flag when applying the intended placement; dragging itself remains enabled.
 	dialogue_moved = false
+	if is_instance_valid(camera_controls) and camera_controls.touch_mode:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		panel.anchor_left = 0.04
+		panel.anchor_right = 0.96
+		panel.offset_top = -220
+		panel.offset_bottom = -12
+		return
 	if placement == "left":
 		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02

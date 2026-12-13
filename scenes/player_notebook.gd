@@ -2,6 +2,7 @@ extends Panel
 
 @export var character_offset := Vector3(0, 1.3, 0)
 @export var popup_gap := 55.0
+var touch_mode := false
 var subject: Node3D
 var player_state_ref
 var selected_item := ""
@@ -69,6 +70,8 @@ func _build_chapter_tabs() -> void:
 		child.queue_free()
 	for page in range(1, maxi(chapter_names.size(), player_state_ref.unlocked_chapter()) + 1):
 		var tab := CHAPTER_TAB.instantiate() as Button
+		if touch_mode:
+			tab.add_theme_font_size_override("font_size", 15)
 		var chapter_name := chapter_names[page - 1] if page <= chapter_names.size() else ""
 		tab.text = "Chapter %d\n%s" % [page, chapter_name]
 		tab.pressed.connect(_select_chapter.bind(page))
@@ -95,7 +98,7 @@ func _render_chapter() -> void:
 			continue
 		var done: bool = objective.get("completed", false)
 		completed += int(done)
-		lines.append(("✓ " if done else "○ ") + str(objective.get("label", "")))
+		lines.append((("Done: " if done else "To do: ") if touch_mode else ("✓ " if done else "○ ")) + str(objective.get("label", "")))
 	$ObjectiveHeading.text = "Objectives (%d/%d)" % [completed, lines.size()]
 	$Objectives.text = "\n".join(lines)
 
@@ -114,6 +117,8 @@ func inspect_item(index: int) -> void:
 			record["dialogue_index"] = (cursor + 1) % dialogue.size()
 
 func _drag_heading(event: InputEvent) -> void:
+	if touch_mode:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		dragging = event.pressed
 		if dragging:
@@ -131,6 +136,12 @@ func _process(_delta: float) -> void:
 		reposition()
 
 func reposition() -> void:
+	if touch_mode:
+		var bounds := get_viewport_rect().size
+		var fit := minf(bounds.x * 0.94 / size.x, bounds.y * 0.94 / size.y)
+		scale = Vector2.ONE * fit
+		position = (bounds - size * scale) * 0.5
+		return
 	var view := get_viewport().get_camera_3d()
 	if not is_instance_valid(subject) or not is_instance_valid(view):
 		return

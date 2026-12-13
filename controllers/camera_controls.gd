@@ -11,6 +11,7 @@ signal inventory_requested
 @export var touch_default_zoom := 1.2
 @export var touch_maximum_zoom := 2.4
 var touch_mode := false
+var ui_blocked := false
 var desktop_maximum_zoom := 1.6
 var camera: Camera3D
 var default_size := 13.5
@@ -44,6 +45,8 @@ func apply_device_profile(touch: bool) -> void:
 		if child is Button:
 			child.custom_minimum_size = Vector2.ONE * (touch_button_size if touch else 44.0)
 			child.add_theme_font_size_override("font_size", 24 if touch else 16)
+	$RotateLeft.text = "L" if touch else "↶"
+	$RotateRight.text = "R" if touch else "↷"
 	var button_size := touch_button_size if touch else 44.0
 	var total_height := button_size * 6.0 + 20.0
 	offset_left = -button_size - 12.0
@@ -80,7 +83,7 @@ func screen_move(input: Vector3) -> Vector3:
 	return right * input.x + down * input.z
 
 func _process(delta: float) -> void:
-	visible = available()
+	visible = available() and not ui_blocked
 	if visible:
 		orbit_angle = lerpf(orbit_angle, target_angle, 1.0 - exp(-smoothing * delta))
 		var orbit := Basis(Vector3.UP, orbit_angle)
@@ -92,11 +95,11 @@ func _process(delta: float) -> void:
 		$RotateRight.disabled = orientation >= rotation_limit_degrees
 
 func _unhandled_input(event: InputEvent) -> void:
-	if touch_mode and available() and event is InputEventMagnifyGesture:
+	if touch_mode and not ui_blocked and available() and event is InputEventMagnifyGesture:
 		magnification = clampf(magnification * event.factor, minimum_zoom, maximum_zoom)
 		get_viewport().set_input_as_handled()
 		return
-	if available() and event is InputEventMouseButton and event.pressed:
+	if not ui_blocked and available() and event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			adjust(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 			get_viewport().set_input_as_handled()

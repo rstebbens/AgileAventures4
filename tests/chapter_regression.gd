@@ -34,6 +34,12 @@ func run() -> void:
 	zoom.apply_device_profile(false)
 	zoom.get_node("Inventory").pressed.emit()
 	check(game.notebook.visible, "Inventory button opens existing notebook")
+	game.notebook.touch_mode = true
+	game.notebook.reposition()
+	var mobile_bounds := game.notebook.get_viewport_rect().size
+	check(game.notebook.position.distance_to((mobile_bounds - game.notebook.size * game.notebook.scale) * 0.5) < 1.0, "Touch notebook centred")
+	game.notebook.touch_mode = false
+	game.notebook.reposition()
 	zoom.get_node("Inventory").pressed.emit()
 	check(not game.notebook.visible, "Inventory button closes notebook")
 	for i in range(20):
