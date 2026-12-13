@@ -309,6 +309,9 @@ func run() -> void:
 	var pickup_day: int = debug_game.state.elapsed_days
 	debug_game.chapter_03.interact("ScrewDriver")
 	check(debug_game.state.inventory.has("screwdriver"), "Screwdriver collected")
+	check(debug_game.state.inventory.get("screwdriver", {}).get("icon_path", "") == "res://assets/inventory/screwdriver.svg", "Screwdriver inventory icon assigned")
+	check(load("res://assets/inventory/screwdriver.svg") is Texture2D, "Screwdriver icon loads")
+	check(load("res://assets/inventory/checklist.svg") is Texture2D, "Checklist icon loads")
 	check(not debug_game.active_room.get_node("ScrewDriver").visible, "Collected screwdriver hidden")
 	check(debug_game.state.inventory["screwdriver"]["dialogue"].size() == 4, "Four screwdriver inspection lines")
 	check(debug_game.state.equip_item("screwdriver"), "Equip screwdriver")
