@@ -251,6 +251,13 @@ shape = SubResource("S17")
 [node name="Rack10" parent="RoomShell" instance=ExtResource("1_ch05g")]
 transform = Transform3D(0.998501, 0, 0.0547411, 0, 1, 0, -0.0547411, 0, 0.998501, 2.1617, 2.68221e-07, 2.96509)
 
+[node name="OrganisationLabel" type="Label3D" parent="RoomShell/Rack10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "J"
+font_size = 96
+
 [node name="Rack01" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -4.1)
 
@@ -548,6 +555,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 [node name="Collision" type="CollisionShape3D" parent="Rack01/Body"]
 shape = SubResource("S38")
 
+[node name="OrganisationLabel" type="Label3D" parent="Rack01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "A"
+font_size = 96
+
 [node name="Rack02" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -4.1)
 
@@ -836,6 +850,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Rack02/Body"]
 shape = SubResource("S41")
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "B"
+font_size = 96
 
 [node name="Rack03" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -4.1)
@@ -1134,6 +1155,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 [node name="Collision" type="CollisionShape3D" parent="Rack03/Body"]
 shape = SubResource("S42")
 
+[node name="OrganisationLabel" type="Label3D" parent="Rack03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "C"
+font_size = 96
+
 [node name="Rack04" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -4.1)
 
@@ -1427,6 +1455,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 [node name="Collision" type="CollisionShape3D" parent="Rack04/Body"]
 shape = SubResource("S43")
 
+[node name="OrganisationLabel" type="Label3D" parent="Rack04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "D"
+font_size = 96
+
 [node name="Rack05" type="Node3D" parent="."]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -4.8, 0, -1.4)
 
@@ -1707,6 +1742,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Rack05/Body"]
 shape = SubResource("S44")
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "E"
+font_size = 96
 
 [node name="Rack06" type="Node3D" parent="."]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -4.8, 0, 1.3)
@@ -2001,8 +2043,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 [node name="Collision" type="CollisionShape3D" parent="Rack06/Body"]
 shape = SubResource("S45")
 
+[node name="OrganisationLabel" type="Label3D" parent="Rack06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "F"
+font_size = 96
+
 [node name="Rack07" parent="." instance=ExtResource("1_ch05g")]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -2.5, 0, -0.8)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "G"
+font_size = 96
 
 [node name="Rack08" type="Node3D" parent="."]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0, 0.7)
@@ -2295,6 +2351,13 @@ shape = SubResource("S47")
 
 [node name="Collision2" type="CollisionShape3D" parent="Rack08/Body"]
 shape = SubResource("S47")
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "H"
+font_size = 96
 
 [node name="Rack09" type="Node3D" parent="."]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 2.5, 0, -0.8)
@@ -2593,6 +2656,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 [node name="Collision" type="CollisionShape3D" parent="Rack09/Body"]
 shape = SubResource("S48")
 
+[node name="OrganisationLabel" type="Label3D" parent="Rack09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0.48)
+visible = false
+pixel_size = 0.006
+text = "I"
+font_size = 96
+
 [node name="StockControlDesk" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0, 2.8)
 
@@ -2698,117 +2768,36 @@ transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.24
 [node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
 transform = Transform3D(0.223636, -0.0736483, 0.185911, 0.192175, 0.00205455, -0.230358, 0.0552783, 0.290812, 0.0487093, -3.18967, 1.27758, 2.57154)
 
-
 [node name="OrganisedRackPositions" type="Node3D" parent="."]
 
 [node name="Rack01" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-4.4, 0, -4.1)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack01"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "A"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -4.1)
 
 [node name="Rack02" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-1.8, 0, -4.1)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack02"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "B"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -4.1)
 
 [node name="Rack03" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(0.8, 0, -4.1)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack03"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "C"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -4.1)
 
 [node name="Rack04" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(3.4, 0, -4.1)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack04"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "D"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -4.1)
 
 [node name="Rack05" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-4.4, 0, -1.8)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack05"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "E"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -1.8)
 
 [node name="Rack06" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-1.8, 0, -1.8)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack06"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "F"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -1.8)
 
 [node name="Rack07" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(0.8, 0, -1.8)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack07"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "G"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -1.8)
 
 [node name="Rack08" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-4.4, 0, 0.65)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack08"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "H"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 0.65)
 
 [node name="Rack09" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(-1.8, 0, 0.65)
-
-[node name="OrganisationLabel" type="Label3D" parent="Rack09"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "I"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 0.65)
 
 [node name="Rack10" type="Marker3D" parent="OrganisedRackPositions"]
-position = Vector3(0.8, 0, 0.65)
-
-[node name="OrganisationLabel" type="Label3D" parent="RoomShell/Rack10"]
-visible = false
-position = Vector3(0, 2.85, 0.48)
-font_size = 96
-pixel_size = 0.006
-outline_size = 12
-text = "J"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0.65)
 
 [editable path="SuzyRigged"]

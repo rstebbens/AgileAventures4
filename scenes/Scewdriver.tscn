@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://vncaveciu224"]
+
+[ext_resource type="PackedScene" uid="uid://daqnf3rxwntls" path="res://Models/ScrewDriver.blend" id="1_r7ogn"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="ScrewDriver" parent="." instance=ExtResource("1_r7ogn")]
+transform = Transform3D(0.3, 0, 0, 0, 0.194739, 0.228203, 0, -0.228203, 0.194739, -2.05115, -2.10158, -2.77731)
