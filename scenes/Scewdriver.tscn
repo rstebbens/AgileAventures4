@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://vncaveciu224"]
-
-[ext_resource type="PackedScene" uid="uid://csaypj41oa63x" path="res://Models/ScrewDriver.glb" id="1_r7ogn"]
-
-[node name="Node3D" type="Node3D"]
-
-[node name="ScrewDriver" parent="." instance=ExtResource("1_r7ogn")]
