@@ -6,6 +6,7 @@ var current := ""
 const ITEMS = {
 	"scanner": preload("res://scenes/HeldScanner.tscn"),
 	"checklist": preload("res://scenes/HeldChecklist.tscn"),
+	"screwdriver": preload("res://scenes/HeldScrewdriver.tscn"),
 }
 
 func sync(actor: Node3D, item: String) -> void:
