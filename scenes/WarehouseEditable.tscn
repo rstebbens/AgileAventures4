@@ -2765,9 +2765,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.30735, 0, 4.40341)
 [node name="Checklist" parent="." instance=ExtResource("7_ptvfo")]
 transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.243998, 4.33588, 1.07189, 2.99902)
 
-[node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
-transform = Transform3D(0.223636, -0.0736483, 0.185911, 0.192175, 0.00205455, -0.230358, 0.0552783, 0.290812, 0.0487093, -3.18967, 1.27758, 2.57154)
-
 [node name="OrganisedRackPositions" type="Node3D" parent="."]
 
 [node name="Rack01" type="Marker3D" parent="OrganisedRackPositions"]
@@ -2799,5 +2796,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 0.65)
 
 [node name="Rack10" type="Marker3D" parent="OrganisedRackPositions"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0.65)
+
+[node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
+transform = Transform3D(0.3, 0, 0, 0, -0.00261797, 0.299989, 0, -0.299989, -0.00261797, -3.10193, 0.919025, 3.53798)
 
 [editable path="SuzyRigged"]
