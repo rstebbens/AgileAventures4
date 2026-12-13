@@ -26,6 +26,15 @@ func register(room: Node3D) -> void:
 		var mesh := meshes[0] as MeshInstance3D if not meshes.is_empty() else null
 		if mesh != null:
 			game.interact_meshes["Checklist"] = mesh
+	var screwdriver := room.get_node_or_null("ScrewDriver") as Node3D
+	if screwdriver != null and not game.state.inventory.has("screwdriver"):
+		var point := room.to_local(screwdriver.global_position)
+		point.y = 0.0
+		game.objects["ScrewDriver"] = point
+		game.interaction_settings["ScrewDriver"] = {"prompt": "Inspect screwdriver", "distance": 1.85}
+		var meshes := screwdriver.find_children("*", "MeshInstance3D", true, false)
+		if not meshes.is_empty():
+			game.interact_meshes["ScrewDriver"] = meshes[0]
 	var marker := room.get_node_or_null("SuzyRigged/InteractionPoint") as Marker3D
 	if marker != null:
 		var point := room.to_local(marker.global_position)
@@ -34,6 +43,20 @@ func register(room: Node3D) -> void:
 		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85}
 
 func interact(id: String) -> bool:
+	if id == "ScrewDriver" and game.active_room == game.departments.rooms.get("Warehouse"):
+		if game.state.inventory.has("screwdriver"):
+			return true
+		var lines: Array[String] = []
+		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "", ["I'm not sure why I picked this up.", "Seems kinda useless.", "I wonder if there's any tartan paint.", "I still need to find a long weight."]):
+			game.active_room.get_node("ScrewDriver").hide()
+			game.objects.erase(id)
+			game.interact_meshes.erase(id)
+			game.interaction_settings.erase(id)
+			lines.append("Collected: Left-handed screwdriver.")
+		else:
+			lines.append("Inventory is full.")
+		game._say(lines)
+		return true
 	if id == "Checklist" and game.active_room == game.departments.rooms.get("Warehouse"):
 		if game.state.inventory.has("checklist"):
 			return true
