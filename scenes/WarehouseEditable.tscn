@@ -2698,4 +2698,117 @@ transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.24
 [node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
 transform = Transform3D(0.223636, -0.0736483, 0.185911, 0.192175, 0.00205455, -0.230358, 0.0552783, 0.290812, 0.0487093, -3.18967, 1.27758, 2.57154)
 
+
+[node name="OrganisedRackPositions" type="Node3D" parent="."]
+
+[node name="Rack01" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-4.4, 0, -4.1)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack01"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "A"
+
+[node name="Rack02" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-1.8, 0, -4.1)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack02"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "B"
+
+[node name="Rack03" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(0.8, 0, -4.1)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack03"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "C"
+
+[node name="Rack04" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(3.4, 0, -4.1)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack04"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "D"
+
+[node name="Rack05" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-4.4, 0, -1.8)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack05"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "E"
+
+[node name="Rack06" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-1.8, 0, -1.8)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack06"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "F"
+
+[node name="Rack07" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(0.8, 0, -1.8)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack07"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "G"
+
+[node name="Rack08" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-4.4, 0, 0.65)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack08"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "H"
+
+[node name="Rack09" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(-1.8, 0, 0.65)
+
+[node name="OrganisationLabel" type="Label3D" parent="Rack09"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "I"
+
+[node name="Rack10" type="Marker3D" parent="OrganisedRackPositions"]
+position = Vector3(0.8, 0, 0.65)
+
+[node name="OrganisationLabel" type="Label3D" parent="RoomShell/Rack10"]
+visible = false
+position = Vector3(0, 2.85, 0.48)
+font_size = 96
+pixel_size = 0.006
+outline_size = 12
+text = "J"
+
 [editable path="SuzyRigged"]
