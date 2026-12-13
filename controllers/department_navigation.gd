@@ -4,7 +4,6 @@ var game
 var rooms: Dictionary = {}
 var boardroom_records: Array = []
 var return_position := Vector3.ZERO
-var greyscale = preload("res://controllers/character_greyscale.gd").new()
 
 func setup(controller) -> void:
 	game = controller
@@ -43,7 +42,8 @@ func interact(id: String) -> bool:
 		return true
 	var destination := id.trim_suffix("Exit")
 	if destination == "Boardroom" and game.active_room in rooms.values():
-		greyscale.restore(game.dave_art)
+		if game.active_room.has_method("leave_room"):
+			game.active_room.leave_room()
 		game.objects = boardroom_records[0]
 		game.interact_meshes = boardroom_records[1]
 		game.interaction_settings = boardroom_records[2]
@@ -58,8 +58,8 @@ func interact(id: String) -> bool:
 		register_exits(room)
 		game.chapter_03.register_room(room)
 		game._switch_playable_room(room, room.get_node("Entry").position)
-		if destination == "Finance":
-			greyscale.apply(game.dave_art)
+		if room.has_method("enter_room"):
+			room.enter_room(game.dave)
 	return true
 
 func bounds() -> Rect2:
