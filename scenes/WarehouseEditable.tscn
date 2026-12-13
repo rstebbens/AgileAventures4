@@ -248,7 +248,7 @@ mesh = SubResource("M16")
 [node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body"]
 shape = SubResource("S17")
 
-[node name="Rack07" parent="RoomShell" instance=ExtResource("1_ch05g")]
+[node name="Rack10" parent="RoomShell" instance=ExtResource("1_ch05g")]
 transform = Transform3D(0.998501, 0, 0.0547411, 0, 1, 0, -0.0547411, 0, 0.998501, 2.1617, 2.68221e-07, 2.96509)
 
 [node name="Rack01" type="Node3D" parent="."]
