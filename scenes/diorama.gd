@@ -374,7 +374,7 @@ func _inspect_object(name: String) -> void:
 	dave.velocity = Vector3.ZERO
 	if departments.interact(name):
 		return
-	if not state.equipped_item.is_empty() and not name.ends_with("Door"):
+	if not name.ends_with("Door") and (state.equipped_item == "scanner" or item_usage.available(state, name)):
 		if state.equipped_item == "scanner":
 			await _play_scan_pose(name)
 		var response: String = item_usage.use_item(state, name, interaction_points.get(name))
