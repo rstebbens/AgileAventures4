@@ -33,3 +33,11 @@ static func apply(game: Node, config: Dictionary) -> void:
 			if warehouse_start:
 				game._advance()
 				game.departments.interact("WarehouseExit")
+				var selection := int(config.get("warehouse", 0))
+				if selection >= 1 and selection <= 5:
+					var key: String = ["A", "A", "B", "B", "C"][selection - 1]
+					var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
+					if game.state.commit_warehouse(key, effect):
+						if selection in [2, 4, 5]:
+							while game.state.warehouse_busy():
+								game.state.advance_production_day()
