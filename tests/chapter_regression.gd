@@ -130,6 +130,7 @@ func run() -> void:
 	check(game.state.equip_item("scanner"), "Equip owned scanner")
 	var usage = game.item_usage
 	check(usage.available(game.state, "Martin"), "Martin scanner available")
+	check(usage.use_item(game.state, "Checklist") == "SCANNER: Bike assembly checklist.", "Checklist scan text")
 	check(not usage.available(game.state, "Kevin"), "Unspecified target unavailable")
 	var first: String = usage.use_item(game.state, "Martin")
 	check("dinner tonight" in first, "First thought")
@@ -253,6 +254,7 @@ func run() -> void:
 	root.add_child(debug_game)
 	await process_frame
 	preload("res://debug/test_scenarios.gd").apply(debug_game, {"chapter": 2, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
+	check(debug_game.objects.has("Checklist"), "Warehouse checklist registered")
 	check(debug_game.state.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
 	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
 	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
