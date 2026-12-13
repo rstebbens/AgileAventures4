@@ -281,11 +281,17 @@ func run() -> void:
 		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
 		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
+		check(trial.production_history.size() == 4, "Four observed chart days " + key)
+		var recorded_total := 0
+		for sample in trial.production_history:
+			recorded_total += int(sample["produced"])
+		check(recorded_total == trial.bikes_produced, "Chart matches production " + key)
 	var debug_game = scene.instantiate()
 	root.add_child(debug_game)
 	await process_frame
 	preload("res://debug/test_scenarios.gd").apply(debug_game, {"chapter": 2, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
 	check(debug_game.objects.has("Checklist"), "Warehouse checklist registered")
+	check(debug_game.objects.has("WarehouseComputer"), "Warehouse computer registered")
 	check(debug_game.state.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
 	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
 	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
