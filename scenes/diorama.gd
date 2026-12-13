@@ -154,6 +154,10 @@ func _make_ui() -> void:
 	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera)
+	camera_controls.inventory_requested.connect(_toggle_notebook)
+	if camera_controls.touch_mode:
+		message.add_theme_font_size_override("font_size", 24)
+		close_button.custom_minimum_size = Vector2(64, 64)
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
@@ -193,6 +197,9 @@ func _buttons(options: Array[String], callback: Callable) -> void:
 	for option in options:
 		var b := Button.new()
 		b.text = option
+		if is_instance_valid(camera_controls) and camera_controls.touch_mode:
+			b.custom_minimum_size.y = 64
+			b.add_theme_font_size_override("font_size", 22)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(func(): callback.call(option))
 		actions.add_child(b)
@@ -572,11 +579,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if nearby != "":
 			var at: Vector3 = objects[nearby]
 			var screen_at := camera.unproject_position(at + Vector3(0,1.0,0))
-			if point.distance_to(at) < 0.85 or event.position.distance_to(screen_at) < 55:
+			if point.distance_to(at) < 0.85 or event.position.distance_to(screen_at) < (75 if camera_controls.touch_mode else 55):
 				_inspect_object(nearby)
 				return
 		dave.pending_interaction = ""
-		var best_screen := 42.0
+		var best_screen := 60.0 if camera_controls.touch_mode else 42.0
 		for key in objects:
 			var floor_exit: bool = interaction_settings.get(key, {}).get("floor_exit", false)
 			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 0.08 if floor_exit else 1.0, 0))
