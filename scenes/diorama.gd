@@ -48,6 +48,7 @@ var active_room: Node3D
 var boardroom_root: Node3D
 var objects: Dictionary = {}
 func _ready() -> void:
+	var startup_started := Time.get_ticks_msec()
 	if not content.load_content():
 		push_error("Narrative content could not be loaded; stopping AA4 startup.")
 		set_physics_process(false)
@@ -64,6 +65,7 @@ func _ready() -> void:
 	_setup_interaction_hint()
 	panel.visible = false
 	chapter.start()
+	print("AA4 startup ready (ms): ", Time.get_ticks_msec() - startup_started)
 	if OS.is_debug_build():
 		var tools = preload("res://debug/DeveloperTools.tscn").instantiate()
 		add_child(tools)
@@ -594,9 +596,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		dave.auto_walk = true
 
 func _load_rooms() -> void:
-	var rooms: Array[Node3D] = world.load_rooms(self)
-	boardroom_root = rooms[0]
-	factory_root = rooms[1]
+	boardroom_root = world.load_boardroom(self)
 	martin = boardroom_root.get_node("Martin") as Node3D
 	for marker in boardroom_root.find_children("*", "Marker3D", true, false):
 		var key := String(marker.name)

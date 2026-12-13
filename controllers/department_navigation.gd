@@ -1,24 +1,32 @@
 extends RefCounted
 # Navigation only: no departmental decisions or simulation effects.
 var game
+const DEPARTMENTS = ["Finance", "Sales", "Warehouse"]
 var rooms: Dictionary = {}
 var boardroom_records: Array = []
 var return_position := Vector3.ZERO
 
 func setup(controller) -> void:
 	game = controller
-	for id in ["Finance", "Sales", "Warehouse"]:
-		var room := (load("res://scenes/" + id + "Editable.tscn") as PackedScene).instantiate() as Node3D
-		room.hide()
-		room.process_mode = Node.PROCESS_MODE_DISABLED
-		game.add_child(room)
-		rooms[id] = room
-		var preview := room.get_node_or_null("PreviewLight") as Light3D
-		if preview:
-			preview.hide()
-	for id in rooms:
+	for id in DEPARTMENTS:
 		game.boardroom_root.get_node(id + "Exit").hide()
 	game.camera.make_current()
+
+func ensure_room(id: String) -> Node3D:
+	if rooms.has(id):
+		return rooms[id]
+	var started := Time.get_ticks_msec()
+	var room := (load("res://scenes/" + id + "Editable.tscn") as PackedScene).instantiate() as Node3D
+	room.hide()
+	room.process_mode = Node.PROCESS_MODE_DISABLED
+	game.add_child(room)
+	rooms[id] = room
+	var preview := room.get_node_or_null("PreviewLight") as Light3D
+	if preview:
+		preview.hide()
+	game.camera.make_current()
+	print("AA4 room ready ", id, " (ms): ", Time.get_ticks_msec() - started)
+	return room
 
 func unlock() -> void:
 	if not game.state.chapter_02_complete:
@@ -48,10 +56,10 @@ func interact(id: String) -> bool:
 		game.interact_meshes = boardroom_records[1]
 		game.interaction_settings = boardroom_records[2]
 		game._switch_playable_room(game.boardroom_root, return_position)
-	elif rooms.has(destination) and game.active_room == game.boardroom_root:
+	elif destination in DEPARTMENTS and game.active_room == game.boardroom_root:
 		boardroom_records = [game.objects, game.interact_meshes, game.interaction_settings]
 		return_position = game.objects[id]
-		var room: Node3D = rooms[destination]
+		var room: Node3D = ensure_room(destination)
 		game.objects = {}
 		game.interact_meshes = {}
 		game.interaction_settings = {}
