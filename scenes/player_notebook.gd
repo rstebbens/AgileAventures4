@@ -18,8 +18,8 @@ func _ready() -> void:
 	$Heading.gui_input.connect(_drag_heading)
 	$Close.pressed.connect(close)
 	$Equip.pressed.connect(_toggle_equip)
-	$PreviousChapter.pressed.connect(_change_chapter.bind(-1))
-	$NextChapter.pressed.connect(_change_chapter.bind(1))
+	for page in range(1, 4):
+		get_node("Chapter%d" % page).pressed.connect(_select_chapter.bind(page))
 	for index in range($Items.get_child_count()):
 		var slot := $Items.get_child(index) as Button
 		slot.pressed.connect(inspect_item.bind(index))
@@ -61,15 +61,15 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 	show()
 	reposition()
 
-func _change_chapter(direction: int) -> void:
-	chapter_page = clampi(chapter_page + direction, 1, player_state_ref.unlocked_chapter())
+func _select_chapter(page: int) -> void:
+	chapter_page = clampi(page, 1, player_state_ref.unlocked_chapter())
 	_render_chapter()
 
 func _render_chapter() -> void:
-	var names := ["The boardroom", "The factory", "Beyond the factory"]
-	$Status.text = "Chapter %d | %s" % [chapter_page, names[chapter_page - 1]]
-	$PreviousChapter.disabled = chapter_page <= 1
-	$NextChapter.disabled = chapter_page >= player_state_ref.unlocked_chapter()
+	for page in range(1, 4):
+		var tab := get_node("Chapter%d" % page) as Button
+		tab.disabled = page > player_state_ref.unlocked_chapter()
+		tab.set_pressed_no_signal(page == chapter_page)
 	var lines: Array[String] = []
 	var completed := 0
 	for objective in player_state_ref.objectives.values():
