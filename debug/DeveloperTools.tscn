@@ -67,6 +67,25 @@ text = "QA accepted (QA, closing and Chapter 3)"
 max_value = 3.0
 value = 3.0
 
+[node name="WarehouseLabel" type="Label" parent="Menu/Stack"]
+text = "Warehouse configuration"
+
+[node name="Warehouse" type="OptionButton" parent="Menu/Stack"]
+item_count = 6
+popup/item_0/text = "Original"
+popup/item_0/id = 0
+popup/item_1/text = "Alphabetical - in progress"
+popup/item_1/id = 1
+popup/item_2/text = "Alphabetical - completed"
+popup/item_2/id = 2
+popup/item_3/text = "Assembly - in progress"
+popup/item_3/id = 3
+popup/item_4/text = "Assembly - completed"
+popup/item_4/id = 4
+popup/item_5/text = "Printed lists - completed"
+popup/item_5/id = 5
+selected = 0
+
 [node name="Load" type="Button" parent="Menu/Stack"]
 text = "Reset session and load scenario"
 

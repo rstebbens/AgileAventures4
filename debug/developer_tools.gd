@@ -37,6 +37,7 @@ func load_scenario() -> void:
 		"chapter": $Menu/Stack/Chapter.selected,
 		"priority": priority.get_item_text(priority.selected),
 		"checkpoint": $Menu/Stack/Checkpoint.selected,
+		"warehouse": $Menu/Stack/Warehouse.selected,
 		"accepted": int($Menu/Stack/Accepted.value)
 	})
 	get_tree().paused = false
@@ -44,3 +45,4 @@ func load_scenario() -> void:
 
 func _chapter_selected(index: int) -> void:
 	$Menu/Stack/Checkpoint.disabled = index != 1
+	$Menu/Stack/Warehouse.disabled = index != 2

@@ -290,6 +290,21 @@ func run() -> void:
 	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
 	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
 	check(debug_game.state.choice == "Comfort" and debug_game.objects.has("Suzy"), "Debug warehouse strategy and interaction")
+	var warehouse_room: Node3D = debug_game.active_room
+	var rack: Node3D = warehouse_room.get_node("Rack05")
+	var original := rack.transform
+	var label: Label3D = rack.get_node("OrganisationLabel")
+	check(not label.visible, "Original warehouse has no organised labels")
+	var effect: Dictionary = debug_game.chapter_03.warehouse.data["branches"]["B"]["effect"]
+	check(debug_game.state.commit_warehouse("B", effect), "Commit assembly layout")
+	debug_game.chapter_03.layout.refresh(warehouse_room, debug_game.state)
+	check(rack.transform == original and not label.visible, "Rack unchanged during disruption")
+	while debug_game.state.warehouse_busy():
+		debug_game.state.advance_production_day()
+	debug_game.chapter_03.layout.refresh(warehouse_room, debug_game.state)
+	check(rack.global_transform.is_equal_approx(warehouse_room.get_node("OrganisedRackPositions/Rack05").global_transform), "Rack aligned after completion")
+	check(label.visible and label.text == "5", "Assembly rack numbered")
+	check(warehouse_room.get_node("RoomShell/Rack10/OrganisationLabel").text == "10", "Tenth rack included")
 	debug_game.queue_free()
 	game.chapter.refresh_objectives()
 	game.chapter.chapter_two.refresh_objectives()
