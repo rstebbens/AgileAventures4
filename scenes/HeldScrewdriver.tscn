@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Models/ScrewDriver.glb" id="1"]
+
+[node name="HeldScrewdriver" type="Node3D"]
+rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
+scale = Vector3(100, 100, 100)
+
+[node name="ScrewDriver" parent="." instance=ExtResource("1")]
