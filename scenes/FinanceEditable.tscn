@@ -1,4 +1,4 @@
-[gd_scene load_steps=213 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=214 format=3 uid="uid://bj6kqd1mt0d8a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/Stapler.tscn" id="2_rtb1w"]
@@ -746,6 +746,8 @@ size = Vector3(0.16, 0.32, 0.12)
 [sub_resource type="BoxMesh" id="mesh188"]
 material = SubResource("green")
 size = Vector3(0.16, 0.32, 0.12)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xl1qe"]
 
 [sub_resource type="BoxMesh" id="mesh189"]
 material = SubResource("pot")
@@ -1615,6 +1617,13 @@ mesh = SubResource("mesh187")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh188")
 
+[node name="StaticBody3D" type="StaticBody3D" parent="FloorPlant"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.223623, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorPlant/StaticBody3D"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.324968, 0)
+shape = SubResource("CapsuleShape3D_xl1qe")
+
 [node name="EntrancePlant" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, 2.6)
 
@@ -1649,6 +1658,13 @@ mesh = SubResource("mesh195")
 [node name="Leaf6" type="MeshInstance3D" parent="EntrancePlant"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh196")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="EntrancePlant"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.223623, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntrancePlant/StaticBody3D"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.324968, 0)
+shape = SubResource("CapsuleShape3D_xl1qe")
 
 [node name="BudgetBoard" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 1.9, -0.8)
