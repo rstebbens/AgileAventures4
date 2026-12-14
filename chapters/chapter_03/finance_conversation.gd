@@ -87,6 +87,8 @@ func retention_choices() -> void:
 func finish(outcome: String) -> void:
 	if not game.state.finance_outcome.is_empty():
 		return
+	if outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome):
+		return
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
 	game._close_inspection()
