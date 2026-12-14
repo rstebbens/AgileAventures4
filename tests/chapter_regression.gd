@@ -326,25 +326,25 @@ func run() -> void:
 		for sample in trial.production_history:
 			recorded_total += int(sample["produced"])
 		check(recorded_total == trial.bikes_produced, "Chart matches production " + key)
-	for first in ["A", "B", "C"]:
-		for second in ["A", "B", "C"]:
-			if first == second:
+	for first_arrangement in ["A", "B", "C"]:
+		for second_arrangement in ["A", "B", "C"]:
+			if first_arrangement == second_arrangement:
 				continue
 			var replacement = preload("res://scenes/game_state.gd").new()
 			replacement.chapter_03_unlocked = true
 			var branches: Dictionary = game.chapter_03.warehouse.data["branches"]
-			check(replacement.commit_warehouse(first, branches[first]["effect"]), "First arrangement " + first)
+			check(replacement.commit_warehouse(first_arrangement, branches[first_arrangement]["effect"]), "First arrangement " + first_arrangement)
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
 			var before_day: int = replacement.elapsed_days
-			check(replacement.commit_warehouse(second, branches[second]["effect"]), "Replacement " + first + second)
+			check(replacement.commit_warehouse(second_arrangement, branches[second_arrangement]["effect"]), "Replacement " + first_arrangement + second_arrangement)
 			check(replacement.elapsed_days == before_day + 1, "Replacement costs one day")
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
-			check(is_equal_approx(replacement.warehouse_improvement(), float(branches[second]["effect"]["throughput_multiplier"])), "Replacement does not stack")
-			check(replacement.warehouse_wait_minutes() == int({"A":20,"B":10,"C":25}[second]), "Replacement wait time")
+			check(is_equal_approx(replacement.warehouse_improvement(), float(branches[second_arrangement]["effect"]["throughput_multiplier"])), "Replacement does not stack")
+			check(replacement.warehouse_wait_minutes() == int({"A":20,"B":10,"C":25}[second_arrangement]), "Replacement wait time")
 			var final_day: int = replacement.elapsed_days
-			check(not replacement.commit_warehouse(first, branches[first]["effect"]), "Third arrangement refused")
+			check(not replacement.commit_warehouse(first_arrangement, branches[first_arrangement]["effect"]), "Third arrangement refused")
 			check(replacement.elapsed_days == final_day, "Refusal costs no time")
 	var debug_game = scene.instantiate()
 	root.add_child(debug_game)
