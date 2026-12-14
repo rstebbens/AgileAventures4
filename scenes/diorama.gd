@@ -15,7 +15,12 @@ var martin: Node3D
 var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
 var camera: Camera3D
 var camera_controls
-var phase := "explore"
+var phase := "explore":
+	set(value):
+		phase = value
+		if is_instance_valid(close_button):
+			close_button.visible = phase != "character_action"
+			close_button.disabled = phase == "character_action"
 var nearby := ""
 var prompt: Label3D
 var highlight: MeshInstance3D
@@ -39,6 +44,7 @@ var drag_active := false
 var drag_offset := Vector2.ZERO
 var debug_label: Label
 var debug_enabled := false
+var close_button: Button
 var panel: PanelContainer
 var message: Label
 var actions: VBoxContainer
@@ -129,7 +135,7 @@ func _make_ui() -> void:
 	grip.text = "⋮⋮ "
 	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header_space.add_child(grip)
-	var close_button := Button.new()
+	close_button = Button.new()
 	close_button.text = "×"
 	close_button.tooltip_text = "Close dialogue"
 	close_button.custom_minimum_size = Vector2(38, 32)
@@ -434,7 +440,7 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
-	if phase == "daily_production":
+	if phase in ["daily_production", "character_action"]:
 		return
 	if chapter.can_dismiss_dialogue():
 		_close_inspection()
