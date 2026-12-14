@@ -24,6 +24,10 @@
         "A": "Easier to find things now, but they're still walking backwards and forwards. Perhaps I should watch them build a bike.",
         "B": "Funny how much easier my job is when I understand theirs.",
         "C": "They know where everything is now. Still takes them bloody ages to collect it all, though."
+      },
+      "busy": {
+        "A": "Brake cables under B or C? This is going to take a while.",
+        "B": "I'd better watch them build a bike before I start moving everything."
       }
     },
     "Checklist": {
@@ -31,6 +35,24 @@
       "prefix": "SCANNER: ",
       "lines": [
         "Bike assembly checklist."
+      ]
+    },
+    "ScrewDriver": {
+      "action": "Use scanner",
+      "prefix": "SCANNER: ",
+      "lines": [
+        "I'm not sure why I picked this up.",
+        "Seems kinda useless.",
+        "I wonder if there's any tartan paint.",
+        "I still need to find a long weight."
+      ]
+    },
+    "WarehouseComputer": {
+      "action": "Use scanner",
+      "prefix": "SCANNER: ",
+      "lines": [
+        "Stock_Master_FINAL_v17.xlsx. Four hundred part numbers. I only wanted some brakes.",
+        "Seventeen versions of FINAL. That seems optimistic."
       ]
     }
   }
