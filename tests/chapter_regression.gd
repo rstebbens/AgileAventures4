@@ -99,6 +99,9 @@ func run() -> void:
 	for i in range(game.dialogue_lines.size() - 1):
 		game._advance()
 	check(game.actions.get_child_count() == 2, "Strategy help offers permanent dismissal")
+	if game.actions.get_child_count() != 2:
+		quit(1)
+		return
 	game.actions.get_child(1).pressed.emit()
 	check(game.state.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
 	game.chapter.interact("Strategy")
