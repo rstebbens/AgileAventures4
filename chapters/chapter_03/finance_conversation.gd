@@ -15,6 +15,7 @@ func register(room: Node3D) -> void:
 	point.y = 0.0
 	game.objects["Helen"] = point
 	game.interaction_settings["Helen"] = {"prompt": "Talk to Helen", "distance": 1.85}
+	register_report(room)
 	var stapler = room.get_node("Stapler")
 	if game.state.inventory.has("stapler_01"):
 		stapler.hide()
@@ -27,6 +28,17 @@ func register(room: Node3D) -> void:
 func interact(id: String) -> bool:
 	if game.active_room != game.departments.rooms.get("Finance"):
 		return false
+	if id == "ReturnsReport":
+		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["The same problems keep coming back."]):
+			game.state.returns_report_discovered = true
+			game.active_room.get_node("ReturnsReport").hide()
+			game.objects.erase(id)
+			game.interaction_settings.erase(id)
+			game.interact_meshes.erase(id)
+			say(["Collected: Monthly returns report."])
+		else:
+			say(["Inventory is full."])
+		return true
 	if id == "Stapler":
 		if game.state.collect_item("stapler_01", "Stapler", "A perfectly ordinary stapler.", "res://assets/inventory/stapler.svg", ["Pew pew pew."]):
 			game.active_room.get_node("Stapler").hide()
@@ -61,7 +73,7 @@ func initial() -> void:
 		match i:
 			0: say(data["freeze"], freeze_choices)
 			1: say(data["training"], initial)
-			2: say(data["costs"], initial))
+			2: say(data["costs"], costs_complete))
 
 func freeze_choices() -> void:
 	options(data["freeze_choices"], func(i):
@@ -93,3 +105,20 @@ func finish(outcome: String) -> void:
 	game.state.advance_production_day()
 	game._close_inspection()
 	await game.chapter_03.production.present(game, game.state.last_production)
+
+func costs_complete() -> void:
+	reveal_report()
+	initial()
+
+func reveal_report() -> void:
+	game.state.finance_costs_observed = true
+	register_report(game.active_room)
+
+func register_report(room: Node3D) -> void:
+	var report = room.get_node("ReturnsReport")
+	report.visible = game.state.finance_costs_observed and not game.state.returns_report_discovered
+	if not report.visible:
+		return
+	game.objects["ReturnsReport"] = room.to_local(report.get_node("Approach").global_position)
+	game.interaction_settings["ReturnsReport"] = {"prompt": "Pick up monthly returns report", "distance": 1.35}
+	game.interact_meshes["ReturnsReport"] = report.get_node("Paper")
