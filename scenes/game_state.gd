@@ -114,22 +114,29 @@ func workforce_quality_factor() -> float:
 	return weighted / workforce_capacity()
 
 var warehouse_commitment := ""
+var warehouse_commitment_count := 0
+var warehouse_reconsideration_closed := false
+var warehouse_autonomy_applied := 0.0
 var production_modifiers: Dictionary = {}
 var production_carry := 0.0
 var acceptance_carry := 0.0
 const BASE_DAILY_CAPACITY := 3.0
 
 func commit_warehouse(key: String, effect: Dictionary) -> bool:
-	if not chapter_03_unlocked or not warehouse_commitment.is_empty() or not key in ["A", "B", "C"]:
+	if not chapter_03_unlocked or warehouse_commitment_count >= 2 or warehouse_reconsideration_closed or warehouse_busy() or key == warehouse_commitment or not key in ["A", "B", "C"]:
 		return false
 	var before := strategic_snapshot()
 	warehouse_commitment = key
-	autonomy = clampf(autonomy + float(effect["autonomy_delta"]), 0.0, 1.0)
+	warehouse_commitment_count += 1
+	var previous_autonomy := autonomy
+	autonomy = clampf(autonomy - warehouse_autonomy_applied + float(effect["autonomy_delta"]), 0.0, 1.0)
+	warehouse_autonomy_applied += autonomy - previous_autonomy
+	production_modifiers.erase("warehouse_disruption")
 	var duration := int(effect["disruption_days"])
 	if duration > 0:
 		production_modifiers["warehouse_disruption"] = {"multiplier": float(effect["disruption_multiplier"]), "start": elapsed_days, "end": elapsed_days + duration}
 	production_modifiers["warehouse_throughput"] = {"multiplier": float(effect["throughput_multiplier"]), "start": elapsed_days + duration, "end": -1}
-	record_strategy_change("warehouse", {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
+	record_strategy_change("warehouse_%d" % warehouse_commitment_count, {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
 	advance_production_day()
 	return true
 
