@@ -134,5 +134,15 @@
     ],
     "days": 1,
     "terminal": true
-  }
+  },
+  "training": [
+    "HELEN: Well, when Martin told us we needed to increase production, it seemed counterproductive to take people off the production line to train them.",
+    "DAVE: And are they producing more bicycles?",
+    "HELEN: Oh, considerably more. Unfortunately, we're having some difficulty selling them."
+  ],
+  "costs": [
+    "HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
+    "HELEN: Everything that's costing us more than it should is highlighted in red.",
+    "HELEN: We've asked every department to reduce expenditure by 10%."
+  ]
 }
