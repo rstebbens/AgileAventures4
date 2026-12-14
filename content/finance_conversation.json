@@ -143,6 +143,9 @@
   "costs": [
     "HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
     "HELEN: Everything that's costing us more than it should is highlighted in red.",
-    "HELEN: We've asked every department to reduce expenditure by 10%."
+    "HELEN: We've asked every department to reduce expenditure by 10%.",
+    "DAVE: What about the bicycles that come back?",
+    "HELEN: We track the cost of returns, not what happens to them in the warehouse.",
+    "HELEN: Take the monthly returns report if you like."
   ]
 }
