@@ -36,17 +36,31 @@ func interact(name: String) -> void:
 			else:
 				martin_interaction.call()
 		"Strategy":
-			strategy_board.get_node("InspectionCamera").make_current()
-			# Keep the strategy board unobstructed during its explanation.
 			_update_strategy_markers()
-			if not game.state.strategy_inspected:
-				game.state.strategy_inspected = true
-				game._say(game.content.lines("SC004"), "explore", "left")
+			var view := strategy_board.get_node("InspectionCamera") as Camera3D
+			if game.state.strategy_help_dismissed:
+				game.previous_inspection_camera = game.get_viewport().get_camera_3d()
+				view.make_current()
+				game.phase = "inspect"
+				game.panel.hide()
 			else:
-				var lines: Array[String] = [game.state.latest_strategy_text()]
-				game._say(lines, "explore", "left")
+				view.make_current()
+				if not game.state.strategy_inspected:
+					game.state.strategy_inspected = true
+					game._say(game.content.lines("SC004"), "explore", "bottom", _strategy_help_options)
+				else:
+					var reminder: Array[String] = ["The board shows our current balance of cost, quality, speed and team autonomy."]
+					game._say(reminder, "explore", "bottom", _strategy_help_options)
 		_:
 			game._show_inspection(name)
+
+# The help is optional; dismissing it leaves a pure camera inspection on future visits.
+func _strategy_help_options() -> void:
+	game._buttons(["Continue", "Don't show this again"], func(option):
+		if option == "Don't show this again":
+			game.state.strategy_help_dismissed = true
+		game._close_inspection()
+	)
 
 # 1. Introduce the opportunity.
 func halvefords_conversation() -> void:
