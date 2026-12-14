@@ -78,6 +78,8 @@ func toggle_equipped() -> void:
 
 # Chapter 3 daily production: independent of visual presentation.
 var finance_outcome := ""
+var finance_costs_observed := false
+var returns_report_discovered := false
 # Chapter-specific authorisations can increase the limit in later chapters.
 var hire_limit := 1
 var hires: Array[Dictionary] = []
