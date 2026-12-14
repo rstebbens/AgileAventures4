@@ -46,10 +46,19 @@ func apply_device_profile(touch: bool) -> void:
 			child.add_theme_font_size_override("font_size", 24 if touch else 16)
 	var button_size := touch_button_size if touch else 44.0
 	var total_height := button_size * 6.0 + 20.0
+	var available_height := get_viewport_rect().size.y - 90.0
+	if total_height > available_height:
+		button_size = maxf(32.0, (available_height - 20.0) / 6.0)
+		for child in get_children():
+			if child is Button:
+				child.custom_minimum_size = Vector2.ONE * button_size
+		total_height = button_size * 6.0 + 20.0
 	offset_left = -button_size - 12.0
 	offset_right = -12.0
-	offset_top = -total_height / 2.0
-	offset_bottom = total_height / 2.0
+	anchor_top = 0.0
+	anchor_bottom = 0.0
+	offset_top = 68.0
+	offset_bottom = 68.0 + total_height
 
 func available() -> bool:
 	return is_instance_valid(camera) and camera.is_current()
@@ -91,12 +100,3 @@ func _process(delta: float) -> void:
 		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
 		$RotateRight.disabled = orientation >= rotation_limit_degrees
 
-func _unhandled_input(event: InputEvent) -> void:
-	if touch_mode and available() and event is InputEventMagnifyGesture:
-		magnification = clampf(magnification * event.factor, minimum_zoom, maximum_zoom)
-		get_viewport().set_input_as_handled()
-		return
-	if available() and event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			adjust(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
-			get_viewport().set_input_as_handled()
