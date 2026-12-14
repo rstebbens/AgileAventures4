@@ -136,7 +136,7 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	if duration > 0:
 		production_modifiers["warehouse_disruption"] = {"multiplier": float(effect["disruption_multiplier"]), "start": elapsed_days, "end": elapsed_days + duration}
 	production_modifiers["warehouse_throughput"] = {"multiplier": float(effect["throughput_multiplier"]), "start": elapsed_days + duration, "end": -1}
-	record_strategy_change("warehouse_%d" % warehouse_commitment_count, {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
+	record_strategy_change("warehouse" if warehouse_commitment_count == 1 else "warehouse_reconsideration", {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
 	advance_production_day()
 	return true
 
