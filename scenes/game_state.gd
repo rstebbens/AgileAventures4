@@ -24,6 +24,7 @@ func unlocked_chapter() -> int:
 	return 3 if chapter_03_unlocked else 2 if recovery_discussed else 1
 
 var strategy_inspected := false
+var strategy_help_dismissed := false
 var strategic_changes: Array[Dictionary] = []
 
 func strategic_snapshot() -> Dictionary:
@@ -98,6 +99,8 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 
 const DELIVERY_DAYS := 113
 var last_production: Dictionary = {}
+# Only completed simulation days are recorded; no forecast data.
+var production_history: Array[Dictionary] = []
 
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)
@@ -105,6 +108,13 @@ func days_remaining() -> int:
 func warehouse_busy() -> bool:
 	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
 	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
+
+# The board reports implemented improvements, never promised outcomes.
+func warehouse_wait_minutes() -> int:
+	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
+	if modifier.is_empty() or elapsed_days < int(modifier["start"]):
+		return 30
+	return int({"A": 20, "B": 10, "C": 25}.get(warehouse_commitment, 30))
 
 func warehouse_improvement() -> float:
 	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
@@ -129,4 +139,5 @@ func advance_production_day() -> void:
 	bikes_accepted += accepted
 	bikes_waste += produced - accepted
 	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
+	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "baseline": BASE_DAILY_CAPACITY})
 	elapsed_days += 1

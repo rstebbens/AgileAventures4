@@ -15,7 +15,12 @@ var martin: Node3D
 var chapter = preload("res://chapters/chapter_01/chapter_01.gd").new(self)
 var camera: Camera3D
 var camera_controls
-var phase := "explore"
+var phase := "explore":
+	set(value):
+		phase = value
+		if is_instance_valid(close_button):
+			close_button.visible = phase != "character_action"
+			close_button.disabled = phase == "character_action"
 var nearby := ""
 var prompt: Label3D
 var highlight: MeshInstance3D
@@ -39,8 +44,13 @@ var drag_active := false
 var drag_offset := Vector2.ZERO
 var debug_label: Label
 var debug_enabled := false
+var close_button: Button
 var panel: PanelContainer
 var message: Label
+var dialogue_scroll: ScrollContainer
+var dialogue_history: Label
+var dialogue_press := Vector2.ZERO
+var dialogue_press_scroll := 0
 var actions: VBoxContainer
 var notebook
 var factory_root: Node3D
@@ -129,7 +139,7 @@ func _make_ui() -> void:
 	grip.text = "⋮⋮ "
 	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header_space.add_child(grip)
-	var close_button := Button.new()
+	close_button = Button.new()
 	close_button.text = "×"
 	close_button.tooltip_text = "Close dialogue"
 	close_button.custom_minimum_size = Vector2(38, 32)
@@ -140,7 +150,23 @@ func _make_ui() -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.y = 40
 	message.add_theme_font_size_override("font_size", 19)
-	stack.add_child(message)
+	dialogue_scroll = ScrollContainer.new()
+	dialogue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dialogue_scroll.custom_minimum_size.y = 96
+	dialogue_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.add_child(dialogue_scroll)
+	var feed := VBoxContainer.new()
+	feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dialogue_scroll.add_child(feed)
+	dialogue_history = Label.new()
+	dialogue_history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_history.modulate = Color(1, 1, 1, 0.65)
+	dialogue_history.hide()
+	feed.add_child(dialogue_history)
+	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	feed.add_child(message)
+	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
 	actions = VBoxContainer.new()
 	stack.add_child(actions)
 	debug_label = Label.new()
@@ -158,7 +184,8 @@ func _make_ui() -> void:
 	camera_controls.attach(camera)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
 	if camera_controls.touch_mode:
-		message.add_theme_font_size_override("font_size", 24)
+		message.add_theme_font_size_override("font_size", 28)
+		dialogue_history.add_theme_font_size_override("font_size", 28)
 		close_button.custom_minimum_size = Vector2(64, 64)
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
@@ -177,9 +204,9 @@ func _set_dialogue_placement(placement: String) -> void:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		panel.anchor_left = 0.02
 		panel.anchor_right = 0.34
-		panel.anchor_top = 2
+		panel.anchor_top = 0.02
 		panel.anchor_bottom = 0.28
-		panel.offset_top = -150
+		panel.offset_top = 0
 		panel.offset_bottom = 20
 		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	else:
@@ -222,11 +249,30 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 	_show_line()
 
 func _show_line() -> void:
+	dialogue_history.text = "\n\n".join(dialogue_lines.slice(0, line_number))
+	dialogue_history.visible = line_number > 0
 	message.text = dialogue_lines[line_number]
+	_scroll_to_current_line.call_deferred()
 	_dialogue_emote()
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
 		return
 	_finish_dialogue_line()
+
+func _scroll_to_current_line() -> void:
+	await get_tree().process_frame
+	if is_instance_valid(dialogue_scroll) and phase in ["dialogue", "character_action", "warehouse_choice"]:
+		dialogue_scroll.scroll_vertical = int(message.position.y)
+
+# A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
+func _dialogue_feed_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			dialogue_press = event.position
+			dialogue_press_scroll = dialogue_scroll.scroll_vertical
+		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
+			if phase == "dialogue" and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue":
+				_advance()
+				dialogue_scroll.accept_event()
 
 func _finish_dialogue_line() -> void:
 	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
@@ -434,7 +480,7 @@ func _show_inspection(name: String) -> void:
 	_buttons([], func(_unused): pass)
 
 func _dismiss_panel() -> void:
-	if phase == "daily_production":
+	if phase in ["daily_production", "character_action"]:
 		return
 	if chapter.can_dismiss_dialogue():
 		_close_inspection()
@@ -442,6 +488,9 @@ func _dismiss_panel() -> void:
 func _close_inspection() -> void:
 	if phase == "character_action":
 		chapter_03.warehouse.cancel_search()
+	dialogue_history.hide()
+	dialogue_history.text = ""
+	dialogue_scroll.scroll_vertical = 0
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")

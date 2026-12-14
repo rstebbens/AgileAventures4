@@ -93,6 +93,25 @@ func run() -> void:
 	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
 	game.chapter.factory_failure_completed()
 	check(game.state.bikes_produced == 3 and game.state.bikes_waste == 3, "Chapter 1 QA")
+	game._close_inspection()
+	game.chapter.interact("Strategy")
+	check(game.state.strategy_inspected and game.panel.visible, "First strategy visit explains board")
+	for i in range(game.dialogue_lines.size() - 1):
+		game._advance()
+	check(game.actions.get_child_count() == 2, "Strategy help offers permanent dismissal")
+	if game.actions.get_child_count() != 2:
+		quit(1)
+		return
+	game.actions.get_child(1).pressed.emit()
+	check(game.state.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
+	game.chapter.interact("Strategy")
+	check(game.phase == "inspect" and not game.panel.visible, "Repeat strategy visit is camera only")
+	check(game.get_viewport().get_camera_3d() == game.chapter.strategy_board.get_node("InspectionCamera"), "Strategy camera active")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	game._unhandled_input(tap)
+	check(game.phase == "explore" and game.get_viewport().get_camera_3d() == game.camera, "Tap anywhere exits strategy view")
 	game.chapter.investigation_agreed()
 	var autonomy: float = game.state.autonomy
 	game.chapter.investigation_agreed()
@@ -225,6 +244,15 @@ func run() -> void:
 		game._advance()
 		if game.phase == "character_action":
 			var action_line: int = game.line_number
+			check(not game.close_button.visible and game.close_button.disabled, "Scripted search hides and disables close")
+			check(game.actions.get_child_count() == 0, "Scripted search has no Continue button")
+			game._dismiss_panel()
+			check(game.phase == "character_action" and game.panel.visible and game.line_number == action_line, "Dismissal cannot interrupt search")
+			var escape := InputEventKey.new()
+			escape.keycode = KEY_ESCAPE
+			escape.pressed = true
+			game._unhandled_input(escape)
+			check(game.phase == "character_action" and game.line_number == action_line, "Escape cannot interrupt search")
 			game._advance()
 			check(game.line_number == action_line, "Search cannot be skipped")
 			var frames := 0
@@ -232,6 +260,8 @@ func run() -> void:
 				await physics_frame
 				frames += 1
 			check(game.phase != "character_action", "Search completes")
+			check(game.close_button.visible and not game.close_button.disabled, "Close restored after search")
+			check(game.actions.get_child_count() > 0, "Continue restored after search")
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
 	game.chapter_03.warehouse.choose("A")
 	game.chapter_03.warehouse.choose("B")
@@ -264,7 +294,9 @@ func run() -> void:
 		var scanner = preload("res://controllers/item_usage.gd").new()
 		var initial: String = scanner.use_item(trial, "Suzy")
 		check(initial.contains("bloody part numbers"), "Suzy initial thought")
+		check(trial.warehouse_wait_minutes() == 30, "Initial wait time " + key)
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
+		check(trial.warehouse_wait_minutes() == (25 if key == "C" else 30), "Wait time during implementation " + key)
 		check(not trial.commit_warehouse(key, effect), "Duplicate rejected " + key)
 		check(trial.warehouse_busy() == (key != "C"), "Warehouse busy during disruption " + key)
 		check(trial.days_remaining() == 112, "Single day countdown " + key)
@@ -278,14 +310,21 @@ func run() -> void:
 		check(reflection.contains({"A": "watch them build a bike", "B": "understand theirs", "C": "ages to collect"}[key]), "Suzy completed reflection " + key)
 		check(scanner.use_item(trial, "Suzy") == reflection and trial.elapsed_days == scan_day, "Repeat scan has no time effect " + key)
 		check(not trial.warehouse_busy(), "Warehouse no longer busy " + key)
+		check(trial.warehouse_wait_minutes() == int({"A": 20, "B": 10, "C": 25}[key]), "Completed wait time " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
 		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
 		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
+		check(trial.production_history.size() == 4, "Four observed chart days " + key)
+		var recorded_total := 0
+		for sample in trial.production_history:
+			recorded_total += int(sample["produced"])
+		check(recorded_total == trial.bikes_produced, "Chart matches production " + key)
 	var debug_game = scene.instantiate()
 	root.add_child(debug_game)
 	await process_frame
 	preload("res://debug/test_scenarios.gd").apply(debug_game, {"chapter": 2, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
 	check(debug_game.objects.has("Checklist"), "Warehouse checklist registered")
+	check(debug_game.objects.has("WarehouseComputer"), "Warehouse computer registered")
 	check(debug_game.state.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
 	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
 	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
@@ -299,11 +338,13 @@ func run() -> void:
 	check(debug_game.state.commit_warehouse("B", effect), "Commit assembly layout")
 	debug_game.chapter_03.layout.refresh(warehouse_room, debug_game.state)
 	check(rack.transform == original and not label.visible, "Rack unchanged during disruption")
+	check(warehouse_room.get_node("WaitTimeBoard").text == "WAIT TIME 30 minutes", "Board unchanged during disruption")
 	while debug_game.state.warehouse_busy():
 		debug_game.state.advance_production_day()
 	debug_game.chapter_03.layout.refresh(warehouse_room, debug_game.state)
 	check(rack.global_transform.is_equal_approx(warehouse_room.get_node("OrganisedRackPositions/Rack05").global_transform), "Rack aligned after completion")
 	check(label.visible and label.text == "5", "Assembly rack numbered")
+	check(warehouse_room.get_node("WaitTimeBoard").text == "WAIT TIME 10 minutes", "Board updates after implementation")
 	check(warehouse_room.get_node("RoomShell/Rack10/OrganisationLabel").text == "10", "Tenth rack included")
 	check(debug_game.objects.has("ScrewDriver"), "Warehouse screwdriver registered")
 	var pickup_day: int = debug_game.state.elapsed_days

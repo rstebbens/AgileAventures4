@@ -1,6 +1,6 @@
 # Agile Adventures 4
 
-A Godot 4 prototype of Dave's organizational coaching adventure.
+A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbens.github.io/AgileAventures4/
 
 ## Current prototype
 - **3D diorama boardroom** with an orthographic isometric camera, modeled furniture, lighting and shadows
