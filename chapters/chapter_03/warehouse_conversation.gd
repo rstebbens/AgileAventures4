@@ -16,6 +16,13 @@ func setup(controller) -> void:
 		push_error("Warehouse narrative unavailable")
 
 func register(room: Node3D) -> void:
+	var monitor := room.get_node_or_null("StockControlDesk/Monitor") as MeshInstance3D
+	if monitor != null:
+		var computer_point := room.to_local(monitor.global_position)
+		computer_point.y = 0.0
+		game.objects["WarehouseComputer"] = computer_point
+		game.interaction_settings["WarehouseComputer"] = {"prompt": "View production performance", "distance": 2.2}
+		game.interact_meshes["WarehouseComputer"] = monitor
 	var checklist := room.get_node_or_null("Checklist") as Node3D
 	if checklist != null and not game.state.inventory.has("checklist"):
 		var checklist_point := room.to_local(checklist.global_position)
@@ -43,6 +50,9 @@ func register(room: Node3D) -> void:
 		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85}
 
 func interact(id: String) -> bool:
+	if id == "WarehouseComputer" and game.active_room == game.departments.rooms.get("Warehouse"):
+		preload("res://chapters/chapter_03/production_chart.gd").open(game)
+		return true
 	if id == "ScrewDriver" and game.active_room == game.departments.rooms.get("Warehouse"):
 		if game.state.inventory.has("screwdriver"):
 			return true

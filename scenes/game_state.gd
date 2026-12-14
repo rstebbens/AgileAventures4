@@ -98,6 +98,8 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 
 const DELIVERY_DAYS := 113
 var last_production: Dictionary = {}
+# Only completed simulation days are recorded; no forecast data.
+var production_history: Array[Dictionary] = []
 
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)
@@ -129,4 +131,5 @@ func advance_production_day() -> void:
 	bikes_accepted += accepted
 	bikes_waste += produced - accepted
 	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
+	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "baseline": BASE_DAILY_CAPACITY})
 	elapsed_days += 1
