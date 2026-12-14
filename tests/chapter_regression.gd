@@ -332,19 +332,19 @@ func run() -> void:
 				continue
 			var replacement = preload("res://scenes/game_state.gd").new()
 			replacement.chapter_03_unlocked = true
-			var branches: Dictionary = game.chapter_03.warehouse.data["branches"]
-			check(replacement.commit_warehouse(first_arrangement, branches[first_arrangement]["effect"]), "First arrangement " + first_arrangement)
+			var replacement_branches: Dictionary = game.chapter_03.warehouse.data["branches"]
+			check(replacement.commit_warehouse(first_arrangement, replacement_branches[first_arrangement]["effect"]), "First arrangement " + first_arrangement)
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
 			var before_day: int = replacement.elapsed_days
-			check(replacement.commit_warehouse(second_arrangement, branches[second_arrangement]["effect"]), "Replacement " + first_arrangement + second_arrangement)
+			check(replacement.commit_warehouse(second_arrangement, replacement_branches[second_arrangement]["effect"]), "Replacement " + first_arrangement + second_arrangement)
 			check(replacement.elapsed_days == before_day + 1, "Replacement costs one day")
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
-			check(is_equal_approx(replacement.warehouse_improvement(), float(branches[second_arrangement]["effect"]["throughput_multiplier"])), "Replacement does not stack")
+			check(is_equal_approx(replacement.warehouse_improvement(), float(replacement_branches[second_arrangement]["effect"]["throughput_multiplier"])), "Replacement does not stack")
 			check(replacement.warehouse_wait_minutes() == int({"A":20,"B":10,"C":25}[second_arrangement]), "Replacement wait time")
 			var final_day: int = replacement.elapsed_days
-			check(not replacement.commit_warehouse(first_arrangement, branches[first_arrangement]["effect"]), "Third arrangement refused")
+			check(not replacement.commit_warehouse(first_arrangement, replacement_branches[first_arrangement]["effect"]), "Third arrangement refused")
 			check(replacement.elapsed_days == final_day, "Refusal costs no time")
 	var debug_game = scene.instantiate()
 	root.add_child(debug_game)
