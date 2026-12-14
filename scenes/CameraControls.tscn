@@ -1,6 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://controllers/camera_controls.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/inventory/backpack.svg" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="Purple"]
 bg_color = Color(0.45, 0.27, 0.65, 1)
@@ -73,6 +75,8 @@ custom_minimum_size = Vector2(44, 44)
 theme_override_styles/normal = SubResource("Purple")
 theme_override_styles/hover = SubResource("PurpleHover")
 theme_override_styles/pressed = SubResource("PurplePressed")
-text = "Bag"
+icon = ExtResource("2")
+icon_alignment = 1
+expand_icon = true
 tooltip_text = "Dave's notebook and inventory"
 focus_mode = 0
