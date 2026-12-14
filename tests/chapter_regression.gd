@@ -225,6 +225,15 @@ func run() -> void:
 		game._advance()
 		if game.phase == "character_action":
 			var action_line: int = game.line_number
+			check(not game.close_button.visible and game.close_button.disabled, "Scripted search hides and disables close")
+			check(game.actions.get_child_count() == 0, "Scripted search has no Continue button")
+			game._dismiss_panel()
+			check(game.phase == "character_action" and game.panel.visible and game.line_number == action_line, "Dismissal cannot interrupt search")
+			var escape := InputEventKey.new()
+			escape.keycode = KEY_ESCAPE
+			escape.pressed = true
+			game._unhandled_input(escape)
+			check(game.phase == "character_action" and game.line_number == action_line, "Escape cannot interrupt search")
 			game._advance()
 			check(game.line_number == action_line, "Search cannot be skipped")
 			var frames := 0
@@ -232,6 +241,8 @@ func run() -> void:
 				await physics_frame
 				frames += 1
 			check(game.phase != "character_action", "Search completes")
+			check(game.close_button.visible and not game.close_button.disabled, "Close restored after search")
+			check(game.actions.get_child_count() > 0, "Continue restored after search")
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
 	game.chapter_03.warehouse.choose("A")
 	game.chapter_03.warehouse.choose("B")
