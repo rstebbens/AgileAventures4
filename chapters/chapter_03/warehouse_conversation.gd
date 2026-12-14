@@ -3,6 +3,7 @@ extends RefCounted
 var game
 var data: Dictionary = {}
 var discussion := ""
+var proposed_reorganisation := ""
 var search_home := Vector3.ZERO
 var search_generation := 0
 const KEYS := ["A", "B", "C"]
@@ -89,6 +90,16 @@ func interact(id: String) -> bool:
 		if game.state.warehouse_busy():
 			var busy_lines: Array[String] = ["I'm busy right now, come back later."]
 			game._say(busy_lines)
+		elif game.state.warehouse_commitment_count >= 2:
+			var refusal: Array[String] = ["Dave, I\'ve reorganised this warehouse twice now. Can we leave it alone long enough to see whether it actually works?"]
+			game._say(refusal)
+		elif game.state.warehouse_reconsideration_closed:
+			var settled: Array[String] = ["Let\'s give it a chance to work, Dave."]
+			game._say(settled)
+		else:
+			var revisit: Array[String] = []
+			revisit.append(str(data["reconsideration"]["opening"][game.state.warehouse_commitment]))
+			game._say(revisit, "explore", "bottom", reconsideration_choices)
 		return true
 	discussion = ""
 	var lines: Array[String] = []
@@ -178,3 +189,48 @@ func cancel_search() -> void:
 	search_generation += 1
 	if game.active_room == game.departments.rooms.get("Warehouse"):
 		game.active_room.get_node("SuzyRigged").cancel_scripted_walk()
+
+func reconsideration_choices() -> void:
+	var options: Array[String] = ["Keep the current arrangement."]
+	var alternatives: Array[String] = [""]
+	for key in KEYS:
+		if key != game.state.warehouse_commitment:
+			options.append(str(data["reconsideration"]["choices"][key]))
+			alternatives.append(key)
+	game.phase = "warehouse_choice"
+	game._buttons(options, func(option): reconsideration_selected(alternatives[options.find(option)]))
+
+func reconsideration_selected(key: String) -> void:
+	if key.is_empty():
+		keep_arrangement()
+		return
+	proposed_reorganisation = key
+	var lines: Array[String] = []
+	lines.assign(data["reconsideration"]["objection"])
+	game._say(lines, "explore", "bottom", confirm_reorganisation)
+
+func keep_arrangement() -> void:
+	game.state.warehouse_reconsideration_closed = true
+	proposed_reorganisation = ""
+	game._close_inspection()
+
+func confirm_reorganisation() -> void:
+	var options: Array[String] = ["Fair enough. Let's leave it as it is.", "I appreciate that, but I think we need to try something different."]
+	game.phase = "warehouse_choice"
+	game._buttons(options, func(option): confirm_selected(options.find(option)))
+
+func confirm_selected(index: int) -> void:
+	if index == 0:
+		keep_arrangement()
+	elif index == 1:
+		var lines: Array[String] = []
+		lines.assign(data["reconsideration"]["acceptance"])
+		game._say(lines, "explore", "bottom", commit_reorganisation)
+
+func commit_reorganisation() -> void:
+	var key := proposed_reorganisation
+	proposed_reorganisation = ""
+	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
+		return
+	game._close_inspection()
+	await game.chapter_03.production.present(game, game.state.last_production)

@@ -25,6 +25,8 @@ func use_item(state, target: String, marker = null) -> String:
 	if rule.get("source", "") == "warehouse_reflection":
 		if state.warehouse_busy():
 			return str(rule.get("prefix", "")) + str(rule.get("busy", {}).get(state.warehouse_commitment, lines[0]))
+		if state.warehouse_commitment_count >= 2:
+			return str(rule.get("prefix", "")) + "I wonder if I could reorganise Dave\'s office every other Tuesday."
 		var completed: Dictionary = rule.get("completed", {})
 		if completed.has(state.warehouse_commitment):
 			return str(rule.get("prefix", "")) + str(completed[state.warehouse_commitment])

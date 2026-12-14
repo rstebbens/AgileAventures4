@@ -41,3 +41,13 @@ static func apply(game: Node, config: Dictionary) -> void:
 						if selection in [2, 4, 5]:
 							while game.state.warehouse_busy():
 								game.state.advance_production_day()
+
+				if selection >= 6 and selection <= 11:
+					var pair: String = ["AB", "AC", "BA", "BC", "CA", "CB"][selection - 6]
+					for key in [pair.substr(0, 1), pair.substr(1, 1)]:
+						var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
+						if game.state.commit_warehouse(key, effect):
+							while game.state.warehouse_busy():
+								game.state.advance_production_day()
+						game.chapter_03.layout.refresh(game.active_room, game.state)
+					game.state.collect_item("scanner", "Scanner")

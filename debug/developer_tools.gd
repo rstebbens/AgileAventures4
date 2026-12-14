@@ -8,6 +8,9 @@ var previous_pause := false
 func attach(controller: Node) -> void:
 	game = controller
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var warehouse: OptionButton = $Menu/Stack/Warehouse
+	for pair in ["A → B", "A → C", "B → A", "B → C", "C → A", "C → B"]:
+		warehouse.add_item("Second arrangement: " + pair)
 	$Menu/Stack/Load.pressed.connect(load_scenario)
 	$Menu/Stack/Close.pressed.connect(close_menu)
 	$Menu/Stack/Chapter.item_selected.connect(_chapter_selected)
