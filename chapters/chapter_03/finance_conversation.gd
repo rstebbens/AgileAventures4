@@ -29,7 +29,7 @@ func interact(id: String) -> bool:
 	if game.active_room != game.departments.rooms.get("Finance"):
 		return false
 	if id == "ReturnsReport":
-		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["The same problems keep coming back."]):
+		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
 			game.state.returns_report_discovered = true
 			game.active_room.get_node("ReturnsReport").hide()
 			game.objects.erase(id)
