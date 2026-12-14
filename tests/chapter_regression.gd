@@ -93,6 +93,25 @@ func run() -> void:
 	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
 	game.chapter.factory_failure_completed()
 	check(game.state.bikes_produced == 3 and game.state.bikes_waste == 3, "Chapter 1 QA")
+	game._close_inspection()
+	game.chapter.interact("Strategy")
+	check(game.state.strategy_inspected and game.panel.visible, "First strategy visit explains board")
+	for i in range(game.dialogue_lines.size() - 1):
+		game._advance()
+	check(game.actions.get_child_count() == 2, "Strategy help offers permanent dismissal")
+	if game.actions.get_child_count() != 2:
+		quit(1)
+		return
+	game.actions.get_child(1).pressed.emit()
+	check(game.state.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
+	game.chapter.interact("Strategy")
+	check(game.phase == "inspect" and not game.panel.visible, "Repeat strategy visit is camera only")
+	check(game.get_viewport().get_camera_3d() == game.chapter.strategy_board.get_node("InspectionCamera"), "Strategy camera active")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	game._unhandled_input(tap)
+	check(game.phase == "explore" and game.get_viewport().get_camera_3d() == game.camera, "Tap anywhere exits strategy view")
 	game.chapter.investigation_agreed()
 	var autonomy: float = game.state.autonomy
 	game.chapter.investigation_agreed()

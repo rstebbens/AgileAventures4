@@ -24,6 +24,7 @@ func unlocked_chapter() -> int:
 	return 3 if chapter_03_unlocked else 2 if recovery_discussed else 1
 
 var strategy_inspected := false
+var strategy_help_dismissed := false
 var strategic_changes: Array[Dictionary] = []
 
 func strategic_snapshot() -> Dictionary:
