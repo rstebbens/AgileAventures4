@@ -294,6 +294,13 @@ func run() -> void:
 		var scanner = preload("res://controllers/item_usage.gd").new()
 		var initial: String = scanner.use_item(trial, "Suzy")
 		check(initial.contains("bloody part numbers"), "Suzy initial thought")
+		var shared_lines: Array = scanner.inspection_lines("scanner", "ScrewDriver")
+		check(shared_lines.size() == 4, "Four screwdriver inspection lines")
+		for line in shared_lines:
+			check(scanner.use_item(trial, "ScrewDriver").ends_with(str(line)), "Screwdriver scan cycle")
+		check(scanner.use_item(trial, "ScrewDriver").ends_with(str(shared_lines[0])), "Screwdriver cycle wraps")
+		check(scanner.use_item(trial, "WarehouseComputer").contains("Stock_Master"), "Computer scan context")
+		check(scanner.use_item(trial, "WarehouseComputer").contains("Seventeen versions"), "Computer scan cycles")
 		check(trial.warehouse_wait_minutes() == 30, "Initial wait time " + key)
 		check(trial.commit_warehouse(key, effect), "Commit " + key)
 		check(trial.warehouse_wait_minutes() == (25 if key == "C" else 30), "Wait time during implementation " + key)
@@ -302,7 +309,7 @@ func run() -> void:
 		check(trial.days_remaining() == 112, "Single day countdown " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), 1.05 if key == "C" else 1.0), "Improvement timing " + key)
 		if key != "C":
-			check(scanner.use_item(trial, "Suzy") == initial, "No premature reflection " + key)
+			check(scanner.use_item(trial, "Suzy").contains({"A": "Brake cables under B or C", "B": "before I start moving everything"}[key]), "Decision-specific disruption thought " + key)
 		for i in range(3):
 			trial.advance_production_day()
 		var scan_day: int = trial.elapsed_days

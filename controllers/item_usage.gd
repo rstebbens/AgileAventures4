@@ -24,7 +24,7 @@ func use_item(state, target: String, marker = null) -> String:
 	var lines: Array = rule.get("lines", [])
 	if rule.get("source", "") == "warehouse_reflection":
 		if state.warehouse_busy():
-			return str(rule.get("prefix", "")) + str(lines[0])
+			return str(rule.get("prefix", "")) + str(rule.get("busy", {}).get(state.warehouse_commitment, lines[0]))
 		var completed: Dictionary = rule.get("completed", {})
 		if completed.has(state.warehouse_commitment):
 			return str(rule.get("prefix", "")) + str(completed[state.warehouse_commitment])
@@ -35,3 +35,7 @@ func use_item(state, target: String, marker = null) -> String:
 	var index: int = int(cursors.get(key, 0)) % lines.size()
 	cursors[key] = (index + 1) % lines.size()
 	return str(rule.get("prefix", "")) + str(lines[index])
+
+# Shared authored lines for inventory inspection and object scanning.
+func inspection_lines(item: String, target: String) -> Array:
+	return rules.get(item, {}).get(target, {}).get("lines", []).duplicate()

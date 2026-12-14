@@ -57,7 +57,7 @@ func interact(id: String) -> bool:
 		if game.state.inventory.has("screwdriver"):
 			return true
 		var lines: Array[String] = []
-		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "res://assets/inventory/screwdriver.svg", ["I'm not sure why I picked this up.", "Seems kinda useless.", "I wonder if there's any tartan paint.", "I still need to find a long weight."]):
+		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "res://assets/inventory/screwdriver.svg", preload("res://controllers/item_usage.gd").new().inspection_lines("scanner", "ScrewDriver")):
 			game.active_room.get_node("ScrewDriver").hide()
 			game.objects.erase(id)
 			game.interact_meshes.erase(id)
