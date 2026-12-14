@@ -2801,3 +2801,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0.65)
 transform = Transform3D(1, 0, 0, 0, -0.008726567, 0.999963333, 0, -0.999963333, -0.008726567, -2.5924511, 0.5154340, 3.7546063)
 
 [editable path="SuzyRigged"]
+
+[node name="WaitTimeBoard" type="Label3D" parent="."]
+position = Vector3(4.35, 2.15, 2.8)
+billboard = 1
+pixel_size = 0.004
+font_size = 48
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0.12, 0.16, 0.19, 1)
+text = "WAIT TIME 30 minutes"

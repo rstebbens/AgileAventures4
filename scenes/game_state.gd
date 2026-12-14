@@ -109,6 +109,13 @@ func warehouse_busy() -> bool:
 	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
 	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
 
+# The board reports implemented improvements, never promised outcomes.
+func warehouse_wait_minutes() -> int:
+	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
+	if modifier.is_empty() or elapsed_days < int(modifier["start"]):
+		return 30
+	return int({"A": 20, "B": 10, "C": 25}.get(warehouse_commitment, 30))
+
 func warehouse_improvement() -> float:
 	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
 	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
