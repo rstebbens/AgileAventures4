@@ -56,7 +56,8 @@ func interact(name: String) -> void:
 
 # The help is optional; dismissing it leaves a pure camera inspection on future visits.
 func _strategy_help_options() -> void:
-	game._buttons(["Continue", "Don't show this again"], func(option):
+	var options: Array[String] = ["Continue", "Don't show this again"]
+	game._buttons(options, func(option):
 		if option == "Don't show this again":
 			game.state.strategy_help_dismissed = true
 		game._close_inspection()
