@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=65 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
@@ -216,6 +216,9 @@ size = Vector3(0.4, 0.09, 0.3)
 [sub_resource type="BoxMesh" id="M55"]
 material = SubResource("paper")
 size = Vector3(0.28, 0.025, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vowgt"]
+albedo_color = Color(0.0295066, 0.0295066, 0.0295066, 1)
 
 [node name="WarehouseEditable" type="Node3D"]
 
@@ -2763,7 +2766,7 @@ transform = Transform3D(1.26338, -0.662294, 0.287044, 0.694779, 1.27266, -0.1215
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.30735, 0, 4.40341)
 
 [node name="Checklist" parent="." instance=ExtResource("7_ptvfo")]
-transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.243998, 4.33588, 1.07189, 2.99902)
+transform = Transform3D(0.218775, -0.23669, 0, 0.297108, 0.174286, 0, 0, 0, 0.243998, 3.85652, 1.10738, 2.95036)
 
 [node name="OrganisedRackPositions" type="Node3D" parent="."]
 
@@ -2800,14 +2803,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0.65)
 [node name="ScrewDriver" parent="." instance=ExtResource("8_vowgt")]
 transform = Transform3D(1, 0, 0, 0, -0.00872657, 0.999963, 0, -0.999963, -0.00872657, -2.59245, 1.34035, 3.29773)
 
-[editable path="SuzyRigged"]
-
 [node name="WaitTimeBoard" type="Label3D" parent="."]
-position = Vector3(4.35, 2.15, 2.8)
-billboard = 1
+physics_interpolation_mode = 2
+transform = Transform3D(-0.00914825, 0.0588188, 0.998227, 0.00879532, 0.998235, -0.0587386, -0.99992, 0.00824236, -0.00964946, -5.74138, 2.35158, 3.63276)
 pixel_size = 0.004
-font_size = 48
-outline_size = 12
-modulate = Color(1, 1, 1, 1)
 outline_modulate = Color(0.12, 0.16, 0.19, 1)
 text = "WAIT TIME 30 minutes"
+font_size = 48
+justification_flags = 160
+
+[node name="CSGBox3D" type="CSGBox3D" parent="WaitTimeBoard"]
+transform = Transform3D(2.18962, 6.98492e-10, 1.62981e-09, 3.72529e-09, 0.296654, 2.45745e-09, -7.45058e-09, -7.39237e-09, 0.225146, 0.00119829, -0.00770521, -0.130768)
+material = SubResource("StandardMaterial3D_vowgt")
+
+[editable path="SuzyRigged"]
