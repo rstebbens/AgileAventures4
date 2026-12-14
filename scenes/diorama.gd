@@ -178,7 +178,6 @@ func _make_ui() -> void:
 	debug_label.add_theme_constant_override("outline_size", 5)
 	debug_label.hide()
 	get_viewport().size_changed.connect(_clamp_dialogue)
-	_make_notebook(hud)
 	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera)
@@ -190,6 +189,9 @@ func _make_ui() -> void:
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
+	# Later siblings receive GUI input first and draw above camera controls.
+	hud.move_child(panel, -1)
+	_make_notebook(hud)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
