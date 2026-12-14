@@ -77,6 +77,42 @@ func toggle_equipped() -> void:
 		equip_item(last_equipped_item)
 
 # Chapter 3 daily production: independent of visual presentation.
+var finance_outcome := ""
+var finance_costs_observed := false
+var returns_report_discovered := false
+# Chapter-specific authorisations can increase the limit in later chapters.
+var hire_limit := 1
+var hires: Array[Dictionary] = []
+
+func recruit(kind: String) -> bool:
+	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:
+		return false
+	hires.append({"kind": kind, "arrival": elapsed_days + (30 if kind == "skilled" else 10)})
+	return true
+
+func hire_productivity(hire: Dictionary) -> float:
+	var age := elapsed_days - int(hire["arrival"])
+	if age < 0:
+		return 0.0
+	return 1.0 if hire["kind"] == "skilled" else lerpf(0.25, 1.0, clampf(age / 14.0, 0.0, 1.0))
+
+func workforce_capacity() -> float:
+	var capacity := BASE_DAILY_CAPACITY
+	for hire in hires:
+		capacity += BASE_DAILY_CAPACITY * hire_productivity(hire)
+	return capacity
+
+func workforce_quality_factor() -> float:
+	var weighted := BASE_DAILY_CAPACITY
+	for hire in hires:
+		var productivity := hire_productivity(hire)
+		# Temporary relative quality handicap: 25% at arrival, zero after 14 days.
+		var quality := 1.0
+		if hire["kind"] == "unskilled" and productivity > 0.0:
+			quality = lerpf(0.75, 1.0, clampf((elapsed_days - int(hire["arrival"])) / 14.0, 0.0, 1.0))
+		weighted += BASE_DAILY_CAPACITY * productivity * quality
+	return weighted / workforce_capacity()
+
 var warehouse_commitment := ""
 var production_modifiers: Dictionary = {}
 var production_carry := 0.0
@@ -121,7 +157,7 @@ func warehouse_improvement() -> float:
 	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
 
 func daily_capacity() -> float:
-	var capacity := BASE_DAILY_CAPACITY
+	var capacity := workforce_capacity()
 	for modifier in production_modifiers.values():
 		if elapsed_days >= int(modifier["start"]) and (int(modifier["end"]) < 0 or elapsed_days < int(modifier["end"])):
 			capacity *= float(modifier["multiplier"])
@@ -132,7 +168,7 @@ func advance_production_day() -> void:
 	production_carry += capacity
 	var produced := floori(production_carry + 0.000001)
 	production_carry -= produced
-	acceptance_carry += produced * clampf(chapter_02_accepted / 3.0, 0.0, 1.0)
+	acceptance_carry += produced * clampf(chapter_02_accepted / 3.0, 0.0, 1.0) * workforce_quality_factor()
 	var accepted := mini(produced, floori(acceptance_carry + 0.000001))
 	acceptance_carry -= accepted
 	bikes_produced += produced
