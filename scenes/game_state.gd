@@ -77,6 +77,7 @@ func toggle_equipped() -> void:
 		equip_item(last_equipped_item)
 
 # Chapter 3 daily production: independent of visual presentation.
+var finance_outcome := ""
 var warehouse_commitment := ""
 var production_modifiers: Dictionary = {}
 var production_carry := 0.0
