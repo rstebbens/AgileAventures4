@@ -52,7 +52,10 @@ func interact(id: String) -> bool:
 	if id != "Helen":
 		return false
 	if not game.state.finance_outcome.is_empty():
-		say(["HELEN: We've already discussed that, Dave."])
+		if not game.state.finance_costs_observed:
+			say(data["costs"], reveal_report)
+		else:
+			say(["HELEN: We've already discussed that, Dave."])
 	elif not data.is_empty():
 		say(data["opening"], initial)
 	return true
@@ -69,32 +72,40 @@ func options(raw: Array, callback: Callable) -> void:
 	game._buttons(choices, func(option): callback.call(choices.find(option)))
 
 func initial() -> void:
-	options(data["initial"], func(i):
-		match i:
-			0: say(data["freeze"], freeze_choices)
-			1: say(data["training"], initial)
-			2: say(data["costs"], costs_complete))
+	options(data["initial"], initial_choice)
+
+func initial_choice(i: int) -> void:
+	match i:
+		0: say(data["freeze"], freeze_choices)
+		1: say(data["training"], initial)
+		2: say(data["costs"], costs_complete)
 
 func freeze_choices() -> void:
-	options(data["freeze_choices"], func(i):
-		match i:
-			0: say(data["recruitment"], recruitment_choices)
-			1: say(data["retention"]["lines"], retention_choices)
-			2: say(data["contractors"]["lines"], func(): finish("contractors")))
+	options(data["freeze_choices"], freeze_choice)
+
+func freeze_choice(i: int) -> void:
+	match i:
+		0: say(data["recruitment"], recruitment_choices)
+		1: say(data["retention"]["lines"], retention_choices)
+		2: say(data["contractors"]["lines"], finish.bind("contractors"))
 
 func recruitment_choices() -> void:
-	options(data["choices"], func(i):
-		if i == 2:
-			say(data["endings"][i])
-		else:
-			say(data["endings"][i], func(): finish("skilled" if i == 0 else "unskilled")))
+	options(data["choices"], recruitment_choice)
+
+func recruitment_choice(i: int) -> void:
+	if i == 2:
+		say(data["endings"][i])
+	elif i == 0 or i == 1:
+		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"))
 
 func retention_choices() -> void:
-	options(data["retention"]["choices"], func(i):
-		if i == 0:
-			say(data["retention"]["pay"], func(): finish("retention_pay"))
-		else:
-			finish("retention_workers" if i == 1 else "retention_cost"))
+	options(data["retention"]["choices"], retention_choice)
+
+func retention_choice(i: int) -> void:
+	if i == 0:
+		say(data["retention"]["pay"], finish.bind("retention_pay"))
+	elif i == 1 or i == 2:
+		finish("retention_workers" if i == 1 else "retention_cost")
 
 func finish(outcome: String) -> void:
 	if not game.state.finance_outcome.is_empty():
