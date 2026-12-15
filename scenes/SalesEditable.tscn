@@ -1,12 +1,12 @@
-[gd_scene load_steps=46 format=3 uid="uid://b08ss3ilh6c4i"]
-
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
+[gd_scene load_steps=50 format=3 uid="uid://b08ss3ilh6c4i"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/bike.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
-albedo_color = Color(0.035, 0.04, 0.05, 1)
+albedo_color = Color(0.0422745, 0.0478371, 0.0586493, 1)
 roughness = 0.45
+clearcoat_enabled = true
 
 [sub_resource type="BoxMesh" id="M8"]
 material = SubResource("black")
@@ -16,7 +16,7 @@ size = Vector3(12, 0.44, 10)
 size = Vector3(12, 0.44, 10)
 
 [sub_resource type="StandardMaterial3D" id="gloss"]
-albedo_color = Color(0.08, 0.09, 0.11, 1)
+albedo_color = Color(0.141025, 0.155422, 0.184211, 1)
 roughness = 0.12
 
 [sub_resource type="BoxMesh" id="M10"]
@@ -48,10 +48,16 @@ emission_energy_multiplier = 1.3
 material = SubResource("blue")
 size = Vector3(11.6, 0.07, 0.06)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hqe6l"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lfbib"]
 albedo_color = Color(0.151472, 0.254783, 0.570172, 1)
 emission_enabled = true
 emission = Color(0.23666, 0.32059, 0.910743, 1)
+emission_energy_multiplier = 1.12
+refraction_enabled = true
+refraction_texture = SubResource("CompressedTexture2D_hqe6l")
+refraction_texture_channel = 2
 
 [sub_resource type="BoxMesh" id="M16"]
 material = SubResource("StandardMaterial3D_lfbib")
@@ -132,25 +138,40 @@ size = Vector3(2, 0.96, 0.85)
 [sub_resource type="BoxShape3D" id="S33"]
 size = Vector3(2, 0.96, 0.85)
 
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_hqe6l"]
+specular_mode = 1
+emission_enabled = true
+emission = Color(0.532798, 0.418236, 0.122972, 1)
+emission_energy_multiplier = 1.96
+emission_on_uv2 = true
+
 [sub_resource type="BoxMesh" id="M34"]
-material = SubResource("gold")
+material = SubResource("ORMMaterial3D_hqe6l")
 size = Vector3(1.95, 0.04, 0.03)
 
 [sub_resource type="BoxMesh" id="M35"]
 material = SubResource("black")
 size = Vector3(0.8, 0.48, 0.08)
 
-[sub_resource type="StandardMaterial3D" id="screen"]
-albedo_color = Color(0.025, 0.08, 0.12, 1)
-roughness = 0.45
-
-[sub_resource type="BoxMesh" id="M36"]
-material = SubResource("screen")
-size = Vector3(0.73, 0.4, 0.02)
-
 [sub_resource type="BoxMesh" id="M37"]
 material = SubResource("gold")
 size = Vector3(0.12, 0.2, 0.12)
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_gbdxw"]
+albedo_color = Color(0.200776, 0.25423, 0.553746, 1)
+emission_enabled = true
+emission = Color(0.18399, 0.263874, 0.462621, 1)
+emission_energy_multiplier = 1.97
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dsy8t"]
+disable_ambient_light = true
+albedo_color = Color(0.439903, 0.886145, 0.267451, 1)
+emission_enabled = true
+emission = Color(0.419854, 0.970646, 0.481669, 1)
+emission_energy_multiplier = 2.16
+emission_operator = 1
+
+[sub_resource type="PortableCompressedTexture2D" id="PortableCompressedTexture2D_hqe6l"]
 
 [sub_resource type="BoxMesh" id="M38"]
 material = SubResource("white")
@@ -159,6 +180,10 @@ size = Vector3(0.3, 0.025, 0.36)
 [sub_resource type="BoxMesh" id="M39"]
 material = SubResource("gold")
 size = Vector3(2.5, 1.4, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="screen"]
+albedo_color = Color(0.025, 0.08, 0.12, 1)
+roughness = 0.45
 
 [sub_resource type="BoxMesh" id="M40"]
 material = SubResource("screen")
@@ -691,8 +716,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.76, 0.12, 0)
 mesh = SubResource("M16")
 
 [node name="SideLightStrip2" type="MeshInstance3D" parent="RoomShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.76, 0.12, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.78575, 0.12, 0.105995)
 mesh = SubResource("M16")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="RoomShell/SideLightStrip2"]
+transform = Transform3D(0.0518267, -0.808228, 0.586585, -0.99795, -0.0639924, 0, 0.037537, -0.585382, -0.809888, 0.433606, 0.290489, -4.17083)
+light_color = Color(0.342484, 0.449431, 0.726924, 1)
+light_energy = 0.001
+light_volumetric_fog_energy = 4.043
+light_size = 0.98
+light_specular = 8.613
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 4.0
+distance_fade_length = 1.0
 
 [node name="Brand" type="Label3D" parent="RoomShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -4.76)
@@ -908,19 +945,43 @@ shape = SubResource("S33")
 
 [node name="GoldTrim" type="MeshInstance3D" parent="SalesDesk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.44)
+gi_lightmap_texel_scale = 1.8442
 mesh = SubResource("M34")
 
 [node name="Monitor" type="MeshInstance3D" parent="SalesDesk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.1)
+transform = Transform3D(-0.99988, 0, -0.0155153, 0, 1, 0, 0.0155153, 0, -0.99988, 0, 1.35, -0.181312)
 mesh = SubResource("M35")
 
-[node name="Screen" type="MeshInstance3D" parent="SalesDesk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -0.05)
-mesh = SubResource("M36")
-
-[node name="Stand" type="MeshInstance3D" parent="SalesDesk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.1)
+[node name="Stand" type="MeshInstance3D" parent="SalesDesk/Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 mesh = SubResource("M37")
+skeleton = NodePath("../..")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="SalesDesk/Monitor"]
+transform = Transform3D(0.782476, 0, -2.91038e-11, 0, 0.43693, 0, 0, 0, -0.0066849, -0.00347137, 0.021644, -0.0430355)
+material_override = SubResource("ORMMaterial3D_gbdxw")
+gi_lightmap_texel_scale = 2.8995
+size = Vector3(0.920837, 0.844727, 1)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="SalesDesk/Monitor"]
+transform = Transform3D(0.0201349, -0.000546, -1.44346e-05, 0.00020342, 0.0540437, -0.000614205, 8.20815e-07, 6.55898e-05, 0.505971, -0.366895, -0.206416, -0.034008)
+size = Vector3(1, 1, 0.0622559)
+material = SubResource("StandardMaterial3D_dsy8t")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="SalesDesk/Monitor"]
+transform = Transform3D(0.77015, 0.07496, -0.633442, -0.0981947, 0.995166, -0.00162135, 0.630259, 0.0634494, 0.773788, 0.0105371, 0.0368569, -0.0714872)
+light_color = Color(0.151439, 0.447649, 0.879264, 1)
+light_energy = 0.15
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.253
+light_projector = SubResource("PortableCompressedTexture2D_hqe6l")
+light_size = 0.2
+light_specular = 14.648
+distance_fade_begin = 1.2
+distance_fade_length = 1.2
+omni_range = 0.415
+omni_attenuation = 1.409
+omni_shadow_mode = 0
 
 [node name="OrderDocument" type="MeshInstance3D" parent="SalesDesk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.98, 0.2)
@@ -973,6 +1034,4 @@ material_override = SubResource("StandardMaterial3D_hqe6l")
 mesh = SubResource("BoxMesh_gbdxw")
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
-position = Vector3(0, 0, 4.2)
-destination = "Boardroom"
-letter = "B"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.2)

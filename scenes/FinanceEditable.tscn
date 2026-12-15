@@ -1,4 +1,4 @@
-[gd_scene load_steps=215 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/Stapler.tscn" id="2_rtb1w"]
@@ -823,6 +823,12 @@ size = Vector3(0.025, 0.88, 0.15)
 
 [sub_resource type="BoxMesh" id="ReturnsPaperMesh"]
 size = Vector3(0.23, 0.025, 0.31)
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_xl1qe"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5455"]
+albedo_color = Color(0.830239, 0.768074, 0.446454, 1)
+albedo_texture = SubResource("CanvasTexture_xl1qe")
 
 [node name="FinanceEditable" type="Node3D"]
 script = ExtResource("room_colour")
@@ -1714,16 +1720,13 @@ mesh = SubResource("mesh206")
 [node name="Entry" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.6)
 
-[node name="FinanceManagerPosition" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -2)
-
 [node name="PreviewCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.707107, -0.374709, 0.599661, 0, 0.848048, 0.529919, -0.707107, -0.374709, 0.599661, 12, 11, 12)
 projection = 1
 size = 13.5
 
 [node name="PreviewLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.819152, 0.469846, -0.32899, 0, 0.573576, 0.819152, 0.573576, -0.67101, 0.469846, 0, 0, 0)
+transform = Transform3D(0.914971, 0.345267, -0.208853, -0.0785374, 0.660053, 0.747103, 0.395804, -0.667174, 0.631045, 0, 5.50463, 6.34051)
 shadow_enabled = true
 
 [node name="Window1" parent="." instance=ExtResource("1_20yss")]
@@ -1738,14 +1741,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.6)
 [node name="CharacterBody3D" type="CharacterBody3D" parent="."]
 
 [node name="Helen" parent="." instance=ExtResource("4_gtgqp")]
-transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578, -0.389894, 0.801195, 0.548249)
+transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578, 2.84019, 0.801195, -0.314074)
+
+[node name="FinanceManagerPosition" type="Marker3D" parent="Helen"]
+transform = Transform3D(-0.971578, 0, 0.236719, 0, 1, 0, -0.236719, 0, -0.971578, 0.0385842, -0.868132, 1.76839)
 
 [node name="ReturnsReport" type="Node3D" parent="."]
-position = Vector3(-1.25, 0.95, -0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10313, 0.95, -0.42)
 visible = false
 
 [node name="Paper" type="MeshInstance3D" parent="ReturnsReport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.368366, 0.286914, 0)
 mesh = SubResource("ReturnsPaperMesh")
+surface_material_override/0 = SubResource("StandardMaterial3D_f5455")
 
 [node name="Approach" type="Marker3D" parent="ReturnsReport"]
-position = Vector3(0, -0.95, 0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0.75)
