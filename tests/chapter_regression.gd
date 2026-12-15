@@ -36,13 +36,13 @@ func run() -> void:
 	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
 	check(is_equal_approx(zoom.magnification, zoom.maximum_zoom), "Touch starts at maximum zoom")
 	check(zoom.follow_target == game.dave, "Shared camera follows Dave")
-	var original_position: Vector3 = game.dave.position
+	var follow_test_position: Vector3 = game.dave.position
 	zoom.snap_follow()
 	var original_camera: Vector3 = zoom.camera.global_position
 	game.dave.position += Vector3(1, 0, 0)
 	zoom._process(10.0)
 	check(zoom.camera.global_position.is_equal_approx(original_camera + Vector3(1, 0, 0)), "Camera tracks Dave movement")
-	game.dave.position = original_position
+	game.dave.position = follow_test_position
 	zoom.snap_follow()
 	zoom.layout_for_viewport(Vector2(1100, 700), Vector2(914, 411))
 	check(zoom.columns == 2, "Short touch viewport uses two columns")
