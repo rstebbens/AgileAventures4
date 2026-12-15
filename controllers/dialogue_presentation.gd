@@ -30,6 +30,7 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 				return
 			callback.call(option))
 		actions.add_child(button)
+		button.visible = not (cinematic and option == "Continue")
 
 var cinematic := false
 var revealing := false
@@ -46,7 +47,7 @@ func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
 	if cinematic:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.025, 0.025, 0.04, 0.72)
+		style.bg_color = Color(0.025, 0.025, 0.04, 0.42)
 		style.content_margin_left = 18
 		style.content_margin_right = 18
 		style.content_margin_top = 8
@@ -59,9 +60,25 @@ func apply_mode(mode: String) -> void:
 	message.add_theme_color_override("font_outline_color", Color.BLACK)
 	dialogue_history.visible = history_requested and not cinematic
 	grip.visible = not cinematic
+	dialogue_scroll.custom_minimum_size.y = 48 if cinematic else 96
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cinematic else HORIZONTAL_ALIGNMENT_LEFT
+	for child in actions.get_children():
+		child.visible = not (cinematic and child.text == "Continue")
+	if cinematic:
+		anchor_left = 0.04
+		anchor_right = 0.88
+		offset_top = -120
+		offset_bottom = -12
 	# Keep the close control and choices available in either mode.
 
 func present_line(history: String, line: String) -> void:
+	if cinematic:
+		anchor_left = 0.04
+		anchor_right = 0.88
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_top = -120
+		offset_bottom = -12
 	history_requested = not history.is_empty()
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic
