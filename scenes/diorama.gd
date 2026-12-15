@@ -45,6 +45,8 @@ var drag_offset := Vector2.ZERO
 var debug_label: Label
 var debug_enabled := false
 var close_button: Button
+var resume_button: Button
+var paused_dialogue_phase := ""
 var panel: PanelContainer
 var message: Label
 var dialogue_scroll: ScrollContainer
@@ -191,6 +193,17 @@ func _make_ui() -> void:
 	countdown.state = state
 	# Later siblings receive GUI input first and draw above camera controls.
 	hud.move_child(panel, -1)
+	resume_button = Button.new()
+	resume_button.text = "Resume conversation"
+	resume_button.custom_minimum_size.y = 64 if camera_controls.touch_mode else 40
+	hud.add_child(resume_button)
+	resume_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	resume_button.offset_left = -130
+	resume_button.offset_right = 130
+	resume_button.offset_top = -80
+	resume_button.offset_bottom = -16
+	resume_button.pressed.connect(_resume_dialogue)
+	resume_button.hide()
 	_make_notebook(hud)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
@@ -285,7 +298,7 @@ func _finish_dialogue_line() -> void:
 	_buttons(["Continue"], func(_unused): _advance())
 
 func _advance() -> void:
-	if phase == "character_action":
+	if phase != "dialogue" or not paused_dialogue_phase.is_empty():
 		return
 	line_number += 1
 	if line_number < dialogue_lines.size():
@@ -427,6 +440,9 @@ func _update_interaction_hint() -> void:
 		highlighted_mesh.material_overlay = glow
 
 func _inspect_object(name: String) -> void:
+	if not paused_dialogue_phase.is_empty():
+		_resume_dialogue()
+		return
 	dave.auto_walk = false
 	dave.velocity = Vector3.ZERO
 	if departments.interact(name):
@@ -485,9 +501,31 @@ func _dismiss_panel() -> void:
 	if phase in ["daily_production", "character_action"]:
 		return
 	if chapter.can_dismiss_dialogue():
+		if phase in ["dialogue", "warehouse_choice", "decision"]:
+			paused_dialogue_phase = phase
+			phase = "explore"
+			panel.hide()
+			resume_button.show()
+			drag_active = false
+			return
 		_close_inspection()
 
+func _resume_dialogue() -> void:
+	if paused_dialogue_phase.is_empty():
+		return
+	phase = paused_dialogue_phase
+	paused_dialogue_phase = ""
+	resume_button.hide()
+	dave.auto_walk = false
+	dave.route_pending = false
+	dave.pending_interaction = ""
+	dave.velocity = Vector3.ZERO
+	panel.show()
+
 func _close_inspection() -> void:
+	paused_dialogue_phase = ""
+	if is_instance_valid(resume_button):
+		resume_button.hide()
 	if phase == "character_action":
 		chapter_03.warehouse.cancel_search()
 	dialogue_history.hide()
