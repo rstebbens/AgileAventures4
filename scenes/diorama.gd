@@ -152,9 +152,10 @@ func _make_ui() -> void:
 	diagnostics.toolbar = camera_controls
 	diagnostics.dialogue = panel
 	var diagnostics_layer := CanvasLayer.new()
-	diagnostics_layer.layer = 20
+	diagnostics_layer.layer = 100
 	add_child(diagnostics_layer)
 	diagnostics_layer.add_child(diagnostics)
+	diagnostics.name = "StartupUIDiagnostics"
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
@@ -222,8 +223,7 @@ func _dialogue_feed_input(event: InputEvent) -> void:
 			dialogue_press = event.position
 			dialogue_press_scroll = dialogue_scroll.scroll_vertical
 		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-			if phase == "dialogue" and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue":
-				_advance()
+			if panel.call("activate_cinematic_continue"):
 				dialogue_scroll.accept_event()
 
 func _finish_dialogue_line() -> void:

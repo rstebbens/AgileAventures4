@@ -96,6 +96,15 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
 	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
+	var original_phase: String = game.phase
+	game.phase = "factory"
+	game.panel.finish_reveal()
+	game.message.text = "REJECTED"
+	var continued := [false]
+	game.panel.set_choices(["Continue"] as Array[String], func(_option): continued[0] = true)
+	check(game.panel.activate_cinematic_continue() and continued[0], "Cinematic factory REJECTED continuation invokes callback")
+	game.phase = original_phase
+	game.panel.set_choices(["Continue"] as Array[String], func(_option): game._advance())
 	game.panel.present_line("", "Previous line")
 	game.message.text = "Decision question?"
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)

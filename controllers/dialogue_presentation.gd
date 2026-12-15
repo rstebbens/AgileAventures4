@@ -38,7 +38,17 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 				return
 			callback.call(option))
 		actions.add_child(button)
-		button.visible = not (cinematic and option == "Continue")
+		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
+
+# Use the same callback as the original button, independent of chapter phase.
+func activate_cinematic_continue() -> bool:
+	if not cinematic or actions.get_child_count() != 1:
+		return false
+	var button: Button = actions.get_child(0)
+	if button.text != "Continue" or button.disabled:
+		return false
+	button.pressed.emit()
+	return true
 
 var cinematic := false
 var revealing := false
@@ -71,7 +81,7 @@ func apply_mode(mode: String) -> void:
 	dialogue_scroll.custom_minimum_size.y = 120 if actions.get_child_count() > 1 and touch_mode else (96 if actions.get_child_count() > 1 or not cinematic else (72 if touch_mode else 48))
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cinematic else HORIZONTAL_ALIGNMENT_LEFT
 	for child in actions.get_children():
-		child.visible = not (cinematic and child.text == "Continue")
+		child.visible = not (cinematic and actions.get_child_count() == 1 and child.text == "Continue")
 	if cinematic:
 		anchor_left = 0.04
 		anchor_right = 0.88
