@@ -86,3 +86,9 @@ custom_minimum_size = Vector2(44, 44)
 text = "⛶"
 tooltip_text = "Toggle fullscreen"
 focus_mode = 0
+
+[node name="DialogueMode" type="Button" parent="."]
+custom_minimum_size = Vector2(44, 44)
+text = "CC"
+tooltip_text = "Switch dialogue presentation"
+focus_mode = 0
