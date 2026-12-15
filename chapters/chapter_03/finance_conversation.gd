@@ -2,6 +2,8 @@ extends RefCounted
 # Finance dialogue uses authored content; unresolved interventions remain deferred.
 var game
 var data: Dictionary = {}
+var discussed: Dictionary = {}
+var completed_outcomes: Dictionary = {}
 
 func setup(controller) -> void:
 	game = controller
@@ -51,14 +53,16 @@ func interact(id: String) -> bool:
 		return true
 	if id != "Helen":
 		return false
-	if not game.state.finance_outcome.is_empty():
-		if not game.state.finance_costs_observed:
-			say(data["costs"], reveal_report)
+	if not data.is_empty():
+		if discussed.has("opening"):
+			initial()
 		else:
-			say(["HELEN: We've already discussed that, Dave."])
-	elif not data.is_empty():
-		say(data["opening"], initial)
+			say(data["opening"], complete_topic.bind("opening", initial))
 	return true
+
+func complete_topic(topic: String, next: Callable) -> void:
+	discussed[topic] = true
+	next.call()
 
 func say(raw: Array, next: Callable = Callable()) -> void:
 	var lines: Array[String] = []
@@ -71,17 +75,50 @@ func options(raw: Array, callback: Callable) -> void:
 	game.phase = "warehouse_choice"
 	game._buttons(choices, func(option): callback.call(choices.find(option)))
 
+func available_initial() -> Array:
+	var indices := [0]
+	if not discussed.has("training"):
+		indices.append(1)
+	if not game.state.finance_costs_observed:
+		indices.append(2)
+	if available_freeze().is_empty():
+		indices.erase(0)
+	return indices
+
+func filtered_options(raw: Array, indices: Array, callback: Callable) -> void:
+	var labels := []
+	for i in indices:
+		labels.append(raw[i])
+	if labels.is_empty():
+		game._close_inspection()
+		return
+	options(labels, func(i): callback.call(indices[i]))
+
 func initial() -> void:
-	options(data["initial"], initial_choice)
+	filtered_options(data["initial"], available_initial(), initial_choice)
 
 func initial_choice(i: int) -> void:
 	match i:
-		0: say(data["freeze"], freeze_choices)
-		1: say(data["training"], initial)
+		0:
+			if discussed.has("freeze"):
+				freeze_choices()
+			else:
+				say(data["freeze"], complete_topic.bind("freeze", freeze_choices))
+		1: say(data["training"], complete_topic.bind("training", initial))
 		2: say(data["costs"], costs_complete)
 
+func available_freeze() -> Array:
+	var indices := []
+	if game.state.hires.size() < game.state.hire_limit:
+		indices.append(0)
+	if not discussed.has("retention"):
+		indices.append(1)
+	if not completed_outcomes.has("contractors"):
+		indices.append(2)
+	return indices
+
 func freeze_choices() -> void:
-	options(data["freeze_choices"], freeze_choice)
+	filtered_options(data["freeze_choices"], available_freeze(), freeze_choice)
 
 func freeze_choice(i: int) -> void:
 	match i:
@@ -94,7 +131,7 @@ func recruitment_choices() -> void:
 
 func recruitment_choice(i: int) -> void:
 	if i == 2:
-		say(data["endings"][i])
+		say(data["endings"][i], initial)
 	elif i == 0 or i == 1:
 		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"))
 
@@ -108,10 +145,13 @@ func retention_choice(i: int) -> void:
 		finish("retention_workers" if i == 1 else "retention_cost")
 
 func finish(outcome: String) -> void:
-	if not game.state.finance_outcome.is_empty():
+	if completed_outcomes.has(outcome):
 		return
 	if outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome):
 		return
+	completed_outcomes[outcome] = true
+	if outcome.begins_with("retention_"):
+		discussed["retention"] = true
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
 	game._close_inspection()
