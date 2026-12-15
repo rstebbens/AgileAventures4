@@ -107,70 +107,16 @@ func _make_ui() -> void:
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel = PanelContainer.new()
+	panel = preload("res://scenes/DialoguePresentation.tscn").instantiate()
 	hud.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	panel.anchor_left = 0.18
-	panel.anchor_right = 0.82
-	panel.offset_left = 0
-	panel.offset_right = 0
-	panel.offset_top = -180
-	panel.offset_bottom = -20
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#26343f")
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
-	var stack := VBoxContainer.new()
-	panel.add_child(stack)
-	var header := HBoxContainer.new()
-	stack.add_child(header)
-	var header_space := Control.new()
-	header_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(header_space)
-	header_space.custom_minimum_size.y = 32
-	header_space.mouse_filter = Control.MOUSE_FILTER_STOP
-	header_space.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	header_space.gui_input.connect(_drag_dialogue)
-	var grip := Label.new()
-	grip.text = "⋮⋮ "
-	grip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header_space.add_child(grip)
-	close_button = Button.new()
-	close_button.text = "×"
-	close_button.tooltip_text = "Close dialogue"
-	close_button.custom_minimum_size = Vector2(38, 32)
-	close_button.add_theme_font_size_override("font_size", 24)
+	close_button = panel.get_node("Stack/Header/Close")
+	message = panel.get_node("Stack/Scroll/Feed/Message")
+	dialogue_scroll = panel.get_node("Stack/Scroll")
+	dialogue_history = panel.get_node("Stack/Scroll/Feed/History")
+	actions = panel.get_node("Stack/Actions")
+	panel.get_node("Stack/Header/Grip").gui_input.connect(_drag_dialogue)
 	close_button.pressed.connect(_dismiss_panel)
-	header.add_child(close_button)
-	message = Label.new()
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.custom_minimum_size.y = 40
-	message.add_theme_font_size_override("font_size", 19)
-	dialogue_scroll = ScrollContainer.new()
-	dialogue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	dialogue_scroll.custom_minimum_size.y = 96
-	dialogue_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stack.add_child(dialogue_scroll)
-	var feed := VBoxContainer.new()
-	feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dialogue_scroll.add_child(feed)
-	dialogue_history = Label.new()
-	dialogue_history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_history.modulate = Color(1, 1, 1, 0.65)
-	dialogue_history.hide()
-	feed.add_child(dialogue_history)
-	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	feed.add_child(message)
 	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
-	actions = VBoxContainer.new()
-	stack.add_child(actions)
 	debug_label = Label.new()
 	layer.add_child(debug_label)
 	debug_label.position = Vector2(18, 48)
@@ -184,10 +130,7 @@ func _make_ui() -> void:
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
-	if camera_controls.touch_mode:
-		message.add_theme_font_size_override("font_size", 28)
-		dialogue_history.add_theme_font_size_override("font_size", 28)
-		close_button.custom_minimum_size = Vector2(64, 64)
+	panel.call("apply_device_profile", camera_controls.touch_mode)
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
@@ -235,18 +178,7 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_right = 0
 
 func _buttons(options: Array[String], callback: Callable) -> void:
-	for child in actions.get_children():
-		actions.remove_child(child)
-		child.queue_free()
-	for option in options:
-		var b := Button.new()
-		b.text = option
-		if is_instance_valid(camera_controls) and camera_controls.touch_mode:
-			b.custom_minimum_size.y = 64
-			b.add_theme_font_size_override("font_size", 22)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.pressed.connect(func(): callback.call(option))
-		actions.add_child(b)
+	panel.call("set_choices", options, callback)
 
 var final_line_action: Callable = Callable()
 
