@@ -25,5 +25,61 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 			button.custom_minimum_size.y = 64
 			button.add_theme_font_size_override("font_size", 22)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.pressed.connect(func(): callback.call(option))
+		button.pressed.connect(func():
+			if finish_reveal():
+				return
+			callback.call(option))
 		actions.add_child(button)
+
+var cinematic := false
+var revealing := false
+var reveal_progress := 0.0
+var classic_style: StyleBox
+var history_requested := false
+
+func _ready() -> void:
+	classic_style = get_theme_stylebox("panel")
+	PresentationSettings.dialogue_mode_changed.connect(apply_mode)
+	apply_mode(PresentationSettings.dialogue_mode)
+
+func apply_mode(mode: String) -> void:
+	cinematic = mode == "cinematic"
+	if cinematic:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.025, 0.025, 0.04, 0.72)
+		style.content_margin_left = 18
+		style.content_margin_right = 18
+		style.content_margin_top = 8
+		style.content_margin_bottom = 8
+		add_theme_stylebox_override("panel", style)
+	else:
+		add_theme_stylebox_override("panel", classic_style)
+		finish_reveal()
+	message.add_theme_constant_override("outline_size", 5 if cinematic else 0)
+	message.add_theme_color_override("font_outline_color", Color.BLACK)
+	dialogue_history.visible = history_requested and not cinematic
+	grip.visible = not cinematic
+	# Keep the close control and choices available in either mode.
+
+func present_line(history: String, line: String) -> void:
+	history_requested = not history.is_empty()
+	dialogue_history.text = history
+	dialogue_history.visible = history_requested and not cinematic
+	message.text = line
+	reveal_progress = 0.0
+	revealing = cinematic
+	message.visible_characters = 0 if revealing else -1
+
+func finish_reveal() -> bool:
+	var was_revealing := revealing
+	revealing = false
+	message.visible_characters = -1
+	return was_revealing
+
+func _process(delta: float) -> void:
+	if not revealing or not is_visible_in_tree():
+		return
+	reveal_progress += delta * 55.0
+	message.visible_characters = int(reveal_progress)
+	if message.visible_characters >= message.get_total_character_count():
+		finish_reveal()
