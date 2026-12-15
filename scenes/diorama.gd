@@ -222,8 +222,7 @@ func _dialogue_feed_input(event: InputEvent) -> void:
 			dialogue_press = event.position
 			dialogue_press_scroll = dialogue_scroll.scroll_vertical
 		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-			if phase == "dialogue" and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue":
-				_advance()
+			if panel.call("activate_cinematic_continue"):
 				dialogue_scroll.accept_event()
 
 func _finish_dialogue_line() -> void:
