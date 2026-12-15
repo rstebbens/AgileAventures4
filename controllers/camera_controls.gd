@@ -76,7 +76,7 @@ func toggle_dialogue_mode() -> void:
 	get_node("/root/PresentationSettings").set_dialogue_mode("classic" if get_node("/root/PresentationSettings").dialogue_mode == "cinematic" else "cinematic")
 
 func update_dialogue_mode(mode: String) -> void:
-	$DialogueMode.text = "CC" if mode == "cinematic" else "▣"
+	$DialogueMode.text = "CIN" if mode == "cinematic" else "BOX"
 	$DialogueMode.tooltip_text = "Dialogue: " + mode.capitalize() + " (tap to switch)"
 
 func toggle_fullscreen() -> void:
