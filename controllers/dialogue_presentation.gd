@@ -1,0 +1,110 @@
+extends PanelContainer
+# Shared visual surface; the game coordinator owns conversation state and callbacks.
+@onready var grip: Control = $Stack/Header/Grip
+@onready var close_button: Button = $Stack/Header/Close
+@onready var dialogue_scroll: ScrollContainer = $Stack/Scroll
+@onready var dialogue_history: Label = $Stack/Scroll/Feed/History
+@onready var message: Label = $Stack/Scroll/Feed/Message
+@onready var actions: VBoxContainer = $Stack/Actions
+var touch_mode := false
+
+func apply_device_profile(touch: bool) -> void:
+	touch_mode = touch
+	message.add_theme_font_size_override("font_size", 42 if touch else 19)
+	dialogue_history.add_theme_font_size_override("font_size", 42 if touch else 19)
+	close_button.custom_minimum_size = Vector2(72, 72) if touch else Vector2(38, 32)
+
+func set_choices(options: Array[String], callback: Callable) -> void:
+	# Decision prompts may be assigned directly by chapter controllers.
+	# Clear any reveal limit inherited from the preceding cinematic line.
+	if options.size() > 1:
+		finish_reveal()
+		dialogue_scroll.scroll_vertical = 0
+		dialogue_scroll.custom_minimum_size.y = 120 if touch_mode else 96
+	else:
+		dialogue_scroll.custom_minimum_size.y = 72 if cinematic and touch_mode else (48 if cinematic else 96)
+	for child in actions.get_children():
+		actions.remove_child(child)
+		child.queue_free()
+	for option in options:
+		var button := Button.new()
+		button.text = option
+		if touch_mode:
+			button.custom_minimum_size.y = 72
+			button.add_theme_font_size_override("font_size", 33)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.pressed.connect(func():
+			if finish_reveal():
+				return
+			callback.call(option))
+		actions.add_child(button)
+		button.visible = not (cinematic and option == "Continue")
+
+var cinematic := false
+var revealing := false
+var reveal_progress := 0.0
+var classic_style: StyleBox
+var history_requested := false
+
+func _ready() -> void:
+	classic_style = get_theme_stylebox("panel")
+	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
+	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
+
+func apply_mode(mode: String) -> void:
+	cinematic = mode == "cinematic"
+	if cinematic:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.025, 0.025, 0.04, 0.42)
+		style.content_margin_left = 18
+		style.content_margin_right = 18
+		style.content_margin_top = 8
+		style.content_margin_bottom = 8
+		add_theme_stylebox_override("panel", style)
+	else:
+		add_theme_stylebox_override("panel", classic_style)
+		finish_reveal()
+	message.add_theme_constant_override("outline_size", 5 if cinematic else 0)
+	message.add_theme_color_override("font_outline_color", Color.BLACK)
+	dialogue_history.visible = history_requested and not cinematic
+	grip.visible = not cinematic
+	dialogue_scroll.custom_minimum_size.y = 120 if actions.get_child_count() > 1 and touch_mode else (96 if actions.get_child_count() > 1 or not cinematic else (72 if touch_mode else 48))
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cinematic else HORIZONTAL_ALIGNMENT_LEFT
+	for child in actions.get_children():
+		child.visible = not (cinematic and child.text == "Continue")
+	if cinematic:
+		anchor_left = 0.04
+		anchor_right = 0.88
+		offset_top = -120
+		offset_bottom = -12
+	# Keep the close control and choices available in either mode.
+
+func present_line(history: String, line: String) -> void:
+	if cinematic:
+		anchor_left = 0.04
+		anchor_right = 0.88
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_top = -120
+		offset_bottom = -12
+	history_requested = not history.is_empty()
+	dialogue_history.text = history
+	dialogue_history.visible = history_requested and not cinematic
+	message.text = line
+	reveal_progress = 0.0
+	revealing = cinematic
+	message.visible_characters = 0 if revealing else -1
+
+func finish_reveal() -> bool:
+	var was_revealing := revealing
+	revealing = false
+	message.visible_characters = -1
+	return was_revealing
+
+func _process(delta: float) -> void:
+	if not revealing or not is_visible_in_tree():
+		return
+	reveal_progress += delta * 55.0
+	message.visible_characters = int(reveal_progress)
+	if message.visible_characters >= message.get_total_character_count():
+		finish_reveal()

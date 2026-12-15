@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends GridContainer
 @export_range(0.5, 1.0) var minimum_zoom := 0.8
 @export_range(1.0, 2.0) var maximum_zoom := 1.6
 @export var zoom_step := 0.15
@@ -33,6 +33,11 @@ func attach(view: Camera3D) -> void:
 	$ZoomOut.pressed.connect(adjust.bind(-1))
 	$Reset.pressed.connect(reset_zoom)
 	$Inventory.pressed.connect(func(): inventory_requested.emit())
+	$Fullscreen.pressed.connect(toggle_fullscreen)
+	$DialogueMode.pressed.connect(toggle_dialogue_mode)
+	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(update_dialogue_mode)
+	update_dialogue_mode(get_node("/root/PresentationSettings").dialogue_mode)
+	get_viewport().size_changed.connect(refresh_layout)
 	desktop_maximum_zoom = maximum_zoom
 	apply_device_profile(device_mode == 2 or (device_mode == 0 and preload("res://controllers/device_profile.gd").is_touch()))
 
@@ -40,25 +45,60 @@ func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
 	maximum_zoom = touch_maximum_zoom if touch else desktop_maximum_zoom
 	magnification = clampf(touch_default_zoom if touch else 1.0, minimum_zoom, maximum_zoom)
+	refresh_layout()
+
+func refresh_layout() -> void:
+	var logical := get_viewport_rect().size
+	var physical := Vector2(DisplayServer.window_get_size())
+	layout_for_viewport(logical, physical)
+
+func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector2.ZERO) -> void:
+	# Reflow existing buttons without resetting zoom or rotation.
+	var button_size := touch_button_size if touch_mode else 44.0
+	var vertical_gap := float(get_theme_constant("v_separation"))
+	var horizontal_gap := float(get_theme_constant("h_separation"))
+	var count := 0
 	for child in get_children():
 		if child is Button:
-			child.custom_minimum_size = Vector2.ONE * (touch_button_size if touch else 44.0)
-			child.add_theme_font_size_override("font_size", 24 if touch else 16)
-	var button_size := touch_button_size if touch else 44.0
-	var total_height := button_size * 6.0 + 20.0
-	var available_height := get_viewport_rect().size.y - 90.0
-	if total_height > available_height:
-		button_size = maxf(32.0, (available_height - 20.0) / 6.0)
-		for child in get_children():
-			if child is Button:
-				child.custom_minimum_size = Vector2.ONE * button_size
-		total_height = button_size * 6.0 + 20.0
-	offset_left = -button_size - 12.0
-	offset_right = -12.0
+			count += 1
+	if count == 0:
+		return
+	var available_height := maxf(1.0, viewport_size.y - 80.0)
+	var landscape := physical_size.x > physical_size.y if physical_size != Vector2.ZERO else viewport_size.x > viewport_size.y
+	columns = 2 if touch_mode and (landscape or button_size * count + vertical_gap * (count - 1) > available_height) else 1
+	var rows := ceili(float(count) / columns)
+	button_size = clampf((available_height - vertical_gap * (rows - 1)) / rows, 32.0, button_size)
+	for child in get_children():
+		if child is Button:
+			child.custom_minimum_size = Vector2.ONE * button_size
+			child.add_theme_font_size_override("font_size", int(button_size * 0.32) if touch_mode else 16)
+	var total_height := button_size * rows + vertical_gap * (rows - 1)
+	var total_width := button_size * columns + horizontal_gap * (columns - 1)
+	anchor_left = 1.0
+	anchor_right = 1.0
 	anchor_top = 0.0
 	anchor_bottom = 0.0
+	offset_left = -total_width - 12.0
+	offset_right = -12.0
 	offset_top = 68.0
 	offset_bottom = 68.0 + total_height
+
+func toggle_dialogue_mode() -> void:
+	get_node("/root/PresentationSettings").set_dialogue_mode("classic" if get_node("/root/PresentationSettings").dialogue_mode == "cinematic" else "cinematic")
+
+func update_dialogue_mode(mode: String) -> void:
+	$DialogueMode.text = "CIN" if mode == "cinematic" else "BOX"
+	$DialogueMode.tooltip_text = "Dialogue: " + mode.capitalize() + " (tap to switch)"
+
+func toggle_fullscreen() -> void:
+	var mode := DisplayServer.window_get_mode()
+	var fullscreen := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fullscreen else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+func framing_scale() -> float:
+	# Keep the original horizontal coverage in narrow portrait viewports.
+	var viewport_size := get_viewport_rect().size
+	return maxf(1.0, (1100.0 / 700.0) / maxf(0.1, viewport_size.x / maxf(1.0, viewport_size.y)))
 
 func available() -> bool:
 	return is_instance_valid(camera) and camera.is_current()
@@ -94,7 +134,7 @@ func _process(delta: float) -> void:
 		orbit_angle = lerpf(orbit_angle, target_angle, 1.0 - exp(-smoothing * delta))
 		var orbit := Basis(Vector3.UP, orbit_angle)
 		camera.global_transform = Transform3D(orbit * initial_transform.basis, pivot + orbit * (initial_transform.origin - pivot))
-		camera.size = lerpf(camera.size, default_size / magnification, 1.0 - exp(-smoothing * delta))
+		camera.size = lerpf(camera.size, default_size * framing_scale() / magnification, 1.0 - exp(-smoothing * delta))
 		$ZoomIn.disabled = magnification >= maximum_zoom
 		$ZoomOut.disabled = magnification <= minimum_zoom
 		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
