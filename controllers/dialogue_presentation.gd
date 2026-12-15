@@ -39,8 +39,8 @@ var history_requested := false
 
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
-	PresentationSettings.dialogue_mode_changed.connect(apply_mode)
-	apply_mode(PresentationSettings.dialogue_mode)
+	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
+	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
 
 func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
