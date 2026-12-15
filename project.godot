@@ -14,6 +14,10 @@ config/name="Agile Adventures 4 - Boardroom Prototype"
 run/main_scene="res://scenes/diorama.tscn"
 config/features=PackedStringArray("4.4")
 
+[autoload]
+
+PresentationSettings="*res://controllers/presentation_settings.gd"
+
 [display]
 
 window/size/viewport_width=1100
