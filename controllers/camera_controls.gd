@@ -34,6 +34,9 @@ func attach(view: Camera3D) -> void:
 	$Reset.pressed.connect(reset_zoom)
 	$Inventory.pressed.connect(func(): inventory_requested.emit())
 	$Fullscreen.pressed.connect(toggle_fullscreen)
+	$DialogueMode.pressed.connect(toggle_dialogue_mode)
+	PresentationSettings.dialogue_mode_changed.connect(update_dialogue_mode)
+	update_dialogue_mode(PresentationSettings.dialogue_mode)
 	get_viewport().size_changed.connect(refresh_layout)
 	desktop_maximum_zoom = maximum_zoom
 	apply_device_profile(device_mode == 2 or (device_mode == 0 and preload("res://controllers/device_profile.gd").is_touch()))
@@ -68,6 +71,13 @@ func refresh_layout() -> void:
 	offset_right = -12.0
 	offset_top = 68.0
 	offset_bottom = 68.0 + total_height
+
+func toggle_dialogue_mode() -> void:
+	PresentationSettings.set_dialogue_mode("classic" if PresentationSettings.dialogue_mode == "cinematic" else "cinematic")
+
+func update_dialogue_mode(mode: String) -> void:
+	$DialogueMode.text = "CC" if mode == "cinematic" else "▣"
+	$DialogueMode.tooltip_text = "Dialogue: " + mode.capitalize() + " (tap to switch)"
 
 func toggle_fullscreen() -> void:
 	var mode := DisplayServer.window_get_mode()
