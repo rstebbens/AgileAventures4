@@ -10,11 +10,19 @@ var touch_mode := false
 
 func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
-	message.add_theme_font_size_override("font_size", 28 if touch else 19)
-	dialogue_history.add_theme_font_size_override("font_size", 28 if touch else 19)
-	close_button.custom_minimum_size = Vector2(64, 64) if touch else Vector2(38, 32)
+	message.add_theme_font_size_override("font_size", 42 if touch else 19)
+	dialogue_history.add_theme_font_size_override("font_size", 42 if touch else 19)
+	close_button.custom_minimum_size = Vector2(72, 72) if touch else Vector2(38, 32)
 
 func set_choices(options: Array[String], callback: Callable) -> void:
+	# Decision prompts may be assigned directly by chapter controllers.
+	# Clear any reveal limit inherited from the preceding cinematic line.
+	if options.size() > 1:
+		finish_reveal()
+		dialogue_scroll.scroll_vertical = 0
+		dialogue_scroll.custom_minimum_size.y = 120 if touch_mode else 96
+	else:
+		dialogue_scroll.custom_minimum_size.y = 72 if cinematic and touch_mode else (48 if cinematic else 96)
 	for child in actions.get_children():
 		actions.remove_child(child)
 		child.queue_free()
@@ -22,8 +30,8 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 		var button := Button.new()
 		button.text = option
 		if touch_mode:
-			button.custom_minimum_size.y = 64
-			button.add_theme_font_size_override("font_size", 22)
+			button.custom_minimum_size.y = 72
+			button.add_theme_font_size_override("font_size", 33)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(func():
 			if finish_reveal():
@@ -60,7 +68,7 @@ func apply_mode(mode: String) -> void:
 	message.add_theme_color_override("font_outline_color", Color.BLACK)
 	dialogue_history.visible = history_requested and not cinematic
 	grip.visible = not cinematic
-	dialogue_scroll.custom_minimum_size.y = 48 if cinematic else 96
+	dialogue_scroll.custom_minimum_size.y = 120 if actions.get_child_count() > 1 and touch_mode else (96 if actions.get_child_count() > 1 or not cinematic else (72 if touch_mode else 48))
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cinematic else HORIZONTAL_ALIGNMENT_LEFT
 	for child in actions.get_children():
 		child.visible = not (cinematic and child.text == "Continue")

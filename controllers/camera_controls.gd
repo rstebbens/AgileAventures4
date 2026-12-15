@@ -48,9 +48,11 @@ func apply_device_profile(touch: bool) -> void:
 	refresh_layout()
 
 func refresh_layout() -> void:
-	layout_for_viewport(get_viewport_rect().size)
+	var logical := get_viewport_rect().size
+	var physical := Vector2(DisplayServer.window_get_size())
+	layout_for_viewport(logical, physical)
 
-func layout_for_viewport(viewport_size: Vector2) -> void:
+func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector2.ZERO) -> void:
 	# Reflow existing buttons without resetting zoom or rotation.
 	var button_size := touch_button_size if touch_mode else 44.0
 	var vertical_gap := float(get_theme_constant("v_separation"))
@@ -62,7 +64,8 @@ func layout_for_viewport(viewport_size: Vector2) -> void:
 	if count == 0:
 		return
 	var available_height := maxf(1.0, viewport_size.y - 80.0)
-	columns = 2 if touch_mode and button_size * count + vertical_gap * (count - 1) > available_height else 1
+	var landscape := physical_size.x > physical_size.y if physical_size != Vector2.ZERO else viewport_size.x > viewport_size.y
+	columns = 2 if touch_mode and (landscape or button_size * count + vertical_gap * (count - 1) > available_height) else 1
 	var rows := ceili(float(count) / columns)
 	button_size = clampf((available_height - vertical_gap * (rows - 1)) / rows, 32.0, button_size)
 	for child in get_children():

@@ -1,8 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://controllers/camera_controls.gd" id="1"]
 
 [ext_resource type="Texture2D" path="res://assets/inventory/backpack.svg" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/inventory/control_zoomout.svg" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/inventory/control_rotateleft.svg" id="4"]
+
+[ext_resource type="Texture2D" path="res://assets/inventory/control_rotateright.svg" id="5"]
+
+[ext_resource type="Texture2D" path="res://assets/inventory/control_fullscreen.svg" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="Purple"]
 bg_color = Color(0.45, 0.27, 0.65, 1)
@@ -49,7 +57,9 @@ focus_mode = 0
 
 [node name="ZoomOut" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "−"
+icon = ExtResource("3")
+icon_alignment = 1
+expand_icon = true
 tooltip_text = "Zoom out"
 focus_mode = 0
 
@@ -61,13 +71,17 @@ focus_mode = 0
 
 [node name="RotateLeft" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "↶"
+icon = ExtResource("4")
+icon_alignment = 1
+expand_icon = true
 tooltip_text = "Rotate left"
 focus_mode = 0
 
 [node name="RotateRight" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "↷"
+icon = ExtResource("5")
+icon_alignment = 1
+expand_icon = true
 tooltip_text = "Rotate right"
 focus_mode = 0
 
@@ -84,7 +98,9 @@ focus_mode = 0
 
 [node name="Fullscreen" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "⛶"
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
 tooltip_text = "Toggle fullscreen"
 focus_mode = 0
 

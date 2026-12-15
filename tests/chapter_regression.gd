@@ -34,11 +34,11 @@ func run() -> void:
 	var zoom = game.camera_controls
 	zoom.apply_device_profile(true)
 	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
-	zoom.layout_for_viewport(Vector2(1100, 700))
+	zoom.layout_for_viewport(Vector2(1100, 700), Vector2(914, 411))
 	check(zoom.columns == 2, "Short touch viewport uses two columns")
 	check(zoom.get_node("Inventory").custom_minimum_size.x >= 64, "Touch inventory target")
 	var touch_zoom: float = zoom.magnification
-	zoom.layout_for_viewport(Vector2(700, 1100))
+	zoom.layout_for_viewport(Vector2(700, 1100), Vector2(411, 914))
 	check(zoom.columns == 1, "Tall touch viewport uses one column")
 	check(is_equal_approx(zoom.magnification, touch_zoom), "Touch reflow preserves zoom")
 	zoom.layout_for_viewport(Vector2(1100, 400))
@@ -96,6 +96,11 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
 	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
+	game.panel.present_line("", "Previous line")
+	game.message.text = "Decision question?"
+	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)
+	check(game.message.visible_characters == -1 and not game.panel.revealing, "Decision question fully visible above choices")
+	game.panel.set_choices(["Continue"] as Array[String], func(_option): pass)
 	game.panel.present_line("", "First test line")
 	game._advance()
 	check(game.line_number == 0 and game.message.visible_characters == -1, "First tap reveals without advancing")
