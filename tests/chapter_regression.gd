@@ -96,6 +96,9 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
 	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
+	var profile = preload("res://controllers/device_profile.gd")
+	check(profile.logical_pixels(20, Vector2(1100, 2100), Vector2(411, 784)) == 54, "Portrait CSS font target")
+	check(profile.logical_pixels(48, Vector2(1996, 700), Vector2(864, 303)) == 111, "Landscape CSS touch target")
 	game.panel.present_line("", "Previous line")
 	game.message.text = "Decision question?"
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)

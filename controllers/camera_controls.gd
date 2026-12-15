@@ -10,7 +10,9 @@ signal inventory_requested
 @export var touch_button_size := 76.0
 @export var touch_default_zoom := 1.2
 @export var touch_maximum_zoom := 2.4
+const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
+var last_display := Vector2.ZERO
 var desktop_maximum_zoom := 1.6
 var camera: Camera3D
 var default_size := 13.5
@@ -49,12 +51,16 @@ func apply_device_profile(touch: bool) -> void:
 
 func refresh_layout() -> void:
 	var logical := get_viewport_rect().size
-	var physical := Vector2(DisplayServer.window_get_size())
+	var physical := Profile.display_size()
+	last_display = physical
+	if device_mode == 0:
+		touch_mode = Profile.is_touch()
 	layout_for_viewport(logical, physical)
 
 func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector2.ZERO) -> void:
 	# Reflow existing buttons without resetting zoom or rotation.
-	var button_size := touch_button_size if touch_mode else 44.0
+	var responsive := physical_size != Vector2.ZERO and Profile.compact(physical_size)
+	var button_size := Profile.logical_pixels(48, viewport_size, physical_size) if responsive else (touch_button_size if touch_mode else 44.0)
 	var vertical_gap := float(get_theme_constant("v_separation"))
 	var horizontal_gap := float(get_theme_constant("h_separation"))
 	var count := 0
@@ -65,13 +71,13 @@ func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector
 		return
 	var available_height := maxf(1.0, viewport_size.y - 80.0)
 	var landscape := physical_size.x > physical_size.y if physical_size != Vector2.ZERO else viewport_size.x > viewport_size.y
-	columns = 2 if touch_mode and (landscape or button_size * count + vertical_gap * (count - 1) > available_height) else 1
+	columns = 2 if (touch_mode or responsive) and (landscape or button_size * count + vertical_gap * (count - 1) > available_height) else 1
 	var rows := ceili(float(count) / columns)
 	button_size = clampf((available_height - vertical_gap * (rows - 1)) / rows, 32.0, button_size)
 	for child in get_children():
 		if child is Button:
 			child.custom_minimum_size = Vector2.ONE * button_size
-			child.add_theme_font_size_override("font_size", int(button_size * 0.32) if touch_mode else 16)
+			child.add_theme_font_size_override("font_size", int(button_size * 0.32) if touch_mode or responsive else 16)
 	var total_height := button_size * rows + vertical_gap * (rows - 1)
 	var total_width := button_size * columns + horizontal_gap * (columns - 1)
 	anchor_left = 1.0
@@ -129,6 +135,8 @@ func screen_move(input: Vector3) -> Vector3:
 	return right * input.x + down * input.z
 
 func _process(delta: float) -> void:
+	if Profile.display_size() != last_display:
+		refresh_layout()
 	visible = available()
 	if visible:
 		orbit_angle = lerpf(orbit_angle, target_angle, 1.0 - exp(-smoothing * delta))
