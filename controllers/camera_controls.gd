@@ -75,12 +75,13 @@ func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector
 		return
 	var available_height := maxf(1.0, viewport_size.y - 80.0)
 	var landscape := physical_size.x > physical_size.y if physical_size != Vector2.ZERO else viewport_size.x > viewport_size.y
-	columns = 2 if (touch_mode or responsive) and (landscape or button_size * count + vertical_gap * (count - 1) > available_height) else 1
+	columns = 2 if responsive or (touch_mode and (landscape or button_size * count + vertical_gap * (count - 1) > available_height)) else 1
 	var rows := ceili(float(count) / columns)
 	button_size = clampf((available_height - vertical_gap * (rows - 1)) / rows, 32.0, button_size)
 	for child in get_children():
 		if child is Button:
 			child.custom_minimum_size = Vector2.ONE * button_size
+			child.add_theme_constant_override("icon_max_width", int(button_size * 0.58))
 			child.add_theme_font_size_override("font_size", int(button_size * 0.32) if touch_mode or responsive else 16)
 	var total_height := button_size * rows + vertical_gap * (rows - 1)
 	var total_width := button_size * columns + horizontal_gap * (columns - 1)

@@ -39,7 +39,7 @@ func run() -> void:
 	check(zoom.get_node("Inventory").custom_minimum_size.x >= 64, "Touch inventory target")
 	var touch_zoom: float = zoom.magnification
 	zoom.layout_for_viewport(Vector2(700, 1100), Vector2(411, 914))
-	check(zoom.columns == 1, "Tall touch viewport uses one column")
+	check(zoom.columns == 2, "Compact portrait viewport uses two columns")
 	check(is_equal_approx(zoom.magnification, touch_zoom), "Touch reflow preserves zoom")
 	zoom.layout_for_viewport(Vector2(1100, 400))
 	check(zoom.columns == 2 and zoom.offset_bottom <= 388.0, "Landscape toolbar fits viewport")

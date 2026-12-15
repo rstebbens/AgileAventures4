@@ -32,8 +32,34 @@ func refresh_sizing() -> void:
 			child.custom_minimum_size.y = target_button
 			child.add_theme_font_size_override("font_size", response_size)
 	if compact_ui:
-		dialogue_scroll.custom_minimum_size.y = Profile.logical_pixels(64, logical, last_display)
+		close_button.add_theme_font_size_override("font_size", int(Profile.logical_pixels(24, logical, last_display)))
+		queue_compact_layout()
+	else:
+		close_button.add_theme_font_size_override("font_size", 24)
 
+
+# Measure the wrapped feed after containers have negotiated their width.
+func queue_compact_layout() -> void:
+	if compact_ui and cinematic:
+		anchor_left = 0.02
+		anchor_right = 0.98
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_left = 0
+		offset_right = 0
+		offset_bottom = -12
+		call_deferred("fit_compact_feed")
+
+func fit_compact_feed() -> void:
+	if not compact_ui or not cinematic or not is_inside_tree():
+		return
+	var logical := get_viewport_rect().size
+	var feed: VBoxContainer = $Stack/Scroll/Feed
+	var minimum := Profile.logical_pixels(48, logical, last_display)
+	var limit := logical.y * 0.35
+	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y + 8.0, minimum, maxf(minimum, limit))
+	var required := get_combined_minimum_size().y
+	offset_top = offset_bottom - required
 
 func set_choices(options: Array[String], callback: Callable) -> void:
 	# Decision prompts may be assigned directly by chapter controllers.
@@ -60,6 +86,7 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 			callback.call(option))
 		actions.add_child(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
+	queue_compact_layout()
 
 func activate_cinematic_continue() -> bool:
 	if not cinematic or actions.get_child_count() != 1:
@@ -78,6 +105,7 @@ var history_requested := false
 
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
+	$Stack/Scroll/Feed.minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
 
@@ -108,6 +136,7 @@ func apply_mode(mode: String) -> void:
 		offset_top = -120
 		offset_bottom = -12
 	# Keep the close control and choices available in either mode.
+	queue_compact_layout()
 
 func present_line(history: String, line: String) -> void:
 	if cinematic:
@@ -124,6 +153,7 @@ func present_line(history: String, line: String) -> void:
 	reveal_progress = 0.0
 	revealing = cinematic
 	message.visible_characters = 0 if revealing else -1
+	queue_compact_layout()
 
 func finish_reveal() -> bool:
 	var was_revealing := revealing
