@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends GridContainer
 @export_range(0.5, 1.0) var minimum_zoom := 0.8
 @export_range(1.0, 2.0) var maximum_zoom := 1.6
 @export var zoom_step := 0.15
@@ -48,26 +48,34 @@ func apply_device_profile(touch: bool) -> void:
 	refresh_layout()
 
 func refresh_layout() -> void:
-	# Resize controls without resetting the player's zoom or rotation.
-	var viewport_size := get_viewport_rect().size
+	layout_for_viewport(get_viewport_rect().size)
+
+func layout_for_viewport(viewport_size: Vector2) -> void:
+	# Reflow existing buttons without resetting zoom or rotation.
 	var button_size := touch_button_size if touch_mode else 44.0
-	var separation := float(get_theme_constant("separation"))
+	var vertical_gap := float(get_theme_constant("v_separation"))
+	var horizontal_gap := float(get_theme_constant("h_separation"))
 	var count := 0
 	for child in get_children():
 		if child is Button:
 			count += 1
+	if count == 0:
+		return
 	var available_height := maxf(1.0, viewport_size.y - 80.0)
-	button_size = clampf((available_height - separation * (count - 1)) / count, 32.0, button_size)
+	columns = 2 if touch_mode and button_size * count + vertical_gap * (count - 1) > available_height else 1
+	var rows := ceili(float(count) / columns)
+	button_size = clampf((available_height - vertical_gap * (rows - 1)) / rows, 32.0, button_size)
 	for child in get_children():
 		if child is Button:
 			child.custom_minimum_size = Vector2.ONE * button_size
 			child.add_theme_font_size_override("font_size", int(button_size * 0.32) if touch_mode else 16)
-	var total_height := button_size * count + separation * (count - 1)
+	var total_height := button_size * rows + vertical_gap * (rows - 1)
+	var total_width := button_size * columns + horizontal_gap * (columns - 1)
 	anchor_left = 1.0
 	anchor_right = 1.0
 	anchor_top = 0.0
 	anchor_bottom = 0.0
-	offset_left = -button_size - 12.0
+	offset_left = -total_width - 12.0
 	offset_right = -12.0
 	offset_top = 68.0
 	offset_bottom = 68.0 + total_height
