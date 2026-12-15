@@ -8,7 +8,6 @@ extends GridContainer
 signal inventory_requested
 @export_enum("Auto", "Desktop", "Touch") var device_mode := 0
 @export var touch_button_size := 76.0
-@export var touch_default_zoom := 1.2
 @export var touch_maximum_zoom := 2.4
 const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
@@ -23,8 +22,26 @@ var orbit_angle := 0.0
 var target_angle := 0.0
 var initial_transform: Transform3D
 var pivot := Vector3.ZERO
+@export var follow_height := 1.0
+@export var follow_smoothing := 8.0
+var follow_target: Node3D
+var follow_focus := Vector3.ZERO
 
-func attach(view: Camera3D) -> void:
+func focus_position() -> Vector3:
+	return follow_target.global_position + Vector3.UP * follow_height if is_instance_valid(follow_target) else pivot
+
+func snap_follow() -> void:
+	follow_focus = focus_position()
+	if available():
+		update_camera_pose(0.0, true)
+
+func update_camera_pose(delta: float, snap: bool = false) -> void:
+	follow_focus = focus_position() if snap else follow_focus.lerp(focus_position(), 1.0 - exp(-follow_smoothing * delta))
+	var orbit := Basis(Vector3.UP, orbit_angle)
+	camera.global_transform = Transform3D(orbit * initial_transform.basis, follow_focus + orbit * (initial_transform.origin - pivot))
+
+func attach(view: Camera3D, target: Node3D = null) -> void:
+	follow_target = target
 	camera = view
 	default_size = view.size
 	initial_transform = view.global_transform
@@ -44,12 +61,14 @@ func attach(view: Camera3D) -> void:
 	desktop_maximum_zoom = maximum_zoom
 	apply_device_profile(device_mode == 2 or (device_mode == 0 and Profile.is_touch()))
 	profile_override = device_mode != 0
+	snap_follow()
+	camera.size = default_size * framing_scale() / magnification
 
 func apply_device_profile(touch: bool) -> void:
 	profile_override = true
 	touch_mode = touch
 	maximum_zoom = touch_maximum_zoom if touch else desktop_maximum_zoom
-	magnification = clampf(touch_default_zoom if touch else 1.0, minimum_zoom, maximum_zoom)
+	magnification = clampf(maximum_zoom if touch else 1.0, minimum_zoom, maximum_zoom)
 	refresh_layout()
 
 func refresh_layout() -> void:
@@ -120,7 +139,7 @@ func adjust(direction: int) -> void:
 
 func reset_zoom() -> void:
 	if available():
-		magnification = touch_default_zoom if touch_mode else 1.0
+		magnification = maximum_zoom if touch_mode else 1.0
 		orientation = 0
 		target_angle = 0.0
 
@@ -145,8 +164,7 @@ func _process(delta: float) -> void:
 	visible = available()
 	if visible:
 		orbit_angle = lerpf(orbit_angle, target_angle, 1.0 - exp(-smoothing * delta))
-		var orbit := Basis(Vector3.UP, orbit_angle)
-		camera.global_transform = Transform3D(orbit * initial_transform.basis, pivot + orbit * (initial_transform.origin - pivot))
+		update_camera_pose(delta)
 		camera.size = lerpf(camera.size, default_size * framing_scale() / magnification, 1.0 - exp(-smoothing * delta))
 		$ZoomIn.disabled = magnification >= maximum_zoom
 		$ZoomOut.disabled = magnification <= minimum_zoom

@@ -128,7 +128,7 @@ func _make_ui() -> void:
 	get_viewport().size_changed.connect(_clamp_dialogue)
 	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
-	camera_controls.attach(camera)
+	camera_controls.attach(camera, dave)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
 	panel.call("apply_device_profile", camera_controls.touch_mode)
 	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
@@ -675,4 +675,6 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	dave.route_pending = false
 	dave.walk_path.clear()
 	_close_inspection()
+	if is_instance_valid(camera_controls):
+		camera_controls.snap_follow()
 	_update_interaction_hint()
