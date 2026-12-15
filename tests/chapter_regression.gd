@@ -28,8 +28,9 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var settings = root.get_node("PresentationSettings")
-	settings.dialogue_mode = "classic"
-	game.panel.apply_mode("classic")
+	check(game.panel.cinematic == (settings.dialogue_mode == "cinematic"), "Startup setting reaches renderer")
+	settings.set_dialogue_mode("classic")
+	check(not game.panel.cinematic, "Global classic setting reaches renderer")
 	var zoom = game.camera_controls
 	zoom.apply_device_profile(true)
 	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
@@ -83,7 +84,9 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
 	var sample_lines: Array[String] = ["First test line", "Second test line"]
 	game._say(sample_lines)
-	game.panel.apply_mode("cinematic")
+	settings.set_dialogue_mode("cinematic")
+	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
+	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
 	game.panel.present_line("", "First test line")
 	game._advance()
 	check(game.line_number == 0 and game.message.visible_characters == -1, "First tap reveals without advancing")
@@ -93,7 +96,7 @@ func run() -> void:
 	check(game.line_number == 0 and game.panel.visible, "Resume preserves line")
 	game._advance()
 	check(game.line_number == 1, "Second tap advances")
-	game.panel.apply_mode("classic")
+	settings.set_dialogue_mode("classic")
 	check(game.line_number == 1 and game.message.visible_characters == -1, "Mode switch preserves line")
 	game._close_inspection()
 	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
