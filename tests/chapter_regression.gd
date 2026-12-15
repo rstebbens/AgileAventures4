@@ -27,6 +27,9 @@ func run() -> void:
 	var game = scene.instantiate()
 	root.add_child(game)
 	await process_frame
+	var settings = root.get_node("PresentationSettings")
+	settings.dialogue_mode = "classic"
+	game.panel.apply_mode("classic")
 	var zoom = game.camera_controls
 	zoom.apply_device_profile(true)
 	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
@@ -76,6 +79,23 @@ func run() -> void:
 	game.camera.make_current()
 	inspection.queue_free()
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection restores zoom")
+	zoom.refresh_layout()
+	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
+	var sample_lines: Array[String] = ["First test line", "Second test line"]
+	game._say(sample_lines)
+	game.panel.apply_mode("cinematic")
+	game.panel.present_line("", "First test line")
+	game._advance()
+	check(game.line_number == 0 and game.message.visible_characters == -1, "First tap reveals without advancing")
+	game._dismiss_panel()
+	check(game.paused_dialogue_phase == "dialogue" and not game.panel.visible, "Dialogue pauses")
+	game._resume_dialogue()
+	check(game.line_number == 0 and game.panel.visible, "Resume preserves line")
+	game._advance()
+	check(game.line_number == 1, "Second tap advances")
+	game.panel.apply_mode("classic")
+	check(game.line_number == 1 and game.message.visible_characters == -1, "Mode switch preserves line")
+	game._close_inspection()
 	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
 	check(is_instance_valid(game.chapter.strategy_board), "Strategy board exists")
 	check(game.factory_root == null, "Factory not instantiated at startup")
@@ -138,7 +158,8 @@ func run() -> void:
 	check(not game.state.chapter_03_unlocked and not game.objects.has("FinanceExit"), "Departments locked before closing dialogue")
 	game._dismiss_panel()
 	check(not game.state.chapter_03_unlocked, "Closing dialogue dismissal does not unlock")
-	game.chapter.interact("Martin")
+	check(game.paused_dialogue_phase == "dialogue", "Closing dialogue is paused")
+	game._resume_dialogue()
 	var closing_line: String = game.message.text
 	var days: int = game.state.elapsed_days
 	game._advance()
