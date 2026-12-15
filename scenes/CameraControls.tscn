@@ -80,3 +80,9 @@ icon_alignment = 1
 expand_icon = true
 tooltip_text = "Dave's notebook and inventory"
 focus_mode = 0
+
+[node name="Fullscreen" type="Button" parent="."]
+custom_minimum_size = Vector2(44, 44)
+text = "⛶"
+tooltip_text = "Toggle fullscreen"
+focus_mode = 0
