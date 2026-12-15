@@ -196,9 +196,7 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 	_show_line()
 
 func _show_line() -> void:
-	dialogue_history.text = "\n\n".join(dialogue_lines.slice(0, line_number))
-	dialogue_history.visible = line_number > 0
-	message.text = dialogue_lines[line_number]
+	panel.call("present_line", "\n\n".join(dialogue_lines.slice(0, line_number)), dialogue_lines[line_number])
 	_scroll_to_current_line.call_deferred()
 	_dialogue_emote()
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
@@ -231,6 +229,8 @@ func _finish_dialogue_line() -> void:
 
 func _advance() -> void:
 	if phase != "dialogue" or not paused_dialogue_phase.is_empty():
+		return
+	if panel.call("finish_reveal"):
 		return
 	line_number += 1
 	if line_number < dialogue_lines.size():
@@ -460,6 +460,7 @@ func _close_inspection() -> void:
 		resume_button.hide()
 	if phase == "character_action":
 		chapter_03.warehouse.cancel_search()
+	panel.call("finish_reveal")
 	dialogue_history.hide()
 	dialogue_history.text = ""
 	dialogue_scroll.scroll_vertical = 0
