@@ -13,6 +13,7 @@ signal inventory_requested
 const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
 var last_display := Vector2.ZERO
+var profile_override := false
 var desktop_maximum_zoom := 1.6
 var camera: Camera3D
 var default_size := 13.5
@@ -41,9 +42,11 @@ func attach(view: Camera3D) -> void:
 	update_dialogue_mode(get_node("/root/PresentationSettings").dialogue_mode)
 	get_viewport().size_changed.connect(refresh_layout)
 	desktop_maximum_zoom = maximum_zoom
-	apply_device_profile(device_mode == 2 or (device_mode == 0 and preload("res://controllers/device_profile.gd").is_touch()))
+	apply_device_profile(device_mode == 2 or (device_mode == 0 and Profile.is_touch()))
+	profile_override = device_mode != 0
 
 func apply_device_profile(touch: bool) -> void:
+	profile_override = true
 	touch_mode = touch
 	maximum_zoom = touch_maximum_zoom if touch else desktop_maximum_zoom
 	magnification = clampf(touch_default_zoom if touch else 1.0, minimum_zoom, maximum_zoom)
@@ -53,8 +56,9 @@ func refresh_layout() -> void:
 	var logical := get_viewport_rect().size
 	var physical := Profile.display_size()
 	last_display = physical
-	if device_mode == 0:
+	if device_mode == 0 and not profile_override:
 		touch_mode = Profile.is_touch()
+		maximum_zoom = touch_maximum_zoom if touch_mode else desktop_maximum_zoom
 	layout_for_viewport(logical, physical)
 
 func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector2.ZERO) -> void:
@@ -87,7 +91,7 @@ func layout_for_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector
 	offset_left = -total_width - 12.0
 	offset_right = -12.0
 	offset_top = 68.0
-	offset_bottom = 68.0 + total_height
+	offset_bottom = minf(viewport_size.y - 12.0, 68.0 + total_height)
 
 func toggle_dialogue_mode() -> void:
 	get_node("/root/PresentationSettings").set_dialogue_mode("classic" if get_node("/root/PresentationSettings").dialogue_mode == "cinematic" else "cinematic")
