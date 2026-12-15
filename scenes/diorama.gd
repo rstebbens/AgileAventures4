@@ -148,6 +148,13 @@ func _make_ui() -> void:
 	resume_button.pressed.connect(_resume_dialogue)
 	resume_button.hide()
 	_make_notebook(hud)
+	var diagnostics = preload("res://debug/ui_diagnostics.gd").new()
+	diagnostics.toolbar = camera_controls
+	diagnostics.dialogue = panel
+	var diagnostics_layer := CanvasLayer.new()
+	diagnostics_layer.layer = 20
+	add_child(diagnostics_layer)
+	diagnostics_layer.add_child(diagnostics)
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
