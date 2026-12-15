@@ -81,7 +81,8 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Inspection restores zoom")
 	zoom.refresh_layout()
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
-	game._say(["First test line", "Second test line"])
+	var sample_lines: Array[String] = ["First test line", "Second test line"]
+	game._say(sample_lines)
 	game.panel.apply_mode("cinematic")
 	game.panel.present_line("", "First test line")
 	game._advance()
