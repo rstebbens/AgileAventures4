@@ -108,6 +108,7 @@ func run() -> void:
 	game._say(sample_lines)
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
+	check(game.message == game.panel.message and game.dialogue_scroll == game.panel.dialogue_scroll and game.actions == game.panel.actions, "Coordinator uses stable renderer references")
 	check(not game.close_button.visible, "Cinematic dialogue has no close button")
 	var opening_release := InputEventMouseButton.new()
 	opening_release.button_index = MOUSE_BUTTON_LEFT
