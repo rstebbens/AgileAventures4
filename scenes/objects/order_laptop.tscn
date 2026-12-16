@@ -1,6 +1,6 @@
-[gd_scene load_steps=12 format=3 uid="uid://hu0j4phiu8nm"]
+[gd_scene load_steps=12 format=3 uid="uid://d3rvkqf4qif8t"]
 
-[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_wvxcy"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1_sn0x2"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e22vm"]
 albedo_color = Color(0.682353, 0.709804, 0.729412, 1)
@@ -38,7 +38,7 @@ albedo_color = Color(0.321728, 0.321728, 0.321728, 1)
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_6vtlo"]
 albedo_color = Color(0.533037, 0.533037, 0.533037, 1)
 
-[node name="ResearchLaptop" type="Node3D"]
+[node name="OrderLaptop" type="Node3D"]
 metadata/_edit_group_ = true
 
 [node name="_MeshInstance3D_280" type="MeshInstance3D" parent="."]
@@ -52,13 +52,13 @@ material_override = SubResource("StandardMaterial3D_a5g7s")
 material_overlay = SubResource("ORMMaterial3D_2d0kg")
 mesh = SubResource("BoxMesh_e2ymc")
 
-[node name="Research" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.249125, 0.95)
-script = ExtResource("1_wvxcy")
-interaction_id = "Research"
-prompt_text = "Examine research"
+[node name="Order" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+script = ExtResource("1_sn0x2")
+interaction_id = "Order"
+prompt_text = "Review order"
 highlight_mesh = NodePath("../ResearchHighlight")
-dialogue_cycle = Array[String](["That is a sample size, not a strategy.", "Twelve children. What about the actual customers?", "Perhaps we should ask the people buying the bikes."])
+interaction_target = NodePath("../InteractionTarget")
 
 [node name="Keyboard" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.430848, 0, 0, 0, 0.00570539, 0, 0, 0, 0.243787, -0.0641187, 1.01026, 0.0570748)
@@ -80,3 +80,6 @@ mesh = SubResource("BoxMesh_gq33a")
 transform = Transform3D(0.122942, 0, 0, 0, 0.00586282, 0, 0, 0, 0.134873, 0.225141, 1.01528, 0.114166)
 material_override = SubResource("ORMMaterial3D_6vtlo")
 mesh = SubResource("BoxMesh_gq33a")
+
+[node name="InteractionTarget" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, -0.21)

@@ -4,10 +4,10 @@ var socket: Node3D
 var held: Node3D
 var current := ""
 const ITEMS = {
-	"scanner": preload("res://scenes/HeldScanner.tscn"),
-	"checklist": preload("res://scenes/HeldChecklist.tscn"),
-	"screwdriver": preload("res://scenes/HeldScrewdriver.tscn"),
-	"stapler_01": preload("res://scenes/Stapler.tscn"),
+	"scanner": preload("res://scenes/items/HeldScanner.tscn"),
+	"checklist": preload("res://scenes/items/HeldChecklist.tscn"),
+	"screwdriver": preload("res://scenes/items/HeldScrewdriver.tscn"),
+	"stapler_01": preload("res://scenes/objects/Stapler.tscn"),
 }
 
 func sync(actor: Node3D, item: String) -> void:

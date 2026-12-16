@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/Screwdriver.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/items/Screwdriver.tscn" id="1"]
 
 [node name="HeldScrewdriver" type="Node3D"]
 rotation = Vector3(4.71238898, 1.57079633, 1.57079633)

@@ -25,11 +25,11 @@ func setup(game: Node3D) -> Camera3D:
 	camera.make_current()
 	return camera
 
-const FACTORY_PATH = "res://scenes/FactoryEditable.tscn"
+const FACTORY_PATH = "res://scenes/world/FactoryEditable.tscn"
 var factory_requested := false
 
 func load_boardroom(game: Node3D) -> Node3D:
-	var room := (load("res://scenes/BoardroomEditable.tscn") as PackedScene).instantiate() as Node3D
+	var room := (load("res://scenes/world/BoardroomEditable.tscn") as PackedScene).instantiate() as Node3D
 	game.add_child(room)
 	return room
 

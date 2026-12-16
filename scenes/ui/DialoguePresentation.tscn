@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3 uid="uid://bfx4xm63oxnmv"]
 
 [ext_resource type="Script" uid="uid://tjq4hyhl2jxu" path="res://controllers/dialogue_presentation.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/CharacterPrompt.tscn" id="2"]
-[ext_resource type="PackedScene" uid="uid://csf4qjrasktwp" path="res://scenes/ResponseChoices.tscn" id="3"]
-[ext_resource type="Theme" path="res://scenes/DialogueTheme.tres" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/CharacterPrompt.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://csf4qjrasktwp" path="res://scenes/ui/ResponseChoices.tscn" id="3"]
+[ext_resource type="Theme" path="res://scenes/ui/DialogueTheme.tres" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="Classic"]
 content_margin_left = 18.0

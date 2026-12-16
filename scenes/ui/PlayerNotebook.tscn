@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://8k4aftoe8mof"]
 
-[ext_resource type="Script" uid="uid://biackb7jrf20c" path="res://scenes/player_notebook.gd" id="1"]
+[ext_resource type="Script" uid="uid://biackb7jrf20c" path="res://scenes/ui/player_notebook.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="NotebookBorder"]
 bg_color = Color(0.1, 0.12, 0.15, 0.98)

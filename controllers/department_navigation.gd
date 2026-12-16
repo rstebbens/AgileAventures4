@@ -16,7 +16,7 @@ func ensure_room(id: String) -> Node3D:
 	if rooms.has(id):
 		return rooms[id]
 	var started := Time.get_ticks_msec()
-	var room := (load("res://scenes/" + id + "Editable.tscn") as PackedScene).instantiate() as Node3D
+	var room := (load("res://scenes/world/" + id + "Editable.tscn") as PackedScene).instantiate() as Node3D
 	room.hide()
 	room.process_mode = Node.PROCESS_MODE_DISABLED
 	game.add_child(room)

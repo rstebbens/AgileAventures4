@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b3rsk6av3gpgv" path="res://Models/MartinRigged.glb" id="1_eve1r"]
 
-[ext_resource type="Script" path="res://scenes/martin.gd" id="2_martin"]
+[ext_resource type="Script" path="res://scenes/characters/martin.gd" id="2_martin"]
 
 [node name="Martin3D" type="Node3D"]
 script = ExtResource("2_martin")

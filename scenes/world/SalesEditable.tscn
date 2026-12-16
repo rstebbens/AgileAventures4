@@ -1,7 +1,7 @@
 [gd_scene load_steps=50 format=3 uid="uid://b08ss3ilh6c4i"]
 
-[ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/bike.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
+[ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
 albedo_color = Color(0.0422745, 0.0478371, 0.0586493, 1)
