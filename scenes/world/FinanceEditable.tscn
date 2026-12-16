@@ -1,10 +1,10 @@
 [gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
 
-[ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/window_1.tscn" id="1_20yss"]
-[ext_resource type="PackedScene" path="res://scenes/Stapler.tscn" id="2_rtb1w"]
-[ext_resource type="PackedScene" uid="uid://yutwxpqki44n" path="res://scenes/helen.tscn" id="4_gtgqp"]
+[ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_20yss"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
+[ext_resource type="PackedScene" uid="uid://yutwxpqki44n" path="res://scenes/characters/helen.tscn" id="4_gtgqp"]
 [ext_resource type="Script" uid="uid://c5aerw7jyst1f" path="res://controllers/room_colour.gd" id="room_colour"]
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
+[ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.42, 0.4, 0.37, 1)

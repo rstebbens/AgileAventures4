@@ -1,13 +1,13 @@
 [gd_scene load_steps=65 format=3 uid="uid://cvud2aiq1iamk"]
 
-[ext_resource type="PackedScene" path="res://scenes/Workbench.tscn" id="1"]
-[ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/Rack.tscn" id="1_ch05g"]
-[ext_resource type="PackedScene" uid="uid://djbfefmxoav3o" path="res://scenes/pallet_stock.tscn" id="2_qm6tv"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Workbench.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/objects/Rack.tscn" id="1_ch05g"]
+[ext_resource type="PackedScene" uid="uid://djbfefmxoav3o" path="res://scenes/objects/pallet_stock.tscn" id="2_qm6tv"]
 [ext_resource type="PackedScene" uid="uid://cowqs4qy5wfml" path="res://Models/SuzyRigged.glb" id="4_yi02i"]
 [ext_resource type="Script" uid="uid://boecrf4hdg1d7" path="res://Models/suzy_rigged.gd" id="5_3kq5s"]
 [ext_resource type="PackedScene" uid="uid://cknup13vniag0" path="res://Models/Checklist.glb" id="7_ptvfo"]
-[ext_resource type="PackedScene" path="res://scenes/Screwdriver.tscn" id="8_vowgt"]
-[ext_resource type="PackedScene" path="res://scenes/RoomExit.tscn" id="room_exit"]
+[ext_resource type="PackedScene" path="res://scenes/items/Screwdriver.tscn" id="8_vowgt"]
+[ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.57, 0.58, 0.57, 1)
