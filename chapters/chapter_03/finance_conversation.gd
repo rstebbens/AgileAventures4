@@ -75,6 +75,9 @@ func options(raw: Array, callback: Callable) -> void:
 	game.phase = "warehouse_choice"
 	game.dialogue.choices(choices, func(option): callback.call(choices.find(option)))
 
+func investigation_progress() -> int:
+	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
+
 func available_initial() -> Array:
 	var indices := [0]
 	if not discussed.has("training"):

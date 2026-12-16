@@ -338,6 +338,17 @@ func run() -> void:
 			check(game.phase == "warehouse_choice" and game.panel.visible and game.actions.visible, "Finance revisit displays choices after recruitment")
 			check(game.message.text.is_empty(), "Finance revisit does not display stale production prompt")
 			game.dialogue.close()
+			game.chapter_03.refresh_objectives()
+			check(game.state.objectives["finance"]["label"].ends_with("(1/3)") and not game.state.objectives["finance"]["completed"], "Finance one topic is partial progress")
+			conversation.discussed["training"] = true
+			game.chapter_03.refresh_objectives()
+			check(game.state.objectives["finance"]["label"].ends_with("(2/3)") and not game.state.objectives["finance"]["completed"], "Finance two topics are partial progress")
+			game.state.finance_costs_observed = true
+			game.chapter_03.refresh_objectives()
+			check(game.state.objectives["finance"]["label"].ends_with("(3/3)") and game.state.objectives["finance"]["completed"], "Finance all topics complete objective")
+			check(game.state.elapsed_days == days, "Finance objective refresh does not advance time")
+			game.state.finance_costs_observed = false
+			game.state.objectives.erase("finance")
 			conversation.discussed.clear()
 			conversation.completed_outcomes.clear()
 		game.dialogue.start(["DAVE: Test paused conversation", "Second line"] as Array[String])
