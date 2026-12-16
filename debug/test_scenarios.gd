@@ -8,7 +8,7 @@ static func apply(game: Node, config: Dictionary) -> void:
 	chapter.decide(str(config["priority"]))
 	chapter.factory_failure_completed()
 	chapter.investigation_agreed()
-	game._close_inspection()
+	game.dialogue.close()
 	chapter._visit_factory_independently()
 	var warehouse_start := int(config["chapter"]) == 2
 	var finance_start := int(config["chapter"]) == 3
@@ -32,10 +32,10 @@ static func apply(game: Node, config: Dictionary) -> void:
 			chapter._restore_boardroom()
 			chapter.chapter_two.closing()
 			if finance_start:
-				game._advance()
+				game.dialogue.advance()
 				game.departments.interact("FinanceExit")
 			if warehouse_start:
-				game._advance()
+				game.dialogue.advance()
 				game.departments.interact("WarehouseExit")
 				var selection := int(config.get("warehouse", 0))
 				if selection >= 1 and selection <= 5:

@@ -42,7 +42,7 @@ func interact(id: String) -> void:
 		return
 	if game.state.chapter_02_decided:
 		var lines: Array[String] = ["KEVIN: Come back later, when we have more bikes."]
-		game._say(lines)
+		game.dialogue.start(lines)
 		return
 	if not branches.has(game.state.choice):
 		push_warning("Chapter 2 dialogue missing for current choice")
@@ -57,9 +57,9 @@ func say_pending() -> void:
 	var lines: Array[String] = []
 	lines.assign(pending["lines"])
 	if pending.has("options"):
-		game._say(lines, "chapter_02_next", "bottom", advance)
+		game.dialogue.start(lines, "chapter_02_next", "bottom", advance)
 	else:
-		game._say(lines, "chapter_02_next")
+		game.dialogue.start(lines, "chapter_02_next")
 
 func advance() -> void:
 	if game.state.chapter_02_decided or pending.is_empty():
@@ -70,7 +70,7 @@ func advance() -> void:
 			labels.append(option["label"])
 		game.phase = "chapter_02_choice"
 		game.panel.visible = true
-		game._buttons(labels, choose)
+		game.dialogue.choices(labels, choose)
 	else:
 		var before: Dictionary = game.state.strategic_snapshot()
 		game.state.chapter_02_decided = true
@@ -117,7 +117,7 @@ func production() -> bool:
 
 func closing() -> void:
 	var lines: Array[String] = ["MARTIN: Even if we get three good bikes out every day, it'll take us 400 days to fulfil the order. We've got until Christmas."]
-	game._say(lines, "chapter_02_end")
+	game.dialogue.start(lines, "chapter_02_end")
 
 func refresh_objectives() -> void:
 	if not game.state.recovery_discussed:

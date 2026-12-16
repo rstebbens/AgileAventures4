@@ -8,6 +8,9 @@ static func is_touch() -> bool:
 static func display_size() -> Vector2:
 	if OS.has_feature("web"):
 		return Vector2(float(JavaScriptBridge.eval("window.innerWidth")), float(JavaScriptBridge.eval("window.innerHeight")))
+	# Headless builds have no physical display; use the configured viewport.
+	if DisplayServer.get_name() == "headless":
+		return Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 	return Vector2(DisplayServer.window_get_size())
 
 static func compact(display: Vector2) -> bool:

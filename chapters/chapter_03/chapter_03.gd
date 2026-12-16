@@ -11,6 +11,11 @@ func setup(controller) -> void:
 	game = controller
 	warehouse.setup(controller)
 	finance.setup(controller)
+	game.dialogue.closing.connect(_on_dialogue_closing)
+
+func _on_dialogue_closing(previous_phase: String) -> void:
+	if previous_phase == "character_action":
+		warehouse.cancel_search()
 
 func register_room(room: Node3D) -> void:
 	if room == game.departments.rooms.get("Warehouse"):

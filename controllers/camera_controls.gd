@@ -14,7 +14,7 @@ signal inventory_requested
 @export var touch_maximum_zoom := 4.4
 const Profile = preload("res://controllers/device_profile.gd")
 var conversation_active := false
-var previous_zoom :=0 
+var previous_zoom := 1.0
 var touch_mode := false
 var last_display := Vector2.ZERO
 var profile_override := false
@@ -177,15 +177,23 @@ func _process(delta: float) -> void:
 		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
 		$RotateRight.disabled = orientation >= rotation_limit_degrees
 
+# One phase listener covers dialogue, choices, scripted conversations and pause/resume.
+# The camera's existing current-camera guard gives authored inspection views precedence.
+func on_phase_changed(value: String) -> void:
+	if value in ["dialogue", "decision", "warehouse_choice", "chapter_02_choice", "character_action"]:
+		enter_conversation()
+	else:
+		exit_conversation()
+
 func enter_conversation() -> void:
 	if not conversation_zoom_enabled or conversation_active:
 		return
-		previous_zoom = magnification
-		conversation_active = true 
-		magnification = maxf(previous_zoom,conversation_zoom)
-	
-func exit_conversation() ->void:
+	previous_zoom = magnification
+	conversation_active = true
+	magnification = clampf(maxf(previous_zoom, conversation_zoom), minimum_zoom, maximum_zoom)
+
+func exit_conversation() -> void:
 	if not conversation_active:
 		return
 	conversation_active = false
-	magnification = previous_zoom 
+	magnification = previous_zoom

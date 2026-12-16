@@ -25,4 +25,4 @@ func present(game, result: Dictionary) -> void:
 	game.phase = "explore"
 	running = false
 	var lines: Array[String] = ["Check back in the boardroom for an update on progress."]
-	game._say(lines)
+	game.dialogue.start(lines)

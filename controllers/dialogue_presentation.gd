@@ -1,5 +1,5 @@
 extends PanelContainer
-# Shared visual surface; the game coordinator owns conversation state and callbacks.
+# Shared visual surface; the dialogue session owns conversation state and callbacks.
 @onready var grip: Control = $Stack/Header/Grip
 @onready var close_button: Button = $Stack/Header/Close
 @onready var dialogue_scroll: ScrollContainer = $Stack/Scroll
