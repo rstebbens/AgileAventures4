@@ -90,6 +90,14 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_right = 0
 
 func choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	# A returning conversation can begin directly with choices, without a dialogue line.
+	if not options.is_empty() and not panel.visible:
+		game.dave.stop()
+		cancel_press()
+		_set_dialogue_placement("bottom")
+		panel.call("present_line", "", "")
+		panel.call("finish_reveal")
+		panel.show()
 	panel.call("set_choices", options, callback, layout)
 
 func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:

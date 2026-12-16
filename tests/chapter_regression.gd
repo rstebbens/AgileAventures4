@@ -327,6 +327,19 @@ func run() -> void:
 		var cached_room: Node3D = game.active_room
 		check(game.objects.has("BoardroomExit") and not game.objects.has("Martin"), "Department interaction isolation")
 		check(game.state.equipped_item == "scanner", "Equipment preserved")
+		if id == "Finance":
+			var conversation = game.chapter_03.finance
+			# Reproduce the post-recruitment state without advancing the shared test's production totals.
+			conversation.discussed["opening"] = true
+			conversation.discussed["freeze"] = true
+			conversation.completed_outcomes["unskilled"] = true
+			game.dialogue.close()
+			check(conversation.interact("Helen"), "Finance revisit handled")
+			check(game.phase == "warehouse_choice" and game.panel.visible and game.actions.visible, "Finance revisit displays choices after recruitment")
+			check(game.message.text.is_empty(), "Finance revisit does not display stale production prompt")
+			game.dialogue.close()
+			conversation.discussed.clear()
+			conversation.completed_outcomes.clear()
 		game.dialogue.start(["DAVE: Test paused conversation", "Second line"] as Array[String])
 		game.dialogue.dismiss()
 		check(game.dialogue.paused_phase == "dialogue", "Department dialogue paused before exit")
