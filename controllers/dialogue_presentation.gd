@@ -142,6 +142,7 @@ func _ready() -> void:
 
 func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
+	close_button.visible = not cinematic and not close_button.disabled
 	if cinematic:
 		add_theme_stylebox_override("panel", cinematic_style)
 	else:
@@ -175,7 +176,7 @@ func update_mobile_caption() -> void:
 		return
 	var mobile_cinematic := cinematic
 	speaker.text = ""
-	speaker.visible = mobile_cinematic
+	speaker.visible = false
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
 	continue_hint.visible = mobile_cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
