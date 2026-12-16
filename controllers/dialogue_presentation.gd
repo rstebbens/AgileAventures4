@@ -1,4 +1,8 @@
 extends PanelContainer
+
+signal dismiss_requested
+signal drag_requested(event: InputEvent)
+signal feed_input(event: InputEvent)
 # Shared visual surface; the game coordinator owns conversation state and callbacks.
 @onready var grip: Control = $Stack/Header/Grip
 @onready var close_button: Button = $Stack/Header/Close
@@ -134,6 +138,9 @@ var history_requested := false
 @export_range(0.1, 0.8) var prompt_height_fraction := 0.35
 
 func _ready() -> void:
+	close_button.pressed.connect(func(): dismiss_requested.emit())
+	grip.gui_input.connect(func(event: InputEvent): drag_requested.emit(event))
+	dialogue_scroll.gui_input.connect(func(event: InputEvent): feed_input.emit(event))
 	classic_style = get_theme_stylebox("panel")
 	$Stack/Header.move_child(speaker, 0)
 	message.get_parent().minimum_size_changed.connect(queue_compact_layout)

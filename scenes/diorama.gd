@@ -47,7 +47,8 @@ var debug_enabled := false
 var close_button: Button
 var resume_button: Button
 var paused_dialogue_phase := ""
-var panel: PanelContainer
+const DialogueRenderer = preload("res://controllers/dialogue_presentation.gd")
+var panel: DialogueRenderer
 var message: Label
 var dialogue_scroll: ScrollContainer
 var dialogue_history: Label
@@ -108,16 +109,16 @@ func _make_ui() -> void:
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel = preload("res://scenes/ui/DialoguePresentation.tscn").instantiate()
+	panel = preload("res://scenes/ui/DialoguePresentation.tscn").instantiate() as DialogueRenderer
 	hud.add_child(panel)
-	close_button = panel.get("close_button")
-	message = panel.get("message")
-	dialogue_scroll = panel.get("dialogue_scroll")
-	dialogue_history = panel.get("dialogue_history")
-	actions = panel.get("actions")
-	panel.get("grip").gui_input.connect(_drag_dialogue)
-	close_button.pressed.connect(_dismiss_panel)
-	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
+	close_button = panel.close_button
+	message = panel.message
+	dialogue_scroll = panel.dialogue_scroll
+	dialogue_history = panel.dialogue_history
+	actions = panel.actions
+	panel.drag_requested.connect(_drag_dialogue)
+	panel.dismiss_requested.connect(_dismiss_panel)
+	panel.feed_input.connect(_dialogue_feed_input)
 	debug_label = Label.new()
 	layer.add_child(debug_label)
 	debug_label.position = Vector2(18, 48)
@@ -131,7 +132,7 @@ func _make_ui() -> void:
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera, dave)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
-	panel.call("apply_device_profile", camera_controls.touch_mode)
+	panel.apply_device_profile(camera_controls.touch_mode)
 	var countdown = preload("res://scenes/ui/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
@@ -186,7 +187,7 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_right = 0
 
 func _buttons(options: Array[String], callback: Callable, layout: int = 0) -> void:
-	panel.call("set_choices", options, callback, layout)
+	panel.set_choices(options, callback, layout)
 
 var final_line_action: Callable = Callable()
 
@@ -204,7 +205,7 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 	_show_line()
 
 func _show_line() -> void:
-	panel.call("present_line", "\n\n".join(dialogue_lines.slice(0, line_number)), dialogue_lines[line_number])
+	panel.present_line("\n\n".join(dialogue_lines.slice(0, line_number)), dialogue_lines[line_number])
 	_scroll_to_current_line.call_deferred()
 	_dialogue_emote()
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
@@ -245,7 +246,7 @@ func _finish_dialogue_line() -> void:
 func _advance() -> void:
 	if phase != "dialogue" or not paused_dialogue_phase.is_empty():
 		return
-	if panel.call("finish_reveal"):
+	if panel.finish_reveal():
 		return
 	line_number += 1
 	if line_number < dialogue_lines.size():
@@ -483,7 +484,7 @@ func _close_inspection() -> void:
 		resume_button.hide()
 	if phase == "character_action":
 		chapter_03.warehouse.cancel_search()
-	panel.call("finish_reveal")
+	panel.finish_reveal()
 	dialogue_history.hide()
 	dialogue_history.text = ""
 	dialogue_scroll.scroll_vertical = 0
@@ -574,7 +575,7 @@ func _toggle_notebook() -> void:
 func _cinematic_tap() -> void:
 	if phase in ["character_action", "daily_production"]:
 		return
-	if panel.call("activate_cinematic_continue"):
+	if panel.activate_cinematic_continue():
 		return
 	if phase == "inspect" and actions.get_child_count() == 0:
 		_close_inspection()
