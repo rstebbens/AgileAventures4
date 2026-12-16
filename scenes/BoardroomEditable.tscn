@@ -2421,7 +2421,7 @@ shape = SubResource("BoxShape3D_wqhqw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.05, -3.53)
 
 [node name="ResearchLaptop" parent="." instance=ExtResource("5_65lnn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, 0.1)
+transform = Transform3D(0.996642, 0.00207452, -0.081857, -0.00198558, 0.999997, 0.00116795, 0.0818592, -0.00100149, 0.996643, -1.25, 0, 0.630811)
 
 [node name="OrderLaptop" parent="." instance=ExtResource("6_b3td1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0, 0.1)
