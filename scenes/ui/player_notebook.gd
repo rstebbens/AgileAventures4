@@ -7,7 +7,7 @@ var player_state_ref
 var selected_item := ""
 var chapter_page := 1
 @export var chapter_names: Array[String] = ["Boardroom", "Factory", "Beyond the factory"]
-const CHAPTER_TAB = preload("res://scenes/NotebookChapterTab.tscn")
+const CHAPTER_TAB = preload("res://scenes/ui/NotebookChapterTab.tscn")
 var records: Dictionary = {}
 var item_ids: Array[String] = []
 var manually_positioned := false

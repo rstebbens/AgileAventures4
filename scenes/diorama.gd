@@ -108,7 +108,7 @@ func _make_ui() -> void:
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel = preload("res://scenes/DialoguePresentation.tscn").instantiate()
+	panel = preload("res://scenes/ui/DialoguePresentation.tscn").instantiate()
 	hud.add_child(panel)
 	close_button = panel.get("close_button")
 	message = panel.get("message")
@@ -127,12 +127,12 @@ func _make_ui() -> void:
 	debug_label.add_theme_constant_override("outline_size", 5)
 	debug_label.hide()
 	get_viewport().size_changed.connect(_clamp_dialogue)
-	camera_controls = preload("res://scenes/CameraControls.tscn").instantiate()
+	camera_controls = preload("res://scenes/ui/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera, dave)
 	camera_controls.inventory_requested.connect(_toggle_notebook)
 	panel.call("apply_device_profile", camera_controls.touch_mode)
-	var countdown = preload("res://scenes/DeliveryCountdown.tscn").instantiate()
+	var countdown = preload("res://scenes/ui/DeliveryCountdown.tscn").instantiate()
 	hud.add_child(countdown)
 	countdown.state = state
 	# Later siblings receive GUI input first and draw above camera controls.
@@ -556,7 +556,7 @@ func _process(_delta: float) -> void:
 	debug_label.text = "DEBUG | F3 hide | F4 copy cursor XYZ\nRoom: %s | Phase: %s\nDave world: %.2f, %.2f, %.2f\nCursor world: %s\nNearby: %s\nPath waypoint: %d / %d" % [active_room.name, phase, p.x, p.y, p.z, cursor_text, near_text, dave.path_index, dave.walk_path.size()]
 
 func _make_notebook(hud: Control) -> void:
-	notebook = preload("res://scenes/PlayerNotebook.tscn").instantiate()
+	notebook = preload("res://scenes/ui/PlayerNotebook.tscn").instantiate()
 	hud.add_child(notebook)
 
 func _toggle_notebook() -> void:
