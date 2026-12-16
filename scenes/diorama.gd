@@ -19,7 +19,7 @@ var phase := "explore":
 	set(value):
 		phase = value
 		if is_instance_valid(close_button):
-			close_button.visible = phase != "character_action"
+			close_button.visible = phase != "character_action" and (not is_instance_valid(panel) or not panel.cinematic)
 			close_button.disabled = phase == "character_action"
 var nearby := ""
 var prompt: Label3D
@@ -222,7 +222,8 @@ func _dialogue_feed_input(event: InputEvent) -> void:
 			dialogue_press = event.position
 			dialogue_press_scroll = dialogue_scroll.scroll_vertical
 		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-			if panel.call("activate_cinematic_continue"):
+			if panel.cinematic:
+				_cinematic_tap()
 				dialogue_scroll.accept_event()
 
 func _finish_dialogue_line() -> void:
@@ -558,6 +559,14 @@ func _toggle_notebook() -> void:
 	notebook.open_for(dave, "Dave", state, chapter.status_text())
 
 
+func _cinematic_tap() -> void:
+	if phase in ["character_action", "daily_production"]:
+		return
+	if panel.call("activate_cinematic_continue"):
+		return
+	if phase == "inspect" and actions.get_child_count() == 0:
+		_close_inspection()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Q and phase == "explore" and not notebook.visible:
@@ -571,6 +580,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if notebook.visible:
 		return
+	if panel.visible and panel.cinematic:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if not event.pressed:
+				_cinematic_tap()
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_SPACE]:
+			if event.keycode == KEY_SPACE:
+				_cinematic_tap()
+			get_viewport().set_input_as_handled()
+			return
 	if is_instance_valid(previous_inspection_camera):
 		if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 			_close_inspection()

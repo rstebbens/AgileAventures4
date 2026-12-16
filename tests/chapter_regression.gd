@@ -106,6 +106,7 @@ func run() -> void:
 	game._say(sample_lines)
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
+	check(not game.close_button.visible, "Cinematic dialogue has no close button")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
 	game.panel.fit_compact_feed()
 	check(game.dialogue_scroll.scene_file_path == "res://scenes/CharacterPrompt.tscn", "Prompt is independently editable")
@@ -330,7 +331,7 @@ func run() -> void:
 				await physics_frame
 				frames += 1
 			check(game.phase != "character_action", "Search completes")
-			check(game.close_button.visible and not game.close_button.disabled, "Close restored after search")
+			check(game.close_button.visible == not game.panel.cinematic and not game.close_button.disabled, "Close visibility respects presentation mode after search")
 			check(game.actions.get_child_count() > 0, "Continue restored after search")
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
 	game.chapter_03.warehouse.choose("A")
