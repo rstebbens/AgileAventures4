@@ -130,6 +130,10 @@ func run() -> void:
 	check(profile.logical_pixels(20, Vector2(1100, 2100), Vector2(411, 784)) == 54, "Portrait CSS font target")
 	check(profile.logical_pixels(48, Vector2(1996, 700), Vector2(864, 303)) == 111, "Landscape CSS touch target")
 	game.panel.present_line("", "Previous line")
+	game.message.text = "REJECTED"
+	game.panel.set_choices(["Continue"] as Array[String], func(_choice): pass)
+	check(game.message.visible_characters == -1 and not game.panel.revealing, "Direct single-choice status clears stale reveal")
+	game.panel.present_line("", "Previous line")
 	game.message.text = "Decision question?"
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)
 	check(game.message.visible_characters == -1 and not game.panel.revealing, "Decision question fully visible above choices")

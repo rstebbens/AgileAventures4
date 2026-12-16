@@ -83,6 +83,8 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 	requested_layout = layout
 	# Decision prompts may be assigned directly by chapter controllers.
 	# Clear any reveal limit inherited from the preceding cinematic line.
+	if message.text != reveal_line:
+		finish_reveal()
 	if options.size() > 1:
 		finish_reveal()
 		dialogue_scroll.scroll_vertical = 0
@@ -124,6 +126,7 @@ func activate_cinematic_continue() -> bool:
 
 var cinematic := false
 var revealing := false
+var reveal_line := ""
 var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
@@ -193,6 +196,7 @@ func present_line(history: String, line: String) -> void:
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic
 	message.text = line
+	reveal_line = line
 	update_mobile_caption()
 	reveal_progress = 0.0
 	revealing = cinematic
@@ -209,6 +213,8 @@ func _process(delta: float) -> void:
 	if Profile.display_size() != last_display:
 		touch_mode = Profile.is_touch()
 		refresh_sizing()
+	if message.text != reveal_line and (revealing or message.visible_characters != -1):
+		finish_reveal()
 	if not revealing or not is_visible_in_tree():
 		return
 	reveal_progress += delta * 55.0

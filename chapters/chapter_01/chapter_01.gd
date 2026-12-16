@@ -10,6 +10,7 @@ var chapter_two
 var strategy_board: Node3D
 var factory_test = preload("res://controllers/factory_test.gd").new()
 var current_factory_animation: StringName = &""
+var rejection_stamp_played := false
 var factory_completed: Callable
 var martin_interaction: Callable
 
@@ -168,10 +169,16 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 	game.phase = "factory_test"
 	game.panel.visible = false
 	var played: bool = await factory_test.test_bike(game.factory_root, failure_animation)
+	if played and not rejection_stamp_played:
+		rejection_stamp_played = true
+		var stamp = preload("res://scenes/ui/RejectionStamp.tscn").instantiate()
+		game.camera.add_child(stamp)
+		await stamp.play_stamp(game.camera)
+		stamp.queue_free()
 	game.phase = "factory"
 	game.panel.visible = true
 	if played:
-		game.message.text = "REJECTED"
+		game.panel.present_line("", "REJECTED")
 		game._buttons(["Continue"] as Array[String], func(_unused): _factory_beat())
 	else:
 		_factory_beat()
