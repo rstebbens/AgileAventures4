@@ -72,6 +72,27 @@ func fit_compact_feed() -> void:
 	var required := get_combined_minimum_size().y
 	offset_top = offset_bottom - required
 
+# Interaction feedback only: every option receives the same styling.
+func style_choice(button: Button) -> void:
+	var normal := button.get_theme_stylebox("normal")
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color("#63329a")
+	hover.border_color = Color("#c084fc")
+	hover.set_border_width_all(2)
+	hover.set_corner_radius_all(6)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		hover.set_content_margin(side, normal.get_margin(side))
+	var pressed := hover.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#49216f")
+	var focus := hover.duplicate() as StyleBoxFlat
+	focus.draw_center = false
+	focus.border_color = Color("#d8b4fe")
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", focus)
+	for colour_name in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(colour_name, Color.WHITE)
+
 func set_choices(options: Array[String], callback: Callable) -> void:
 	# Decision prompts may be assigned directly by chapter controllers.
 	# Clear any reveal limit inherited from the preceding cinematic line.
@@ -96,6 +117,7 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 				return
 			callback.call(option))
 		actions.add_child(button)
+		style_choice(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
 	update_mobile_caption()
 	queue_compact_layout()
