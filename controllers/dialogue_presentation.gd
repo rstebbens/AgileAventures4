@@ -142,6 +142,8 @@ func _ready() -> void:
 	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
+	dialogue_scroll.get_v_scroll_bar().changed.connect(update_mobile_caption)
+	dialogue_scroll.get_v_scroll_bar().value_changed.connect(func(_value): update_mobile_caption())
 
 func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
@@ -174,6 +176,10 @@ func apply_mode(mode: String) -> void:
 	refresh_sizing()
 	queue_compact_layout()
 
+func prompt_overflows() -> bool:
+	var bar := dialogue_scroll.get_v_scroll_bar()
+	return bar.max_value - bar.page > 1.0
+
 func update_mobile_caption() -> void:
 	if not is_instance_valid(speaker):
 		return
@@ -182,7 +188,11 @@ func update_mobile_caption() -> void:
 	speaker.visible = false
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
-	continue_hint.visible = mobile_cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
+	var can_continue: bool = actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
+	var bar := dialogue_scroll.get_v_scroll_bar()
+	var more := prompt_overflows() and bar.value < bar.max_value - bar.page - 1.0
+	continue_hint.visible = mobile_cinematic and (more or can_continue)
+	continue_hint.text = "Swipe to read more" if more and touch_mode else ("Scroll to read more" if more else ("Tap outside to continue ›" if prompt_overflows() else "Tap to continue ›"))
 
 func present_line(history: String, line: String) -> void:
 	if cinematic:
@@ -196,6 +206,7 @@ func present_line(history: String, line: String) -> void:
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic
 	message.text = line
+	dialogue_scroll.scroll_vertical = 0
 	reveal_line = line
 	update_mobile_caption()
 	reveal_progress = 0.0

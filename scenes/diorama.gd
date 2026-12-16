@@ -118,6 +118,7 @@ func _make_ui() -> void:
 	panel.get("grip").gui_input.connect(_drag_dialogue)
 	close_button.pressed.connect(_dismiss_panel)
 	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
+	dialogue_scroll.scroll_started.connect(func(): cinematic_press_armed = false)
 	debug_label = Label.new()
 	layer.add_child(debug_label)
 	debug_label.position = Vector2(18, 48)
@@ -219,6 +220,10 @@ func _scroll_to_current_line() -> void:
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
 func _dialogue_feed_input(event: InputEvent) -> void:
 	if panel.cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		# Let the native ScrollContainer own overflowing prompt gestures.
+		if panel.prompt_overflows():
+			cinematic_press_armed = false
+			return
 		_cinematic_click(event)
 		dialogue_scroll.accept_event()
 
