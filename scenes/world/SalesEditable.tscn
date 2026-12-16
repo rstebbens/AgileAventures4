@@ -1,4 +1,6 @@
-[gd_scene load_steps=50 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene load_steps=51 format=3 uid="uid://b08ss3ilh6c4i"]
+
+[ext_resource type="Script" path="res://controllers/department_room.gd" id="department_config"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
@@ -196,7 +198,11 @@ emission = Color(0.866575, 0.217243, 0.358228, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gbdxw"]
 
-[node name="SalesEditable" type="Node3D"]
+[node name="SalesEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
+script = ExtResource("department_config")
+entry_marker = NodePath("Entry")
+preview_light = NodePath("PreviewLight")
+playable_bounds = Rect2(-5.5, -4.5, 11, 9)
 
 [node name="RoomShell" type="Node3D" parent="."]
 

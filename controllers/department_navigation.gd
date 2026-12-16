@@ -1,27 +1,38 @@
 extends RefCounted
 # Navigation only: no departmental decisions or simulation effects.
 var game
-const DEPARTMENTS = ["Finance", "Sales", "Warehouse"]
+const RoomExit = preload("res://controllers/room_exit.gd")
+const DepartmentRoom = preload("res://controllers/department_room.gd")
 var rooms: Dictionary = {}
 var boardroom_records: Array = []
 var return_position := Vector3.ZERO
 
 func setup(controller) -> void:
 	game = controller
-	for id in DEPARTMENTS:
-		game.boardroom_root.get_node(id + "Exit").hide()
+	for marker in game.boardroom_root.get_children():
+		if marker is RoomExit and game.department_scenes.has(marker.destination):
+			marker.hide()
 	game.camera.make_current()
 
 func ensure_room(id: String) -> Node3D:
 	if rooms.has(id):
 		return rooms[id]
 	var started := Time.get_ticks_msec()
-	var room := (load("res://scenes/world/" + id + "Editable.tscn") as PackedScene).instantiate() as Node3D
+	var scene: PackedScene = game.department_scenes.get(id)
+	if scene == null:
+		push_error("Missing department scene: " + id)
+		return null
+	var room := scene.instantiate() as DepartmentRoom
+	if room == null or not is_instance_valid(room.entry_marker):
+		push_error("Missing department room configuration: " + id)
+		if room != null:
+			room.free()
+		return null
 	room.hide()
 	room.process_mode = Node.PROCESS_MODE_DISABLED
 	game.add_child(room)
 	rooms[id] = room
-	var preview := room.get_node_or_null("PreviewLight") as Light3D
+	var preview := room.preview_light
 	if preview:
 		preview.hide()
 	game.camera.make_current()
@@ -56,23 +67,23 @@ func interact(id: String) -> bool:
 		game.interact_meshes = boardroom_records[1]
 		game.interaction_settings = boardroom_records[2]
 		game._switch_playable_room(game.boardroom_root, return_position)
-	elif destination in DEPARTMENTS and game.active_room == game.boardroom_root:
+	elif game.department_scenes.has(destination) and game.active_room == game.boardroom_root:
 		boardroom_records = [game.objects, game.interact_meshes, game.interaction_settings]
 		return_position = game.objects[id]
-		var room: Node3D = ensure_room(destination)
+		var room: DepartmentRoom = ensure_room(destination)
+		if room == null:
+			return true
 		game.objects = {}
 		game.interact_meshes = {}
 		game.interaction_settings = {}
 		register_exits(room)
 		game.chapter_03.register_room(room)
-		game._switch_playable_room(room, room.get_node("Entry").position)
+		game._switch_playable_room(room, room.to_local(room.entry_marker.global_position))
 		if room.has_method("enter_room"):
 			room.enter_room(game.dave)
 	return true
 
 func bounds() -> Rect2:
-	if game.active_room == rooms.get("Sales") or game.active_room == rooms.get("Warehouse"):
-		return Rect2(-5.5, -4.5, 11, 9)
-	if game.active_room == rooms.get("Finance"):
-		return Rect2(-4.5, -3.5, 9, 7)
-	return Rect2(-4.55, -2.9, 9.1, 6.0)
+	if game.active_room is DepartmentRoom:
+		return game.active_room.playable_bounds
+	return game.boardroom_bounds

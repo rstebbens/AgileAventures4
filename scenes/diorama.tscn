@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://cdpr8csqkld0l"]
+[gd_scene load_steps=5 format=3 uid="uid://cdpr8csqkld0l"]
 
 [ext_resource type="Script" uid="uid://bhsrtulsodf7l" path="res://scenes/diorama.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/FinanceEditable.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/world/SalesEditable.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/WarehouseEditable.tscn" id="4"]
+
 [node name="Diorama" type="Node3D"]
 script = ExtResource("1")
+
+department_scenes = Dictionary[String, PackedScene]({"Finance": ExtResource("2"), "Sales": ExtResource("3"), "Warehouse": ExtResource("4")})

@@ -1,6 +1,8 @@
 extends Node3D
 
 var chapter_03 = preload("res://chapters/chapter_03/chapter_03.gd").new()
+@export var department_scenes: Dictionary[String, PackedScene]
+@export var boardroom_bounds := Rect2(-4.55, -2.9, 9.1, 6.0)
 var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()

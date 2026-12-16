@@ -1,4 +1,6 @@
-[gd_scene load_steps=65 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=66 format=3 uid="uid://cvud2aiq1iamk"]
+
+[ext_resource type="Script" path="res://controllers/department_room.gd" id="department_config"]
 
 [ext_resource type="PackedScene" path="res://scenes/objects/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/objects/Rack.tscn" id="1_ch05g"]
@@ -220,7 +222,11 @@ size = Vector3(0.28, 0.025, 0.36)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vowgt"]
 albedo_color = Color(0.0295066, 0.0295066, 0.0295066, 1)
 
-[node name="WarehouseEditable" type="Node3D"]
+[node name="WarehouseEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
+script = ExtResource("department_config")
+entry_marker = NodePath("Entry")
+preview_light = NodePath("PreviewLight")
+playable_bounds = Rect2(-5.5, -4.5, 11, 9)
 
 [node name="RoomShell" type="Node3D" parent="."]
 
