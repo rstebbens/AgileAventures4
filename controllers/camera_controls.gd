@@ -23,13 +23,30 @@ var orbit_angle := 0.0
 var target_angle := 0.0
 var initial_transform: Transform3D
 var pivot := Vector3.ZERO
+@export var follow_start_zoom := 1.0
+@export var follow_full_zoom := 2.0
+@export var follow_smoothing := 8.0
+var follow_target: Node3D
+var tracked_pivot := Vector3.ZERO
 
-func attach(view: Camera3D) -> void:
+func tracking_weight(zoom: float) -> float:
+	return smoothstep(follow_start_zoom, maxf(follow_start_zoom + 0.01, follow_full_zoom), zoom)
+
+func desired_pivot() -> Vector3:
+	if not is_instance_valid(follow_target):
+		return pivot
+	var target := follow_target.global_position
+	target.y = pivot.y
+	return pivot.lerp(target, tracking_weight(magnification))
+
+func attach(view: Camera3D, target: Node3D = null) -> void:
+	follow_target = target
 	camera = view
 	default_size = view.size
 	initial_transform = view.global_transform
 	# Shared camera is authored to look at the room centre at y=1.
 	pivot = Vector3(0, 1, 0)
+	tracked_pivot = pivot
 	$RotateLeft.pressed.connect(rotate_view.bind(-1))
 	$RotateRight.pressed.connect(rotate_view.bind(1))
 	$ZoomIn.pressed.connect(adjust.bind(1))
@@ -146,7 +163,8 @@ func _process(delta: float) -> void:
 	if visible:
 		orbit_angle = lerpf(orbit_angle, target_angle, 1.0 - exp(-smoothing * delta))
 		var orbit := Basis(Vector3.UP, orbit_angle)
-		camera.global_transform = Transform3D(orbit * initial_transform.basis, pivot + orbit * (initial_transform.origin - pivot))
+		tracked_pivot = tracked_pivot.lerp(desired_pivot(), 1.0 - exp(-follow_smoothing * delta))
+		camera.global_transform = Transform3D(orbit * initial_transform.basis, tracked_pivot + orbit * (initial_transform.origin - pivot))
 		camera.size = lerpf(camera.size, default_size * framing_scale() / magnification, 1.0 - exp(-smoothing * delta))
 		$ZoomIn.disabled = magnification >= maximum_zoom
 		$ZoomOut.disabled = magnification <= minimum_zoom
