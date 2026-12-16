@@ -29,3 +29,6 @@ func set_dialogue(lines: Array[String]) -> void:
 ## Optional authored inspection camera and emissive outline.
 @export var inspection_camera: NodePath
 @export var proximity_outline: NodePath
+
+## Optional visual target, separate from the navigable approach marker.
+@export var interaction_target: NodePath

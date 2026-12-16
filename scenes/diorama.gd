@@ -19,7 +19,7 @@ var phase := "explore":
 	set(value):
 		phase = value
 		if is_instance_valid(close_button):
-			close_button.visible = phase != "character_action"
+			close_button.visible = phase != "character_action" and (not is_instance_valid(panel) or not panel.cinematic)
 			close_button.disabled = phase == "character_action"
 var nearby := ""
 var prompt: Label3D
@@ -51,9 +51,10 @@ var panel: PanelContainer
 var message: Label
 var dialogue_scroll: ScrollContainer
 var dialogue_history: Label
+var cinematic_press_armed := false
 var dialogue_press := Vector2.ZERO
 var dialogue_press_scroll := 0
-var actions: VBoxContainer
+var actions: BoxContainer
 var notebook
 var factory_root: Node3D
 var active_room: Node3D
@@ -109,12 +110,12 @@ func _make_ui() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel = preload("res://scenes/DialoguePresentation.tscn").instantiate()
 	hud.add_child(panel)
-	close_button = panel.get_node("Stack/Header/Close")
-	message = panel.get_node("Stack/Scroll/Feed/Message")
-	dialogue_scroll = panel.get_node("Stack/Scroll")
-	dialogue_history = panel.get_node("Stack/Scroll/Feed/History")
-	actions = panel.get_node("Stack/Actions")
-	panel.get_node("Stack/Header/Grip").gui_input.connect(_drag_dialogue)
+	close_button = panel.get("close_button")
+	message = panel.get("message")
+	dialogue_scroll = panel.get("dialogue_scroll")
+	dialogue_history = panel.get("dialogue_history")
+	actions = panel.get("actions")
+	panel.get("grip").gui_input.connect(_drag_dialogue)
 	close_button.pressed.connect(_dismiss_panel)
 	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
 	debug_label = Label.new()
@@ -184,8 +185,8 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_left = 0
 	panel.offset_right = 0
 
-func _buttons(options: Array[String], callback: Callable) -> void:
-	panel.call("set_choices", options, callback)
+func _buttons(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	panel.call("set_choices", options, callback, layout)
 
 var final_line_action: Callable = Callable()
 
@@ -217,13 +218,21 @@ func _scroll_to_current_line() -> void:
 
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
 func _dialogue_feed_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			dialogue_press = event.position
-			dialogue_press_scroll = dialogue_scroll.scroll_vertical
-		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-			if panel.call("activate_cinematic_continue"):
-				dialogue_scroll.accept_event()
+	if panel.cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_cinematic_click(event)
+		dialogue_scroll.accept_event()
+
+# Only a press that begins with the panel open may advance it on release.
+func _cinematic_click(event: InputEventMouseButton) -> void:
+	if event.pressed:
+		cinematic_press_armed = true
+		dialogue_press = get_viewport().get_mouse_position()
+		dialogue_press_scroll = dialogue_scroll.scroll_vertical
+		return
+	var armed := cinematic_press_armed
+	cinematic_press_armed = false
+	if armed and get_viewport().get_mouse_position().distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
+		_cinematic_tap()
 
 func _finish_dialogue_line() -> void:
 	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
@@ -361,7 +370,12 @@ func _update_interaction_hint() -> void:
 	prompt.text = "[E] " + str(interaction_settings.get(nearby, {}).get("prompt", chapter.interaction_label(nearby)))
 	var at: Vector3 = objects[nearby]
 	prompt.position = at + Vector3(0,2.25,0)
+	var target := _authored_interaction_target(nearby)
+	if is_instance_valid(target):
+		prompt.global_position = target.global_position + Vector3(0, 0.45, 0)
 	highlight.position = at + Vector3(0,0.09,0)
+	if is_instance_valid(target):
+		highlight.hide()
 	if interaction_points.has(nearby) and active_room == boardroom_root:
 		var marker = interaction_points[nearby]
 		if not marker.proximity_outline.is_empty():
@@ -378,6 +392,7 @@ func _update_interaction_hint() -> void:
 		highlighted_mesh.material_overlay = glow
 
 func _inspect_object(name: String) -> void:
+	cinematic_press_armed = false
 	if not paused_dialogue_phase.is_empty():
 		# A registered room exit is an explicit decision to leave the conversation.
 		if name.ends_with("Exit") and objects.has(name) and state.chapter_03_unlocked:
@@ -465,6 +480,7 @@ func _resume_dialogue() -> void:
 	panel.show()
 
 func _close_inspection() -> void:
+	cinematic_press_armed = false
 	paused_dialogue_phase = ""
 	if is_instance_valid(resume_button):
 		resume_button.hide()
@@ -558,6 +574,14 @@ func _toggle_notebook() -> void:
 	notebook.open_for(dave, "Dave", state, chapter.status_text())
 
 
+func _cinematic_tap() -> void:
+	if phase in ["character_action", "daily_production"]:
+		return
+	if panel.call("activate_cinematic_continue"):
+		return
+	if phase == "inspect" and actions.get_child_count() == 0:
+		_close_inspection()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Q and phase == "explore" and not notebook.visible:
@@ -571,6 +595,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if notebook.visible:
 		return
+	if panel.visible and panel.cinematic:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			_cinematic_click(event)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_E]:
+			if event.keycode in [KEY_SPACE, KEY_E] and not event.echo:
+				_cinematic_tap()
+			get_viewport().set_input_as_handled()
+			return
 	if is_instance_valid(previous_inspection_camera):
 		if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 			_close_inspection()
@@ -612,7 +646,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point := origin + direction * distance
 		if nearby != "":
 			var at: Vector3 = objects[nearby]
-			var screen_at := camera.unproject_position(at + Vector3(0,1.0,0))
+			var target := _authored_interaction_target(nearby)
+			var screen_at := camera.unproject_position(target.global_position if is_instance_valid(target) else active_room.to_global(at + Vector3(0,1.0,0)))
 			if point.distance_to(at) < 0.85 or event.position.distance_to(screen_at) < (75 if camera_controls.touch_mode else 55):
 				_inspect_object(nearby)
 				return
@@ -625,6 +660,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				var marker = interaction_points[key]
 				if not marker.inspection_camera.is_empty():
 					click_position = marker.get_parent().global_position
+			var target := _authored_interaction_target(key)
+			if is_instance_valid(target):
+				click_position = target.global_position
 			var screen_point := camera.unproject_position(click_position)
 			var screen_distance: float = event.position.distance_to(screen_point)
 			if screen_distance < best_screen:
@@ -680,3 +718,11 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	dave.walk_path.clear()
 	_close_inspection()
 	_update_interaction_hint()
+
+func _authored_interaction_target(key: String) -> Node3D:
+	if active_room != boardroom_root or not interaction_points.has(key):
+		return null
+	var marker = interaction_points[key]
+	if marker.interaction_target.is_empty():
+		return null
+	return marker.get_node_or_null(marker.interaction_target) as Node3D

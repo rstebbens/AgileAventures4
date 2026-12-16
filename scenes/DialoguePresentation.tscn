@@ -1,19 +1,25 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3 uid="uid://bfx4xm63oxnmv"]
 
-[ext_resource type="Script" path="res://controllers/dialogue_presentation.gd" id="1"]
+[ext_resource type="Script" uid="uid://tjq4hyhl2jxu" path="res://controllers/dialogue_presentation.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/CharacterPrompt.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://csf4qjrasktwp" path="res://scenes/ResponseChoices.tscn" id="3"]
+[ext_resource type="Theme" path="res://scenes/DialogueTheme.tres" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="Classic"]
-bg_color = Color(0.149, 0.204, 0.247, 1)
 content_margin_left = 18.0
-content_margin_right = 18.0
 content_margin_top = 8.0
+content_margin_right = 18.0
 content_margin_bottom = 8.0
+bg_color = Color(0.149, 0.204, 0.247, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
-corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxEmpty" id="Cinematic"]
 
 [node name="DialoguePresentation" type="PanelContainer"]
+anchors_preset = -1
 anchor_left = 0.18
 anchor_top = 1.0
 anchor_right = 0.82
@@ -24,44 +30,52 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("Classic")
 script = ExtResource("1")
+cinematic_style = SubResource("Cinematic")
+choice_theme = ExtResource("4")
+default_layout = 3
 
 [node name="Stack" type="VBoxContainer" parent="."]
+layout_mode = 2
 
 [node name="Header" type="HBoxContainer" parent="Stack"]
+layout_mode = 2
 
 [node name="Grip" type="Control" parent="Stack/Header"]
 custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 13
 
 [node name="Label" type="Label" parent="Stack/Header/Grip"]
-mouse_filter = 2
+layout_mode = 0
 text = "⋮⋮ "
 
 [node name="Close" type="Button" parent="Stack/Header"]
 custom_minimum_size = Vector2(38, 32)
+layout_mode = 2
+tooltip_text = "Close dialogue"
 theme_override_font_sizes/font_size = 24
 text = "×"
-tooltip_text = "Close dialogue"
 
-[node name="Scroll" type="ScrollContainer" parent="Stack"]
-custom_minimum_size = Vector2(0, 96)
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Feed" type="VBoxContainer" parent="Stack/Scroll"]
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="History" type="Label" parent="Stack/Scroll/Feed"]
+[node name="Speaker" type="Label" parent="Stack/Header"]
 visible = false
-modulate = Color(1, 1, 1, 0.65)
-autowrap_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.8, 0.58, 1, 1)
 
-[node name="Message" type="Label" parent="Stack/Scroll/Feed"]
-custom_minimum_size = Vector2(0, 40)
-mouse_filter = 2
-theme_override_font_sizes/font_size = 19
-autowrap_mode = 3
+[node name="Scroll" parent="Stack" instance=ExtResource("2")]
+layout_mode = 2
 
-[node name="Actions" type="VBoxContainer" parent="Stack"]
+[node name="Actions" parent="Stack" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="ContinueHint" type="Label" parent="Stack"]
+visible = false
+layout_mode = 2
+text = "Tap to continue ›"
+horizontal_alignment = 2
+
+[node name="DetailRow" type="HBoxContainer" parent="Stack"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16

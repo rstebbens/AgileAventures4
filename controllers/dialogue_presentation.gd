@@ -5,12 +5,12 @@ extends PanelContainer
 @onready var dialogue_scroll: ScrollContainer = $Stack/Scroll
 @onready var dialogue_history: Label = $Stack/Scroll/Feed/History
 @onready var message: Label = $Stack/Scroll/Feed/Message
-@onready var actions: VBoxContainer = $Stack/Actions
+@onready var actions: BoxContainer = $Stack/Actions
 const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
 var compact_ui := false
 var last_display := Vector2.ZERO
-var response_size := 33
+var response_size := 22
 var target_button := 72.0
 
 func apply_device_profile(touch: bool) -> void:
@@ -25,16 +25,12 @@ func refresh_sizing() -> void:
 	compact_ui = Profile.compact(last_display)
 	var logical := get_viewport_rect().size
 	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (int(Profile.logical_pixels(28, logical, last_display)) if cinematic else (42 if touch_mode else 19))
-	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 33
+	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 22
 	target_button = Profile.logical_pixels(48, logical, last_display) if compact_ui else 72.0
 	message.add_theme_font_size_override("font_size", font)
 	if is_instance_valid(speaker):
 		speaker.add_theme_font_size_override("font_size", int(font * 0.7))
 		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
-		if cinematic:
-			var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-			style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
-			add_theme_stylebox_override("panel", style)
 		update_mobile_caption()
 	dialogue_history.add_theme_font_size_override("font_size", font)
 	close_button.custom_minimum_size = Vector2.ONE * target_button if compact_ui or touch_mode else Vector2(38, 32)
@@ -47,6 +43,7 @@ func refresh_sizing() -> void:
 		queue_compact_layout()
 	else:
 		close_button.add_theme_font_size_override("font_size", 24)
+	apply_layout()
 	queue_compact_layout()
 
 
@@ -66,37 +63,24 @@ func fit_compact_feed() -> void:
 	if not cinematic or not is_inside_tree():
 		return
 	var logical := get_viewport_rect().size
-	var feed: VBoxContainer = $Stack/Scroll/Feed
-	var minimum := Profile.logical_pixels(48, logical, last_display)
-	var limit := logical.y * 0.45
-	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y + 8.0, minimum, maxf(minimum, limit))
+	var feed: VBoxContainer = message.get_parent()
+	var minimum := 0.0
+	var limit := logical.y * prompt_height_fraction
+	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y, minimum, maxf(minimum, limit))
 	var required := get_combined_minimum_size().y
 	# Reset the actual rectangle as well as its offsets when shrinking.
 	offset_top = offset_bottom - required
 	size.y = required
 
-# Interaction feedback only: every option receives the same styling.
+# Shared Inspector-editable theme; classic mode retains its normal style.
 func style_choice(button: Button) -> void:
-	var normal := button.get_theme_stylebox("normal")
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color("#63329a")
-	hover.border_color = Color("#c084fc")
-	hover.set_border_width_all(2)
-	hover.set_corner_radius_all(6)
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		hover.set_content_margin(side, normal.get_margin(side))
-	var pressed := hover.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("#49216f")
-	var focus := hover.duplicate() as StyleBoxFlat
-	focus.draw_center = false
-	focus.border_color = Color("#d8b4fe")
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", focus)
-	for colour_name in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(colour_name, Color.WHITE)
+	for state in ["hover", "pressed", "focus"]:
+		button.add_theme_stylebox_override(state, choice_theme.get_stylebox(state, "Button"))
+	if cinematic:
+		button.add_theme_stylebox_override("normal", choice_theme.get_stylebox("normal", "Button"))
 
-func set_choices(options: Array[String], callback: Callable) -> void:
+func set_choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	requested_layout = layout
 	# Decision prompts may be assigned directly by chapter controllers.
 	# Clear any reveal limit inherited from the preceding cinematic line.
 	if options.size() > 1:
@@ -115,6 +99,8 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 			button.custom_minimum_size.y = target_button
 			button.add_theme_font_size_override("font_size", response_size)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if cinematic:
+			button.add_theme_font_size_override("font_size", response_size)
 		button.pressed.connect(func():
 			if finish_reveal():
 				return
@@ -122,6 +108,8 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 		actions.add_child(button)
 		style_choice(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
+	actions.visible = not options.is_empty() and not (cinematic and options.size() == 1 and options[0] == "Continue")
+	apply_layout()
 	update_mobile_caption()
 	queue_compact_layout()
 
@@ -139,35 +127,24 @@ var revealing := false
 var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
-var speaker: Label
-var continue_hint: Label
+@onready var speaker: Label = $Stack/Header/Speaker
+@onready var continue_hint: Label = $Stack/ContinueHint
+@export var cinematic_style: StyleBox
+@export var choice_theme: Theme
+@export_range(0.1, 0.8) var prompt_height_fraction := 0.35
 
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
-	speaker = Label.new()
-	speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	$Stack/Header.add_child(speaker)
 	$Stack/Header.move_child(speaker, 0)
-	continue_hint = Label.new()
-	continue_hint.text = "Tap to continue ›"
-	continue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$Stack.add_child(continue_hint)
-	continue_hint.hide()
-	$Stack/Scroll/Feed.minimum_size_changed.connect(queue_compact_layout)
+	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
 
 func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
+	close_button.visible = not cinematic and not close_button.disabled
 	if cinematic:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
-		style.content_margin_left = 18
-		style.content_margin_right = 18
-		style.content_margin_top = 8
-		style.content_margin_bottom = 8
-		add_theme_stylebox_override("panel", style)
+		add_theme_stylebox_override("panel", cinematic_style)
 	else:
 		add_theme_stylebox_override("panel", classic_style)
 		finish_reveal()
@@ -184,6 +161,12 @@ func apply_mode(mode: String) -> void:
 		anchor_right = 0.96
 		offset_top = -120
 		offset_bottom = -12
+	apply_layout()
+	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
+	for child in actions.get_children():
+		if not cinematic:
+			child.remove_theme_stylebox_override("normal")
+		style_choice(child)
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
 	queue_compact_layout()
@@ -193,7 +176,7 @@ func update_mobile_caption() -> void:
 		return
 	var mobile_cinematic := cinematic
 	speaker.text = ""
-	speaker.visible = mobile_cinematic
+	speaker.visible = false
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
 	continue_hint.visible = mobile_cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
@@ -201,7 +184,7 @@ func update_mobile_caption() -> void:
 func present_line(history: String, line: String) -> void:
 	if cinematic:
 		anchor_left = 0.04
-		anchor_right = 0.88
+		anchor_right = 0.96
 		anchor_top = 1.0
 		anchor_bottom = 1.0
 		offset_top = -120
@@ -232,3 +215,48 @@ func _process(delta: float) -> void:
 	message.visible_characters = int(reveal_progress)
 	if message.visible_characters >= message.get_total_character_count():
 		finish_reveal()
+
+# Native containers own placement. Only the responsive preset selection is scripted.
+@export_enum("Auto", "Subtitle", "Compact", "Detailed") var default_layout := 0
+@export var short_choice_characters := 24
+@export var side_by_side_width := 850.0
+@export var compact_choice_width := 420.0
+var requested_layout := 0
+var active_layout := 1
+@onready var detail_row: HBoxContainer = $Stack/DetailRow
+
+func apply_layout() -> void:
+	if not is_instance_valid(detail_row):
+		return
+	var layout := requested_layout if requested_layout != 0 else default_layout
+	if layout == 0:
+		layout = 1 if not actions.visible else 2
+		for child in actions.get_children():
+			if child.text.length() > short_choice_characters:
+				layout = 3
+	# Never hide actual decisions, even if Subtitle was explicitly requested.
+	if layout == 1 and actions.visible:
+		layout = 2
+	active_layout = layout
+	var wide := last_display.x >= side_by_side_width
+	var side := cinematic and layout == 3 and wide
+	var parent := detail_row if side else $Stack
+	for control in [dialogue_scroll, actions]:
+		if control.get_parent() != parent:
+			control.reparent(parent, false)
+	detail_row.visible = side
+	if side:
+		detail_row.move_child(dialogue_scroll, 0)
+		dialogue_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		$Stack.move_child(actions, 0 if cinematic else 2)
+		dialogue_scroll.size_flags_horizontal = Control.SIZE_FILL
+		actions.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if cinematic and layout == 2 else Control.SIZE_FILL
+	var horizontal := cinematic and layout == 2 and wide
+	actions.vertical = not horizontal
+	actions.custom_minimum_size.x = minf(compact_choice_width, get_viewport_rect().size.x * 0.8) if cinematic and layout == 2 else 0.0
+	for child in actions.get_children():
+		child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		child.custom_minimum_size.x = target_button if cinematic and compact_ui else 0.0
+		child.autowrap_mode = TextServer.AUTOWRAP_OFF if horizontal else TextServer.AUTOWRAP_WORD_SMART

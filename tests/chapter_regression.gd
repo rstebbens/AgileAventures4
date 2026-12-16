@@ -28,6 +28,8 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var settings = root.get_node("PresentationSettings")
+	check(game.interaction_points.has("Order") and game.interaction_points.has("Research"), "Both laptops have distinct interaction IDs")
+	check(is_instance_valid(game._authored_interaction_target("Order")), "Order laptop has authored visual target")
 	check(game.panel.cinematic == (settings.dialogue_mode == "cinematic"), "Startup setting reaches renderer")
 	settings.set_dialogue_mode("classic")
 	check(not game.panel.cinematic, "Global classic setting reaches renderer")
@@ -103,11 +105,22 @@ func run() -> void:
 	zoom.refresh_layout()
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
 	var sample_lines: Array[String] = ["First test line", "Second test line"]
+	game.panel.default_layout = 0 # Exercise Auto independently of the authored Inspector preset.
 	game._say(sample_lines)
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
+	check(game.message == game.panel.message and game.dialogue_scroll == game.panel.dialogue_scroll and game.actions == game.panel.actions, "Coordinator uses stable renderer references")
+	check(not game.close_button.visible, "Cinematic dialogue has no close button")
+	var opening_release := InputEventMouseButton.new()
+	opening_release.button_index = MOUSE_BUTTON_LEFT
+	opening_release.pressed = false
+	game._unhandled_input(opening_release)
+	check(game.panel.visible and game.line_number == 0, "Opening release does not advance dialogue")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
 	game.panel.fit_compact_feed()
+	check(game.dialogue_scroll.scene_file_path == "res://scenes/CharacterPrompt.tscn", "Prompt is independently editable")
+	check(game.actions.scene_file_path == "res://scenes/ResponseChoices.tscn", "Choices are independently editable")
+	check(not game.actions.visible, "Cinematic Continue leaves no empty choice container")
 	check(game.panel.offset_top < game.panel.offset_bottom, "Cinematic panel fits content")
 	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
 	var renderer = preload("res://controllers/dialogue_presentation.gd")
@@ -120,9 +133,11 @@ func run() -> void:
 	game.message.text = "Decision question?"
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)
 	check(game.message.visible_characters == -1 and not game.panel.revealing, "Decision question fully visible above choices")
+	check(game.actions.visible and game.actions.get_index() < game.dialogue_scroll.get_index(), "Choices appear above prompt")
+	check(game.panel.active_layout == 2, "Short decisions use compact preset")
 	for choice_button in game.actions.get_children():
 		check(choice_button.has_theme_stylebox_override("hover") and choice_button.has_theme_stylebox_override("pressed") and choice_button.has_theme_stylebox_override("focus"), "Choice interaction styles applied consistently")
-		check(choice_button.get_theme_stylebox("hover").bg_color == Color("#63329a"), "Purple choice hover")
+		check(choice_button.get_theme_stylebox("hover").bg_color.is_equal_approx(Color("#63329a")), "Purple choice hover")
 	game.panel.set_choices(["Continue"] as Array[String], func(_option): pass)
 	game.panel.present_line("", "First test line")
 	game._advance()
@@ -325,7 +340,7 @@ func run() -> void:
 				await physics_frame
 				frames += 1
 			check(game.phase != "character_action", "Search completes")
-			check(game.close_button.visible and not game.close_button.disabled, "Close restored after search")
+			check(game.close_button.visible == not game.panel.cinematic and not game.close_button.disabled, "Close visibility respects presentation mode after search")
 			check(game.actions.get_child_count() > 0, "Continue restored after search")
 	check(game.phase == "warehouse_choice", "Warehouse initial choices")
 	game.chapter_03.warehouse.choose("A")
