@@ -69,11 +69,12 @@ layout_mode = 2
 [node name="Actions" parent="Stack" instance=ExtResource("3")]
 layout_mode = 2
 
-[node name="ContinueHint" type="Label" parent="Stack"]
+[node name="ContinueHint" type="Button" parent="Stack"]
 visible = false
 layout_mode = 2
 text = "Tap to continue ›"
-horizontal_alignment = 2
+flat = true
+alignment = 2
 
 [node name="DetailRow" type="HBoxContainer" parent="Stack"]
 visible = false

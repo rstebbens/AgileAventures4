@@ -116,7 +116,7 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 	queue_compact_layout()
 
 func activate_cinematic_continue() -> bool:
-	if not cinematic or actions.get_child_count() != 1:
+	if not cinematic or actions.get_child_count() != 1 or prompt_unread():
 		return false
 	var button: Button = actions.get_child(0)
 	if button.text != "Continue" or button.disabled:
@@ -131,7 +131,7 @@ var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
 @onready var speaker: Label = $Stack/Header/Speaker
-@onready var continue_hint: Label = $Stack/ContinueHint
+@onready var continue_hint: Button = $Stack/ContinueHint
 @export var cinematic_style: StyleBox
 @export var choice_theme: Theme
 @export_range(0.1, 0.8) var prompt_height_fraction := 0.35
@@ -142,6 +142,7 @@ func _ready() -> void:
 	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
+	continue_hint.pressed.connect(func(): activate_cinematic_continue())
 	dialogue_scroll.get_v_scroll_bar().changed.connect(update_mobile_caption)
 	dialogue_scroll.get_v_scroll_bar().value_changed.connect(func(_value): update_mobile_caption())
 
@@ -180,6 +181,10 @@ func prompt_overflows() -> bool:
 	var bar := dialogue_scroll.get_v_scroll_bar()
 	return bar.max_value - bar.page > 1.0
 
+func prompt_unread() -> bool:
+	var bar := dialogue_scroll.get_v_scroll_bar()
+	return prompt_overflows() and bar.value < bar.max_value - bar.page - 1.0
+
 func update_mobile_caption() -> void:
 	if not is_instance_valid(speaker):
 		return
@@ -189,10 +194,13 @@ func update_mobile_caption() -> void:
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
 	var can_continue: bool = actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
-	var bar := dialogue_scroll.get_v_scroll_bar()
-	var more := prompt_overflows() and bar.value < bar.max_value - bar.page - 1.0
+	var more := prompt_unread()
 	continue_hint.visible = mobile_cinematic and (more or can_continue)
-	continue_hint.text = "Swipe to read more" if more and touch_mode else ("Scroll to read more" if more else ("Tap outside to continue ›" if prompt_overflows() else "Tap to continue ›"))
+	continue_hint.disabled = more or not can_continue
+	continue_hint.text = "Swipe to read more" if more and touch_mode else ("Scroll to read more" if more else ("Next ›" if prompt_overflows() else "Tap to continue ›"))
+	for child in actions.get_children():
+		if actions.get_child_count() > 1:
+			child.disabled = cinematic and more
 
 func present_line(history: String, line: String) -> void:
 	if cinematic:
