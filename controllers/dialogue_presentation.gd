@@ -31,10 +31,6 @@ func refresh_sizing() -> void:
 	if is_instance_valid(speaker):
 		speaker.add_theme_font_size_override("font_size", int(font * 0.7))
 		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
-		if cinematic:
-			var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-			style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
-			add_theme_stylebox_override("panel", style)
 		update_mobile_caption()
 	dialogue_history.add_theme_font_size_override("font_size", font)
 	close_button.custom_minimum_size = Vector2.ONE * target_button if compact_ui or touch_mode else Vector2(38, 32)
@@ -67,34 +63,20 @@ func fit_compact_feed() -> void:
 		return
 	var logical := get_viewport_rect().size
 	var feed: VBoxContainer = $Stack/Scroll/Feed
-	var minimum := Profile.logical_pixels(48, logical, last_display)
-	var limit := logical.y * 0.45
-	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y + 8.0, minimum, maxf(minimum, limit))
+	var minimum := 0.0
+	var limit := logical.y * prompt_height_fraction
+	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y, minimum, maxf(minimum, limit))
 	var required := get_combined_minimum_size().y
 	# Reset the actual rectangle as well as its offsets when shrinking.
 	offset_top = offset_bottom - required
 	size.y = required
 
-# Interaction feedback only: every option receives the same styling.
+# Shared Inspector-editable theme; classic mode retains its normal style.
 func style_choice(button: Button) -> void:
-	var normal := button.get_theme_stylebox("normal")
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color("#63329a")
-	hover.border_color = Color("#c084fc")
-	hover.set_border_width_all(2)
-	hover.set_corner_radius_all(6)
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		hover.set_content_margin(side, normal.get_margin(side))
-	var pressed := hover.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("#49216f")
-	var focus := hover.duplicate() as StyleBoxFlat
-	focus.draw_center = false
-	focus.border_color = Color("#d8b4fe")
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", focus)
-	for colour_name in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(colour_name, Color.WHITE)
+	for state in ["hover", "pressed", "focus"]:
+		button.add_theme_stylebox_override(state, choice_theme.get_stylebox(state, "Button"))
+	if cinematic:
+		button.add_theme_stylebox_override("normal", choice_theme.get_stylebox("normal", "Button"))
 
 func set_choices(options: Array[String], callback: Callable) -> void:
 	# Decision prompts may be assigned directly by chapter controllers.
@@ -122,6 +104,7 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 		actions.add_child(button)
 		style_choice(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
+	actions.visible = not options.is_empty() and not (cinematic and options.size() == 1 and options[0] == "Continue")
 	update_mobile_caption()
 	queue_compact_layout()
 
@@ -139,21 +122,15 @@ var revealing := false
 var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
-var speaker: Label
-var continue_hint: Label
+@onready var speaker: Label = $Stack/Header/Speaker
+@onready var continue_hint: Label = $Stack/ContinueHint
+@export var cinematic_style: StyleBox
+@export var choice_theme: Theme
+@export_range(0.1, 0.8) var prompt_height_fraction := 0.35
 
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
-	speaker = Label.new()
-	speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	$Stack/Header.add_child(speaker)
 	$Stack/Header.move_child(speaker, 0)
-	continue_hint = Label.new()
-	continue_hint.text = "Tap to continue ›"
-	continue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$Stack.add_child(continue_hint)
-	continue_hint.hide()
 	$Stack/Scroll/Feed.minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
@@ -161,13 +138,7 @@ func _ready() -> void:
 func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
 	if cinematic:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
-		style.content_margin_left = 18
-		style.content_margin_right = 18
-		style.content_margin_top = 8
-		style.content_margin_bottom = 8
-		add_theme_stylebox_override("panel", style)
+		add_theme_stylebox_override("panel", cinematic_style)
 	else:
 		add_theme_stylebox_override("panel", classic_style)
 		finish_reveal()
@@ -184,6 +155,12 @@ func apply_mode(mode: String) -> void:
 		anchor_right = 0.96
 		offset_top = -120
 		offset_bottom = -12
+	$Stack.move_child(actions, 0 if cinematic else 2)
+	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
+	for child in actions.get_children():
+		if not cinematic:
+			child.remove_theme_stylebox_override("normal")
+		style_choice(child)
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
 	queue_compact_layout()
@@ -201,7 +178,7 @@ func update_mobile_caption() -> void:
 func present_line(history: String, line: String) -> void:
 	if cinematic:
 		anchor_left = 0.04
-		anchor_right = 0.88
+		anchor_right = 0.96
 		anchor_top = 1.0
 		anchor_bottom = 1.0
 		offset_top = -120

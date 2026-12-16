@@ -108,6 +108,9 @@ func run() -> void:
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
 	game.panel.fit_compact_feed()
+	check(game.dialogue_scroll.scene_file_path == "res://scenes/CharacterPrompt.tscn", "Prompt is independently editable")
+	check(game.actions.scene_file_path == "res://scenes/ResponseChoices.tscn", "Choices are independently editable")
+	check(not game.actions.visible, "Cinematic Continue leaves no empty choice container")
 	check(game.panel.offset_top < game.panel.offset_bottom, "Cinematic panel fits content")
 	check(not game.actions.get_child(0).visible, "Cinematic Continue button hidden")
 	var renderer = preload("res://controllers/dialogue_presentation.gd")
@@ -120,6 +123,7 @@ func run() -> void:
 	game.message.text = "Decision question?"
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)
 	check(game.message.visible_characters == -1 and not game.panel.revealing, "Decision question fully visible above choices")
+	check(game.actions.visible and game.actions.get_index() < game.dialogue_scroll.get_index(), "Choices appear above prompt")
 	for choice_button in game.actions.get_children():
 		check(choice_button.has_theme_stylebox_override("hover") and choice_button.has_theme_stylebox_override("pressed") and choice_button.has_theme_stylebox_override("focus"), "Choice interaction styles applied consistently")
 		check(choice_button.get_theme_stylebox("hover").bg_color == Color("#63329a"), "Purple choice hover")
