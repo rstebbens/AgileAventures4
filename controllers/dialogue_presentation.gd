@@ -188,7 +188,7 @@ func update_mobile_caption() -> void:
 	speaker.visible = false
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
-	var can_continue := actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
+	var can_continue: bool = actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
 	var bar := dialogue_scroll.get_v_scroll_bar()
 	var more := prompt_overflows() and bar.value < bar.max_value - bar.page - 1.0
 	continue_hint.visible = mobile_cinematic and (more or can_continue)
