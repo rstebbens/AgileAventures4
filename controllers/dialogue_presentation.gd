@@ -2,7 +2,10 @@ extends PanelContainer
 
 signal dismiss_requested
 signal drag_started
-signal feed_input(event: InputEvent)
+signal continue_requested
+var cinematic_press_armed := false
+var dialogue_press := Vector2.ZERO
+var dialogue_press_scroll := 0
 # Shared visual surface; the game coordinator owns conversation state and callbacks.
 @onready var grip: Control = $Stack/Header/Grip
 @onready var close_button: Button = $Stack/Header/Close
@@ -141,7 +144,7 @@ func _ready() -> void:
 	close_button.pressed.connect(func(): dismiss_requested.emit())
 	grip.gui_input.connect(_drag_dialogue)
 	get_viewport().size_changed.connect(_clamp_dialogue)
-	dialogue_scroll.gui_input.connect(func(event: InputEvent): feed_input.emit(event))
+	dialogue_scroll.gui_input.connect(_feed_input)
 	classic_style = get_theme_stylebox("panel")
 	$Stack/Header.move_child(speaker, 0)
 	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
@@ -327,3 +330,37 @@ func scroll_to_current_line() -> void:
 	if is_instance_valid(dialogue_scroll) and visible:
 		dialogue_scroll.scroll_vertical = int(message.position.y)
 
+
+# A release cannot advance a conversation opened by that same click.
+func handle_cinematic_click(event: InputEventMouseButton) -> void:
+	if event.pressed:
+		cinematic_press_armed = true
+		dialogue_press = get_viewport().get_mouse_position()
+		dialogue_press_scroll = dialogue_scroll.scroll_vertical
+		return
+	var armed := cinematic_press_armed
+	reset_pointer()
+	if armed and get_viewport().get_mouse_position().distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
+		continue_requested.emit()
+
+func _feed_input(event: InputEvent) -> void:
+	if cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		handle_cinematic_click(event)
+		dialogue_scroll.accept_event()
+
+func reset_pointer() -> void:
+	cinematic_press_armed = false
+
+func set_dismiss_locked(locked: bool) -> void:
+	close_button.disabled = locked
+	close_button.visible = not cinematic and not locked
+
+func reset_presentation() -> void:
+	reset_pointer()
+	finish_reveal()
+	dialogue_history.hide()
+	dialogue_history.text = ""
+	dialogue_scroll.scroll_vertical = 0
+
+func has_choices() -> bool:
+	return actions.get_child_count() > 0

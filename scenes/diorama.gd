@@ -20,9 +20,8 @@ var camera_controls
 var phase := "explore":
 	set(value):
 		phase = value
-		if is_instance_valid(close_button):
-			close_button.visible = phase != "character_action" and (not is_instance_valid(panel) or not panel.cinematic)
-			close_button.disabled = phase == "character_action"
+		if is_instance_valid(panel):
+			panel.set_dismiss_locked(phase == "character_action")
 var nearby := ""
 var prompt: Label3D
 var highlight: MeshInstance3D
@@ -51,9 +50,6 @@ var panel: DialogueRenderer
 var message: Label
 var dialogue_scroll: ScrollContainer
 var dialogue_history: Label
-var cinematic_press_armed := false
-var dialogue_press := Vector2.ZERO
-var dialogue_press_scroll := 0
 var actions: BoxContainer
 var notebook
 var factory_root: Node3D
@@ -117,7 +113,7 @@ func _make_ui() -> void:
 	actions = panel.actions
 	panel.drag_started.connect(_on_dialogue_drag_started)
 	panel.dismiss_requested.connect(_dismiss_panel)
-	panel.feed_input.connect(_dialogue_feed_input)
+	panel.continue_requested.connect(_cinematic_tap)
 	debug_label = Label.new()
 	layer.add_child(debug_label)
 	debug_label.position = Vector2(18, 48)
@@ -188,22 +184,9 @@ func _show_line() -> void:
 
 
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
-func _dialogue_feed_input(event: InputEvent) -> void:
-	if panel.cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_cinematic_click(event)
-		dialogue_scroll.accept_event()
 
-# Only a press that begins with the panel open may advance it on release.
 func _cinematic_click(event: InputEventMouseButton) -> void:
-	if event.pressed:
-		cinematic_press_armed = true
-		dialogue_press = get_viewport().get_mouse_position()
-		dialogue_press_scroll = dialogue_scroll.scroll_vertical
-		return
-	var armed := cinematic_press_armed
-	cinematic_press_armed = false
-	if armed and get_viewport().get_mouse_position().distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-		_cinematic_tap()
+	panel.handle_cinematic_click(event)
 
 func _finish_dialogue_line() -> void:
 	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
@@ -360,7 +343,7 @@ func _update_interaction_hint() -> void:
 		highlighted_mesh.material_overlay = glow
 
 func _inspect_object(name: String) -> void:
-	cinematic_press_armed = false
+	panel.reset_pointer()
 	if not paused_dialogue_phase.is_empty():
 		# A registered room exit is an explicit decision to leave the conversation.
 		if name.ends_with("Exit") and objects.has(name) and state.chapter_03_unlocked:
@@ -448,16 +431,13 @@ func _resume_dialogue() -> void:
 	panel.show()
 
 func _close_inspection() -> void:
-	cinematic_press_armed = false
+	panel.reset_pointer()
 	paused_dialogue_phase = ""
 	if is_instance_valid(resume_button):
 		resume_button.hide()
 	if phase == "character_action":
 		chapter_03.warehouse.cancel_search()
-	panel.finish_reveal()
-	dialogue_history.hide()
-	dialogue_history.text = ""
-	dialogue_scroll.scroll_vertical = 0
+	panel.reset_presentation()
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
@@ -524,7 +504,7 @@ func _cinematic_tap() -> void:
 		return
 	if panel.activate_cinematic_continue():
 		return
-	if phase == "inspect" and actions.get_child_count() == 0:
+	if phase == "inspect" and not panel.has_choices():
 		_close_inspection()
 
 func _unhandled_input(event: InputEvent) -> void:
