@@ -25,6 +25,8 @@ func _process(delta: float) -> void:
 		browser = "touch points %s | DPR %s" % [JavaScriptBridge.eval("navigator.maxTouchPoints"), JavaScriptBridge.eval("window.devicePixelRatio")]
 	var ratio := minf(css.x / maxf(logical.x, 1.0), css.y / maxf(logical.y, 1.0))
 	add_theme_font_size_override("font_size", clampi(ceili(14.0 / maxf(ratio, 0.01)), 16, 100))
-	var label: Label = dialogue.get_node("Stack/Scroll/Feed/Message")
+	var label: Label = dialogue.get("message") as Label
+	if not is_instance_valid(label):
+		return
 	var button: Button = toolbar.get_node("ZoomIn")
 	text = "UI DIAG 3 | touch: %s | %s\nCSS: %s | window: %s\nViewport: %s | CSS scale est: %.2f\nDialogue: %d (~%.1f CSS px) | panel touch: %s\nButton: %s (~%.1f CSS px) | columns: %d" % [toolbar.get("touch_mode"), browser, str(css), str(window), str(logical), ratio, label.get_theme_font_size("font_size"), label.get_theme_font_size("font_size") * ratio, dialogue.get("touch_mode"), str(button.size), button.size.x * ratio, toolbar.columns]
