@@ -32,3 +32,6 @@ func set_dialogue(lines: Array[String]) -> void:
 
 ## Optional visual target, separate from the navigable approach marker.
 @export var interaction_target: NodePath
+
+## Optional physics picking volume, independent of the approach marker.
+@export var pick_area: Area3D

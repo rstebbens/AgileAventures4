@@ -155,6 +155,7 @@ func run() -> void:
 	check(not game.notebook.has_node("Zoom"), "Notebook no longer owns zoom")
 	check(is_instance_valid(game.chapter.strategy_board), "Strategy board exists")
 	check(game.factory_root == null, "Factory not instantiated at startup")
+	check(game._has_authored_pick_area("Research") and game._has_authored_pick_area("Order"), "Laptop picking volumes are authored independently of approach markers")
 	check(game.departments.rooms.is_empty(), "Departments not instantiated at startup")
 	var branches: Dictionary = game.chapter.chapter_two.branches
 	for choice in ["Speed", "Comfort", "Cost"]:

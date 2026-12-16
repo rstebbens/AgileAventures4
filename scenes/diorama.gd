@@ -589,7 +589,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if distance <= 0:
 			return
 		var point := origin + direction * distance
-		if nearby != "":
+		var picked := _pick_authored_interaction(origin, direction)
+		if picked != "":
+			if picked == nearby:
+				_inspect_object(picked)
+			else:
+				dave.pending_interaction = picked
+				dave.target = objects[picked]
+				dave.route_pending = true
+				dave.auto_walk = true
+			return
+		if nearby != "" and not _has_authored_pick_area(nearby):
 			var at: Vector3 = objects[nearby]
 			var target := _authored_interaction_target(nearby)
 			var screen_at := camera.unproject_position(target.global_position if is_instance_valid(target) else active_room.to_global(at + Vector3(0,1.0,0)))
@@ -599,6 +609,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dave.pending_interaction = ""
 		var best_screen := 60.0 if camera_controls.touch_mode else 42.0
 		for key in objects:
+			if _has_authored_pick_area(key):
+				continue
 			var floor_exit: bool = interaction_settings.get(key, {}).get("floor_exit", false)
 			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 0.08 if floor_exit else 1.0, 0))
 			if interaction_points.has(key) and active_room == boardroom_root:
@@ -663,6 +675,23 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	dave.walk_path.clear()
 	_close_inspection()
 	_update_interaction_hint()
+
+func _pick_authored_interaction(origin: Vector3, direction: Vector3) -> String:
+	if active_room != boardroom_root:
+		return ""
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 100.0, 524288)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return ""
+	for key in interaction_points:
+		if objects.has(key) and interaction_points[key].pick_area == hit.get("collider"):
+			return key
+	return ""
+
+func _has_authored_pick_area(key: String) -> bool:
+	return active_room == boardroom_root and interaction_points.has(key) and is_instance_valid(interaction_points[key].pick_area)
 
 func _authored_interaction_target(key: String) -> Node3D:
 	if active_room != boardroom_root or not interaction_points.has(key):

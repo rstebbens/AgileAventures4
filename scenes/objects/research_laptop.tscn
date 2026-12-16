@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://hu0j4phiu8nm"]
+[gd_scene load_steps=13 format=3 uid="uid://hu0j4phiu8nm"]
 
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1_wvxcy"]
 
@@ -38,6 +38,9 @@ albedo_color = Color(0.321728, 0.321728, 0.321728, 1)
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_6vtlo"]
 albedo_color = Color(0.533037, 0.533037, 0.533037, 1)
 
+[sub_resource type="BoxShape3D" id="PickShape"]
+size = Vector3(0.78, 0.55, 0.62)
+
 [node name="ResearchLaptop" type="Node3D"]
 metadata/_edit_group_ = true
 
@@ -52,10 +55,11 @@ material_override = SubResource("StandardMaterial3D_a5g7s")
 material_overlay = SubResource("ORMMaterial3D_2d0kg")
 mesh = SubResource("BoxMesh_e2ymc")
 
-[node name="Research" type="Marker3D" parent="."]
+[node name="Research" type="Marker3D" parent="." node_paths=PackedStringArray("pick_area")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.249125, 0.95)
 script = ExtResource("1_wvxcy")
 interaction_id = "Research"
+pick_area = NodePath("../PickArea")
 prompt_text = "Examine research"
 highlight_mesh = NodePath("../ResearchHighlight")
 dialogue_cycle = Array[String](["That is a sample size, not a strategy.", "Twelve children. What about the actual customers?", "Perhaps we should ask the people buying the bikes."])
@@ -80,3 +84,13 @@ mesh = SubResource("BoxMesh_gq33a")
 transform = Transform3D(0.122942, 0, 0, 0, 0.00586282, 0, 0, 0, 0.134873, 0.225141, 1.01528, 0.114166)
 material_override = SubResource("ORMMaterial3D_6vtlo")
 mesh = SubResource("BoxMesh_gq33a")
+
+[node name="PickArea" type="Area3D" parent="."]
+position = Vector3(0, 1.18, -0.06)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickArea"]
+shape = SubResource("PickShape")
