@@ -201,6 +201,7 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 	line_number = 0
 	after_dialogue = next_phase
 	phase = "dialogue"
+	camera_controls.enter_conversation()
 	panel.visible = true
 	_show_line()
 
@@ -497,6 +498,7 @@ func _close_inspection() -> void:
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
 	_set_dialogue_placement("bottom")
+	camera_controls.exit_conversation()
 	if is_instance_valid(previous_inspection_camera):
 		previous_inspection_camera.make_current()
 		previous_inspection_camera = null

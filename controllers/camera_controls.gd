@@ -1,6 +1,8 @@
 extends GridContainer
+@export var conversation_zoom_enabled := true
+@export_range(1,4,0.1) var conversation_zoom := 2.5
 @export_range(0.5, 1.0) var minimum_zoom := 0.8
-@export_range(1.0, 4.0) var maximum_zoom := 3.6
+@export_range(1.0, 5.0) var maximum_zoom := 4.6
 @export var zoom_step := 0.15
 @export var smoothing := 10.0
 @export_range(0.0, 180.0, 1.0) var rotation_limit_degrees := 45.0
@@ -8,13 +10,15 @@ extends GridContainer
 signal inventory_requested
 @export_enum("Auto", "Desktop", "Touch") var device_mode := 0
 @export var touch_button_size := 76.0
-@export var touch_default_zoom := 1.2
-@export var touch_maximum_zoom := 2.4
+@export var touch_default_zoom := 2.2
+@export var touch_maximum_zoom := 4.4
 const Profile = preload("res://controllers/device_profile.gd")
+var conversation_active := false
+var previous_zoom :=0 
 var touch_mode := false
 var last_display := Vector2.ZERO
 var profile_override := false
-var desktop_maximum_zoom := 1.6
+var desktop_maximum_zoom := 4.6
 var camera: Camera3D
 var default_size := 13.5
 var magnification := 1.0
@@ -37,6 +41,8 @@ func desired_pivot() -> Vector3:
 		return pivot
 	var target := follow_target.global_position
 	target.y = pivot.y
+	if conversation_active: 
+		return target
 	return pivot.lerp(target, tracking_weight(magnification))
 
 func attach(view: Camera3D, target: Node3D = null) -> void:
@@ -170,3 +176,16 @@ func _process(delta: float) -> void:
 		$ZoomOut.disabled = magnification <= minimum_zoom
 		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
 		$RotateRight.disabled = orientation >= rotation_limit_degrees
+
+func enter_conversation() -> void:
+	if not conversation_zoom_enabled or conversation_active:
+		return
+		previous_zoom = magnification
+		conversation_active = true 
+		magnification = maxf(previous_zoom,conversation_zoom)
+	
+func exit_conversation() ->void:
+	if not conversation_active:
+		return
+	conversation_active = false
+	magnification = previous_zoom 
