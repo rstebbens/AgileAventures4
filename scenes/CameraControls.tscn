@@ -1,41 +1,36 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=11 format=3 uid="uid://dlc8xqwn5motk"]
 
-[ext_resource type="Script" path="res://controllers/camera_controls.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/backpack.svg" id="2"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/control_zoomout.svg" id="3"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/control_rotateleft.svg" id="4"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/control_rotateright.svg" id="5"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/control_fullscreen.svg" id="6"]
-
-[ext_resource type="Texture2D" path="res://assets/inventory/control_zoomin.svg" id="7"]
-
-[sub_resource type="StyleBoxFlat" id="Purple"]
-bg_color = Color(0.45, 0.27, 0.65, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
+[ext_resource type="Script" uid="uid://bmhvgvftqkqky" path="res://controllers/camera_controls.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dawdepkn4w646" path="res://assets/inventory/backpack.svg" id="2"]
+[ext_resource type="Texture2D" uid="uid://dhrujdjhtimv6" path="res://assets/inventory/control_zoomout.svg" id="3"]
+[ext_resource type="Texture2D" uid="uid://co0502xis64hf" path="res://assets/inventory/control_rotateleft.svg" id="4"]
+[ext_resource type="Texture2D" uid="uid://bs62atd5dc60w" path="res://assets/inventory/control_rotateright.svg" id="5"]
+[ext_resource type="Texture2D" uid="uid://b2bqscfhw20ft" path="res://assets/inventory/control_fullscreen.svg" id="6"]
+[ext_resource type="Texture2D" uid="uid://ddv4xmsk8nhto" path="res://assets/inventory/control_zoomin.svg" id="7"]
 
 [sub_resource type="StyleBoxFlat" id="PurpleHover"]
 bg_color = Color(0.57, 0.37, 0.77, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="PurplePressed"]
 bg_color = Color(0.34, 0.18, 0.51, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Purple"]
+bg_color = Color(0.45, 0.27, 0.65, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="CameraControls" type="GridContainer"]
+anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -53,63 +48,71 @@ script = ExtResource("1")
 
 [node name="ZoomIn" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Zoom in"
+focus_mode = 0
 icon = ExtResource("7")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Zoom in"
-focus_mode = 0
 
 [node name="ZoomOut" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Zoom out"
+focus_mode = 0
 icon = ExtResource("3")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Zoom out"
-focus_mode = 0
 
 [node name="Reset" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "1:1"
+layout_mode = 2
 tooltip_text = "Reset zoom and orientation"
 focus_mode = 0
+text = "1:1"
 
 [node name="RotateLeft" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Rotate left"
+focus_mode = 0
 icon = ExtResource("4")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Rotate left"
-focus_mode = 0
 
 [node name="RotateRight" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Rotate right"
+focus_mode = 0
 icon = ExtResource("5")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Rotate right"
-focus_mode = 0
 
 [node name="Inventory" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-theme_override_styles/normal = SubResource("Purple")
+layout_mode = 2
+tooltip_text = "Dave's notebook and inventory"
+focus_mode = 0
 theme_override_styles/hover = SubResource("PurpleHover")
 theme_override_styles/pressed = SubResource("PurplePressed")
+theme_override_styles/normal = SubResource("Purple")
 icon = ExtResource("2")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Dave's notebook and inventory"
-focus_mode = 0
 
 [node name="Fullscreen" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Toggle fullscreen"
+focus_mode = 0
 icon = ExtResource("6")
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "Toggle fullscreen"
-focus_mode = 0
 
 [node name="DialogueMode" type="Button" parent="."]
 custom_minimum_size = Vector2(44, 44)
-text = "CC"
+layout_mode = 2
 tooltip_text = "Switch dialogue presentation"
 focus_mode = 0
+text = "CC"

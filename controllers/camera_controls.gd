@@ -1,6 +1,6 @@
 extends GridContainer
 @export_range(0.5, 1.0) var minimum_zoom := 0.8
-@export_range(1.0, 2.0) var maximum_zoom := 1.6
+@export_range(1.0, 4.0) var maximum_zoom := 3.6
 @export var zoom_step := 0.15
 @export var smoothing := 10.0
 @export_range(0.0, 180.0, 1.0) var rotation_limit_degrees := 45.0
@@ -152,4 +152,3 @@ func _process(delta: float) -> void:
 		$ZoomOut.disabled = magnification <= minimum_zoom
 		$RotateLeft.disabled = orientation <= -rotation_limit_degrees
 		$RotateRight.disabled = orientation >= rotation_limit_degrees
-
