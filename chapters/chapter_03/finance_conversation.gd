@@ -67,13 +67,13 @@ func complete_topic(topic: String, next: Callable) -> void:
 func say(raw: Array, next: Callable = Callable()) -> void:
 	var lines: Array[String] = []
 	lines.assign(raw)
-	game._say(lines, "explore", "bottom", next)
+	game.dialogue.start(lines, "explore", "bottom", next)
 
 func options(raw: Array, callback: Callable) -> void:
 	var choices: Array[String] = []
 	choices.assign(raw)
 	game.phase = "warehouse_choice"
-	game._buttons(choices, func(option): callback.call(choices.find(option)))
+	game.dialogue.choices(choices, func(option): callback.call(choices.find(option)))
 
 func available_initial() -> Array:
 	var indices := [0]
@@ -90,7 +90,7 @@ func filtered_options(raw: Array, indices: Array, callback: Callable) -> void:
 	for i in indices:
 		labels.append(raw[i])
 	if labels.is_empty():
-		game._close_inspection()
+		game.dialogue.close()
 		return
 	options(labels, func(i): callback.call(indices[i]))
 
@@ -154,7 +154,7 @@ func finish(outcome: String) -> void:
 		discussed["retention"] = true
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
-	game._close_inspection()
+	game.dialogue.close()
 	await game.chapter_03.production.present(game, game.state.last_production)
 
 func costs_complete() -> void:

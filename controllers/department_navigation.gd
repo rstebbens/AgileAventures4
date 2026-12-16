@@ -55,7 +55,7 @@ func interact(id: String) -> bool:
 		game.objects = boardroom_records[0]
 		game.interact_meshes = boardroom_records[1]
 		game.interaction_settings = boardroom_records[2]
-		game._switch_playable_room(game.boardroom_root, return_position)
+		game.enter_room(game.boardroom_root, return_position)
 	elif destination in DEPARTMENTS and game.active_room == game.boardroom_root:
 		boardroom_records = [game.objects, game.interact_meshes, game.interaction_settings]
 		return_position = game.objects[id]
@@ -65,7 +65,7 @@ func interact(id: String) -> bool:
 		game.interaction_settings = {}
 		register_exits(room)
 		game.chapter_03.register_room(room)
-		game._switch_playable_room(room, room.get_node("Entry").position)
+		game.enter_room(room, room.get_node("Entry").position)
 		if room.has_method("enter_room"):
 			room.enter_room(game.dave)
 	return true

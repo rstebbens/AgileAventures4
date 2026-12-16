@@ -48,7 +48,7 @@ func register(room: Node3D) -> void:
 		var point := room.to_local(marker.global_position)
 		point.y = 0.0
 		game.objects["Suzy"] = point
-		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85}
+		game.interaction_settings["Suzy"] = {"prompt": "Talk to Suzy", "distance": 1.85, "moving_target": true}
 
 func interact(id: String) -> bool:
 	if id == "WarehouseComputer" and game.active_room == game.departments.rooms.get("Warehouse"):
@@ -66,7 +66,7 @@ func interact(id: String) -> bool:
 			lines.append("Collected: Left-handed screwdriver.")
 		else:
 			lines.append("Inventory is full.")
-		game._say(lines)
+		game.dialogue.start(lines)
 		return true
 	if id == "Checklist" and game.active_room == game.departments.rooms.get("Warehouse"):
 		if game.state.inventory.has("checklist"):
@@ -80,7 +80,7 @@ func interact(id: String) -> bool:
 			lines.append("Collected: Bike assembly checklist.")
 		else:
 			lines.append("Inventory is full.")
-		game._say(lines)
+		game.dialogue.start(lines)
 		return true
 	if id != "Suzy" or game.active_room != game.departments.rooms.get("Warehouse"):
 		return false
@@ -89,17 +89,17 @@ func interact(id: String) -> bool:
 	if not game.state.warehouse_commitment.is_empty():
 		if game.state.warehouse_busy():
 			var busy_lines: Array[String] = ["I'm busy right now, come back later."]
-			game._say(busy_lines)
+			game.dialogue.start(busy_lines)
 		elif game.state.warehouse_commitment_count >= 2:
 			var refusal: Array[String] = ["Dave, I\'ve reorganised this warehouse twice now. Can we leave it alone long enough to see whether it actually works?"]
-			game._say(refusal)
+			game.dialogue.start(refusal)
 		elif game.state.warehouse_reconsideration_closed:
 			var settled: Array[String] = ["Let\'s give it a chance to work, Dave."]
-			game._say(settled)
+			game.dialogue.start(settled)
 		else:
 			var revisit: Array[String] = []
 			revisit.append(str(data["reconsideration"]["opening"][game.state.warehouse_commitment]))
-			game._say(revisit, "explore", "bottom", reconsideration_choices)
+			game.dialogue.start(revisit, "explore", "bottom", reconsideration_choices)
 		return true
 	discussion = ""
 	var lines: Array[String] = []
@@ -107,14 +107,14 @@ func interact(id: String) -> bool:
 	var suzy = game.active_room.get_node("SuzyRigged")
 	suzy.set_engaged(true)
 	search_home = suzy.global_position
-	game._say(lines, "explore", "bottom", show_choices, opening_action)
+	game.dialogue.start(lines, "explore", "bottom", show_choices, opening_action)
 	return true
 
 func show_choices() -> void:
 	var options: Array[String] = []
 	options.assign(data["initial_choices"] if discussion.is_empty() else data["branches"][discussion]["choices"])
 	game.phase = "warehouse_choice"
-	game._buttons(options, func(option): choose(KEYS[options.find(option)]))
+	game.dialogue.choices(options, func(option): choose(KEYS[options.find(option)]))
 
 func choose(key: String) -> void:
 	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
@@ -125,19 +125,19 @@ func choose(key: String) -> void:
 		if ending.is_empty():
 			commit(key)
 		else:
-			game._say(ending, "explore", "bottom", func(): commit(key))
+			game.dialogue.start(ending, "explore", "bottom", func(): commit(key))
 		return
 	discussion = key
 	var lines: Array[String] = []
 	lines.assign(data["branches"][key]["lines"])
-	game._say(lines, "explore", "bottom", show_choices)
+	game.dialogue.start(lines, "explore", "bottom", show_choices)
 
 func commit(key: String) -> void:
 	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
 		return
 	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
 		return
-	game._close_inspection()
+	game.dialogue.close()
 	discussion = ""
 	await game.chapter_03.production.present(game, game.state.last_production)
 
@@ -158,7 +158,7 @@ func opening_action(index: int) -> bool:
 	var generation := search_generation
 	game.phase = "character_action"
 	var no_buttons: Array[String] = []
-	game._buttons(no_buttons, Callable())
+	game.dialogue.choices(no_buttons, Callable())
 	_run_search(suzy, destinations, generation)
 	return true
 
@@ -183,7 +183,7 @@ func _run_search(suzy: Node3D, destinations: Array[Vector3], generation: int) ->
 		if generation != search_generation or game.phase != "character_action":
 			return
 	game.phase = "dialogue"
-	game._finish_dialogue_line()
+	game.dialogue.finish_line()
 
 func cancel_search() -> void:
 	search_generation += 1
@@ -198,7 +198,7 @@ func reconsideration_choices() -> void:
 			options.append(str(data["reconsideration"]["choices"][key]))
 			alternatives.append(key)
 	game.phase = "warehouse_choice"
-	game._buttons(options, func(option): reconsideration_selected(alternatives[options.find(option)]))
+	game.dialogue.choices(options, func(option): reconsideration_selected(alternatives[options.find(option)]))
 
 func reconsideration_selected(key: String) -> void:
 	if key.is_empty():
@@ -207,17 +207,17 @@ func reconsideration_selected(key: String) -> void:
 	proposed_reorganisation = key
 	var lines: Array[String] = []
 	lines.assign(data["reconsideration"]["objection"])
-	game._say(lines, "explore", "bottom", confirm_reorganisation)
+	game.dialogue.start(lines, "explore", "bottom", confirm_reorganisation)
 
 func keep_arrangement() -> void:
 	game.state.warehouse_reconsideration_closed = true
 	proposed_reorganisation = ""
-	game._close_inspection()
+	game.dialogue.close()
 
 func confirm_reorganisation() -> void:
 	var options: Array[String] = ["Fair enough. Let's leave it as it is.", "I appreciate that, but I think we need to try something different."]
 	game.phase = "warehouse_choice"
-	game._buttons(options, func(option): confirm_selected(options.find(option)))
+	game.dialogue.choices(options, func(option): confirm_selected(options.find(option)))
 
 func confirm_selected(index: int) -> void:
 	if index == 0:
@@ -225,12 +225,12 @@ func confirm_selected(index: int) -> void:
 	elif index == 1:
 		var lines: Array[String] = []
 		lines.assign(data["reconsideration"]["acceptance"])
-		game._say(lines, "explore", "bottom", commit_reorganisation)
+		game.dialogue.start(lines, "explore", "bottom", commit_reorganisation)
 
 func commit_reorganisation() -> void:
 	var key := proposed_reorganisation
 	proposed_reorganisation = ""
 	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
 		return
-	game._close_inspection()
+	game.dialogue.close()
 	await game.chapter_03.production.present(game, game.state.last_production)

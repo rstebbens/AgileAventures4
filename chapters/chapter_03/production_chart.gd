@@ -38,7 +38,7 @@ static func open(game: Node) -> void:
 	game.panel.hide()
 	close.pressed.connect(func():
 		layer.queue_free()
-		game._close_inspection()
+		game.dialogue.close()
 	)
 
 func _draw() -> void:

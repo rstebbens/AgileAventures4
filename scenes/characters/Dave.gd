@@ -122,3 +122,92 @@ func play_scan(direction: Vector3, item: String) -> void:
 		dave_animation.play(clip, 0.1, 1.0)
 		await dave_animation.animation_finished
 	emote = "neutral"
+
+# Single entry points for the playable character. Destinations are room-local.
+func initialise(at: Vector3) -> void:
+	position = at
+	configure_model()
+
+func stop() -> void:
+	auto_walk = false
+	route_pending = false
+	pending_interaction = ""
+	walk_path.clear()
+	path_index = 0
+	stuck_time = 0.0
+	velocity = Vector3.ZERO
+
+func move_to(destination: Vector3, interaction_id: String = "") -> void:
+	stop()
+	target = destination
+	pending_interaction = interaction_id
+	route_pending = true
+	auto_walk = true
+
+func enter_room(room: Node3D, spawn: Vector3) -> void:
+	stop()
+	reparent(room, false)
+	position = Vector3(spawn.x, 0.06, spawn.z)
+
+func face_camera() -> void:
+	dave_art.rotation.y = 0.78
+
+func is_clicked(view: Camera3D, at: Vector2) -> bool:
+	return at.distance_to(view.unproject_position(global_position + Vector3(0, 0.85, 0))) < 65.0
+
+func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool, camera_controls, room_bounds: Rect2, objects: Dictionary, settings: Dictionary) -> String:
+	if blocked:
+		stop()
+		return ""
+	if not exploring:
+		stop()
+		if not scanning:
+			_pose_dave(emote, delta)
+		return ""
+	var move := Vector3.ZERO
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): move.x -= 1
+	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): move.x += 1
+	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): move.z -= 1
+	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): move.z += 1
+	if move.length() > 0:
+		move = camera_controls.screen_move(move)
+		stop()
+	elif auto_walk:
+		# Follow moving interaction markers only when configured by their owner.
+		if not pending_interaction.is_empty() and objects.has(pending_interaction) and settings.get(pending_interaction, {}).get("moving_target", false):
+			var current: Vector3 = objects[pending_interaction]
+			if position.distance_to(current) < float(settings.get(pending_interaction, {}).get("distance", 1.85)):
+				var destination := pending_interaction
+				stop()
+				return destination
+			if target.distance_to(current) > 0.5:
+				target = current
+				route_pending = true
+		if route_pending:
+			walk_path = navigator.route(self, get_parent_node_3d().to_global(target), room_bounds)
+			path_index = 0
+			route_pending = false
+			stuck_time = 0.0
+		while path_index < walk_path.size():
+			move = walk_path[path_index] - global_position
+			move.y = 0
+			if move.length() > 0.08:
+				break
+			path_index += 1
+		if path_index >= walk_path.size():
+			var destination := pending_interaction
+			stop()
+			move = Vector3.ZERO
+			if not destination.is_empty() and objects.has(destination) and position.distance_to(objects[destination]) < float(settings.get(destination, {}).get("distance", 1.85)):
+				return destination
+	if move.length() > 0:
+		var previous := position
+		_pose_dave("walk" if move_character(move, room_bounds, delta) else "neutral", delta)
+		if auto_walk:
+			stuck_time = stuck_time + delta if position.distance_to(previous) < 0.002 else 0.0
+			if stuck_time > 0.5:
+				stop()
+	else:
+		velocity = Vector3.ZERO
+		_pose_dave("neutral", delta)
+	return ""

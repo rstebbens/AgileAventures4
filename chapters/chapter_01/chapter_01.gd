@@ -12,6 +12,8 @@ var factory_test = preload("res://controllers/factory_test.gd").new()
 var current_factory_animation: StringName = &""
 var rejection_stamp_played := false
 var factory_completed: Callable
+var factory_lines: Array[String] = []
+var factory_line_number := 0
 var martin_interaction: Callable
 
 func _init(controller) -> void:
@@ -40,41 +42,38 @@ func interact(name: String) -> void:
 			_update_strategy_markers()
 			var view := strategy_board.get_node("InspectionCamera") as Camera3D
 			if game.state.strategy_help_dismissed:
-				game.previous_inspection_camera = game.get_viewport().get_camera_3d()
-				view.make_current()
-				game.phase = "inspect"
-				game.panel.hide()
+				game.dialogue.inspect_camera(view)
 			else:
 				view.make_current()
 				if not game.state.strategy_inspected:
 					game.state.strategy_inspected = true
-					game._say(game.content.lines("SC004"), "explore", "bottom", _strategy_help_options)
+					game.dialogue.start(game.content.lines("SC004"), "explore", "bottom", _strategy_help_options)
 				else:
 					var reminder: Array[String] = ["The board shows our current balance of cost, quality, speed and team autonomy."]
-					game._say(reminder, "explore", "bottom", _strategy_help_options)
+					game.dialogue.start(reminder, "explore", "bottom", _strategy_help_options)
 		_:
-			game._show_inspection(name)
+			game.interactions.inspect(name)
 
 # The help is optional; dismissing it leaves a pure camera inspection on future visits.
 func _strategy_help_options() -> void:
 	var options: Array[String] = ["Continue", "Don't show this again"]
-	game._buttons(options, func(option):
+	game.dialogue.choices(options, func(option):
 		if option == "Don't show this again":
 			game.state.strategy_help_dismissed = true
-		game._close_inspection()
+		game.dialogue.close()
 	)
 
 # 1. Introduce the opportunity.
 func halvefords_conversation() -> void:
 	game.world.prepare_factory()
-	game._say(game.content.lines("SC001"), "decision")
+	game.dialogue.start(game.content.lines("SC001"), "decision")
 
 func show_decision() -> void:
 	game.phase = "decision"
 	game.message.text = str(game.content.data["decision"]["prompt"])
 	var options: Array[String] = []
 	options.assign(game.content.data["decision"]["options"])
-	game._buttons(options, decide)
+	game.dialogue.choices(options, decide)
 
 # 2. Commit to a production priority.
 func decide(value: String) -> void:
@@ -93,11 +92,11 @@ func decide(value: String) -> void:
 	_update_strategy_markers()
 	martin_interaction = committed_conversation
 	set_coffee_dialogue(["Well, we've made a decision.", "Perhaps we should see what's happening in the factory."])
-	game._say(game.content.lines("commit", {"choice": value.to_lower()}), "factory")
+	game.dialogue.start(game.content.lines("commit", {"choice": value.to_lower()}), "factory")
 
 func committed_conversation() -> void:
 	# Allow the player to resume the factory visit if they closed it.
-	game._say(game.content.lines("committed", {"choice": game.state.choice.to_lower()}), "factory")
+	game.dialogue.start(game.content.lines("committed", {"choice": game.state.choice.to_lower()}), "factory")
 
 # 3. Experience the consequences.
 func visit_factory() -> void:
@@ -120,11 +119,11 @@ func factory_failure_completed() -> void:
 	game.objects["Strategy"] = game.boardroom_root.to_local(strategy_board.get_node("Approach").global_position)
 	martin_interaction = investigation
 	set_coffee_dialogue(["Three bikes. Three failures. Excellent start.", "Perhaps we should understand what went wrong.", "Have we actually agreed on a strategy?"])
-	game._say(game.content.lines("SC003"))
+	game.dialogue.start(game.content.lines("SC003"))
 
 # 5. Agree to investigate.
 func investigation() -> void:
-	game._say(game.content.lines("SC005"), "strategy_recovery")
+	game.dialogue.start(game.content.lines("SC005"), "strategy_recovery")
 
 func investigation_agreed() -> void:
 	if game.state.recovery_discussed:
@@ -139,7 +138,7 @@ func investigation_agreed() -> void:
 
 func investigation_pending() -> void:
 	game.martin.think()
-	game._say(game.content.lines("investigating"))
+	game.dialogue.start(game.content.lines("investigating"))
 
 func set_coffee_dialogue(lines: Array[String]) -> void:
 	if game.interaction_points.has("Coffee"):
@@ -151,6 +150,10 @@ func inspection_text(name: String) -> String:
 	if name == "Dashboard" and game.state.factory_seen:
 		var outcomes: Dictionary = game.content.data.get("results", {})
 		result += "\nOutcome: " + str(outcomes.get(game.state.choice, ""))
+	if game.interaction_points.has(name):
+		var commentary: String = game.interaction_points[name].next_dialogue()
+		if not commentary.is_empty():
+			result = "DAVE: " + commentary if name == "Coffee" else result + "\n\nDAVE: " + commentary
 	return result
 
 func _start_factory(lines: Array[String], completed: Callable, failure_animation: StringName) -> void:
@@ -162,9 +165,9 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 	game.factory_root.visible = true
 	game.phase = "factory"
 	game.panel.visible = true
-	game.dialogue_lines = lines
+	factory_lines = lines
 	factory_completed = completed
-	game.line_number = 0
+	factory_line_number = 0
 	# Lock dismissal while the short cutaway runs; missing assets fall back to dialogue.
 	game.phase = "factory_test"
 	game.panel.visible = false
@@ -179,19 +182,19 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 	game.panel.visible = true
 	if played:
 		game.panel.present_line("", "REJECTED")
-		game._buttons(["Continue"] as Array[String], func(_unused): _factory_beat())
+		game.dialogue.choices(["Continue"] as Array[String], func(_unused): _factory_beat())
 	else:
 		_factory_beat()
 
 func _factory_beat() -> void:
-	game.message.text = game.dialogue_lines[game.line_number]
-	if game.line_number < game.dialogue_lines.size() - 1:
-		game._buttons(["Next"] as Array[String], func(_unused):
-			game.line_number += 1
+	game.message.text = factory_lines[factory_line_number]
+	if factory_line_number < factory_lines.size() - 1:
+		game.dialogue.choices(["Next"] as Array[String], func(_unused):
+			factory_line_number += 1
 			_factory_beat()
 		)
 	else:
-		game._buttons(["Return to boardroom"] as Array[String], func(_unused):
+		game.dialogue.choices(["Return to boardroom"] as Array[String], func(_unused):
 			game.factory_root.visible = false
 			game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
 			game.boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
@@ -235,7 +238,7 @@ func unlock_factory_door() -> void:
 func _visit_factory_independently() -> void:
 	if not game.state.factory_seen:
 		var lines: Array[String] = ["DAVE: No reason to visit the factory just yet."]
-		game._say(lines)
+		game.dialogue.start(lines)
 		return
 	ensure_factory()
 	var door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
@@ -247,7 +250,7 @@ func _visit_factory_independently() -> void:
 	game.objects = {"BoardroomDoor": game.factory_root.to_local(door.get_node("Approach").global_position)}
 	game.interact_meshes = {"BoardroomDoor": door.get_node("Door")}
 	game.interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
-	game._switch_playable_room(game.factory_root, game.objects["BoardroomDoor"])
+	game.enter_room(game.factory_root, game.objects["BoardroomDoor"])
 	if game.state.recovery_discussed:
 		chapter_number = 3 if game.state.chapter_03_unlocked else 2
 		chapter_two.register_factory()
@@ -258,7 +261,7 @@ func _return_from_factory() -> void:
 			return
 		_update_strategy_markers()
 		var options: Array[String] = ["Return to boardroom"]
-		game._buttons(options, func(_unused):
+		game.dialogue.choices(options, func(_unused):
 			_restore_boardroom()
 			chapter_two.closing()
 		)
@@ -269,7 +272,7 @@ func _restore_boardroom() -> void:
 	game.objects = boardroom_interactions
 	game.interact_meshes = boardroom_meshes
 	game.interaction_settings = boardroom_settings
-	game._switch_playable_room(game.boardroom_root, game.objects["FactoryDoor"])
+	game.enter_room(game.boardroom_root, game.objects["FactoryDoor"])
 
 func _setup_factory_collision() -> void:
 	for child in game.factory_root.get_children():
@@ -349,7 +352,7 @@ func continue_after_dialogue(continuation: String) -> void:
 		"chapter_02_next":
 			chapter_two.advance()
 		"chapter_02_end":
-			game.dave_art.rotation.y = 0.78
+			game.dave.face_camera()
 			game.departments.unlock()
 			chapter_number = 3
 		"decision":
