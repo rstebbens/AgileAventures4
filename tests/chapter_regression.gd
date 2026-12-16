@@ -32,6 +32,8 @@ func run() -> void:
 	settings.set_dialogue_mode("classic")
 	check(not game.panel.cinematic, "Global classic setting reaches renderer")
 	var zoom = game.camera_controls
+	check(zoom.follow_target == game.dave, "Camera tracks Dave")
+	check(is_zero_approx(zoom.tracking_weight(1.0)) and is_equal_approx(zoom.tracking_weight(1.5), 0.5) and is_equal_approx(zoom.tracking_weight(2.0), 1.0), "Adaptive camera tracking thresholds")
 	zoom.apply_device_profile(true)
 	check(zoom.touch_mode and zoom.maximum_zoom > 1.6, "Touch zoom range")
 	zoom.layout_for_viewport(Vector2(1100, 700), Vector2(914, 411))
@@ -57,6 +59,15 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, zoom.minimum_zoom), "Global zoom lower limit")
 	zoom.adjust(1)
 	var saved_zoom: float = zoom.magnification
+	# Verify full tracking independently of the configured maximum zoom.
+	zoom.magnification = 2.0
+	zoom._process(10.0)
+	check(zoom.tracked_pivot.is_equal_approx(Vector3(game.dave.global_position.x, zoom.pivot.y, game.dave.global_position.z)), "High zoom centres on Dave")
+	zoom.magnification = 1.0
+	zoom._process(10.0)
+	check(zoom.tracked_pivot.is_equal_approx(zoom.pivot), "Overview restores room centre")
+	# Existing orbit assertions describe the room-centred overview.
+	saved_zoom = zoom.magnification
 	var initial_camera: Transform3D = game.camera.global_transform
 	zoom.rotate_view(1)
 	check(is_equal_approx(zoom.orientation, 45.0), "Rotate right 45 degrees")
