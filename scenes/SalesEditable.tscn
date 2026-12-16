@@ -719,18 +719,6 @@ mesh = SubResource("M16")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.78575, 0.12, 0.105995)
 mesh = SubResource("M16")
 
-[node name="OmniLight3D" type="OmniLight3D" parent="RoomShell/SideLightStrip2"]
-transform = Transform3D(0.0518267, -0.808228, 0.586585, -0.99795, -0.0639924, 0, 0.037537, -0.585382, -0.809888, 0.433606, 0.290489, -4.17083)
-light_color = Color(0.342484, 0.449431, 0.726924, 1)
-light_energy = 0.001
-light_volumetric_fog_energy = 4.043
-light_size = 0.98
-light_specular = 8.613
-shadow_enabled = true
-distance_fade_enabled = true
-distance_fade_begin = 4.0
-distance_fade_length = 1.0
-
 [node name="Brand" type="Label3D" parent="RoomShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -4.76)
 pixel_size = 0.008
