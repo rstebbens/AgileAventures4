@@ -12,7 +12,7 @@ corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.388, 0.196, 0.604, 1)
+bg_color = Color(0.38823529411764707, 0.19607843137254902, 0.6039215686274509, 1)
 content_margin_left = 12.0
 content_margin_right = 12.0
 content_margin_top = 6.0
@@ -23,7 +23,7 @@ corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
 [sub_resource type="StyleBoxFlat" id="Pressed"]
-bg_color = Color(0.286, 0.129, 0.435, 1)
+bg_color = Color(0.28627450980392155, 0.12941176470588237, 0.43529411764705883, 1)
 content_margin_left = 12.0
 content_margin_right = 12.0
 content_margin_top = 6.0
@@ -34,7 +34,7 @@ corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
-bg_color = Color(0.388, 0.196, 0.604, 1)
+bg_color = Color(0.38823529411764707, 0.19607843137254902, 0.6039215686274509, 1)
 content_margin_left = 12.0
 content_margin_right = 12.0
 content_margin_top = 6.0
