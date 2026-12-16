@@ -39,9 +39,6 @@ var after_dialogue := ""
 
 
 # Dialogue position persistence is temporarily disabled. Keep this flag for drag clamping.
-var dialogue_moved := false
-var drag_active := false
-var drag_offset := Vector2.ZERO
 var debug_label: Label
 var debug_enabled := false
 var close_button: Button
@@ -116,7 +113,7 @@ func _make_ui() -> void:
 	dialogue_scroll = panel.dialogue_scroll
 	dialogue_history = panel.dialogue_history
 	actions = panel.actions
-	panel.drag_requested.connect(_drag_dialogue)
+	panel.drag_started.connect(_on_dialogue_drag_started)
 	panel.dismiss_requested.connect(_dismiss_panel)
 	panel.feed_input.connect(_dialogue_feed_input)
 	debug_label = Label.new()
@@ -127,7 +124,6 @@ func _make_ui() -> void:
 	debug_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	debug_label.add_theme_constant_override("outline_size", 5)
 	debug_label.hide()
-	get_viewport().size_changed.connect(_clamp_dialogue)
 	camera_controls = preload("res://scenes/ui/CameraControls.tscn").instantiate()
 	hud.add_child(camera_controls)
 	camera_controls.attach(camera, dave)
@@ -160,31 +156,7 @@ func _make_ui() -> void:
 
 # Use explicit anchored rectangles so dialogue never collapses or loses its width.
 func _set_dialogue_placement(placement: String) -> void:
-	# Temporarily disabled: reuse the player's last manually dragged position.
-	# Restore this guard to retain custom placement across dialogue windows.
-	# if dialogue_moved:
-	# 	_clamp_dialogue()
-	# 	return
-	# Reset the drag flag when applying the intended placement; dragging itself remains enabled.
-	dialogue_moved = false
-	if placement == "left":
-		panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		panel.anchor_left = 0.02
-		panel.anchor_right = 0.34
-		panel.anchor_top = 0.02
-		panel.anchor_bottom = 0.28
-		panel.offset_top = 0
-		panel.offset_bottom = 20
-		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	else:
-		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		panel.anchor_left = 0.12
-		panel.anchor_right = 0.88
-		panel.offset_top = -180
-		panel.offset_bottom = -16
-		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 0
-	panel.offset_right = 0
+	panel.set_placement(placement)
 
 func _buttons(options: Array[String], callback: Callable, layout: int = 0) -> void:
 	panel.set_choices(options, callback, layout)
@@ -206,16 +178,12 @@ func _say(lines: Array[String], next_phase: String = "explore", placement: Strin
 
 func _show_line() -> void:
 	panel.present_line("\n\n".join(dialogue_lines.slice(0, line_number)), dialogue_lines[line_number])
-	_scroll_to_current_line.call_deferred()
+	panel.scroll_to_current_line.call_deferred()
 	_dialogue_emote()
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
 		return
 	_finish_dialogue_line()
 
-func _scroll_to_current_line() -> void:
-	await get_tree().process_frame
-	if is_instance_valid(dialogue_scroll) and phase in ["dialogue", "character_action", "warehouse_choice"]:
-		dialogue_scroll.scroll_vertical = int(message.position.y)
 
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
 func _dialogue_feed_input(event: InputEvent) -> void:
@@ -261,7 +229,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(notebook) and notebook.visible:
 		dave.velocity = Vector3.ZERO
 		return
-	if drag_active:
+	if panel.drag_active:
 		return
 	if phase != "explore":
 		_update_interaction_hint()
@@ -461,7 +429,7 @@ func _dismiss_panel() -> void:
 			phase = "explore"
 			panel.hide()
 			resume_button.show()
-			drag_active = false
+			panel.drag_active = false
 			return
 		_close_inspection()
 
@@ -500,31 +468,10 @@ func _close_inspection() -> void:
 	panel.visible = false
 	dave.auto_walk = false
 
-func _clamp_dialogue() -> void:
-	if not dialogue_moved or not is_instance_valid(panel):
-		return
-	var limit := get_viewport().get_visible_rect().size - panel.size
-	panel.position = panel.position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))
-
-func _drag_dialogue(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		drag_active = event.pressed
-		if drag_active:
-			drag_offset = get_viewport().get_mouse_position() - panel.position
-			var old_position := panel.position
-			var old_size := panel.size
-			panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-			panel.position = old_position
-			panel.size = old_size
-			dialogue_moved = true
-			dave.auto_walk = false
-			dave.route_pending = false
-			dave.pending_interaction = ""
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and drag_active:
-		panel.position = get_viewport().get_mouse_position() - drag_offset
-		_clamp_dialogue()
-		get_viewport().set_input_as_handled()
+func _on_dialogue_drag_started() -> void:
+	dave.auto_walk = false
+	dave.route_pending = false
+	dave.pending_interaction = ""
 
 func _debug_floor_point() -> Vector3:
 	var mouse := get_viewport().get_mouse_position()
@@ -538,8 +485,6 @@ func _debug_floor_point() -> Vector3:
 func _process(_delta: float) -> void:
 	if is_instance_valid(dave_art):
 		dave.sync_equipment(state.equipped_item)
-	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		drag_active = false
 	if not debug_enabled or not is_instance_valid(dave) or not is_instance_valid(camera):
 		return
 	var p := dave.global_position

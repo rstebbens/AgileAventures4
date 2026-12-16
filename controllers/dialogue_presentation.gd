@@ -1,7 +1,7 @@
 extends PanelContainer
 
 signal dismiss_requested
-signal drag_requested(event: InputEvent)
+signal drag_started
 signal feed_input(event: InputEvent)
 # Shared visual surface; the game coordinator owns conversation state and callbacks.
 @onready var grip: Control = $Stack/Header/Grip
@@ -139,7 +139,8 @@ var history_requested := false
 
 func _ready() -> void:
 	close_button.pressed.connect(func(): dismiss_requested.emit())
-	grip.gui_input.connect(func(event: InputEvent): drag_requested.emit(event))
+	grip.gui_input.connect(_drag_dialogue)
+	get_viewport().size_changed.connect(_clamp_dialogue)
 	dialogue_scroll.gui_input.connect(func(event: InputEvent): feed_input.emit(event))
 	classic_style = get_theme_stylebox("panel")
 	$Stack/Header.move_child(speaker, 0)
@@ -213,6 +214,8 @@ func finish_reveal() -> bool:
 	return was_revealing
 
 func _process(delta: float) -> void:
+	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		drag_active = false
 	if Profile.display_size() != last_display:
 		touch_mode = Profile.is_touch()
 		refresh_sizing()
@@ -267,3 +270,64 @@ func apply_layout() -> void:
 		child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		child.custom_minimum_size.x = target_button if cinematic and compact_ui else 0.0
 		child.autowrap_mode = TextServer.AUTOWRAP_OFF if horizontal else TextServer.AUTOWRAP_WORD_SMART
+
+var dialogue_moved := false
+var drag_active := false
+var drag_offset := Vector2.ZERO
+
+func set_placement(placement: String) -> void:
+	# Temporarily disabled: reuse the player's last manually dragged position.
+	# Restore this guard to retain custom placement across dialogue windows.
+	# if dialogue_moved:
+	# 	_clamp_dialogue()
+	# 	return
+	# Reset the drag flag when applying the intended placement; dragging itself remains enabled.
+	dialogue_moved = false
+	if placement == "left":
+		set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		anchor_left = 0.02
+		anchor_right = 0.34
+		anchor_top = 0.02
+		anchor_bottom = 0.28
+		offset_top = 0
+		offset_bottom = 20
+		grow_vertical = Control.GROW_DIRECTION_BEGIN
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		anchor_left = 0.12
+		anchor_right = 0.88
+		offset_top = -180
+		offset_bottom = -16
+		grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_left = 0
+	offset_right = 0
+
+func _clamp_dialogue() -> void:
+	if not dialogue_moved:
+		return
+	var limit := get_viewport().get_visible_rect().size - size
+	position = position.clamp(Vector2.ZERO, limit.max(Vector2.ZERO))
+
+func _drag_dialogue(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		drag_active = event.pressed
+		if drag_active:
+			drag_offset = get_viewport().get_mouse_position() - position
+			var old_position := position
+			var old_size := size
+			set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+			position = old_position
+			size = old_size
+			dialogue_moved = true
+			drag_started.emit()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and drag_active:
+		position = get_viewport().get_mouse_position() - drag_offset
+		_clamp_dialogue()
+		get_viewport().set_input_as_handled()
+
+func scroll_to_current_line() -> void:
+	await get_tree().process_frame
+	if is_instance_valid(dialogue_scroll) and visible:
+		dialogue_scroll.scroll_vertical = int(message.position.y)
+
