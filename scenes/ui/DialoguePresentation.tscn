@@ -72,9 +72,10 @@ layout_mode = 2
 [node name="ContinueHint" type="Button" parent="Stack"]
 visible = false
 layout_mode = 2
-text = "Tap to continue ›"
-flat = true
-alignment = 2
+text = "Next ›"
+size_flags_horizontal = 8
+custom_minimum_size = Vector2(120, 48)
+alignment = 1
 
 [node name="DetailRow" type="HBoxContainer" parent="Stack"]
 visible = false

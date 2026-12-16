@@ -30,7 +30,8 @@ func refresh_sizing() -> void:
 	message.add_theme_font_size_override("font_size", font)
 	if is_instance_valid(speaker):
 		speaker.add_theme_font_size_override("font_size", int(font * 0.7))
-		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
+		continue_hint.add_theme_font_size_override("font_size", response_size)
+		continue_hint.custom_minimum_size.y = target_button
 		update_mobile_caption()
 	dialogue_history.add_theme_font_size_override("font_size", font)
 	close_button.custom_minimum_size = Vector2.ONE * target_button if compact_ui or touch_mode else Vector2(38, 32)
@@ -142,6 +143,10 @@ func _ready() -> void:
 	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
+	style_choice(continue_hint)
+	continue_hint.add_theme_stylebox_override("normal", choice_theme.get_stylebox("hover", "Button"))
+	continue_hint.add_theme_stylebox_override("disabled", choice_theme.get_stylebox("normal", "Button"))
+	continue_hint.add_theme_color_override("font_disabled_color", Color(0.6, 0.6, 0.65))
 	continue_hint.pressed.connect(func(): activate_cinematic_continue())
 	dialogue_scroll.get_v_scroll_bar().changed.connect(update_mobile_caption)
 	dialogue_scroll.get_v_scroll_bar().value_changed.connect(func(_value): update_mobile_caption())
@@ -195,9 +200,9 @@ func update_mobile_caption() -> void:
 	# Keep the original message intact for chapter controllers and reveal logic.
 	var can_continue: bool = actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
 	var more := prompt_unread()
-	continue_hint.visible = mobile_cinematic and (more or can_continue)
-	continue_hint.disabled = more or not can_continue
-	continue_hint.text = "Swipe to read more" if more and touch_mode else ("Scroll to read more" if more else ("Next ›" if prompt_overflows() else "Tap to continue ›"))
+	continue_hint.visible = mobile_cinematic and can_continue
+	continue_hint.disabled = more or revealing or not can_continue
+	continue_hint.text = "Next ›"
 	for child in actions.get_children():
 		if actions.get_child_count() > 1:
 			child.disabled = cinematic and more
@@ -220,12 +225,14 @@ func present_line(history: String, line: String) -> void:
 	reveal_progress = 0.0
 	revealing = cinematic
 	message.visible_characters = 0 if revealing else -1
+	update_mobile_caption()
 	queue_compact_layout()
 
 func finish_reveal() -> bool:
 	var was_revealing := revealing
 	revealing = false
 	message.visible_characters = -1
+	update_mobile_caption()
 	return was_revealing
 
 func _process(delta: float) -> void:
