@@ -21,14 +21,13 @@ var phase := "explore":
 		if is_instance_valid(close_button):
 			close_button.visible = phase != "character_action" and (not is_instance_valid(panel) or not panel.cinematic)
 			close_button.disabled = phase == "character_action"
+var interaction_hint = preload("res://controllers/interaction_hint.gd").new()
 var nearby := ""
 var prompt: Label3D
 var highlight: MeshInstance3D
 var interact_meshes := {}
 var interaction_settings := {}
 var interaction_points := {}
-var highlighted_mesh: MeshInstance3D
-var highlighted_outline: Node3D
 var previous_inspection_camera: Camera3D
 
 
@@ -333,68 +332,12 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_hint()
 
 func _setup_interaction_hint() -> void:
-	prompt = Label3D.new()
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.font_size = 36
-	prompt.pixel_size = 0.006
-	prompt.outline_size = 10
-	prompt.modulate = Color("#ffe29a")
-	prompt.no_depth_test = true
-	boardroom_root.add_child(prompt)
-	highlight = MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.36
-	ring.outer_radius = 0.43
-	highlight.mesh = ring
-	var highlight_material := StandardMaterial3D.new()
-	highlight_material.albedo_color = Color("#ffff21")
-	highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	highlight.material_override = highlight_material
-	boardroom_root.add_child(highlight)
-	_update_interaction_hint()
+	interaction_hint.setup(self)
+	prompt = interaction_hint.prompt
+	highlight = interaction_hint.highlight
 
 func _update_interaction_hint() -> void:
-	nearby = ""
-	var best := INF
-	if phase == "explore":
-		for key in objects:
-			var dist: float = dave.position.distance_to(objects[key])
-			if dist < best and dist < float(interaction_settings.get(key, {}).get("distance", 1.85)):
-				best = dist
-				nearby = key
-	if is_instance_valid(highlighted_outline):
-		highlighted_outline.hide()
-		highlighted_outline = null
-	if is_instance_valid(highlighted_mesh):
-		highlighted_mesh.material_overlay = null
-		highlighted_mesh = null
-	prompt.visible = nearby != ""
-	highlight.visible = nearby != ""
-	if nearby == "":
-		return
-	prompt.text = "[E] " + str(interaction_settings.get(nearby, {}).get("prompt", chapter.interaction_label(nearby)))
-	var at: Vector3 = objects[nearby]
-	prompt.position = at + Vector3(0,2.25,0)
-	var target := _authored_interaction_target(nearby)
-	if is_instance_valid(target):
-		prompt.global_position = target.global_position + Vector3(0, 0.45, 0)
-	highlight.position = at + Vector3(0,0.09,0)
-	if is_instance_valid(target):
-		highlight.hide()
-	if interaction_points.has(nearby) and active_room == boardroom_root:
-		var marker = interaction_points[nearby]
-		if not marker.proximity_outline.is_empty():
-			highlighted_outline = marker.get_node_or_null(marker.proximity_outline) as Node3D
-			if is_instance_valid(highlighted_outline):
-				highlighted_outline.show()
-				return
-	if interact_meshes.has(nearby):
-		highlighted_mesh = interact_meshes[nearby]
-		var glow := StandardMaterial3D.new()
-		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		glow.albedo_color = interaction_settings.get(nearby, {}).get("color", Color(1.0,0.78,0.25,0.22))
-		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		highlighted_mesh.material_overlay = glow
+	interaction_hint.update_hint()
 
 func _inspect_object(name: String) -> void:
 	cinematic_press_armed = false
