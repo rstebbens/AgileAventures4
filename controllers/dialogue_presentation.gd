@@ -17,14 +17,25 @@ func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
 	refresh_sizing()
 
+static func compact_font_target(is_cinematic: bool) -> float:
+	return 32.0 if is_cinematic else 20.0
+
 func refresh_sizing() -> void:
 	last_display = Profile.display_size()
 	compact_ui = Profile.compact(last_display)
 	var logical := get_viewport_rect().size
-	var font := int(Profile.logical_pixels(20, logical, last_display)) if compact_ui else (42 if touch_mode else 19)
+	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (42 if touch_mode else 19)
 	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 33
 	target_button = Profile.logical_pixels(48, logical, last_display) if compact_ui else 72.0
 	message.add_theme_font_size_override("font_size", font)
+	if is_instance_valid(speaker):
+		speaker.add_theme_font_size_override("font_size", int(font * 0.7))
+		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
+		if cinematic:
+			var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+			style.bg_color = Color(0.025, 0.025, 0.04, 0.82 if compact_ui else 0.42)
+			add_theme_stylebox_override("panel", style)
+		update_mobile_caption()
 	dialogue_history.add_theme_font_size_override("font_size", font)
 	close_button.custom_minimum_size = Vector2.ONE * target_button if compact_ui or touch_mode else Vector2(38, 32)
 	for child in actions.get_children():
@@ -32,8 +43,34 @@ func refresh_sizing() -> void:
 			child.custom_minimum_size.y = target_button
 			child.add_theme_font_size_override("font_size", response_size)
 	if compact_ui:
-		dialogue_scroll.custom_minimum_size.y = Profile.logical_pixels(64, logical, last_display)
+		close_button.add_theme_font_size_override("font_size", int(Profile.logical_pixels(24, logical, last_display)))
+		queue_compact_layout()
+	else:
+		close_button.add_theme_font_size_override("font_size", 24)
 
+
+# Measure the wrapped feed after containers have negotiated their width.
+func queue_compact_layout() -> void:
+	if compact_ui and cinematic:
+		anchor_left = 0.04
+		anchor_right = 0.96
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_left = 0
+		offset_right = 0
+		offset_bottom = -12
+		call_deferred("fit_compact_feed")
+
+func fit_compact_feed() -> void:
+	if not compact_ui or not cinematic or not is_inside_tree():
+		return
+	var logical := get_viewport_rect().size
+	var feed: VBoxContainer = $Stack/Scroll/Feed
+	var minimum := Profile.logical_pixels(48, logical, last_display)
+	var limit := logical.y * 0.45
+	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y + 8.0, minimum, maxf(minimum, limit))
+	var required := get_combined_minimum_size().y
+	offset_top = offset_bottom - required
 
 func set_choices(options: Array[String], callback: Callable) -> void:
 	# Decision prompts may be assigned directly by chapter controllers.
@@ -60,6 +97,8 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 			callback.call(option))
 		actions.add_child(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
+	update_mobile_caption()
+	queue_compact_layout()
 
 func activate_cinematic_continue() -> bool:
 	if not cinematic or actions.get_child_count() != 1:
@@ -75,9 +114,22 @@ var revealing := false
 var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
+var speaker: Label
+var continue_hint: Label
 
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
+	speaker = Label.new()
+	speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	$Stack/Header.add_child(speaker)
+	$Stack/Header.move_child(speaker, 0)
+	continue_hint = Label.new()
+	continue_hint.text = "Tap to continue ›"
+	continue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	continue_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Stack.add_child(continue_hint)
+	continue_hint.hide()
+	$Stack/Scroll/Feed.minimum_size_changed.connect(queue_compact_layout)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
 
@@ -85,7 +137,7 @@ func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
 	if cinematic:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.025, 0.025, 0.04, 0.42)
+		style.bg_color = Color(0.025, 0.025, 0.04, 0.82 if compact_ui else 0.42)
 		style.content_margin_left = 18
 		style.content_margin_right = 18
 		style.content_margin_top = 8
@@ -108,6 +160,18 @@ func apply_mode(mode: String) -> void:
 		offset_top = -120
 		offset_bottom = -12
 	# Keep the close control and choices available in either mode.
+	refresh_sizing()
+	queue_compact_layout()
+
+func update_mobile_caption() -> void:
+	if not is_instance_valid(speaker):
+		return
+	var mobile_cinematic := compact_ui and cinematic
+	speaker.text = ""
+	speaker.visible = mobile_cinematic
+	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
+	# Keep the original message intact for chapter controllers and reveal logic.
+	continue_hint.visible = mobile_cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
 
 func present_line(history: String, line: String) -> void:
 	if cinematic:
@@ -121,9 +185,11 @@ func present_line(history: String, line: String) -> void:
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic
 	message.text = line
+	update_mobile_caption()
 	reveal_progress = 0.0
 	revealing = cinematic
 	message.visible_characters = 0 if revealing else -1
+	queue_compact_layout()
 
 func finish_reveal() -> bool:
 	var was_revealing := revealing
