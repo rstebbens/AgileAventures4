@@ -1,6 +1,5 @@
-[gd_scene load_steps=218 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
 
-[ext_resource type="Script" path="res://controllers/department_room.gd" id="department_config"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
@@ -833,7 +832,6 @@ albedo_color = Color(0.830239, 0.768074, 0.446454, 1)
 albedo_texture = SubResource("CanvasTexture_xl1qe")
 
 [node name="FinanceEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
-script = ExtResource("department_config")
 entry_marker = NodePath("Entry")
 preview_light = NodePath("PreviewLight")
 playable_bounds = Rect2(-4.5, -3.5, 9, 7)

@@ -22,11 +22,11 @@ func ensure_room(id: String) -> Node3D:
 	if scene == null:
 		push_error("Missing department scene: " + id)
 		return null
-	var room := scene.instantiate() as DepartmentRoom
+	var instance := scene.instantiate()
+	var room := instance as DepartmentRoom
 	if room == null or not is_instance_valid(room.entry_marker):
 		push_error("Missing department room configuration: " + id)
-		if room != null:
-			room.free()
+		instance.free()
 		return null
 	room.hide()
 	room.process_mode = Node.PROCESS_MODE_DISABLED

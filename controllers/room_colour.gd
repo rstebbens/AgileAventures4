@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://controllers/department_room.gd"
 # Room-local presentation only. The chapter supplies earned colour groups.
 @export var colour_groups: Array[NodePath] = []
 var greyscale = preload("res://controllers/character_greyscale.gd").new()
