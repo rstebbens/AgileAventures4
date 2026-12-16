@@ -28,6 +28,8 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var settings = root.get_node("PresentationSettings")
+	check(game.interaction_points.has("Order") and game.interaction_points.has("Research"), "Both laptops have distinct interaction IDs")
+	check(is_instance_valid(game._authored_interaction_target("Order")), "Order laptop has authored visual target")
 	check(game.panel.cinematic == (settings.dialogue_mode == "cinematic"), "Startup setting reaches renderer")
 	settings.set_dialogue_mode("classic")
 	check(not game.panel.cinematic, "Global classic setting reaches renderer")

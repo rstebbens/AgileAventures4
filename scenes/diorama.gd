@@ -362,7 +362,12 @@ func _update_interaction_hint() -> void:
 	prompt.text = "[E] " + str(interaction_settings.get(nearby, {}).get("prompt", chapter.interaction_label(nearby)))
 	var at: Vector3 = objects[nearby]
 	prompt.position = at + Vector3(0,2.25,0)
+	var target := _authored_interaction_target(nearby)
+	if is_instance_valid(target):
+		prompt.global_position = target.global_position + Vector3(0, 0.45, 0)
 	highlight.position = at + Vector3(0,0.09,0)
+	if is_instance_valid(target):
+		highlight.hide()
 	if interaction_points.has(nearby) and active_room == boardroom_root:
 		var marker = interaction_points[nearby]
 		if not marker.proximity_outline.is_empty():
@@ -632,7 +637,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point := origin + direction * distance
 		if nearby != "":
 			var at: Vector3 = objects[nearby]
-			var screen_at := camera.unproject_position(at + Vector3(0,1.0,0))
+			var target := _authored_interaction_target(nearby)
+			var screen_at := camera.unproject_position(target.global_position if is_instance_valid(target) else active_room.to_global(at + Vector3(0,1.0,0)))
 			if point.distance_to(at) < 0.85 or event.position.distance_to(screen_at) < (75 if camera_controls.touch_mode else 55):
 				_inspect_object(nearby)
 				return
@@ -645,6 +651,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				var marker = interaction_points[key]
 				if not marker.inspection_camera.is_empty():
 					click_position = marker.get_parent().global_position
+			var target := _authored_interaction_target(key)
+			if is_instance_valid(target):
+				click_position = target.global_position
 			var screen_point := camera.unproject_position(click_position)
 			var screen_distance: float = event.position.distance_to(screen_point)
 			if screen_distance < best_screen:
@@ -700,3 +709,11 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	dave.walk_path.clear()
 	_close_inspection()
 	_update_interaction_hint()
+
+func _authored_interaction_target(key: String) -> Node3D:
+	if active_room != boardroom_root or not interaction_points.has(key):
+		return null
+	var marker = interaction_points[key]
+	if marker.interaction_target.is_empty():
+		return null
+	return marker.get_node_or_null(marker.interaction_target) as Node3D
