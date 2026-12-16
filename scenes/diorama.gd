@@ -266,11 +266,8 @@ func _physics_process(delta: float) -> void:
 		_update_interaction_hint()
 		_pose_dave(dave.emote,delta)
 		return
-	var move := Vector3.ZERO
-	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): move.x -= 1
-	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): move.x += 1
-	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): move.z -= 1
-	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): move.z += 1
+	var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var move := Vector3(axis.x, 0, axis.y)
 	if move.length() > 0:
 		move = camera_controls.screen_move(move)
 		dave.auto_walk = false
@@ -584,13 +581,13 @@ func _cinematic_tap() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_Q and phase == "explore" and not notebook.visible:
+		if event.is_action("toggle_equipment") and phase == "explore" and not notebook.visible:
 			state.toggle_equipped()
 			return
-		if event.keycode == KEY_I:
+		if event.is_action("toggle_notebook"):
 			_toggle_notebook()
 			return
-		if notebook.visible and event.keycode == KEY_ESCAPE:
+		if notebook.visible and event.is_action("dismiss_dialogue"):
 			notebook.close()
 			return
 	if notebook.visible:
@@ -600,13 +597,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_cinematic_click(event)
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_E]:
-			if event.keycode in [KEY_SPACE, KEY_E] and not event.echo:
+		if event is InputEventKey and event.pressed and (event.is_action("dismiss_dialogue") or event.is_action("cinematic_advance")):
+			if event.is_action("cinematic_advance") and not event.echo:
 				_cinematic_tap()
 			get_viewport().set_input_as_handled()
 			return
 	if is_instance_valid(previous_inspection_camera):
-		if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
+		if (event is InputEventKey and event.pressed and event.is_action("dismiss_dialogue")) or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 			_close_inspection()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -616,22 +613,22 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle_notebook()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F3:
+		if event.is_action("toggle_debug"):
 			debug_enabled = not debug_enabled
 			debug_label.visible = debug_enabled
 			return
-		if event.keycode == KEY_F4 and debug_enabled:
+		if event.is_action("copy_debug_position") and debug_enabled:
 			var point := _debug_floor_point()
 			if point.is_finite():
 				DisplayServer.clipboard_set("Vector3(%.3f, %.3f, %.3f)" % [point.x, point.y, point.z])
 			return
-		if event.keycode == KEY_ESCAPE and panel.visible:
+		if event.is_action("dismiss_dialogue") and panel.visible:
 			_dismiss_panel()
 			return
-		if phase == "explore" and (event.keycode == KEY_E or event.keycode == KEY_ENTER):
+		if phase == "explore" and event.is_action("interact"):
 			if nearby != "":
 				_inspect_object(nearby)
-		elif phase == "dialogue" and event.keycode == KEY_SPACE:
+		elif phase == "dialogue" and event.is_action("advance_dialogue"):
 			_advance()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and phase == "explore":
 		if chapter.handle_world_click(event.position):
