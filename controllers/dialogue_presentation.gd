@@ -6,10 +6,10 @@ signal feed_input(event: InputEvent)
 # Shared visual surface; the game coordinator owns conversation state and callbacks.
 @onready var grip: Control = $Stack/Header/Grip
 @onready var close_button: Button = $Stack/Header/Close
-@onready var dialogue_scroll: ScrollContainer = $Stack/Scroll
-@onready var dialogue_history: Label = $Stack/Scroll/Feed/History
-@onready var message: Label = $Stack/Scroll/Feed/Message
-@onready var actions: BoxContainer = $Stack/Actions
+@onready var dialogue_scroll: ScrollContainer = $Stack/DetailRow/Scroll
+@onready var dialogue_history: Label = $Stack/DetailRow/Scroll/Feed/History
+@onready var message: Label = $Stack/DetailRow/Scroll/Feed/Message
+@onready var actions: BoxContainer = $Stack/DetailRow/Actions
 const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
 var compact_ui := false
@@ -233,7 +233,7 @@ func _process(delta: float) -> void:
 @export var compact_choice_width := 420.0
 var requested_layout := 0
 var active_layout := 1
-@onready var detail_row: HBoxContainer = $Stack/DetailRow
+@onready var detail_row: BoxContainer = $Stack/DetailRow
 
 func apply_layout() -> void:
 	if not is_instance_valid(detail_row):
@@ -250,17 +250,13 @@ func apply_layout() -> void:
 	active_layout = layout
 	var wide := last_display.x >= side_by_side_width
 	var side := cinematic and layout == 3 and wide
-	var parent := detail_row if side else $Stack
-	for control in [dialogue_scroll, actions]:
-		if control.get_parent() != parent:
-			control.reparent(parent, false)
-	detail_row.visible = side
+	detail_row.vertical = not side
 	if side:
 		detail_row.move_child(dialogue_scroll, 0)
 		dialogue_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
-		$Stack.move_child(actions, 0 if cinematic else 2)
+		detail_row.move_child(actions, 0 if cinematic else 1)
 		dialogue_scroll.size_flags_horizontal = Control.SIZE_FILL
 		actions.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if cinematic and layout == 2 else Control.SIZE_FILL
 	var horizontal := cinematic and layout == 2 and wide

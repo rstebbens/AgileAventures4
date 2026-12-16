@@ -63,10 +63,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.8, 0.58, 1, 1)
 
-[node name="Scroll" parent="Stack" instance=ExtResource("2")]
+[node name="DetailRow" type="BoxContainer" parent="Stack"]
+layout_mode = 2
+vertical = true
+theme_override_constants/separation = 16
+
+[node name="Scroll" parent="Stack/DetailRow" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Actions" parent="Stack" instance=ExtResource("3")]
+[node name="Actions" parent="Stack/DetailRow" instance=ExtResource("3")]
 layout_mode = 2
 
 [node name="ContinueHint" type="Label" parent="Stack"]
@@ -75,7 +80,3 @@ layout_mode = 2
 text = "Tap to continue ›"
 horizontal_alignment = 2
 
-[node name="DetailRow" type="HBoxContainer" parent="Stack"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 16
