@@ -109,6 +109,11 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
 	check(not game.close_button.visible, "Cinematic dialogue has no close button")
+	var opening_release := InputEventMouseButton.new()
+	opening_release.button_index = MOUSE_BUTTON_LEFT
+	opening_release.pressed = false
+	game._unhandled_input(opening_release)
+	check(game.panel.visible and game.line_number == 0, "Opening release does not advance dialogue")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
 	game.panel.fit_compact_feed()
 	check(game.dialogue_scroll.scene_file_path == "res://scenes/CharacterPrompt.tscn", "Prompt is independently editable")

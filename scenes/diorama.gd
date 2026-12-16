@@ -51,6 +51,7 @@ var panel: PanelContainer
 var message: Label
 var dialogue_scroll: ScrollContainer
 var dialogue_history: Label
+var cinematic_press_armed := false
 var dialogue_press := Vector2.ZERO
 var dialogue_press_scroll := 0
 var actions: BoxContainer
@@ -217,14 +218,21 @@ func _scroll_to_current_line() -> void:
 
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
 func _dialogue_feed_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			dialogue_press = event.position
-			dialogue_press_scroll = dialogue_scroll.scroll_vertical
-		elif event.position.distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
-			if panel.cinematic:
-				_cinematic_tap()
-				dialogue_scroll.accept_event()
+	if panel.cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_cinematic_click(event)
+		dialogue_scroll.accept_event()
+
+# Only a press that begins with the panel open may advance it on release.
+func _cinematic_click(event: InputEventMouseButton) -> void:
+	if event.pressed:
+		cinematic_press_armed = true
+		dialogue_press = get_viewport().get_mouse_position()
+		dialogue_press_scroll = dialogue_scroll.scroll_vertical
+		return
+	var armed := cinematic_press_armed
+	cinematic_press_armed = false
+	if armed and get_viewport().get_mouse_position().distance_to(dialogue_press) < 12.0 and dialogue_scroll.scroll_vertical == dialogue_press_scroll:
+		_cinematic_tap()
 
 func _finish_dialogue_line() -> void:
 	if line_number == dialogue_lines.size() - 1 and final_line_action.is_valid():
@@ -384,6 +392,7 @@ func _update_interaction_hint() -> void:
 		highlighted_mesh.material_overlay = glow
 
 func _inspect_object(name: String) -> void:
+	cinematic_press_armed = false
 	if not paused_dialogue_phase.is_empty():
 		# A registered room exit is an explicit decision to leave the conversation.
 		if name.ends_with("Exit") and objects.has(name) and state.chapter_03_unlocked:
@@ -471,6 +480,7 @@ func _resume_dialogue() -> void:
 	panel.show()
 
 func _close_inspection() -> void:
+	cinematic_press_armed = false
 	paused_dialogue_phase = ""
 	if is_instance_valid(resume_button):
 		resume_button.hide()
@@ -587,12 +597,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if panel.visible and panel.cinematic:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			if not event.pressed:
-				_cinematic_tap()
+			_cinematic_click(event)
 			get_viewport().set_input_as_handled()
 			return
-		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_SPACE]:
-			if event.keycode == KEY_SPACE:
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_E]:
+			if event.keycode in [KEY_SPACE, KEY_E] and not event.echo:
 				_cinematic_tap()
 			get_viewport().set_input_as_handled()
 			return
