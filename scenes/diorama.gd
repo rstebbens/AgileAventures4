@@ -53,7 +53,7 @@ var dialogue_scroll: ScrollContainer
 var dialogue_history: Label
 var dialogue_press := Vector2.ZERO
 var dialogue_press_scroll := 0
-var actions: VBoxContainer
+var actions: BoxContainer
 var notebook
 var factory_root: Node3D
 var active_room: Node3D
@@ -184,8 +184,8 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_left = 0
 	panel.offset_right = 0
 
-func _buttons(options: Array[String], callback: Callable) -> void:
-	panel.call("set_choices", options, callback)
+func _buttons(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	panel.call("set_choices", options, callback, layout)
 
 var final_line_action: Callable = Callable()
 

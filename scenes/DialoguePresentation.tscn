@@ -66,3 +66,7 @@ visible = false
 mouse_filter = 2
 horizontal_alignment = 2
 text = "Tap to continue ›"
+
+[node name="DetailRow" type="HBoxContainer" parent="Stack"]
+visible = false
+theme_override_constants/separation = 16

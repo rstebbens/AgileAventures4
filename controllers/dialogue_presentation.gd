@@ -5,12 +5,12 @@ extends PanelContainer
 @onready var dialogue_scroll: ScrollContainer = $Stack/Scroll
 @onready var dialogue_history: Label = $Stack/Scroll/Feed/History
 @onready var message: Label = $Stack/Scroll/Feed/Message
-@onready var actions: VBoxContainer = $Stack/Actions
+@onready var actions: BoxContainer = $Stack/Actions
 const Profile = preload("res://controllers/device_profile.gd")
 var touch_mode := false
 var compact_ui := false
 var last_display := Vector2.ZERO
-var response_size := 33
+var response_size := 22
 var target_button := 72.0
 
 func apply_device_profile(touch: bool) -> void:
@@ -25,7 +25,7 @@ func refresh_sizing() -> void:
 	compact_ui = Profile.compact(last_display)
 	var logical := get_viewport_rect().size
 	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (int(Profile.logical_pixels(28, logical, last_display)) if cinematic else (42 if touch_mode else 19))
-	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 33
+	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 22
 	target_button = Profile.logical_pixels(48, logical, last_display) if compact_ui else 72.0
 	message.add_theme_font_size_override("font_size", font)
 	if is_instance_valid(speaker):
@@ -43,6 +43,7 @@ func refresh_sizing() -> void:
 		queue_compact_layout()
 	else:
 		close_button.add_theme_font_size_override("font_size", 24)
+	apply_layout()
 	queue_compact_layout()
 
 
@@ -62,7 +63,7 @@ func fit_compact_feed() -> void:
 	if not cinematic or not is_inside_tree():
 		return
 	var logical := get_viewport_rect().size
-	var feed: VBoxContainer = $Stack/Scroll/Feed
+	var feed: VBoxContainer = message.get_parent()
 	var minimum := 0.0
 	var limit := logical.y * prompt_height_fraction
 	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y, minimum, maxf(minimum, limit))
@@ -78,7 +79,8 @@ func style_choice(button: Button) -> void:
 	if cinematic:
 		button.add_theme_stylebox_override("normal", choice_theme.get_stylebox("normal", "Button"))
 
-func set_choices(options: Array[String], callback: Callable) -> void:
+func set_choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	requested_layout = layout
 	# Decision prompts may be assigned directly by chapter controllers.
 	# Clear any reveal limit inherited from the preceding cinematic line.
 	if options.size() > 1:
@@ -97,6 +99,8 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 			button.custom_minimum_size.y = target_button
 			button.add_theme_font_size_override("font_size", response_size)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if cinematic:
+			button.add_theme_font_size_override("font_size", response_size)
 		button.pressed.connect(func():
 			if finish_reveal():
 				return
@@ -105,6 +109,7 @@ func set_choices(options: Array[String], callback: Callable) -> void:
 		style_choice(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
 	actions.visible = not options.is_empty() and not (cinematic and options.size() == 1 and options[0] == "Continue")
+	apply_layout()
 	update_mobile_caption()
 	queue_compact_layout()
 
@@ -155,7 +160,7 @@ func apply_mode(mode: String) -> void:
 		anchor_right = 0.96
 		offset_top = -120
 		offset_bottom = -12
-	$Stack.move_child(actions, 0 if cinematic else 2)
+	apply_layout()
 	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
 	for child in actions.get_children():
 		if not cinematic:
@@ -209,3 +214,48 @@ func _process(delta: float) -> void:
 	message.visible_characters = int(reveal_progress)
 	if message.visible_characters >= message.get_total_character_count():
 		finish_reveal()
+
+# Native containers own placement. Only the responsive preset selection is scripted.
+@export_enum("Auto", "Subtitle", "Compact", "Detailed") var default_layout := 0
+@export var short_choice_characters := 24
+@export var side_by_side_width := 850.0
+@export var compact_choice_width := 420.0
+var requested_layout := 0
+var active_layout := 1
+@onready var detail_row: HBoxContainer = $Stack/DetailRow
+
+func apply_layout() -> void:
+	if not is_instance_valid(detail_row):
+		return
+	var layout := requested_layout if requested_layout != 0 else default_layout
+	if layout == 0:
+		layout = 1 if not actions.visible else 2
+		for child in actions.get_children():
+			if child.text.length() > short_choice_characters:
+				layout = 3
+	# Never hide actual decisions, even if Subtitle was explicitly requested.
+	if layout == 1 and actions.visible:
+		layout = 2
+	active_layout = layout
+	var wide := last_display.x >= side_by_side_width
+	var side := cinematic and layout == 3 and wide
+	var parent := detail_row if side else $Stack
+	for control in [dialogue_scroll, actions]:
+		if control.get_parent() != parent:
+			control.reparent(parent, false)
+	detail_row.visible = side
+	if side:
+		detail_row.move_child(dialogue_scroll, 0)
+		dialogue_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		$Stack.move_child(actions, 0 if cinematic else 2)
+		dialogue_scroll.size_flags_horizontal = Control.SIZE_FILL
+		actions.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if cinematic and layout == 2 else Control.SIZE_FILL
+	var horizontal := cinematic and layout == 2 and wide
+	actions.vertical = not horizontal
+	actions.custom_minimum_size.x = minf(compact_choice_width, get_viewport_rect().size.x * 0.8) if cinematic and layout == 2 else 0.0
+	for child in actions.get_children():
+		child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		child.custom_minimum_size.x = target_button if cinematic and compact_ui else 0.0
+		child.autowrap_mode = TextServer.AUTOWRAP_OFF if horizontal else TextServer.AUTOWRAP_WORD_SMART

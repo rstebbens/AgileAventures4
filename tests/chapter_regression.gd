@@ -124,6 +124,7 @@ func run() -> void:
 	game.panel.set_choices(["Option A", "Option B"] as Array[String], func(_option): pass)
 	check(game.message.visible_characters == -1 and not game.panel.revealing, "Decision question fully visible above choices")
 	check(game.actions.visible and game.actions.get_index() < game.dialogue_scroll.get_index(), "Choices appear above prompt")
+	check(game.panel.active_layout == 2, "Short decisions use compact preset")
 	for choice_button in game.actions.get_children():
 		check(choice_button.has_theme_stylebox_override("hover") and choice_button.has_theme_stylebox_override("pressed") and choice_button.has_theme_stylebox_override("focus"), "Choice interaction styles applied consistently")
 		check(choice_button.get_theme_stylebox("hover").bg_color == Color("#63329a"), "Purple choice hover")
