@@ -1,4 +1,6 @@
-[gd_scene load_steps=66 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=72 format=3 uid="uid://cvud2aiq1iamk"]
+
+[ext_resource type="Script" path="res://scenes/components/interaction_pick_area.gd" id="pick_script"]
 
 [ext_resource type="Script" path="res://controllers/department_room.gd" id="department_config"]
 
@@ -221,6 +223,21 @@ size = Vector3(0.28, 0.025, 0.36)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vowgt"]
 albedo_color = Color(0.0295066, 0.0295066, 0.0295066, 1)
+
+[sub_resource type="BoxShape3D" id="Pick_Suzy"]
+size = Vector3(1.1, 2.2, 1.1)
+
+[sub_resource type="BoxShape3D" id="Pick_WarehouseComputer"]
+size = Vector3(0.85, 0.65, 0.5)
+
+[sub_resource type="BoxShape3D" id="Pick_Checklist"]
+size = Vector3(1.8, 1.8, 1.8)
+
+[sub_resource type="BoxShape3D" id="Pick_ScrewDriver"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="Pick_BoardroomExit"]
+size = Vector3(2.2, 0.18, 0.8)
 
 [node name="WarehouseEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
 script = ExtResource("department_config")
@@ -2823,3 +2840,63 @@ transform = Transform3D(2.18962, 6.98492e-10, 1.62981e-09, 3.72529e-09, 0.296654
 material = SubResource("StandardMaterial3D_vowgt")
 
 [editable path="SuzyRigged"]
+
+[node name="Pick_Suzy" type="Area3D" parent="SuzyRigged"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Suzy"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SuzyRigged/Pick_Suzy"]
+shape = SubResource("Pick_Suzy")
+
+[node name="Pick_WarehouseComputer" type="Area3D" parent="StockControlDesk/Monitor"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "WarehouseComputer"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StockControlDesk/Monitor/Pick_WarehouseComputer"]
+shape = SubResource("Pick_WarehouseComputer")
+
+[node name="Pick_Checklist" type="Area3D" parent="Checklist"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Checklist"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Checklist/Pick_Checklist"]
+shape = SubResource("Pick_Checklist")
+
+[node name="Pick_ScrewDriver" type="Area3D" parent="ScrewDriver"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "ScrewDriver"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ScrewDriver/Pick_ScrewDriver"]
+shape = SubResource("Pick_ScrewDriver")
+
+[node name="Pick_BoardroomExit" type="Area3D" parent="BoardroomExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "BoardroomExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardroomExit/Pick_BoardroomExit"]
+shape = SubResource("Pick_BoardroomExit")

@@ -1,5 +1,7 @@
-[gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=222 format=3 uid="uid://bj6kqd1mt0d8a"]
 
+
+[ext_resource type="Script" path="res://scenes/components/interaction_pick_area.gd" id="pick_script"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
@@ -830,6 +832,18 @@ size = Vector3(0.23, 0.025, 0.31)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5455"]
 albedo_color = Color(0.830239, 0.768074, 0.446454, 1)
 albedo_texture = SubResource("CanvasTexture_xl1qe")
+
+[sub_resource type="BoxShape3D" id="Pick_Helen"]
+size = Vector3(0.9, 1.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="Pick_Stapler"]
+size = Vector3(0.5, 0.35, 0.5)
+
+[sub_resource type="BoxShape3D" id="Pick_ReturnsReport"]
+size = Vector3(0.6, 0.3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Pick_BoardroomExit"]
+size = Vector3(2.2, 0.18, 0.8)
 
 [node name="FinanceEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
 entry_marker = NodePath("Entry")
@@ -1761,3 +1775,51 @@ surface_material_override/0 = SubResource("StandardMaterial3D_f5455")
 
 [node name="Approach" type="Marker3D" parent="ReturnsReport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0.75)
+
+[node name="Pick_Helen" type="Area3D" parent="Helen"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Helen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Helen/Pick_Helen"]
+shape = SubResource("Pick_Helen")
+
+[node name="Pick_Stapler" type="Area3D" parent="Stapler"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Stapler"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stapler/Pick_Stapler"]
+shape = SubResource("Pick_Stapler")
+
+[node name="Pick_ReturnsReport" type="Area3D" parent="ReturnsReport/Paper"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "ReturnsReport"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ReturnsReport/Paper/Pick_ReturnsReport"]
+shape = SubResource("Pick_ReturnsReport")
+
+[node name="Pick_BoardroomExit" type="Area3D" parent="BoardroomExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "BoardroomExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardroomExit/Pick_BoardroomExit"]
+shape = SubResource("Pick_BoardroomExit")

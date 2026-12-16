@@ -1,4 +1,6 @@
-[gd_scene load_steps=401 format=3 uid="uid://dietgrg8463a"]
+[gd_scene load_steps=410 format=3 uid="uid://dietgrg8463a"]
+
+[ext_resource type="Script" path="res://scenes/components/interaction_pick_area.gd" id="pick_script"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_bapqf"]
 [ext_resource type="PackedScene" uid="uid://0ii307yy4atn" path="res://scenes/characters/martin_3d.tscn" id="2_re03l"]
@@ -1370,6 +1372,30 @@ size = Vector3(0.45, 0.025, 0.32)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wit05"]
 size = Vector3(0.65, 1.7, 0.65)
 
+[sub_resource type="BoxShape3D" id="Pick_Martin"]
+size = Vector3(0.9, 1.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="Pick_Coffee"]
+size = Vector3(0.9, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="Pick_Dashboard"]
+size = Vector3(2.25, 1.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="Pick_Strategy"]
+size = Vector3(1.4, 1.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="Pick_FactoryDoor"]
+size = Vector3(1.4, 2.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="Pick_FinanceExit"]
+size = Vector3(2.2, 0.18, 0.8)
+
+[sub_resource type="BoxShape3D" id="Pick_SalesExit"]
+size = Vector3(2.2, 0.18, 0.8)
+
+[sub_resource type="BoxShape3D" id="Pick_WarehouseExit"]
+size = Vector3(2.2, 0.18, 0.8)
+
 [node name="Boardroom" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1.16636, 0, 0, 0, 1.1887, 0, 0, 0)
 
@@ -2477,3 +2503,99 @@ letter = "Sales"
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 3.73306, -0.00825766, 3.40231)
 destination = "Warehouse"
 letter = "Warehouse"
+
+[node name="Pick_Martin" type="Area3D" parent="Martin"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Martin"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Martin/Pick_Martin"]
+shape = SubResource("Pick_Martin")
+
+[node name="Pick_Coffee" type="Area3D" parent="CoffeeStation"]
+position = Vector3(0, 1.25, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Coffee"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoffeeStation/Pick_Coffee"]
+shape = SubResource("Pick_Coffee")
+
+[node name="Pick_Dashboard" type="Area3D" parent="SalesMonitor"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Dashboard"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SalesMonitor/Pick_Dashboard"]
+shape = SubResource("Pick_Dashboard")
+
+[node name="Pick_Strategy" type="Area3D" parent="StrategyBoard"]
+position = Vector3(0, 1.5, 0.1)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Strategy"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StrategyBoard/Pick_Strategy"]
+shape = SubResource("Pick_Strategy")
+
+[node name="Pick_FactoryDoor" type="Area3D" parent="FactoryDoor"]
+position = Vector3(0, 1.15, 0.1)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "FactoryDoor"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FactoryDoor/Pick_FactoryDoor"]
+shape = SubResource("Pick_FactoryDoor")
+
+[node name="Pick_FinanceExit" type="Area3D" parent="FinanceExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "FinanceExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FinanceExit/Pick_FinanceExit"]
+shape = SubResource("Pick_FinanceExit")
+
+[node name="Pick_SalesExit" type="Area3D" parent="SalesExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "SalesExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SalesExit/Pick_SalesExit"]
+shape = SubResource("Pick_SalesExit")
+
+[node name="Pick_WarehouseExit" type="Area3D" parent="WarehouseExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "WarehouseExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WarehouseExit/Pick_WarehouseExit"]
+shape = SubResource("Pick_WarehouseExit")

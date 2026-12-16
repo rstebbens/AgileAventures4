@@ -579,8 +579,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif phase == "dialogue" and event.is_action("advance_dialogue"):
 			_advance()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and phase == "explore":
-		if chapter.handle_world_click(event.position):
-			return
 		var origin := camera.project_ray_origin(event.position)
 		var direction := camera.project_ray_normal(event.position)
 		if absf(direction.y) < 0.0001:
@@ -590,6 +588,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var point := origin + direction * distance
 		var picked := _pick_authored_interaction(origin, direction)
+		if picked == "TestBike":
+			chapter.replay_test_bike()
+			return
 		if picked != "":
 			if picked == nearby:
 				_inspect_object(picked)
@@ -599,33 +600,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				dave.route_pending = true
 				dave.auto_walk = true
 			return
-		if nearby != "" and not _has_authored_pick_area(nearby):
-			var at: Vector3 = objects[nearby]
-			var target := _authored_interaction_target(nearby)
-			var screen_at := camera.unproject_position(target.global_position if is_instance_valid(target) else active_room.to_global(at + Vector3(0,1.0,0)))
-			if point.distance_to(at) < 0.85 or event.position.distance_to(screen_at) < (75 if camera_controls.touch_mode else 55):
-				_inspect_object(nearby)
-				return
 		dave.pending_interaction = ""
-		var best_screen := 60.0 if camera_controls.touch_mode else 42.0
-		for key in objects:
-			if _has_authored_pick_area(key):
-				continue
-			var floor_exit: bool = interaction_settings.get(key, {}).get("floor_exit", false)
-			var click_position: Vector3 = active_room.to_global(objects[key] + Vector3(0, 0.08 if floor_exit else 1.0, 0))
-			if interaction_points.has(key) and active_room == boardroom_root:
-				var marker = interaction_points[key]
-				if not marker.inspection_camera.is_empty():
-					click_position = marker.get_parent().global_position
-			var target := _authored_interaction_target(key)
-			if is_instance_valid(target):
-				click_position = target.global_position
-			var screen_point := camera.unproject_position(click_position)
-			var screen_distance: float = event.position.distance_to(screen_point)
-			if screen_distance < best_screen:
-				best_screen = screen_distance
-				dave.pending_interaction = key
-		dave.target = objects[dave.pending_interaction] if dave.pending_interaction != "" else active_room.to_local(point)
+		dave.target = active_room.to_local(point)
 		dave.route_pending = true
 		dave.auto_walk = true
 
@@ -677,17 +653,28 @@ func _switch_playable_room(room: Node3D, spawn: Vector3) -> void:
 	_update_interaction_hint()
 
 func _pick_authored_interaction(origin: Vector3, direction: Vector3) -> String:
-	if active_room != boardroom_root:
-		return ""
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 100.0, 524288)
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return ""
-	for key in interaction_points:
-		if objects.has(key) and interaction_points[key].pick_area == hit.get("collider"):
-			return key
+	var excluded: Array[RID] = []
+	while true:
+		query.exclude = excluded
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return ""
+		var area := hit.get("collider") as Area3D
+		if not is_instance_valid(area):
+			return ""
+		if active_room.is_ancestor_of(area) and area.is_visible_in_tree():
+			if area.get_script() == preload("res://scenes/components/interaction_pick_area.gd"):
+				var id: String = area.interaction_id
+				if objects.has(id) or (id == "TestBike" and active_room == factory_root):
+					return id
+			if active_room == boardroom_root:
+				for key in interaction_points:
+					if objects.has(key) and interaction_points[key].pick_area == area:
+						return key
+		excluded.append(area.get_rid())
 	return ""
 
 func _has_authored_pick_area(key: String) -> bool:

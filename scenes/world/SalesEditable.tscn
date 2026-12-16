@@ -1,4 +1,6 @@
-[gd_scene load_steps=51 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene load_steps=53 format=3 uid="uid://b08ss3ilh6c4i"]
+
+[ext_resource type="Script" path="res://scenes/components/interaction_pick_area.gd" id="pick_script"]
 
 [ext_resource type="Script" path="res://controllers/department_room.gd" id="department_config"]
 
@@ -197,6 +199,9 @@ emission_enabled = true
 emission = Color(0.866575, 0.217243, 0.358228, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gbdxw"]
+
+[sub_resource type="BoxShape3D" id="Pick_BoardroomExit"]
+size = Vector3(2.2, 0.18, 0.8)
 
 [node name="SalesEditable" type="Node3D" node_paths=PackedStringArray("entry_marker", "preview_light")]
 script = ExtResource("department_config")
@@ -1029,3 +1034,15 @@ mesh = SubResource("BoxMesh_gbdxw")
 
 [node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.2)
+
+[node name="Pick_BoardroomExit" type="Area3D" parent="BoardroomExit"]
+position = Vector3(0, 0.08, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "BoardroomExit"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardroomExit/Pick_BoardroomExit"]
+shape = SubResource("Pick_BoardroomExit")

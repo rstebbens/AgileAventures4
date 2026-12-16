@@ -328,14 +328,9 @@ func refresh_objectives() -> void:
 func status_text() -> String:
 	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]
 
-func handle_world_click(at: Vector2) -> bool:
-	# The test bike remains directly clickable while exploring the factory.
+func replay_test_bike() -> void:
 	if game.active_room == game.factory_root:
-		var bike := game.factory_root.get_node_or_null("BikeRun/Bike") as Node3D
-		if bike and at.distance_to(game.camera.unproject_position(bike.global_position + Vector3(0, 0.4, 0))) < 65.0:
-			_replay_factory_animation()
-			return true
-	return false
+		_replay_factory_animation()
 
 func continue_after_dialogue(continuation: String) -> void:
 	match continuation:

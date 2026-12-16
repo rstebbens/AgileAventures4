@@ -1,4 +1,6 @@
-[gd_scene load_steps=27 format=3 uid="uid://c73yyx5dic2i3"]
+[gd_scene load_steps=32 format=3 uid="uid://c73yyx5dic2i3"]
+
+[ext_resource type="Script" path="res://scenes/components/interaction_pick_area.gd" id="pick_script"]
 
 [ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_jweig"]
 [ext_resource type="PackedScene" uid="uid://b2e4ev4l2p8j2" path="res://scenes/objects/FactoryDoor.tscn" id="2_return"]
@@ -66,6 +68,18 @@ roughness = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_384u4"]
 size = Vector3(9.3, 0.5, 1.3)
+
+[sub_resource type="BoxShape3D" id="Pick_BoardroomDoor"]
+size = Vector3(1.4, 2.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="Pick_Kevin"]
+size = Vector3(0.9, 1.8, 0.9)
+
+[sub_resource type="BoxShape3D" id="Pick_Scanner"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Pick_TestBike"]
+size = Vector3(2.0, 1.3, 0.8)
 
 [node name="Factory" type="Node3D"]
 
@@ -172,3 +186,51 @@ script = ExtResource("9_idle")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, -3.22)
 
 [editable path="BoardroomDoor"]
+
+[node name="Pick_BoardroomDoor" type="Area3D" parent="BoardroomDoor"]
+position = Vector3(0, 1.15, 0.1)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "BoardroomDoor"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardroomDoor/Pick_BoardroomDoor"]
+shape = SubResource("Pick_BoardroomDoor")
+
+[node name="Pick_Kevin" type="Area3D" parent="Kevin"]
+position = Vector3(0, 0.85, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Kevin"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Kevin/Pick_Kevin"]
+shape = SubResource("Pick_Kevin")
+
+[node name="Pick_Scanner" type="Area3D" parent="BoardroomDoor/Node3D/Scanner"]
+position = Vector3(0, 0, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "Scanner"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardroomDoor/Node3D/Scanner/Pick_Scanner"]
+shape = SubResource("Pick_Scanner")
+
+[node name="Pick_TestBike" type="Area3D" parent="BikeRun/Bike"]
+position = Vector3(0, 0.4, 0)
+collision_layer = 524288
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("pick_script")
+interaction_id = "TestBike"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BikeRun/Bike/Pick_TestBike"]
+shape = SubResource("Pick_TestBike")
