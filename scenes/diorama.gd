@@ -220,12 +220,11 @@ func _scroll_to_current_line() -> void:
 # A tap advances only an active dialogue with a Continue action; swipes and wheel input remain native scrolling.
 func _dialogue_feed_input(event: InputEvent) -> void:
 	if panel.cinematic and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		# Let the native ScrollContainer own overflowing prompt gestures.
+		# Never consume native scroll input; short prompts can still advance.
 		if panel.prompt_overflows():
 			cinematic_press_armed = false
 			return
 		_cinematic_click(event)
-		dialogue_scroll.accept_event()
 
 # Only a press that begins with the panel open may advance it on release.
 func _cinematic_click(event: InputEventMouseButton) -> void:
@@ -580,6 +579,9 @@ func _toggle_notebook() -> void:
 
 
 func _cinematic_tap() -> void:
+	if panel.prompt_unread():
+		panel.finish_reveal()
+		return
 	if phase in ["character_action", "daily_production"]:
 		return
 	if panel.call("activate_cinematic_continue"):
