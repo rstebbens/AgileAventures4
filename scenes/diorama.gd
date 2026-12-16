@@ -379,8 +379,12 @@ func _update_interaction_hint() -> void:
 
 func _inspect_object(name: String) -> void:
 	if not paused_dialogue_phase.is_empty():
-		_resume_dialogue()
-		return
+		# A registered room exit is an explicit decision to leave the conversation.
+		if name.ends_with("Exit") and objects.has(name) and state.chapter_03_unlocked:
+			_close_inspection()
+		else:
+			_resume_dialogue()
+			return
 	dave.auto_walk = false
 	dave.velocity = Vector3.ZERO
 	if departments.interact(name):
