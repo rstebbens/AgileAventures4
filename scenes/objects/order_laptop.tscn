@@ -53,7 +53,7 @@ material_overlay = SubResource("ORMMaterial3D_2d0kg")
 mesh = SubResource("BoxMesh_e2ymc")
 
 [node name="Order" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.941423, 0.00150174)
 script = ExtResource("1_sn0x2")
 interaction_id = "Order"
 prompt_text = "Review order"
