@@ -53,7 +53,7 @@ material_overlay = SubResource("ORMMaterial3D_2d0kg")
 mesh = SubResource("BoxMesh_e2ymc")
 
 [node name="Research" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.249125, 0.95)
 script = ExtResource("1_wvxcy")
 interaction_id = "Research"
 prompt_text = "Examine research"

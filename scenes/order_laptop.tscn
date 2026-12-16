@@ -60,7 +60,6 @@ prompt_text = "Review order"
 highlight_mesh = NodePath("../ResearchHighlight")
 interaction_target = NodePath("../InteractionTarget")
 
-
 [node name="Keyboard" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.430848, 0, 0, 0, 0.00570539, 0, 0, 0, 0.243787, -0.0641187, 1.01026, 0.0570748)
 material_override = SubResource("StandardMaterial3D_gq33a")
@@ -83,4 +82,4 @@ material_override = SubResource("ORMMaterial3D_6vtlo")
 mesh = SubResource("BoxMesh_gq33a")
 
 [node name="InteractionTarget" type="Marker3D" parent="."]
-position = Vector3(0, 1.21, -0.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, -0.21)
