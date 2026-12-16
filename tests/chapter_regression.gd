@@ -105,6 +105,7 @@ func run() -> void:
 	zoom.refresh_layout()
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
 	var sample_lines: Array[String] = ["First test line", "Second test line"]
+	game.panel.default_layout = 0 # Exercise Auto independently of the authored Inspector preset.
 	game._say(sample_lines)
 	settings.set_dialogue_mode("cinematic")
 	check(game.panel.cinematic and not game.panel.grip.visible, "Global cinematic setting reaches renderer")
@@ -136,7 +137,7 @@ func run() -> void:
 	check(game.panel.active_layout == 2, "Short decisions use compact preset")
 	for choice_button in game.actions.get_children():
 		check(choice_button.has_theme_stylebox_override("hover") and choice_button.has_theme_stylebox_override("pressed") and choice_button.has_theme_stylebox_override("focus"), "Choice interaction styles applied consistently")
-		check(choice_button.get_theme_stylebox("hover").bg_color == Color("#63329a"), "Purple choice hover")
+		check(choice_button.get_theme_stylebox("hover").bg_color.is_equal_approx(Color("#63329a")), "Purple choice hover")
 	game.panel.set_choices(["Continue"] as Array[String], func(_option): pass)
 	game.panel.present_line("", "First test line")
 	game._advance()
