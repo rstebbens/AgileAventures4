@@ -167,11 +167,9 @@ func update_mobile_caption() -> void:
 	if not is_instance_valid(speaker):
 		return
 	var mobile_cinematic := compact_ui and cinematic
-	var colon := message.text.find(": ")
-	var prefix := message.text.left(colon) if colon > 0 else ""
-	var has_speaker := not prefix.is_empty() and prefix.length() <= 24 and prefix == prefix.to_upper()
-	speaker.text = prefix if has_speaker else ""
+	speaker.text = ""
 	speaker.visible = mobile_cinematic
+	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
 	# Keep the original message intact for chapter controllers and reveal logic.
 	continue_hint.visible = mobile_cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
 
