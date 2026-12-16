@@ -24,7 +24,7 @@ func refresh_sizing() -> void:
 	last_display = Profile.display_size()
 	compact_ui = Profile.compact(last_display)
 	var logical := get_viewport_rect().size
-	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (42 if touch_mode else 19)
+	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (int(Profile.logical_pixels(28, logical, last_display)) if cinematic else (42 if touch_mode else 19))
 	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 33
 	target_button = Profile.logical_pixels(48, logical, last_display) if compact_ui else 72.0
 	message.add_theme_font_size_override("font_size", font)
@@ -33,7 +33,7 @@ func refresh_sizing() -> void:
 		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
 		if cinematic:
 			var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-			style.bg_color = Color(0.025, 0.025, 0.04, 0.82 if compact_ui else 0.42)
+			style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
 			add_theme_stylebox_override("panel", style)
 		update_mobile_caption()
 	dialogue_history.add_theme_font_size_override("font_size", font)
@@ -47,11 +47,12 @@ func refresh_sizing() -> void:
 		queue_compact_layout()
 	else:
 		close_button.add_theme_font_size_override("font_size", 24)
+	queue_compact_layout()
 
 
 # Measure the wrapped feed after containers have negotiated their width.
 func queue_compact_layout() -> void:
-	if compact_ui and cinematic:
+	if cinematic:
 		anchor_left = 0.04
 		anchor_right = 0.96
 		anchor_top = 1.0
@@ -62,7 +63,7 @@ func queue_compact_layout() -> void:
 		call_deferred("fit_compact_feed")
 
 func fit_compact_feed() -> void:
-	if not compact_ui or not cinematic or not is_inside_tree():
+	if not cinematic or not is_inside_tree():
 		return
 	var logical := get_viewport_rect().size
 	var feed: VBoxContainer = $Stack/Scroll/Feed
@@ -70,7 +71,9 @@ func fit_compact_feed() -> void:
 	var limit := logical.y * 0.45
 	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y + 8.0, minimum, maxf(minimum, limit))
 	var required := get_combined_minimum_size().y
+	# Reset the actual rectangle as well as its offsets when shrinking.
 	offset_top = offset_bottom - required
+	size.y = required
 
 # Interaction feedback only: every option receives the same styling.
 func style_choice(button: Button) -> void:
@@ -159,7 +162,7 @@ func apply_mode(mode: String) -> void:
 	cinematic = mode == "cinematic"
 	if cinematic:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.025, 0.025, 0.04, 0.82 if compact_ui else 0.42)
+		style.bg_color = Color(0.025, 0.025, 0.04, 0.82)
 		style.content_margin_left = 18
 		style.content_margin_right = 18
 		style.content_margin_top = 8
@@ -178,7 +181,7 @@ func apply_mode(mode: String) -> void:
 		child.visible = not (cinematic and actions.get_child_count() == 1 and child.text == "Continue")
 	if cinematic:
 		anchor_left = 0.04
-		anchor_right = 0.88
+		anchor_right = 0.96
 		offset_top = -120
 		offset_bottom = -12
 	# Keep the close control and choices available in either mode.
@@ -188,7 +191,7 @@ func apply_mode(mode: String) -> void:
 func update_mobile_caption() -> void:
 	if not is_instance_valid(speaker):
 		return
-	var mobile_cinematic := compact_ui and cinematic
+	var mobile_cinematic := cinematic
 	speaker.text = ""
 	speaker.visible = mobile_cinematic
 	# Retain the speaker prefix in the original label; the header spacer aligns Close right.
