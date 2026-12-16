@@ -1,6 +1,6 @@
 [gd_scene load_steps=12 format=3 uid="uid://hu0j4phiu8nm"]
 
-[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/interaction_point.gd" id="1_wvxcy"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1_wvxcy"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e22vm"]
 albedo_color = Color(0.682353, 0.709804, 0.729412, 1)
