@@ -195,7 +195,7 @@ func _factory_beat() -> void:
 func _make_strategy_board() -> void:
 	strategy_board = game.boardroom_root.get_node_or_null("StrategyBoard") as Node3D
 	if strategy_board == null:
-		strategy_board = preload("res://scenes/StrategyBoard.tscn").instantiate() as Node3D
+		strategy_board = preload("res://scenes/objects/StrategyBoard.tscn").instantiate() as Node3D
 		game.boardroom_root.add_child(strategy_board)
 		strategy_board.position = Vector3(4.1,0,-0.8)
 	game.interact_meshes["Strategy"] = strategy_board.get_node("BoardSurface/Paper")

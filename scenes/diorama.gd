@@ -8,7 +8,7 @@ var item_usage = preload("res://controllers/item_usage.gd").new()
 var state = preload("res://scenes/game_state.gd").new()
 
 # Runtime coordinator for authored Godot rooms.
-const DaveController = preload("res://scenes/Dave.gd")
+const DaveController = preload("res://scenes/characters/Dave.gd")
 var dave: DaveController
 var dave_art: Node3D
 var martin: Node3D
@@ -677,7 +677,7 @@ func _load_rooms() -> void:
 	martin = boardroom_root.get_node("Martin") as Node3D
 	for marker in boardroom_root.find_children("*", "Marker3D", true, false):
 		var key := String(marker.name)
-		var custom: bool = marker.get_script() == preload("res://scenes/interaction_point.gd")
+		var custom: bool = marker.get_script() == preload("res://scenes/components/interaction_point.gd")
 		if custom:
 			key = marker.interaction_id
 			if key.is_empty():
