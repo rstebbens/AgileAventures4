@@ -1,151 +1,151 @@
 {
   "opening": [
-    "HELEN: Martin said you were looking at productivity. Before you ask, there's no additional budget.",
-    "DAVE: Why's that?",
-    "HELEN: We're already over budget on manufacturing. Material costs are up, overtime is up and we've spent considerably more than forecast on product development.",
-    "HELEN: The good news is we've managed to reduce our training expenditure by 80% and we've frozen recruitment.",
-    "DAVE: And how's production going?",
-    "HELEN: Terribly, apparently. But we're comfortably within our headcount budget.",
-    "Dave looks at the camera."
+	"HELEN: Martin said you were looking at productivity. Before you ask, there's no additional budget.",
+	"DAVE: Why's that?",
+	"HELEN: We're already over budget on manufacturing. Material costs are up, overtime is up and we've spent considerably more than forecast on product development.",
+	"HELEN: The good news is we've managed to reduce our training expenditure by 80% and we've frozen recruitment.",
+	"DAVE: And how's production going?",
+	"HELEN: Terribly, apparently. But we're comfortably within our headcount budget.",
+	"Dave looks at the camera."
   ],
   "initial": [
-    "How much is the recruitment freeze saving us?",
-    "Why have we reduced training expenditure?",
-    "Do we know why manufacturing costs have increased?"
+	"How much is the recruitment freeze saving us?",
+	"Why have we reduced training expenditure?",
+	"Do we know why manufacturing costs have increased?"
   ],
   "freeze": [
-    "HELEN: About £12,000 a month.",
-    "DAVE: And how much are we spending on overtime?",
-    "HELEN: About £18,000 a month. But that's a different budget.",
-    "HELEN: Retention is bloody awful, actually. We recruit people, spend three months getting them up to speed and then they leave.",
-    "DAVE: So who's doing the work?",
-    "HELEN: The remaining staff. We're relying heavily on overtime. Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
-    "HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
-    "Dave looks at the camera."
+	"HELEN: About £12,000 a month.",
+	"DAVE: And how much are we spending on overtime?",
+	"HELEN: About £18,000 a month. But that's a different budget.",
+	"HELEN: Retention is bloody awful, actually. We recruit people, spend three months getting them up to speed and then they leave.",
+	"DAVE: So who's doing the work?",
+	"HELEN: The remaining staff. We're relying heavily on overtime. Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
+	"HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
+	"Dave looks at the camera."
   ],
   "freeze_choices": [
-    "Could we use some of the overtime budget to recruit more people?",
-    "Why are people leaving after we've spent three months training them?",
-    "Could we reduce the cost of the contractors?"
+	"Could we use some of the overtime budget to recruit more people?",
+	"Why are people leaving after we've spent three months training them?",
+	"Could we reduce the cost of the contractors?"
   ],
   "recruitment": [
-    "HELEN: You want me to increase the headcount budget?",
-    "DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
-    "HELEN: I'd have to move money between budgets.",
-    "DAVE: Can you do that?",
-    "HELEN: Of course I can. It's my spreadsheet.",
-    "Dave looks at the camera.",
-    "HELEN: I could probably release enough budget for one additional person.",
-    "DAVE: One?",
-    "HELEN: Yes, Dave. One.",
-    "DAVE: Right. How quickly can we get someone?",
-    "HELEN: Depends what you're looking for. Someone with experience will be more expensive and take longer to recruit.",
-    "DAVE: And someone without experience?",
-    "HELEN: Cheaper. We could probably get someone quite quickly.",
-    "DAVE: But they'd need training.",
-    "HELEN: Well, we've got three people in the factory who know how to build bicycles.",
-    "DAVE: Do they all build them the same way?",
-    "HELEN: How would I know?"
+	"HELEN: You want me to increase the headcount budget?",
+	"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
+	"HELEN: I'd have to move money between budgets.",
+	"DAVE: Can you do that?",
+	"HELEN: Of course I can. It's my spreadsheet.",
+	"Dave looks at the camera.",
+	"HELEN: I could probably release enough budget for one additional person.",
+	"DAVE: One?",
+	"HELEN: Yes, Dave. One.",
+	"DAVE: Right. How quickly can we get someone?",
+	"HELEN: Depends what you're looking for. Someone with experience will be more expensive and take longer to recruit.",
+	"DAVE: And someone without experience?",
+	"HELEN: Cheaper. We could probably get someone quite quickly.",
+	"DAVE: But they'd need training.",
+	"HELEN: Well, we've got three people in the factory who know how to build bicycles.",
+	"DAVE: Do they all build them the same way?",
+	"HELEN: How would I know?"
   ],
   "choices": [
-    "Let's find someone with experience.",
-    "Let's get someone in as quickly as possible.",
-    "Leave it with me for now."
+	"Let's find someone with experience.",
+	"Let's get someone in as quickly as possible.",
+	"Leave it with me for now."
   ],
   "endings": [
-    [
-      "DAVE: Let's find someone with experience.",
-      "HELEN: Fine. I'll get recruitment started. Don't expect anyone to turn up tomorrow, though.",
-      "DAVE: How long?",
-      "HELEN: About a month, assuming nobody decides we need another interview.",
-      "DAVE: How many interviews do we normally do?",
-      "HELEN: Four.",
-      "Dave looks at the camera."
-    ],
-    [
-      "DAVE: Let's get someone in as quickly as possible.",
-      "HELEN: Excellent. That leaves us a little more room in the budget. I'll get recruitment started.",
-      "DAVE: We'll need to make sure they know what they're doing.",
-      "HELEN: I'm sure the factory will sort something out.",
-      "DAVE: Have we got a training programme?",
-      "HELEN: We used to.",
-      "Dave looks at the camera."
-    ],
-    [
-      "DAVE: Leave it with me for now.",
-      "HELEN: Fine. I'll leave the money where it is.",
-      "DAVE: I'll come back to you."
-    ]
+	[
+	  "DAVE: Let's find someone with experience.",
+	  "HELEN: Fine. I'll get recruitment started. Don't expect anyone to turn up tomorrow, though.",
+	  "DAVE: How long?",
+	  "HELEN: About a month, assuming nobody decides we need another interview.",
+	  "DAVE: How many interviews do we normally do?",
+	  "HELEN: Four.",
+	  "Dave looks at the camera."
+	],
+	[
+	  "DAVE: Let's get someone in as quickly as possible.",
+	  "HELEN: Excellent. That leaves us a little more room in the budget. I'll get recruitment started.",
+	  "DAVE: We'll need to make sure they know what they're doing.",
+	  "HELEN: I'm sure the factory will sort something out.",
+	  "DAVE: Have we got a training programme?",
+	  "HELEN: We used to.",
+	  "Dave looks at the camera."
+	],
+	[
+	  "DAVE: Leave it with me for now.",
+	  "HELEN: Fine. I'll leave the money where it is.",
+	  "DAVE: I'll come back to you."
+	]
   ],
   "retention": {
-    "lines": [
-      "DAVE: Why are people leaving after we've spent three months training them?",
-      "HELEN: Better opportunities elsewhere, presumably.",
-      "DAVE: Better pay?",
-      "HELEN: Possibly.",
-      "DAVE: Better working conditions?",
-      "HELEN: Could be.",
-      "DAVE: Have we asked them?",
-      "HELEN: We send them an exit questionnaire.",
-      "DAVE: And what does that tell us?",
-      "HELEN: Not a great deal. Most people don't fill it in.",
-      "DAVE: What about the people who haven't left yet?",
-      "HELEN: What about them?",
-      "DAVE: Have we asked them what might make them leave?",
-      "HELEN: No. We normally wait until they've resigned.",
-      "Dave looks at the camera."
-    ],
-    "choices": [
-      "Are we paying people enough?",
-      "Perhaps we should speak to the people who actually work here.",
-      "How much does it cost us every time someone leaves?"
-    ],
-    "pay": [
-      "DAVE: Are we paying people enough?",
-      "HELEN: We're broadly in line with the market.",
-      "DAVE: Do the factory workers get a bonus if we have a successful year?",
-      "HELEN: No.",
-      "DAVE: But Sales do?",
-      "HELEN: Of course. We need to incentivise people to sell bicycles.",
-      "DAVE: But not to build them?",
-      "HELEN: That's what we pay them a salary for.",
-      "Dave looks at the camera."
-    ],
-    "deferred": {
-      "B": "C4-09",
-      "C": "C4-10"
-    },
-    "days": 1
+	"lines": [
+	  "DAVE: Why are people leaving after we've spent three months training them?",
+	  "HELEN: Better opportunities elsewhere, presumably.",
+	  "DAVE: Better pay?",
+	  "HELEN: Possibly.",
+	  "DAVE: Better working conditions?",
+	  "HELEN: Could be.",
+	  "DAVE: Have we asked them?",
+	  "HELEN: We send them an exit questionnaire.",
+	  "DAVE: And what does that tell us?",
+	  "HELEN: Not a great deal. Most people don't fill it in.",
+	  "DAVE: What about the people who haven't left yet?",
+	  "HELEN: What about them?",
+	  "DAVE: Have we asked them what might make them leave?",
+	  "HELEN: No. We normally wait until they've resigned.",
+	  "Dave looks at the camera."
+	],
+	"choices": [
+	  "Are we paying people enough?",
+	  "Perhaps we should speak to the people who actually work here.",
+	  "How much does it cost us every time someone leaves?"
+	],
+	"pay": [
+	  "DAVE: Are we paying people enough?",
+	  "HELEN: We're broadly in line with the market.",
+	  "DAVE: Do the factory workers get a bonus if we have a successful year?",
+	  "HELEN: No.",
+	  "DAVE: But Sales do?",
+	  "HELEN: Of course. We need to incentivise people to sell bicycles.",
+	  "DAVE: But not to build them?",
+	  "HELEN: That's what we pay them a salary for.",
+	  "Dave looks at the camera."
+	],
+	"deferred": {
+	  "B": "C4-09",
+	  "C": "C4-10"
+	},
+	"days": 1
   },
   "contractors": {
-    "lines": [
-      "DAVE: How many contractors have we actually got?",
-      "HELEN: One.",
-      "DAVE: One? Who?",
-      "HELEN: Suzy. In the warehouse.",
-      "DAVE: Who else knows where everything is?",
-      "HELEN: Nobody, as far as I'm aware.",
-      "DAVE: What happens if Suzy goes on holiday?",
-      "HELEN: We try not to order anything.",
-      "Dave looks at the camera.",
-      "DAVE: Perhaps we should keep Suzy.",
-      "HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
-      "Dave looks at the camera again."
-    ],
-    "days": 1,
-    "terminal": true
+	"lines": [
+	  "DAVE: How many contractors have we actually got?",
+	  "HELEN: One.",
+	  "DAVE: One? Who?",
+	  "HELEN: Suzy. In the warehouse.",
+	  "DAVE: Who else knows where everything is?",
+	  "HELEN: Nobody, as far as I'm aware.",
+	  "DAVE: What happens if Suzy goes on holiday?",
+	  "HELEN: We try not to order anything.",
+	  "Dave looks at the camera.",
+	  "DAVE: Perhaps we should keep Suzy.",
+	  "HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
+	  "Dave looks at the camera again."
+	],
+	"days": 1,
+	"terminal": true
   },
   "training": [
-    "HELEN: Well, when Martin told us we needed to increase production, it seemed counterproductive to take people off the production line to train them.",
-    "DAVE: And are they producing more bicycles?",
-    "HELEN: Oh, considerably more. Unfortunately, we're having some difficulty selling them."
+	"HELEN: Well, when Martin told us we needed to increase production, it seemed counterproductive to take people off the production line to train them.",
+	"DAVE: And are they producing more bicycles?",
+	"HELEN: Oh, considerably more. Unfortunately, we're having some difficulty selling them."
   ],
   "costs": [
-    "HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
-    "HELEN: Everything that's costing us more than it should is highlighted in red.",
-    "HELEN: We've asked every department to reduce expenditure by 10%.",
-    "DAVE: What about the bicycles that come back?",
-    "HELEN: We track the cost of returns, not what happens to them in the warehouse.",
-    "HELEN: Take the monthly returns report if you like."
+	"HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
+	"HELEN: Everything that's costing us more than it should is highlighted in red.",
+	"HELEN: We've asked every department to reduce expenditure by 10%.",
+	"DAVE: What about the bicycles that come back?",
+	"HELEN: We track the cost of returns, not what happens to them in the warehouse.",
+	"HELEN: Take the monthly returns report if you like."
   ]
 }
