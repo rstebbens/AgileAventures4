@@ -15,7 +15,8 @@ script = ExtResource("2_dave")
 transform = Transform3D(0.710914, 0, 0.703279, 0, 1, 0, -0.703279, 0, 0.710914, 0, 0, 0)
 
 [node name="DaveRigged" parent="DaveArt" instance=ExtResource("1_cikce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0571, -1.05825, -3.70181)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0.492667, 0)
 shape = SubResource("Capsule_dave")

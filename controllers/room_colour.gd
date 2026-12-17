@@ -34,7 +34,8 @@ func refresh() -> void:
 		return
 	for child in get_children():
 		if child is Node3D and child != visitor and not child.is_ancestor_of(visitor):
-			greyscale.apply(child)
+			if child.name != "ReturnsReport":
+				greyscale.apply(child)
 	if is_instance_valid(visitor):
 		greyscale.apply(visitor)
 	for i in range(restored_groups):

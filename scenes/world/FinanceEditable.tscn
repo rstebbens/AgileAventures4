@@ -827,7 +827,7 @@ size = Vector3(0.23, 0.025, 0.31)
 [sub_resource type="CanvasTexture" id="CanvasTexture_xl1qe"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5455"]
-albedo_color = Color(0.830239, 0.768074, 0.446454, 1)
+albedo_color = Color(0.84889, 0.173835, 0.630491, 1)
 albedo_texture = SubResource("CanvasTexture_xl1qe")
 
 [node name="FinanceEditable" type="Node3D"]
@@ -1747,7 +1747,7 @@ transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578
 transform = Transform3D(-0.971578, 0, 0.236719, 0, 1, 0, -0.236719, 0, -0.971578, 0.0385842, -0.868132, 1.76839)
 
 [node name="ReturnsReport" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10313, 0.95, -0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0837154, 0.893812, -0.525937)
 visible = false
 
 [node name="Paper" type="MeshInstance3D" parent="ReturnsReport"]

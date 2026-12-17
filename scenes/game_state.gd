@@ -5,7 +5,7 @@ var factory_seen := false
 var strategy := Vector3(0.45, 0.10, 0.45)
 var autonomy := 0.25
 var recovery_discussed := false
-
+var retain_workers :=false
 # Player-owned records, independent of the room and presentation.
 const INVENTORY_CAPACITY := 6
 var inventory: Dictionary = {}

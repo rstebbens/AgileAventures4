@@ -178,6 +178,8 @@ func finish(outcome: String) -> void:
 	completed_outcomes[outcome] = true
 	if outcome.begins_with("retention_"):
 		discussed["retention"] = true
+		game.state.retain_workers = true
+		game.active_room.set_restored_groups(2)
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
@@ -199,4 +201,3 @@ func register_report(room: Node3D) -> void:
 	game.objects["ReturnsReport"] = room.to_local(report.get_node("Approach").global_position)
 	game.interaction_settings["ReturnsReport"] = {"prompt": "Pick up monthly returns report", "distance": 1.35}
 	game.interact_meshes["ReturnsReport"] = report.get_node("Paper")
-
