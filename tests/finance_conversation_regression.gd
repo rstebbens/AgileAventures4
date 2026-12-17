@@ -109,9 +109,11 @@ func select_response(game, label: String, twice: bool = false) -> void:
 	check.call(is_instance_valid(selected) and game.phase == "warehouse_choice", "Finance rendered response: " + label)
 	if not is_instance_valid(selected) or game.phase != "warehouse_choice":
 		return
-	game.dialogue_scroll.scroll_vertical = int(game.dialogue_scroll.get_v_scroll_bar().max_value)
-	await tree.process_frame
-	check.call(not selected.disabled and selected.is_visible_in_tree(), "Finance response is actionable: " + label)
+	await read_prompt(game)
+	var actionable := not selected.disabled and selected.is_visible_in_tree()
+	check.call(actionable, "Finance response is actionable: " + label)
+	if not actionable:
+		return
 	selected.pressed.emit()
 	if twice:
 		# Both events are queued before the first changes the menu. The second
@@ -125,19 +127,37 @@ func read_lines(game) -> void:
 		if game.phase != "dialogue":
 			return
 		game.panel.finish_reveal()
-		game.dialogue_scroll.scroll_vertical = int(game.dialogue_scroll.get_v_scroll_bar().max_value)
-		await tree.process_frame
+		await read_prompt(game)
 		if game.actions.get_child_count() != 1:
 			check.call(false, "Finance dialogue must have one Continue")
 			return
 		var button: Button = game.actions.get_child(0)
 		check.call(button.text == "Continue" and not game.message.text.is_empty(), "Finance line and continuation are present")
 		if game.panel.cinematic:
-			check.call(game.panel.activate_cinematic_continue(), "Finance cinematic Continue responds")
+			var advanced: bool = game.panel.activate_cinematic_continue()
+			check.call(advanced, "Finance cinematic Continue responds: " + game.message.text)
+			if not advanced:
+				return
 		else:
 			button.pressed.emit()
 		await tree.process_frame
 	check.call(false, "Finance dialogue failed to reach a decision or exploration")
+
+# Native container layout, deferred session positioning and scrollbar updates
+# can span frames (notably Godot 4.4.1). Simulate reading *after* layout settles,
+# then scroll as a player would. Never force a disabled response to fire.
+func read_prompt(game) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	if not game.panel.cinematic:
+		return
+	for frame in range(6):
+		var bar: VScrollBar = game.dialogue_scroll.get_v_scroll_bar()
+		game.dialogue_scroll.scroll_vertical = ceili(bar.max_value - bar.page)
+		await tree.process_frame
+		if not game.panel.prompt_unread():
+			return
+	check.call(false, "Finance prompt could not be read to the end: " + game.message.text)
 
 func production_complete(game, room: Node3D, day: int) -> void:
 	check.call(game.chapter_03.production.running and game.phase == "daily_production", "Finance commitment enters production cutaway")
