@@ -6,6 +6,16 @@ func check(condition: bool, description: String) -> void:
 		failures += 1
 		push_error(description)
 
+# Verify exactly one shape value is active (not a stacked Blender pose).
+func face_has_pose(mesh: MeshInstance3D, pose: String) -> bool:
+	if not is_instance_valid(mesh) or mesh.find_blend_shape_by_name(pose) < 0:
+		return false
+	for i in range(mesh.get_blend_shape_count()):
+		var expected := 1.0 if i == mesh.find_blend_shape_by_name(pose) else 0.0
+		if not is_equal_approx(mesh.get_blend_shape_value(i), expected):
+			return false
+	return true
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -138,6 +148,55 @@ func run() -> void:
 	game.dialogue.advance()
 	check(game.phase == "explore", "Trailing stage direction needs no extra click")
 	stage_camera.rotation = saved_camera_rotation
+	# Test the newly committed GLB itself, not fabricated facial meshes. Each
+	# channel resets independently, and newer cues cancel earlier timers.
+	var face = game.dave.stage_face
+	check(face.meshes.size() == 3, "Dave rig imports three facial meshes")
+	if face.meshes.size() == 3:
+		var mouth: MeshInstance3D = face.meshes["mouth"]
+		var left: MeshInstance3D = face.meshes["left"]
+		var right: MeshInstance3D = face.meshes["right"]
+		var directions = game.dialogue.stage_directions
+		var room: Node3D = game.dave.get_parent()
+		check(face_has_pose(mouth, "Neutral"), "Dave starts neutral")
+		check(face_has_pose(left, "SetMed") and face_has_pose(right, "SetMed"), "Dave starts with medium brows")
+		game.dialogue.start(["@dave_expression.smile", "@dave_brow.left.high", "@dave_brow.right.low:0.12", "@dave_animate.thinking:0.12", "DAVE: Testing facial cues."] as Array[String])
+		check(game.message.text == "DAVE: Testing facial cues.", "Facial commands stay silent")
+		check(face_has_pose(mouth, "Smile") and face_has_pose(left, "SetHigh") and face_has_pose(right, "SetLow"), "Independent facial channels apply")
+		check(dave_player.current_animation.get_file().to_lower() == "thinking", "Thinking plays alongside facial poses")
+		settings.set_dialogue_mode("cinematic")
+		settings.set_dialogue_mode("classic")
+		check(face_has_pose(mouth, "Smile"), "Presentation switches preserve facial pose")
+		game.panel.finish_reveal()
+		game.dialogue.advance()
+		await create_timer(0.20).timeout
+		check(face_has_pose(right, "SetMed") and face_has_pose(left, "SetHigh") and face_has_pose(mouth, "Smile"), "Timed right brow resets; persistent mouth and left brow remain after conversation")
+		check(dave_player.current_animation.get_file().to_lower() == "idle", "Timed thinking returns to Idle")
+		check(directions.execute("@dave_expression.sad:0.07", room), "Timed sad cue supported")
+		check(face_has_pose(mouth, "Sad"), "Sad shape key is selected alone")
+		await create_timer(0.12).timeout
+		check(face_has_pose(mouth, "Neutral"), "Timed sad resets to neutral")
+		directions.execute("@dave_expression.sad:0.07", room)
+		directions.execute("@dave_expression.smile", room)
+		await create_timer(0.12).timeout
+		check(face_has_pose(mouth, "Smile"), "New persistent smile cancels old sad timer")
+		directions.execute("@dave_brow.both.low:0.07", room)
+		check(face_has_pose(left, "SetLow") and face_has_pose(right, "SetLow"), "Both brows can be commanded together")
+		await create_timer(0.12).timeout
+		check(face_has_pose(left, "SetMed") and face_has_pose(right, "SetMed"), "Both timed brows return to medium")
+		directions.execute("@dave_expression.neutral", room)
+		directions.execute("@dave_animate.thinking", room)
+		dave_player.advance(2.1)
+		game.dave._pose_dave("neutral", 0.0)
+		check(dave_player.current_animation.get_file().to_lower() == "idle", "Untimed thinking finishes naturally")
+		directions.execute("@dave_animate.thinking:10", room)
+		dave_player.advance(2.1)
+		check(dave_player.current_animation.get_file().to_lower() == "thinking" and dave_player.is_playing(), "Timed thinking repeats until its timer ends")
+		directions.execute("@dave_animate.wave", room)
+		check(game.dave.stage_body_timer.is_stopped(), "New body cue cancels previous duration")
+		game.dave._pose_dave("walk", 0.0)
+		check(dave_player.current_animation.get_file().to_lower() == "walk", "Walking overrides a stage clip")
+		game.dave._pose_dave("neutral", 0.0)
 	game.dialogue.start(sample_lines)
 	check(zoom.conversation_active and is_equal_approx(zoom.magnification, maxf(saved_zoom, zoom.conversation_zoom)), "Conversation enters camera focus")
 	zoom._process(10.0)
