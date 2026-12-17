@@ -2737,7 +2737,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -2.3)
 [node name="Stop5" type="Marker3D" parent="SuzyPatrol"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.06, 0.4)
 
-[node name="SuzyRigged" parent="." node_paths=PackedStringArray("patrol_points") instance=ExtResource("4_yi02i")]
+[node name="SuzyRigged" parent="." node_paths=PackedStringArray("patrol_points") groups=["stage_actor_suzy"] instance=ExtResource("4_yi02i")]
 transform = Transform3D(-0.79645, 0.0154052, -0.0843309, 0.0243252, 0.775798, -0.0812827, 0.0817752, -0.080734, -0.797162, 3.62063, 0.75552, 3.92723)
 script = ExtResource("5_3kq5s")
 patrol_points = NodePath("../SuzyPatrol")

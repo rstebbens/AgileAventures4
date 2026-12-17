@@ -1,6 +1,7 @@
 extends RefCounted
 signal closing(previous_phase: String)
 var game
+var stage_directions = preload("res://controllers/stage_directions.gd").new()
 var panel: PanelContainer
 var close_button: Button
 var message: Label
@@ -111,9 +112,13 @@ func _set_dialogue_placement(placement: String) -> void:
 # finish its reveal BEFORE installing response buttons, even after close().
 # The caller supplies the authored text, options and consequence callback.
 func ask(id: String, prompt: String, options: Array[String], callback: Callable, phase: String = "decision", layout: int = 0, history: String = "") -> void:
-	if id.is_empty() or prompt.strip_edges().is_empty() or options.is_empty() or not callback.is_valid():
+	if id.is_empty() or prompt.strip_edges().is_empty() or stage_directions.is_command(prompt) or options.is_empty() or not callback.is_valid():
 		push_error("Invalid dialogue question: " + id)
 		return
+	for option in options:
+		if stage_directions.is_command(option):
+			push_error("Stage direction cannot be a response: " + option)
+			return
 	var was_visible := panel.visible
 	_reset_line_sequence()
 	_clear_pause()
@@ -182,8 +187,9 @@ func _clear_pause() -> void:
 		resume_button.hide()
 
 func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable(), on_complete: Callable = Callable()) -> void:
-	if new_lines.is_empty():
-		push_error("Cannot start an empty dialogue")
+	if new_lines.is_empty() or stage_directions.next_spoken_index(new_lines, 0) == new_lines.size():
+		push_error("Dialogue requires at least one spoken line")
+		close()
 		return
 	_clear_pause()
 	_begin_presentation()
@@ -200,21 +206,11 @@ func start(new_lines: Array[String], next_phase: String = "explore", placement: 
 	panel.visible = true
 	_show_line()
 
-# STAGE DIRECTIONS: these authored cues are actions, not dialogue or questions.
-# Match complete lines only; a spoken line mentioning a camera remains intact.
-func is_camera_direction(line: String) -> bool:
-	return line.strip_edges().to_lower() in [
-		"dave looks at camera.",
-		"dave looks at the camera.",
-		"dave looks at the camera again.",
-		"dave looks at camera. end."
-	]
-
+# STAGE DIRECTIONS: the central controller owns grammar and actor execution.
+# Dialogue only controls when cues run and which entries count as spoken lines.
 func _show_line() -> void:
 	# Preserve raw JSON indices for chapter-owned character action callbacks.
-	while line_number < lines.size() and is_camera_direction(lines[line_number]):
-		game.dave.face_camera()
-		line_number += 1
+	line_number = stage_directions.consume_commands(lines, line_number, game.active_room)
 	if line_number >= lines.size():
 		if final_line_action.is_valid():
 			push_error("A question requires a spoken dialogue line")
@@ -223,7 +219,7 @@ func _show_line() -> void:
 	_begin_presentation()
 	var history: Array[String] = []
 	for previous in lines.slice(0, line_number):
-		if not is_camera_direction(previous):
+		if not stage_directions.is_command(previous):
 			history.append(previous)
 	panel.call("present_line", "\n\n".join(history), lines[line_number])
 	_scroll_to_current_line.call_deferred(presentation_generation)
@@ -261,13 +257,11 @@ func _cinematic_click(event: InputEventMouseButton) -> void:
 		_cinematic_tap()
 
 func finish_line() -> void:
-	# A trailing camera cue belongs to the last spoken beat. Let Dave turn
-	# while that statement stays on screen, including when it is the question.
-	var next_index := line_number + 1
-	while next_index < lines.size() and is_camera_direction(lines[next_index]):
-		next_index += 1
+	# Trailing commands belong to the final spoken beat: run them exactly
+	# once while it stays visible, before the question/terminal acknowledgement.
+	var next_index: int = stage_directions.next_spoken_index(lines, line_number + 1)
 	if next_index == lines.size() and line_number < lines.size() - 1:
-		game.dave.face_camera()
+		stage_directions.consume_commands(lines, line_number + 1, game.active_room)
 		line_number = lines.size() - 1
 	# A question can attach to the final spoken line; a terminal consequence
 	# instead waits for deliberate acknowledgement via advance().

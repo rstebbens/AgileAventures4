@@ -7,6 +7,7 @@ extends CharacterBody3D
 const DAVE_HEIGHT := 1.8
 var dave_animation: AnimationPlayer
 var dave_wave_active := false
+var stage_clip: StringName = &""
 var emote := "neutral"
 @onready var dave_art: Node3D = $DaveArt
 
@@ -49,6 +50,12 @@ func _dave_clip(wanted: String) -> StringName:
 func _pose_dave(state: String, _dt: float) -> void:
 	if not is_instance_valid(dave_animation):
 		return
+	# A stage-directed clip is deliberately playing. Normal dialogue poses
+	# must not cancel it; walking takes priority and finite clips end naturally.
+	if stage_clip != &"":
+		if state != "walk" and dave_animation.is_playing() and dave_animation.current_animation == stage_clip:
+			return
+		stage_clip = &""
 	var wanted := "Idle"
 	if state == "walk":
 		wanted = "Walk"
@@ -70,9 +77,8 @@ func _pose_dave(state: String, _dt: float) -> void:
 func react_to_dialogue(words: String) -> void:
 	words = words.to_lower()
 	emote = "neutral"
-	if "to camera" in words or "demographic" in words:
+	if "demographic" in words:
 		emote = "confused"
-		face_camera()
 	elif "sample size" in words or "research" in words:
 		emote = "thinking"
 	elif "removed" in words or "no brakes" in words:
@@ -148,6 +154,10 @@ func enter_room(room: Node3D, spawn: Vector3) -> void:
 	stop()
 	reparent(room, false)
 	position = Vector3(spawn.x, 0.06, spawn.z)
+
+func play_stage_animation(clip: StringName) -> void:
+	stage_clip = clip
+	dave_animation.play(clip, 0.18, 1.0)
 
 func face_camera() -> void:
 	# Face the active camera, including after room/camera rotation. Orthographic

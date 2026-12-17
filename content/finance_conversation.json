@@ -6,7 +6,7 @@
 	"HELEN: The good news is we've managed to reduce our training expenditure by 80% and we've frozen recruitment.",
 	"DAVE: And how's production going?",
 	"HELEN: Terribly, apparently. But we're comfortably within our headcount budget.",
-	"Dave looks at the camera."
+	"@dave_camera"
   ],
   "initial": [
 	"How much is the recruitment freeze saving us?",
@@ -21,7 +21,7 @@
 	"DAVE: So who's doing the work?",
 	"HELEN: The remaining staff. We're relying heavily on overtime. Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
 	"HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
-	"Dave looks at the camera."
+	"@dave_camera"
   ],
   "freeze_choices": [
 	"Could we use some of the overtime budget to recruit more people?",
@@ -34,7 +34,7 @@
 	"HELEN: I'd have to move money between budgets.",
 	"DAVE: Can you do that?",
 	"HELEN: Of course I can. It's my spreadsheet.",
-	"Dave looks at the camera.",
+	"@dave_camera",
 	"HELEN: I could probably release enough budget for one additional person.",
 	"DAVE: One?",
 	"HELEN: Yes, Dave. One.",
@@ -60,7 +60,7 @@
 	  "HELEN: About a month, assuming nobody decides we need another interview.",
 	  "DAVE: How many interviews do we normally do?",
 	  "HELEN: Four.",
-	  "Dave looks at the camera."
+	  "@dave_camera"
 	],
 	[
 	  "DAVE: Let's get someone in as quickly as possible.",
@@ -69,7 +69,7 @@
 	  "HELEN: I'm sure the factory will sort something out.",
 	  "DAVE: Have we got a training programme?",
 	  "HELEN: We used to.",
-	  "Dave looks at the camera."
+	  "@dave_camera"
 	],
 	[
 	  "DAVE: Leave it with me for now.",
@@ -93,7 +93,7 @@
 	  "HELEN: What about them?",
 	  "DAVE: Have we asked them what might make them leave?",
 	  "HELEN: No. We normally wait until they've resigned.",
-	  "Dave looks at the camera."
+	  "@dave_camera"
 	],
 	"choices": [
 	  "Are we paying people enough?",
@@ -109,7 +109,7 @@
 	  "HELEN: Of course. We need to incentivise people to sell bicycles.",
 	  "DAVE: But not to build them?",
 	  "HELEN: That's what we pay them a salary for.",
-	  "Dave looks at the camera."
+	  "@dave_camera"
 	],
 	"deferred": {
 	  "B": "C4-09",
@@ -127,10 +127,10 @@
 	  "HELEN: Nobody, as far as I'm aware.",
 	  "DAVE: What happens if Suzy goes on holiday?",
 	  "HELEN: We try not to order anything.",
-	  "Dave looks at the camera.",
+	  "@dave_camera",
 	  "DAVE: Perhaps we should keep Suzy.",
 	  "HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
-	  "Dave looks at the camera again."
+	  "@dave_camera"
 	],
 	"days": 1,
 	"terminal": true

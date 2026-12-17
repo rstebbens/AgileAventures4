@@ -28,7 +28,7 @@
 	  ],
 	  "ending": [
 		"Suzy: Right. Cables it is. Although someone's going to have to decide whether it's a saddle or a seat.",
-		"Dave looks at camera. End."
+		"@dave_camera"
 	  ],
 	  "effect": {
 		"disruption_days": 2,
@@ -62,7 +62,7 @@
 		"Suzy pulls out enormous ring binder: I'll laminate them as well. Last time someone left theirs in the canteen covered in baked beans.",
 		"Dave: Is the spreadsheet up to date?",
 		"Suzy: What month are we in?",
-		"Dave looks at camera."
+		"@dave_camera"
 	  ],
 	  "choices": [
 		"Perhaps alphabetical order would be easier after all.",

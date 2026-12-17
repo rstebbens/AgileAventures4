@@ -187,13 +187,21 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 		_factory_beat()
 
 func _factory_beat() -> void:
+	# The cutaway uses named Next/Return buttons, but shares the exact same
+	# stage command executor as ordinary dialogue.
+	factory_line_number = game.dialogue.stage_directions.consume_commands(factory_lines, factory_line_number, game.active_room)
+	if factory_line_number >= factory_lines.size():
+		push_error("Factory cutaway requires a spoken line")
+		return
 	var prompt := factory_lines[factory_line_number]
-	if factory_line_number < factory_lines.size() - 1:
+	var next_index: int = game.dialogue.stage_directions.next_spoken_index(factory_lines, factory_line_number + 1)
+	if next_index < factory_lines.size():
 		game.dialogue.ask("C1_FACTORY_BEAT", prompt, ["Next"] as Array[String], func(_unused):
 			factory_line_number += 1
 			_factory_beat()
 		, "factory")
 	else:
+		game.dialogue.stage_directions.consume_commands(factory_lines, factory_line_number + 1, game.active_room)
 		game.dialogue.ask("C1_FACTORY_RETURN", prompt, ["Return to boardroom"] as Array[String], func(_unused):
 			game.factory_root.visible = false
 			game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED

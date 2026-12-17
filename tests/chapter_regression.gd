@@ -113,7 +113,7 @@ func run() -> void:
 	var stage_camera: Camera3D = game.get_viewport().get_camera_3d()
 	var saved_camera_rotation := stage_camera.rotation
 	stage_camera.rotate_y(0.4)
-	game.dialogue.start(["DAVE: Before the cue.", "Dave looks at the camera.", "DAVE: After the cue.", "Dave looks at camera. End."] as Array[String])
+	game.dialogue.start(["DAVE: Before the cue.", "@dave_camera", "@dave_animate.wave", "DAVE: After the cue.", "@martin_animate.thinking"] as Array[String])
 	game.panel.finish_reveal()
 	game.dialogue.advance()
 	check(game.message.text == "DAVE: After the cue." and game.dialogue.dialogue_history.text == "DAVE: Before the cue.", "Camera directions skipped in dialogue and history")
@@ -122,6 +122,18 @@ func run() -> void:
 	desired.y = 0
 	facing.y = 0
 	check(facing.normalized().dot(desired.normalized()) > 0.99, "Dave physically faces rotated camera")
+	var dave_player: AnimationPlayer = game.dave.dave_animation
+	var martin_player: AnimationPlayer = game.martin.animation_player
+	check(dave_player.current_animation.get_file().to_lower() == "wave", "Dave stage animation starts on a real clip")
+	check(martin_player.current_animation.get_file().to_lower() == "thinking", "Trailing command stages Martin on the last spoken beat")
+	await physics_frame
+	check(dave_player.current_animation.get_file().to_lower() == "wave", "Dave's movement loop preserves stage animation")
+	# Mode switching reflows the last statement, not the command.
+	dave_player.advance(0.15)
+	var wave_position := dave_player.current_animation_position
+	settings.set_dialogue_mode("cinematic")
+	settings.set_dialogue_mode("classic")
+	check(dave_player.current_animation_position >= wave_position, "Stage command is not replayed by a mode switch")
 	game.panel.finish_reveal()
 	game.dialogue.advance()
 	check(game.phase == "explore", "Trailing stage direction needs no extra click")
@@ -221,6 +233,9 @@ func run() -> void:
 	settings.set_dialogue_mode("classic")
 	game.chapter.halvefords_conversation()
 	for i in range(game.dialogue.lines.size()):
+		if game.phase != "dialogue":
+			break
+		check(not game.dialogue.stage_directions.is_command(game.message.text), "Chapter 1 commands remain silent")
 		game.dialogue.advance()
 	var expected_prompt: String = game.content.data["decision"]["prompt"]
 	check(game.phase == "decision" and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Chapter 1 enters explicit question phase")
@@ -259,6 +274,8 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	game.chapter.halvefords_conversation()
 	for i in range(game.dialogue.lines.size()):
+		if game.phase != "dialogue":
+			break
 		game.panel.finish_reveal()
 		game.dialogue.advance()
 	await process_frame

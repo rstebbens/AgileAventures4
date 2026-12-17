@@ -4,7 +4,7 @@
 
 [ext_resource type="Script" path="res://scenes/characters/martin.gd" id="2_martin"]
 
-[node name="Martin3D" type="Node3D"]
+[node name="Martin3D" type="Node3D" groups=["stage_actor_martin"]]
 script = ExtResource("2_martin")
 
 [node name="MartinRigged" parent="." instance=ExtResource("1_eve1r")]

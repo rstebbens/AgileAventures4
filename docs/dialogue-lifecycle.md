@@ -44,15 +44,45 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 
 Do not treat `visible` or the existence of a button as proof it can be read or clicked. Native wrapped buttons can briefly request a very large minimum height before their container assigns the final width. Godot can automatically grow a Control to that temporary minimum but does not automatically shrink it again. At a 1190×700 logical desktop viewport (1920×1129 display), the first Finance menu reproduced a 3679-pixel panel with its contents at y=-2991; the prompt and all three answers still existed. The shared renderer now coalesces native minimum-size, resize and viewport notifications, measures after the container sort, and reapplies the settled height using anchors/offsets in both modes. Mode switches restore the session's authored placement and bring the current line into view. Do not introduce chapter-specific geometry or callbacks for this defect.
 
-## Stage direction versus spoken line
+## Stage directions — authoring commands
 
-The shared session recognises complete standalone `Dave looks at (the) camera.` cues, including the authored `again` and `End.` variants. They are never added to the current prompt or history. Use the existing authored wording in JSON; don't create another `say()` call for the cue.
+**Architecture decision AA4-STAGE-01:** a single [stage direction controller](../controllers/stage_directions.gd) interprets explicit JSON commands. The dialogue session decides **when** to execute a cue; the controller resolves **which actor** and **what action**; the actual character/AnimationPlayer performs the action. No new `say()` wrapper, second dialogue renderer or chapter-specific command parser.
 
-- Mid-conversation: Dave turns towards the active 3D camera before the next spoken line appears. In an orthographic view, he faces the viewing direction; in perspective, he faces the camera position.
-- At a decision: Dave turns and the last actual spoken line remains the question context. No extra tap for a silent cue.
-- At a terminal line: Dave turns while the last spoken line remains readable. The player must acknowledge that line before the conversation ends and any terminal effect runs.
+### Supported syntax
 
-`DialogueSession.start()` separates `on_final_line` (attach a question to the visible final spoken line) from `on_complete` (after deliberate acknowledgement and session cleanup). Original JSON indices remain available to existing chapter-owned character action callbacks. The character owns its actual rotation through `Dave.face_camera()`. This uses the current camera transform rather than a fixed yaw.
+| JSON entry | Behaviour |
+| --- | --- |
+| `"@dave_camera"` | Turn Dave towards the active Camera3D. |
+| `"@dave_animate.wave"` | Play Dave's actual Wave clip; normal idle poses cannot immediately interrupt it. |
+| `"@helen_animate.thinking"` | Play Helen's existing Thinking clip. |
+| `"@helen_animate.laugh"` | Valid command format; works once Helen has a real Laugh clip. Currently unavailable; a warning is logged and dialogue continues. |
+| `"@<actor>_camera"` | Face the camera using the actor's rig override or Godot's native `look_at`. |
+| `"@<actor>_animate.<clip>"` | Play the named AnimationPlayer clip, matched case-insensitively by basename. |
+
+Start each direction on its own JSON array entry with `@`. Use lower-case actor IDs and action names, with a dot before the animation name. Spoken words remain normal strings. For example:
+
+```json
+[
+  "HELEN: But we're comfortably within our headcount budget.",
+  "@dave_camera",
+  "@dave_animate.wave",
+  "DAVE: Right."
+]
+```
+
+This is an authoring example, not an extra shipped conversation. The cues turn Dave and start his animation, then display his line; neither cue adds a click or appears in the scrolling text. Trailing commands after the last spoken statement run while that statement remains visible, including when showing a question. A terminal line still requires acknowledgement. Consecutive commands run in order (they do not wait for an animation to finish; a later animation on the same actor can supersede an earlier one). Mode switching and redisplay never replay a command. The original eleven Finance/Warehouse camera directions and six Chapter 1 asides are migrated, plus Chapter 1's existing demographic camera reaction.
+
+### Register another character in Godot
+
+1. Open the character's scene and select its root Node3D (not an interaction marker or mesh).
+2. In the Node dock's Groups section, add `stage_actor_<id>`, e.g. `stage_actor_kevin`. Existing registered actors: Dave, Helen, Martin, Kevin and Suzy.
+3. The controller locates the registered actor in the current room at the time the cue runs, not a cached actor in another room. Duplicate actor IDs in the same room are rejected.
+4. For animation commands, the actor needs an AnimationPlayer with the named clip. Its own controller can optionally implement `play_stage_animation(clip)` to cooperate with animation state/movement. Otherwise the central controller uses the native player and queues Idle after a non-looping clip if available.
+5. For camera commands, Godot's native forward direction is -Z; set boolean node metadata `stage_front_positive_z` for a +Z-facing character (Kevin uses this), or implement the actor's `face_camera()` hook for a model-specific rig. Dave's existing hook preserves his art/collision separation.
+
+Commands use real assets and do not create animations. Invalid/unknown commands, missing actors and unavailable clips are logged; a command never becomes on-screen text. The pre-import narrative validator checks syntax, known actor group IDs, a real spoken line and illegal commands in choices; clip availability is checked at runtime. The Chapter 1 factory cutaway shares the command executor; Dave's camera cue acts on the existing hidden boardroom Dave during the cutaway (the cutaway does not yet show his model). Existing scripted warehouse walking/search choreography and unrelated emote rules remain unchanged.
+
+`DialogueSession.start()` separates `on_final_line` (attach a question to the visible final spoken line) from `on_complete` (after deliberate acknowledgement and session cleanup). Original JSON indices remain available to chapter-owned character action callbacks. The chapter regression exercises the actual Wave, Thinking and camera actions, including the rotated camera and preserving animation across a mode switch.
 
 ## Finance: inspect the conversation loop
 

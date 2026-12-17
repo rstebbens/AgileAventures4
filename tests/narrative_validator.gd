@@ -1,6 +1,32 @@
 extends SceneTree
 # Validate shipped narrative contracts without loading scenes or rendering.
 var errors: Array[String] = []
+const StageDirections = preload("res://controllers/stage_directions.gd")
+var stage_actors: Dictionary = {}
+
+# The CI validator runs before asset import. Read only text scene group
+# declarations; do not instantiate heavy models or maintain a second actor list.
+func discover_stage_actors(directory: String) -> void:
+	var group_pattern := RegEx.new()
+	group_pattern.compile('groups=\\[([^\\]]*)\\]')
+	for file in DirAccess.get_files_at(directory):
+		if not file.ends_with(".tscn"):
+			continue
+		var scene := FileAccess.get_file_as_string(directory.path_join(file))
+		for group_match in group_pattern.search_all(scene):
+			for group in group_match.get_string(1).split(","):
+				var id := group.strip_edges().trim_prefix('"').trim_suffix('"')
+				if id.begins_with(StageDirections.ACTOR_GROUP_PREFIX):
+					stage_actors[id.trim_prefix(StageDirections.ACTOR_GROUP_PREFIX)] = true
+	for subdirectory in DirAccess.get_directories_at(directory):
+		discover_stage_actors(directory.path_join(subdirectory))
+
+func validate_command(value: String, location: String) -> void:
+	var command := StageDirections.parse(value)
+	require(not command.is_empty(), location + ": invalid stage command " + value)
+	if not command.is_empty():
+		require(stage_actors.has(command["actor"]), location + ": unregistered stage actor " + command["actor"])
+
 
 func require(ok: bool, location: String) -> void:
 	if not ok:
@@ -11,16 +37,25 @@ func read_content(name: String) -> Dictionary:
 	require(parsed is Dictionary, name + ": missing or invalid JSON")
 	return parsed if parsed is Dictionary else {}
 
-func lines(value: Variant, location: String, allow_empty := false) -> void:
+func lines(value: Variant, location: String, allow_empty := false, allow_commands := true) -> void:
 	if not value is Array:
 		require(false, location + ": expected dialogue array")
 		return
 	require(allow_empty or not value.is_empty(), location + ": empty dialogue")
+	var spoken := 0
 	for entry in value:
 		require(entry is String and not str(entry).strip_edges().is_empty(), location + ": blank or invalid entry")
+		if not entry is String:
+			continue
+		if StageDirections.is_command(entry):
+			require(allow_commands, location + ": stage command in response choices")
+			validate_command(entry, location)
+		else:
+			spoken += 1
+	require(spoken > 0 or (allow_empty and value.is_empty()), location + ": no spoken line")
 
 func choices(value: Variant, location: String, count := -1) -> void:
-	lines(value, location)
+	lines(value, location, false, false)
 	if value is Array:
 		require(count < 0 or value.size() == count, location + ": incorrect choice count")
 		var seen := {}
@@ -38,7 +73,7 @@ func factory_options(value: Variant, location: String) -> void:
 			require(false, location + ": invalid option")
 			continue
 		var label := str(entry.get("label", ""))
-		require(not label.strip_edges().is_empty() and not seen.has(label), location + ": blank or duplicate label")
+		require(not label.strip_edges().is_empty() and not seen.has(label) and not StageDirections.is_command(label), location + ": blank or duplicate label")
 		seen[label] = true
 		lines(entry.get("lines"), location + "/" + label)
 		if entry.has("options"):
@@ -50,7 +85,7 @@ func factory_options(value: Variant, location: String) -> void:
 func validate_factory(first: Dictionary, second: Dictionary) -> void:
 	var decision: Dictionary = first.get("decision", {})
 	var prompt: Variant = decision.get("prompt")
-	require(prompt is String and not str(prompt).strip_edges().is_empty(), "Halvefords decision: missing question")
+	require(prompt is String and not str(prompt).strip_edges().is_empty() and not StageDirections.is_command(str(prompt)), "Halvefords decision: missing question")
 	var options: Variant = decision.get("options")
 	choices(options, "Halvefords decision", 3)
 	if not options is Array:
@@ -82,8 +117,17 @@ func validate_warehouse(data: Dictionary) -> void:
 			var value: Variant = effect.get(field)
 			require(value is float or value is int, "Warehouse/" + key + ": missing numeric " + field)
 
+	var reconsider: Dictionary = data.get("reconsideration", {})
+	for key in ["A", "B", "C"]:
+		var opening: Variant = reconsider.get("opening", {}).get(key)
+		lines([opening], "Warehouse/reconsideration/" + key, false, false)
+		var choice: Variant = reconsider.get("choices", {}).get(key)
+		choices([choice], "Warehouse/reconsideration choice/" + key, 1)
+	lines(reconsider.get("objection"), "Warehouse/reconsideration objection")
+	lines(reconsider.get("acceptance"), "Warehouse/reconsideration acceptance")
+
 func validate_finance(data: Dictionary) -> void:
-	for key in ["opening", "freeze", "recruitment"]:
+	for key in ["opening", "freeze", "recruitment", "training", "costs"]:
 		lines(data.get(key), "Finance/" + key)
 	for key in ["initial", "freeze_choices", "choices"]:
 		choices(data.get(key), "Finance/" + key, 3)
@@ -103,6 +147,7 @@ func validate_finance(data: Dictionary) -> void:
 	require(contractors.get("terminal") == true, "Finance contractors: missing terminal marker")
 
 func _initialize() -> void:
+	discover_stage_actors("res://scenes")
 	var first := read_content("halvefords")
 	var second := read_content("chapter_02")
 	var warehouse := read_content("warehouse_conversation")
@@ -137,6 +182,36 @@ func _initialize() -> void:
 		var detected := not errors.is_empty()
 		errors.assign(baseline)
 		require(detected, "Self-test: missing warehouse branch not detected")
+		baseline = errors.duplicate()
+	errors.clear()
+	lines(["DAVE: Test", "@dave_camara"], "Self-test")
+	var bad_command_detected := not errors.is_empty()
+	errors.assign(baseline)
+	require(bad_command_detected, "Self-test: invalid command not detected")
+	baseline = errors.duplicate()
+	errors.clear()
+	lines(["DAVE: Test", "@missing_actor_camera"], "Self-test")
+	var bad_actor_detected := not errors.is_empty()
+	errors.assign(baseline)
+	require(bad_actor_detected, "Self-test: unknown actor not detected")
+	baseline = errors.duplicate()
+	errors.clear()
+	choices(["@dave_camera"], "Self-test")
+	var command_choice_detected := not errors.is_empty()
+	errors.assign(baseline)
+	require(command_choice_detected, "Self-test: command in choices not detected")
+	baseline = errors.duplicate()
+	errors.clear()
+	lines(["@dave_camera"], "Self-test")
+	var no_spoken_detected := not errors.is_empty()
+	errors.assign(baseline)
+	require(no_spoken_detected, "Self-test: command-only dialogue not detected")
+	baseline = errors.duplicate()
+	errors.clear()
+	lines(["@dave_camera", "DAVE: Test", "@helen_animate.Laugh"], "Self-test")
+	var valid_syntax := errors.is_empty()
+	errors.assign(baseline)
+	require(valid_syntax, "Self-test: valid stage command rejected")
 	for error in errors:
 		printerr("NARRATIVE ERROR: " + error)
 	print("Narrative V1: ", errors.size(), " errors; deferred chapter references require review.")

@@ -47,6 +47,14 @@ func play(game, case: int) -> void:
 	var start_day: int = game.state.elapsed_days
 	var room: Node3D = game.active_room
 	check.call(room == game.departments.rooms.get("Finance"), "Finance fixture enters room")
+	if case == 0:
+		var helen: Node3D = room.get_node("Helen")
+		var player: AnimationPlayer = helen.find_child("AnimationPlayer", true, false)
+		game.dialogue.start(["@helen_animate.thinking", "HELEN: Stage direction fixture."] as Array[String])
+		check.call(player.current_animation.get_file().to_lower() == "thinking", "Central stage controller targets Helen's real Thinking clip")
+		check.call(game.message.text == "HELEN: Stage direction fixture." and game.dialogue.dialogue_history.text.is_empty(), "Leading NPC animation cue is silent")
+		await read_lines(game)
+		expect_exploration(game, start_day)
 	game.interactions.interact("Helen")
 	await read_lines(game)
 	await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
@@ -185,7 +193,7 @@ func expect_question(game, id: String, labels: Array) -> void:
 	await settle_layout()
 	check.call(game.phase == "warehouse_choice" and game.dialogue.question_id == id and game.panel.visible, "Finance question is active: " + id)
 	check.call(not game.message.text.strip_edges().is_empty() and game.message.text == game.dialogue.question_prompt, "Finance question retains its prompt: " + id)
-	check.call(not game.dialogue.is_camera_direction(game.message.text) and not game.dialogue.dialogue_history.text.to_lower().contains("dave looks at"), "Stage direction cannot become a prompt or history")
+	check.call(not game.dialogue.stage_directions.is_command(game.message.text) and not game.dialogue.dialogue_history.text.contains("@"), "Stage direction cannot become a prompt or history")
 	check.call(game.actions.get_child_count() == labels.size(), "Finance exact option count: " + id)
 	check_question_geometry(game, id)
 	for i in range(mini(labels.size(), game.actions.get_child_count())):
@@ -227,7 +235,7 @@ func read_lines(game) -> void:
 			return
 		var button: Button = game.actions.get_child(0)
 		check.call(button.text == "Continue" and not game.message.text.is_empty(), "Finance line and continuation are present")
-		check.call(not game.dialogue.is_camera_direction(game.message.text) and not game.dialogue.dialogue_history.text.to_lower().contains("dave looks at"), "Stage directions are never rendered as spoken lines or history")
+		check.call(not game.dialogue.stage_directions.is_command(game.message.text) and not game.dialogue.dialogue_history.text.contains("@"), "Stage directions are never rendered as spoken lines or history")
 		if game.dialogue.dialogue_completion.is_valid() and game.dialogue.line_number == game.dialogue.lines.size() - 1:
 			check.call(not game.chapter_03.production.running and game.phase == "dialogue" and game.panel.visible, "Terminal line remains readable until Continue")
 		if game.panel.cinematic:

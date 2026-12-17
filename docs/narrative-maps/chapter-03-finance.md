@@ -4,7 +4,7 @@
 
 **Design:** SC013, C3-08, C3-F05–25, R055–R056; SC012/C3-F00–04 commission depends on Sales evidence and is not implemented. **Implementation:** [finance_conversation.gd](../../chapters/chapter_03/finance_conversation.gd), [finance_conversation.json](../../content/finance_conversation.json), [game_state.gd](../../scenes/game_state.gd). Snapshot and review status in [index](README.md).
 
-**Dialogue lifecycle update (17 December 2026, PR #82):** standalone camera directions now turn Dave physically without replacing spoken question context. Completed topics and recruitment deferrals return to exploration on acknowledgement; a fresh interaction with Helen opens remaining options. No authored spoken text or business effects changed. See [dialogue lifecycle](../dialogue-lifecycle.md).
+**Dialogue lifecycle update (17 December 2026, PR #82):** standalone camera directions now use `@dave_camera` to turn Dave physically without replacing spoken question context. Completed topics and recruitment deferrals return to exploration on acknowledgement; a fresh interaction with Helen opens remaining options. No authored spoken text or business effects changed. See [dialogue lifecycle](../dialogue-lifecycle.md).
 
 ## Investigation menu / 0–3 progress
 
