@@ -107,6 +107,25 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
 	var sample_lines: Array[String] = ["First test line", "Second test line"]
 	game.panel.default_layout = 0 # Exercise Auto independently of the authored Inspector preset.
+	# A stage cue should turn Dave towards the active camera, not appear as
+	# either a separate line or part of the scrolling history. Exercise a
+	# rotated camera, not merely the default yaw.
+	var stage_camera: Camera3D = game.get_viewport().get_camera_3d()
+	var saved_camera_rotation := stage_camera.rotation
+	stage_camera.rotate_y(0.4)
+	game.dialogue.start(["DAVE: Before the cue.", "Dave looks at the camera.", "DAVE: After the cue.", "Dave looks at camera. End."] as Array[String])
+	game.panel.finish_reveal()
+	game.dialogue.advance()
+	check(game.message.text == "DAVE: After the cue." and game.dialogue.dialogue_history.text == "DAVE: Before the cue.", "Camera directions skipped in dialogue and history")
+	var desired: Vector3 = stage_camera.global_transform.basis.z if stage_camera.projection == Camera3D.PROJECTION_ORTHOGONAL else stage_camera.global_position - game.dave.global_position
+	var facing: Vector3 = game.dave.dave_art.global_transform.basis.z
+	desired.y = 0
+	facing.y = 0
+	check(facing.normalized().dot(desired.normalized()) > 0.99, "Dave physically faces rotated camera")
+	game.panel.finish_reveal()
+	game.dialogue.advance()
+	check(game.phase == "explore", "Trailing stage direction needs no extra click")
+	stage_camera.rotation = saved_camera_rotation
 	game.dialogue.start(sample_lines)
 	check(zoom.conversation_active and is_equal_approx(zoom.magnification, maxf(saved_zoom, zoom.conversation_zoom)), "Conversation enters camera focus")
 	zoom._process(10.0)

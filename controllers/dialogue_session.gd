@@ -13,6 +13,7 @@ var lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
 var final_line_action: Callable
+var dialogue_completion: Callable
 var dialogue_line_action: Callable
 var paused_phase := ""
 var dialogue_moved := false
@@ -173,13 +174,14 @@ func _reset_line_sequence() -> void:
 	after_dialogue = ""
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
+	dialogue_completion = Callable()
 
 func _clear_pause() -> void:
 	paused_phase = ""
 	if is_instance_valid(resume_button):
 		resume_button.hide()
 
-func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:
+func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable(), on_complete: Callable = Callable()) -> void:
 	if new_lines.is_empty():
 		push_error("Cannot start an empty dialogue")
 		return
@@ -188,6 +190,7 @@ func start(new_lines: Array[String], next_phase: String = "explore", placement: 
 	game.dave.stop()
 	dialogue_line_action = on_line
 	final_line_action = on_final_line
+	dialogue_completion = on_complete
 	_set_dialogue_placement(placement)
 	lines = new_lines
 	line_number = 0
@@ -197,9 +200,32 @@ func start(new_lines: Array[String], next_phase: String = "explore", placement: 
 	panel.visible = true
 	_show_line()
 
+# STAGE DIRECTIONS: these authored cues are actions, not dialogue or questions.
+# Match complete lines only; a spoken line mentioning a camera remains intact.
+func is_camera_direction(line: String) -> bool:
+	return line.strip_edges().to_lower() in [
+		"dave looks at camera.",
+		"dave looks at the camera.",
+		"dave looks at the camera again.",
+		"dave looks at camera. end."
+	]
+
 func _show_line() -> void:
+	# Preserve raw JSON indices for chapter-owned character action callbacks.
+	while line_number < lines.size() and is_camera_direction(lines[line_number]):
+		game.dave.face_camera()
+		line_number += 1
+	if line_number >= lines.size():
+		if final_line_action.is_valid():
+			push_error("A question requires a spoken dialogue line")
+		_complete_sequence()
+		return
 	_begin_presentation()
-	panel.call("present_line", "\n\n".join(lines.slice(0, line_number)), lines[line_number])
+	var history: Array[String] = []
+	for previous in lines.slice(0, line_number):
+		if not is_camera_direction(previous):
+			history.append(previous)
+	panel.call("present_line", "\n\n".join(history), lines[line_number])
 	_scroll_to_current_line.call_deferred(presentation_generation)
 	game.dave.react_to_dialogue(message.text)
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
@@ -235,6 +261,16 @@ func _cinematic_click(event: InputEventMouseButton) -> void:
 		_cinematic_tap()
 
 func finish_line() -> void:
+	# A trailing camera cue belongs to the last spoken beat. Let Dave turn
+	# while that statement stays on screen, including when it is the question.
+	var next_index := line_number + 1
+	while next_index < lines.size() and is_camera_direction(lines[next_index]):
+		next_index += 1
+	if next_index == lines.size() and line_number < lines.size() - 1:
+		game.dave.face_camera()
+		line_number = lines.size() - 1
+	# A question can attach to the final spoken line; a terminal consequence
+	# instead waits for deliberate acknowledgement via advance().
 	if line_number == lines.size() - 1 and final_line_action.is_valid():
 		var action: Callable = final_line_action
 		final_line_action = Callable()
@@ -254,9 +290,19 @@ func advance() -> void:
 	if line_number < lines.size():
 		_show_line()
 		return
+	_complete_sequence()
+
+# PHASE: COMPLETE. Capture the callback before close clears all session state.
+# Unlike on_final_line (question presentation), this runs only once the player
+# has acknowledged the last spoken line.
+func _complete_sequence() -> void:
 	var continuation := after_dialogue
+	var completion := dialogue_completion
 	close()
-	game.chapter.continue_after_dialogue(continuation)
+	if completion.is_valid():
+		completion.call()
+	else:
+		game.chapter.continue_after_dialogue(continuation)
 
 func dismiss() -> void:
 	if game.phase in ["daily_production", "character_action"]:

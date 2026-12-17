@@ -44,16 +44,26 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 
 Do not treat `visible` or the existence of a button as proof it can be read or clicked. Native wrapped buttons can briefly request a very large minimum height before their container assigns the final width. Godot can automatically grow a Control to that temporary minimum but does not automatically shrink it again. At a 1190×700 logical desktop viewport (1920×1129 display), the first Finance menu reproduced a 3679-pixel panel with its contents at y=-2991; the prompt and all three answers still existed. The shared renderer now coalesces native minimum-size, resize and viewport notifications, measures after the container sort, and reapplies the settled height using anchors/offsets in both modes. Mode switches restore the session's authored placement and bring the current line into view. Do not introduce chapter-specific geometry or callbacks for this defect.
 
+## Stage direction versus spoken line
+
+The shared session recognises complete standalone `Dave looks at (the) camera.` cues, including the authored `again` and `End.` variants. They are never added to the current prompt or history. Use the existing authored wording in JSON; don't create another `say()` call for the cue.
+
+- Mid-conversation: Dave turns towards the active 3D camera before the next spoken line appears. In an orthographic view, he faces the viewing direction; in perspective, he faces the camera position.
+- At a decision: Dave turns and the last actual spoken line remains the question context. No extra tap for a silent cue.
+- At a terminal line: Dave turns while the last spoken line remains readable. The player must acknowledge that line before the conversation ends and any terminal effect runs.
+
+`DialogueSession.start()` separates `on_final_line` (attach a question to the visible final spoken line) from `on_complete` (after deliberate acknowledgement and session cleanup). Original JSON indices remain available to existing chapter-owned character action callbacks. The character owns its actual rotation through `Dave.face_camera()`. This uses the current camera transform rather than a fixed yaw.
+
 ## Finance: inspect the conversation loop
 
 [Finance controller](../chapters/chapter_03/finance_conversation.gd) and [authored Finance JSON](../content/finance_conversation.json) are separate.
 
-- **READ** — `say()` is the sole Finance line-start wrapper; its continuation names the next stage.
+- **READ** — `say()` is the sole Finance line-start wrapper; its continuation names the next stage. Terminal branches explicitly pass the terminal flag.
 - **ABOUT TO ASK** — `show_question()` handles all four Finance question IDs. Callers explicitly specify whether to use the current authored line or a topic heading on a revisit; the routine filters available choices once.
 - **RESPONSE RECEIVED** — `_receive_response()` maps the clicked label back to its original authored index using the snapshot from that question. No nested label/index callbacks.
-- **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Empty menus close rather than constructing an orphan decision.
+- **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Training, manufacturing costs and recruitment deferral also return to exploration after the last spoken line, without advancing the day. Talk to Helen again to select another available topic. Opening/freeze/recruitment/retention questions within a pathway remain linked. Empty menus close rather than constructing an orphan decision.
 
-The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. The regression also checks actual panel, prompt and button rectangles before the first Finance menu is switched CIN → BOX → CIN at the reported desktop scale; it exercises representative mobile portrait/landscape geometry and uses native pointer hit-testing for ordinary decisions. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
+The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. The regression also checks actual panel, prompt and button rectangles before the first Finance menu is switched CIN → BOX → CIN at the reported desktop scale; it exercises representative mobile portrait/landscape geometry and uses native pointer hit-testing for ordinary decisions. The regression additionally verifies the last spoken question, absence of stage cues in both display and history, real camera-facing orientation (including a rotated camera in the shared chapter test), and explicit return to exploration after completed topics. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
 
 ## Inspect a problem in the game
 

@@ -124,7 +124,7 @@ func choose(key: String) -> void:
 		if ending.is_empty():
 			commit(key)
 		else:
-			game.dialogue.start(ending, "explore", "bottom", func(): commit(key))
+			game.dialogue.start(ending, "explore", "bottom", Callable(), Callable(), func(): commit(key))
 		return
 	discussion = key
 	var lines: Array[String] = []
@@ -221,7 +221,7 @@ func confirm_selected(index: int) -> void:
 	elif index == 1:
 		var lines: Array[String] = []
 		lines.assign(data["reconsideration"]["acceptance"])
-		game.dialogue.start(lines, "explore", "bottom", commit_reorganisation)
+		game.dialogue.start(lines, "explore", "bottom", Callable(), Callable(), commit_reorganisation)
 
 func commit_reorganisation() -> void:
 	var key := proposed_reorganisation

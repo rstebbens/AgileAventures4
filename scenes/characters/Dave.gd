@@ -72,7 +72,7 @@ func react_to_dialogue(words: String) -> void:
 	emote = "neutral"
 	if "to camera" in words or "demographic" in words:
 		emote = "confused"
-		dave_art.rotation.y = 0.78
+		face_camera()
 	elif "sample size" in words or "research" in words:
 		emote = "thinking"
 	elif "removed" in words or "no brakes" in words:
@@ -150,7 +150,15 @@ func enter_room(room: Node3D, spawn: Vector3) -> void:
 	position = Vector3(spawn.x, 0.06, spawn.z)
 
 func face_camera() -> void:
-	dave_art.rotation.y = 0.78
+	# Face the active camera, including after room/camera rotation. Orthographic
+	# rays are parallel; perspective views face the actual camera position.
+	var view := get_viewport().get_camera_3d()
+	if not is_instance_valid(view):
+		return
+	var world_direction := view.global_transform.basis.z if view.projection == Camera3D.PROJECTION_ORTHOGONAL else view.global_position - global_position
+	var local_direction := global_transform.basis.inverse() * world_direction
+	if Vector2(local_direction.x, local_direction.z).length_squared() > 0.0001:
+		dave_art.rotation.y = atan2(local_direction.x, local_direction.z)
 
 func is_clicked(view: Camera3D, at: Vector2) -> bool:
 	return at.distance_to(view.unproject_position(global_position + Vector3(0, 0.85, 0))) < 65.0
