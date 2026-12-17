@@ -38,7 +38,18 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 - `dialogue.clear_choices()` / `dialogue.hide_for_action(phase)`: script-driven activities; no ordinary progression permitted by the relevant phase.
 - `dialogue.close()`: invalidates the prior presentation and pending buttons; it does not commit narrative consequences.
 
-`question_id`, `question_prompt`, `question_options` are the current decision's diagnostic contract; they are cleared when the presentation changes or closes. Existing game state and chapter callbacks remain authoritative for business effects. The presentation renderer refuses blank prompts with choices; a generation guard rejects old button callbacks, and deferred scroll work is scoped to the current presentation. Native Label wrapping, ScrollContainer and container layouts remain in use. CIN and BOX share the same question state.
+`question_id`, `question_prompt`, `question_options` are the current decision's diagnostic contract; they are cleared when the presentation changes or closes. Existing game state and chapter callbacks remain authoritative for business effects. The presentation renderer refuses blank prompts with choices; a generation guard rejects old button callbacks, and deferred scroll work is scoped to the current presentation. Native button signals use a single deferred, bound response handler so a response cannot replace its controls during native input dispatch. Before accepting a response, the handler checks the menu generation, panel visibility and callback validity. A new question or close also discards the previous line sequence and continuation; deferred scrolling checks that the game and panel still exist. Native Label wrapping, ScrollContainer and container layouts remain in use. CIN and BOX share the same question state.
+
+## Finance: inspect the conversation loop
+
+[Finance controller](../chapters/chapter_03/finance_conversation.gd) and [authored Finance JSON](../content/finance_conversation.json) are separate.
+
+- **READ** — `say()` is the sole Finance line-start wrapper; its continuation names the next stage.
+- **ABOUT TO ASK** — `show_question()` handles all four Finance question IDs. Callers explicitly specify whether to use the current authored line or a topic heading on a revisit; the routine filters available choices once.
+- **RESPONSE RECEIVED** — `_receive_response()` maps the clicked label back to its original authored index using the snapshot from that question. No nested label/index callbacks.
+- **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Empty menus close rather than constructing an orphan decision.
+
+The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
 
 ## Inspect a problem in the game
 

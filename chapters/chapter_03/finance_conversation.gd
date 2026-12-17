@@ -55,35 +55,49 @@ func interact(id: String) -> bool:
 		return false
 	if not data.is_empty():
 		if discussed.has("opening"):
-			initial()
+			initial(false)
 		else:
-			say(data["opening"], complete_topic.bind("opening", initial))
+			say(data["opening"], complete_topic.bind("opening", initial.bind(true)))
 	return true
 
 func complete_topic(topic: String, next: Callable) -> void:
 	discussed[topic] = true
 	next.call()
 
+# PHASE: READ. This is the only Finance entry point for spoken lines.
+# The named continuation determines the next step; it never creates a second renderer.
 func say(raw: Array, next: Callable = Callable()) -> void:
 	var lines: Array[String] = []
 	lines.assign(raw)
 	game.dialogue.start(lines, "explore", "bottom", next)
 
-func _labels(raw: Array) -> Array[String]:
+# PHASE: ABOUT TO ASK. All four menus use this one route. A continuation
+# explicitly requests the current authored line; a revisit uses its topic label.
+# The option mapping is captured once, so removing a completed topic cannot
+# shift the meaning of a button that the player has already been shown.
+func show_question(id: String, raw: Array, indices: Array, callback: Callable, context: String, from_line: bool) -> void:
 	var labels: Array[String] = []
-	labels.assign(raw)
-	return labels
-
-func options(raw: Array, callback: Callable, id: String, context: String) -> void:
-	var choices: Array[String] = []
-	choices.assign(raw)
-	# Topic menus may be revisited after the previous conversation has closed.
-	# Use an explicit UI topic heading, not an unrelated QA status or invented dialogue.
-	var select_option := func(option): callback.call(choices.find(option))
-	if game.phase == "dialogue":
-		game.dialogue.ask_from_current_line(id, choices, select_option, "warehouse_choice")
+	var option_indices: Dictionary = {}
+	for index in indices:
+		var label: String = raw[index]
+		labels.append(label)
+		option_indices[label] = index
+	if labels.is_empty():
+		game.dialogue.close()
+		return
+	var response := _receive_response.bind(option_indices, callback)
+	if from_line:
+		game.dialogue.ask_from_current_line(id, labels, response, "warehouse_choice")
 	else:
-		game.dialogue.ask(id, context, choices, select_option, "warehouse_choice")
+		game.dialogue.ask(id, context, labels, response, "warehouse_choice")
+
+# PHASE: RESPONSE RECEIVED. Translate the selected label to its original
+# authored index exactly once; the branch method owns any state changes.
+func _receive_response(label: String, option_indices: Dictionary, callback: Callable) -> void:
+	if not option_indices.has(label) or not callback.is_valid():
+		push_error("Invalid Finance response: " + label)
+		return
+	callback.call(option_indices[label])
 
 func investigation_progress() -> int:
 	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
@@ -98,26 +112,18 @@ func available_initial() -> Array:
 		indices.erase(0)
 	return indices
 
-func filtered_options(raw: Array, indices: Array, callback: Callable, id: String, context: String) -> void:
-	var labels := []
-	for i in indices:
-		labels.append(raw[i])
-	if labels.is_empty():
-		game.dialogue.close()
-		return
-	options(labels, func(i): callback.call(indices[i]), id, context)
-
-func initial() -> void:
-	filtered_options(data["initial"], available_initial(), initial_choice, "C3_FINANCE_TOPICS", "Finance discussion")
+# PHASE: TOPIC SELECTION. Only unresolved topics are offered on a revisit.
+func initial(from_line: bool) -> void:
+	show_question("C3_FINANCE_TOPICS", data["initial"], available_initial(), initial_choice, "Finance discussion", from_line)
 
 func initial_choice(i: int) -> void:
 	match i:
 		0:
 			if discussed.has("freeze"):
-				freeze_choices()
+				freeze_choices(false)
 			else:
-				say(data["freeze"], complete_topic.bind("freeze", freeze_choices))
-		1: say(data["training"], complete_topic.bind("training", initial))
+				say(data["freeze"], complete_topic.bind("freeze", freeze_choices.bind(true)))
+		1: say(data["training"], complete_topic.bind("training", initial.bind(true)))
 		2: say(data["costs"], costs_complete)
 
 func available_freeze() -> Array:
@@ -130,8 +136,8 @@ func available_freeze() -> Array:
 		indices.append(2)
 	return indices
 
-func freeze_choices() -> void:
-	filtered_options(data["freeze_choices"], available_freeze(), freeze_choice, "C3_FINANCE_FREEZE", "Recruitment freeze")
+func freeze_choices(from_line: bool) -> void:
+	show_question("C3_FINANCE_FREEZE", data["freeze_choices"], available_freeze(), freeze_choice, "Recruitment freeze", from_line)
 
 func freeze_choice(i: int) -> void:
 	match i:
@@ -140,16 +146,16 @@ func freeze_choice(i: int) -> void:
 		2: say(data["contractors"]["lines"], finish.bind("contractors"))
 
 func recruitment_choices() -> void:
-	game.dialogue.ask_from_current_line("C3_FINANCE_RECRUITMENT", _labels(data["choices"]), func(option): recruitment_choice(data["choices"].find(option)), "warehouse_choice")
+	show_question("C3_FINANCE_RECRUITMENT", data["choices"], [0, 1, 2], recruitment_choice, "", true)
 
 func recruitment_choice(i: int) -> void:
 	if i == 2:
-		say(data["endings"][i], initial)
+		say(data["endings"][i], initial.bind(true))
 	elif i == 0 or i == 1:
 		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"))
 
 func retention_choices() -> void:
-	game.dialogue.ask_from_current_line("C3_FINANCE_RETENTION", _labels(data["retention"]["choices"]), func(option): retention_choice(data["retention"]["choices"].find(option)), "warehouse_choice")
+	show_question("C3_FINANCE_RETENTION", data["retention"]["choices"], [0, 1, 2], retention_choice, "", true)
 
 func retention_choice(i: int) -> void:
 	if i == 0:
@@ -157,10 +163,13 @@ func retention_choice(i: int) -> void:
 	elif i == 1 or i == 2:
 		finish("retention_workers" if i == 1 else "retention_cost")
 
+# PHASE: COMMIT AND RETURN. End the conversation before presenting the
+# already-committed production day. A revisit constructs a fresh topic menu.
 func finish(outcome: String) -> void:
-	if completed_outcomes.has(outcome):
+	if game.chapter_03.production.running:
 		return
-	if outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome):
+	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
+		initial(false)
 		return
 	completed_outcomes[outcome] = true
 	if outcome.begins_with("retention_"):
@@ -172,7 +181,7 @@ func finish(outcome: String) -> void:
 
 func costs_complete() -> void:
 	reveal_report()
-	initial()
+	initial(true)
 
 func reveal_report() -> void:
 	game.state.finance_costs_observed = true

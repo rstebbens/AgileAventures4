@@ -103,6 +103,8 @@ func ask(id: String, prompt: String, options: Array[String], callback: Callable,
 		push_error("Invalid dialogue question: " + id)
 		return
 	var was_visible := panel.visible
+	_reset_line_sequence()
+	_clear_pause()
 	_begin_presentation()
 	if not was_visible:
 		_set_dialogue_placement("bottom")
@@ -153,10 +155,24 @@ func _begin_presentation() -> void:
 	question_options.clear()
 	clear_choices()
 
+# A new dialogue or decision must not retain a previous line continuation.
+func _reset_line_sequence() -> void:
+	lines = []
+	line_number = 0
+	after_dialogue = ""
+	dialogue_line_action = Callable()
+	final_line_action = Callable()
+
+func _clear_pause() -> void:
+	paused_phase = ""
+	if is_instance_valid(resume_button):
+		resume_button.hide()
+
 func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:
 	if new_lines.is_empty():
 		push_error("Cannot start an empty dialogue")
 		return
+	_clear_pause()
 	_begin_presentation()
 	game.dave.stop()
 	dialogue_line_action = on_line
@@ -180,9 +196,12 @@ func _show_line() -> void:
 	finish_line()
 
 func _scroll_to_current_line(generation: int) -> void:
+	# The game may have been removed since this work was queued.
+	if not is_instance_valid(game) or not game.is_inside_tree():
+		return
 	await game.get_tree().process_frame
 	# Deferred layout work from the previous line must not move a newer prompt.
-	if generation == presentation_generation and panel.visible and is_instance_valid(dialogue_scroll):
+	if generation == presentation_generation and is_instance_valid(panel) and panel.visible and is_instance_valid(dialogue_scroll):
 		dialogue_scroll.scroll_vertical = int(message.position.y)
 
 func _dialogue_feed_input(event: InputEvent) -> void:
@@ -210,7 +229,10 @@ func finish_line() -> void:
 		final_line_action = Callable()
 		action.call()
 		return
-	panel.call("set_choices", ["Continue"] as Array[String], func(_unused): advance())
+	panel.call("set_choices", ["Continue"] as Array[String], _advance_response)
+
+func _advance_response(_label: String) -> void:
+	advance()
 
 func advance() -> void:
 	if game.phase != "dialogue" or not paused_phase.is_empty():
@@ -249,9 +271,7 @@ func resume() -> void:
 
 func close() -> void:
 	cinematic_press_armed = false
-	paused_phase = ""
-	if is_instance_valid(resume_button):
-		resume_button.hide()
+	_clear_pause()
 	closing.emit(game.phase)
 	_begin_presentation()
 	panel.call("finish_reveal")
@@ -259,8 +279,7 @@ func close() -> void:
 	dialogue_history.text = ""
 	message.text = ""
 	dialogue_scroll.scroll_vertical = 0
-	dialogue_line_action = Callable()
-	final_line_action = Callable()
+	_reset_line_sequence()
 	_set_dialogue_placement("bottom")
 	if is_instance_valid(previous_inspection_camera):
 		previous_inspection_camera.make_current()

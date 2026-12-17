@@ -34,7 +34,12 @@ jobs:
         run: godot --headless --editor --import --path . --quit --verbose
       - name: Required chapter regression tests
         timeout-minutes: 3
-        run: timeout 170 godot --headless --path . --script res://tests/chapter_regression.gd
+        run: |
+          timeout 170 godot --headless --path . --script res://tests/chapter_regression.gd > /tmp/chapter-regression.log 2>&1 || { cat /tmp/chapter-regression.log; exit 1; }
+          cat /tmp/chapter-regression.log
+          # Godot may report a runtime script error without a nonzero exit code.
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/chapter-regression.log; then exit 1; fi
+          grep -Fx 'Regression failures: 0' /tmp/chapter-regression.log
       - name: Export HTML5
         run: |
           mkdir -p web

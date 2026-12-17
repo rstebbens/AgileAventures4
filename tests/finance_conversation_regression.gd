@@ -1,0 +1,171 @@
+extends RefCounted
+# End-to-end Finance regression through real UI controls, not synthetic completed
+# flags or direct calls into the consequence methods. Each run uses a fresh game.
+var tree: SceneTree
+var check: Callable
+
+func run(test_tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
+	tree = test_tree
+	check = assertion
+	var settings = tree.root.get_node("PresentationSettings")
+	var old_mode: String = settings.dialogue_mode
+	var old_speed := Engine.time_scale
+	# Run every terminal branch and repeat a deferred recruitment in both modes.
+	# Preserve real production tweens/animations, at a faster test clock.
+	Engine.time_scale = 4.0
+	for case in range(3):
+		settings.set_dialogue_mode("classic")
+		var game = scene.instantiate()
+		tree.root.add_child(game)
+		await tree.process_frame
+		preload("res://debug/test_scenarios.gd").apply(game, {"chapter": 3, "priority": "Speed", "checkpoint": 0, "accepted": 3})
+		settings.set_dialogue_mode("cinematic" if case != 1 else "classic")
+		await tree.process_frame
+		await play(game, case)
+		game.queue_free()
+		await tree.process_frame
+	Engine.time_scale = old_speed
+	settings.set_dialogue_mode(old_mode)
+
+func play(game, case: int) -> void:
+	var f = game.chapter_03.finance
+	var data: Dictionary = f.data
+	var start_day: int = game.state.elapsed_days
+	var room: Node3D = game.active_room
+	check.call(room == game.departments.rooms.get("Finance"), "Finance fixture enters room")
+	game.interactions.interact("Helen")
+	await read_lines(game)
+	await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
+	# Read one independent topic before recruitment in one case, and afterwards
+	# in the others. Neither investigation topic advances simulation time.
+	if case == 1:
+		await select_response(game, data["initial"][2])
+		check.call(game.objects.has("ReturnsReport"), "Finance report revealed")
+	await select_response(game, data["initial"][0])
+	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
+	# Return to the initial menu twice without committing a hire.
+	for repeat in range(2):
+		await select_response(game, data["freeze_choices"][0])
+		await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
+		await select_response(game, data["choices"][2])
+		check.call(game.dialogue.question_id == "C3_FINANCE_TOPICS" and game.state.elapsed_days == start_day and game.state.hires.is_empty(), "Finance deferral returns safely without effects")
+		await select_response(game, data["initial"][0])
+		await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
+	await select_response(game, data["freeze_choices"][0])
+	await select_response(game, data["choices"][(case + 1) % 2], true)
+	await production_complete(game, room, start_day + 1)
+	check.call(game.state.hires.size() == 1, "Finance commits exactly one hire")
+	check.call(game.state.finance_outcome == ("skilled" if (case + 1) % 2 == 0 else "unskilled"), "Finance commits selected hire type")
+	# Leave and re-enter the department, then use the same Helen interaction.
+	game.interactions.interact("BoardroomExit")
+	check.call(game.active_room == game.boardroom_root, "Finance exit after production")
+	game.interactions.interact("FinanceExit")
+	check.call(game.active_room == room, "Finance cached room reused")
+	game.interactions.interact("Helen")
+	await read_lines(game)
+	check.call(game.dialogue.question_prompt == "Finance discussion", "Finance revisit creates fresh prompt")
+	await select_response(game, data["initial"][1])
+	if case != 1:
+		await select_response(game, data["initial"][2])
+	check.call(game.objects.has("ReturnsReport") and game.state.finance_costs_observed, "Finance cost report is available")
+	check.call(f.investigation_progress() == 3 and game.state.elapsed_days == start_day + 1, "All Finance investigation topics complete without extra days")
+	await select_response(game, data["initial"][0])
+	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"].slice(1))
+	await select_response(game, data["freeze_choices"][1])
+	await expect_question(game, "C3_FINANCE_RETENTION", data["retention"]["choices"])
+	await select_response(game, data["retention"]["choices"][case], true)
+	await production_complete(game, room, start_day + 2)
+	check.call(game.state.finance_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
+	game.interactions.interact("Helen")
+	await select_response(game, data["initial"][0])
+	await expect_question(game, "C3_FINANCE_FREEZE", [data["freeze_choices"][2]])
+	await select_response(game, data["freeze_choices"][2])
+	await production_complete(game, room, start_day + 3)
+	check.call(game.state.finance_outcome == "contractors" and f.completed_outcomes.size() == 3, "Finance exactly three committed outcomes")
+	for repeat in range(2):
+		game.interactions.interact("Helen")
+		await tree.process_frame
+		check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0 and game.dialogue.question_id.is_empty(), "Finance exhausted menu closes safely on repeat visit")
+	game.interactions.interact("ReturnsReport")
+	await read_lines(game)
+	check.call(game.state.inventory.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
+	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
+	print("Finance UI regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+
+func expect_question(game, id: String, labels: Array) -> void:
+	await tree.process_frame
+	check.call(game.phase == "warehouse_choice" and game.dialogue.question_id == id and game.panel.visible, "Finance question is active: " + id)
+	check.call(not game.message.text.strip_edges().is_empty() and game.message.text == game.dialogue.question_prompt, "Finance question retains its prompt: " + id)
+	check.call(game.actions.get_child_count() == labels.size(), "Finance exact option count: " + id)
+	for i in range(mini(labels.size(), game.actions.get_child_count())):
+		check.call(game.actions.get_child(i).text == labels[i], "Finance option mapping: " + id)
+
+func select_response(game, label: String, twice: bool = false) -> void:
+	var selected: Button
+	for child in game.actions.get_children():
+		if child.text == label:
+			selected = child
+			break
+	check.call(is_instance_valid(selected) and game.phase == "warehouse_choice", "Finance rendered response: " + label)
+	if not is_instance_valid(selected) or game.phase != "warehouse_choice":
+		return
+	await read_prompt(game)
+	var actionable := not selected.disabled and selected.is_visible_in_tree()
+	check.call(actionable, "Finance response is actionable: " + label)
+	if not actionable:
+		return
+	selected.pressed.emit()
+	if twice:
+		# Both events are queued before the first changes the menu. The second
+		# must not run another effect or advance the newly displayed line.
+		selected.pressed.emit()
+	await tree.process_frame
+	await read_lines(game)
+
+func read_lines(game) -> void:
+	for step in range(100):
+		if game.phase != "dialogue":
+			return
+		game.panel.finish_reveal()
+		await read_prompt(game)
+		if game.actions.get_child_count() != 1:
+			check.call(false, "Finance dialogue must have one Continue")
+			return
+		var button: Button = game.actions.get_child(0)
+		check.call(button.text == "Continue" and not game.message.text.is_empty(), "Finance line and continuation are present")
+		if game.panel.cinematic:
+			var advanced: bool = game.panel.activate_cinematic_continue()
+			check.call(advanced, "Finance cinematic Continue responds: " + game.message.text)
+			if not advanced:
+				return
+		else:
+			button.pressed.emit()
+		await tree.process_frame
+	check.call(false, "Finance dialogue failed to reach a decision or exploration")
+
+# Native container layout, deferred session positioning and scrollbar updates
+# can span frames (notably Godot 4.4.1). Simulate reading *after* layout settles,
+# then scroll as a player would. Never force a disabled response to fire.
+func read_prompt(game) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	if not game.panel.cinematic:
+		return
+	for frame in range(6):
+		var bar: VScrollBar = game.dialogue_scroll.get_v_scroll_bar()
+		game.dialogue_scroll.scroll_vertical = ceili(bar.max_value - bar.page)
+		await tree.process_frame
+		if not game.panel.prompt_unread():
+			return
+	check.call(false, "Finance prompt could not be read to the end: " + game.message.text)
+
+func production_complete(game, room: Node3D, day: int) -> void:
+	check.call(game.chapter_03.production.running and game.phase == "daily_production", "Finance commitment enters production cutaway")
+	for frame in range(1800):
+		if not game.chapter_03.production.running:
+			break
+		await tree.process_frame
+	check.call(not game.chapter_03.production.running and game.state.elapsed_days == day and game.active_room == room and room.visible, "Finance cutaway returns once to the same room and day")
+	check.call(game.message.text == "Check back in the boardroom for an update on progress.", "Finance cutaway presents status")
+	await read_lines(game)
+	check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0, "Finance production status closes cleanly")
