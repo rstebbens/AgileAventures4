@@ -118,13 +118,9 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if cinematic:
 			button.add_theme_font_size_override("font_size", response_size)
-		button.pressed.connect(func():
-			# Removed buttons may have queued input; never dispatch an old response.
-			if generation != choice_generation or not is_visible_in_tree():
-				return
-			if finish_reveal():
-				return
-			callback.call(option))
+		# Finish native input dispatch before the chapter replaces/reparents controls.
+		# A bound method owns the event; no nested lambda references survive a menu.
+		button.pressed.connect(_dispatch_choice.bind(generation, callback, option), CONNECT_DEFERRED)
 		actions.add_child(button)
 		style_choice(button)
 		button.visible = not (cinematic and options.size() == 1 and option == "Continue")
@@ -132,6 +128,17 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 	apply_layout()
 	update_mobile_caption()
 	queue_compact_layout()
+
+# Responses queued by a previous menu or hidden panel must never run.
+func _dispatch_choice(generation: int, callback: Callable, option: String) -> void:
+	if generation != choice_generation or not is_visible_in_tree():
+		return
+	if not callback.is_valid():
+		push_error("Invalid dialogue response callback: " + option)
+		return
+	if finish_reveal():
+		return
+	callback.call(option)
 
 func activate_cinematic_continue() -> bool:
 	if not cinematic or actions.get_child_count() != 1 or prompt_unread():

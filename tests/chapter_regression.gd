@@ -255,9 +255,9 @@ func run() -> void:
 	if game.actions.get_child_count() == 3:
 		var old_button: Button = game.actions.get_child(0)
 		old_button.pressed.emit()
-		var committed_line: String = game.message.text
 		old_button.pressed.emit()
-		check(game.message.text == committed_line and game.dialogue.line_number == 0, "Stale response cannot advance new conversation")
+		await process_frame
+		check(game.state.choice == "Speed" and game.phase == "dialogue" and game.dialogue.line_number == 0, "Two queued presses cannot advance new conversation")
 	check(game.state.choice == "Speed", "Chapter 1 choice committed through rendered button")
 	settings.set_dialogue_mode("classic")
 	game.chapter.decide("Cost")
@@ -274,6 +274,7 @@ func run() -> void:
 		quit(1)
 		return
 	game.actions.get_child(1).pressed.emit()
+	await process_frame
 	check(game.state.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
 	game.chapter.interact("Strategy")
 	check(game.phase == "inspect" and not game.panel.visible, "Repeat strategy visit is camera only")
@@ -304,6 +305,7 @@ func run() -> void:
 	check(game.actions.get_child_count() == 1, "Return button")
 	if game.actions.get_child_count() == 1:
 		game.actions.get_child(0).pressed.emit()
+		await process_frame
 	check(game.active_room == game.boardroom_root, "Return to boardroom")
 	check("400 days" in game.message.text, "Martin closing dialogue")
 	check(not game.state.chapter_03_unlocked and not game.objects.has("FinanceExit"), "Departments locked before closing dialogue")
@@ -603,6 +605,9 @@ func run() -> void:
 	game.notebook._select_chapter(4)
 	check(game.notebook.chapter_page == 3, "Notebook cannot select locked chapter")
 	game.notebook.close()
+	game.queue_free()
+	await process_frame
+	await preload("res://tests/finance_conversation_regression.gd").new().run(self, scene, check)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 
