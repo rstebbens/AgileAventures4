@@ -113,8 +113,7 @@ func interact(id: String) -> bool:
 func show_choices() -> void:
 	var options: Array[String] = []
 	options.assign(data["initial_choices"] if discussion.is_empty() else data["branches"][discussion]["choices"])
-	game.phase = "warehouse_choice"
-	game.dialogue.choices(options, func(option): choose(KEYS[options.find(option)]))
+	game.dialogue.ask_from_current_line("C3_SUZY_DISCUSSION", options, func(option): choose(KEYS[options.find(option)]), "warehouse_choice")
 
 func choose(key: String) -> void:
 	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
@@ -157,8 +156,7 @@ func opening_action(index: int) -> bool:
 	search_generation += 1
 	var generation := search_generation
 	game.phase = "character_action"
-	var no_buttons: Array[String] = []
-	game.dialogue.choices(no_buttons, Callable())
+	game.dialogue.clear_choices()
 	_run_search(suzy, destinations, generation)
 	return true
 
@@ -197,8 +195,7 @@ func reconsideration_choices() -> void:
 		if key != game.state.warehouse_commitment:
 			options.append(str(data["reconsideration"]["choices"][key]))
 			alternatives.append(key)
-	game.phase = "warehouse_choice"
-	game.dialogue.choices(options, func(option): reconsideration_selected(alternatives[options.find(option)]))
+	game.dialogue.ask_from_current_line("C3_SUZY_RECONSIDER", options, func(option): reconsideration_selected(alternatives[options.find(option)]), "warehouse_choice")
 
 func reconsideration_selected(key: String) -> void:
 	if key.is_empty():
@@ -216,8 +213,7 @@ func keep_arrangement() -> void:
 
 func confirm_reorganisation() -> void:
 	var options: Array[String] = ["Fair enough. Let's leave it as it is.", "I appreciate that, but I think we need to try something different."]
-	game.phase = "warehouse_choice"
-	game.dialogue.choices(options, func(option): confirm_selected(options.find(option)))
+	game.dialogue.ask_from_current_line("C3_SUZY_CONFIRM", options, func(option): confirm_selected(options.find(option)), "warehouse_choice")
 
 func confirm_selected(index: int) -> void:
 	if index == 0:

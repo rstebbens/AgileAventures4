@@ -1,6 +1,11 @@
 extends RefCounted
 
 # Chapter 1: The absence of strategy.
+# Read the authored dialogue in content/halvefords.json; the chapter owns sequencing
+# and consequences, while DialogueSession owns all prompt/response presentation.
+# Martin's main path: halvefords_conversation -> show_decision -> decide ->
+# visit_factory -> factory_failure_completed -> investigation -> investigation_agreed.
+# See docs/dialogue-lifecycle.md for the question boundary and debugging checklist.
 var game
 var boardroom_settings: Dictionary = {}
 var boardroom_meshes: Dictionary = {}
@@ -49,33 +54,34 @@ func interact(name: String) -> void:
 					game.state.strategy_inspected = true
 					game.dialogue.start(game.content.lines("SC004"), "explore", "bottom", _strategy_help_options)
 				else:
-					var reminder: Array[String] = ["The board shows our current balance of cost, quality, speed and team autonomy."]
-					game.dialogue.start(reminder, "explore", "bottom", _strategy_help_options)
+					game.dialogue.start(game.content.lines("strategy_reminder"), "explore", "bottom", _strategy_help_options)
 		_:
 			game.interactions.inspect(name)
 
 # The help is optional; dismissing it leaves a pure camera inspection on future visits.
 func _strategy_help_options() -> void:
 	var options: Array[String] = ["Continue", "Don't show this again"]
-	game.dialogue.choices(options, func(option):
+	game.dialogue.ask_from_current_line("C1_STRATEGY_HELP", options, func(option):
 		if option == "Don't show this again":
 			game.state.strategy_help_dismissed = true
 		game.dialogue.close()
 	)
 
-# 1. Introduce the opportunity.
+# 1. INTRODUCTION: SC001 supplies the introductory lines, then routes to "decision".
 func halvefords_conversation() -> void:
 	game.world.prepare_factory()
 	game.dialogue.start(game.content.lines("SC001"), "decision")
 
+# 2. ABOUT TO ASK: load the complete production-priority decision from JSON.
+# DialogueSession.ask is the only entry point for a new question. It presents the
+# prompt and choices together; the chapter does not open a panel or write a Label.
 func show_decision() -> void:
-	game.phase = "decision"
-	game.message.text = str(game.content.data["decision"]["prompt"])
+	var decision: Dictionary = game.content.data["decision"]
 	var options: Array[String] = []
-	options.assign(game.content.data["decision"]["options"])
-	game.dialogue.choices(options, decide)
+	options.assign(decision["options"])
+	game.dialogue.ask("C1_PRODUCTION_PRIORITY", str(decision["prompt"]), options, decide)
 
-# 2. Commit to a production priority.
+# 3. RESPONSE RECEIVED: apply the selected priority once, then introduce the factory.
 func decide(value: String) -> void:
 	if value not in ["Speed", "Comfort", "Cost"] or game.state.choice != "":
 		return
@@ -91,21 +97,21 @@ func decide(value: String) -> void:
 	game.state.record_strategy_change("priority", "Production priority: " + value, before)
 	_update_strategy_markers()
 	martin_interaction = committed_conversation
-	set_coffee_dialogue(["Well, we've made a decision.", "Perhaps we should see what's happening in the factory."])
+	set_coffee_dialogue(game.content.lines("coffee_after_priority"))
 	game.dialogue.start(game.content.lines("commit", {"choice": value.to_lower()}), "factory")
 
 func committed_conversation() -> void:
 	# Allow the player to resume the factory visit if they closed it.
 	game.dialogue.start(game.content.lines("committed", {"choice": game.state.choice.to_lower()}), "factory")
 
-# 3. Experience the consequences.
+# 4. Experience the consequences.
 func visit_factory() -> void:
 	var lines: Array[String] = []
 	lines.assign(game.content.data["factory"][game.state.choice])
 	# One representative failure is enough for Chapter 1; later chapters can name other clips.
 	_start_factory(lines, factory_failure_completed, &"BikeCrash")
 
-# 4. Return to the boardroom and reveal the strategy.
+# 5. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
 	if game.state.factory_seen:
 		return
@@ -118,10 +124,10 @@ func factory_failure_completed() -> void:
 	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
 	game.objects["Strategy"] = game.boardroom_root.to_local(strategy_board.get_node("Approach").global_position)
 	martin_interaction = investigation
-	set_coffee_dialogue(["Three bikes. Three failures. Excellent start.", "Perhaps we should understand what went wrong.", "Have we actually agreed on a strategy?"])
+	set_coffee_dialogue(game.content.lines("coffee_after_rejection"))
 	game.dialogue.start(game.content.lines("SC003"))
 
-# 5. Agree to investigate.
+# 6. Agree to investigate.
 func investigation() -> void:
 	game.dialogue.start(game.content.lines("SC005"), "strategy_recovery")
 
@@ -134,7 +140,7 @@ func investigation_agreed() -> void:
 	game.state.record_strategy_change("investigation", "Team investigation agreed", before)
 	_update_strategy_markers()
 	martin_interaction = investigation_pending
-	set_coffee_dialogue(["Finally, we're asking some sensible questions.", "I wonder what the team knows that Martin doesn't.", "Perhaps I should go and speak to the team."])
+	set_coffee_dialogue(game.content.lines("coffee_after_investigation"))
 
 func investigation_pending() -> void:
 	game.martin.think()
@@ -163,14 +169,11 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 	game.boardroom_root.process_mode = Node.PROCESS_MODE_DISABLED
 	game.factory_root.process_mode = Node.PROCESS_MODE_INHERIT
 	game.factory_root.visible = true
-	game.phase = "factory"
-	game.panel.visible = true
 	factory_lines = lines
 	factory_completed = completed
 	factory_line_number = 0
 	# Lock dismissal while the short cutaway runs; missing assets fall back to dialogue.
-	game.phase = "factory_test"
-	game.panel.visible = false
+	game.dialogue.hide_for_action("factory_test")
 	var played: bool = await factory_test.test_bike(game.factory_root, failure_animation)
 	if played and not rejection_stamp_played:
 		rejection_stamp_played = true
@@ -178,29 +181,26 @@ func _start_factory(lines: Array[String], completed: Callable, failure_animation
 		game.camera.add_child(stamp)
 		await stamp.play_stamp(game.camera)
 		stamp.queue_free()
-	game.phase = "factory"
-	game.panel.visible = true
 	if played:
-		game.panel.present_line("", "REJECTED")
-		game.dialogue.choices(["Continue"] as Array[String], func(_unused): _factory_beat())
+		game.dialogue.ask("C1_QA_REJECTED", "REJECTED", ["Continue"] as Array[String], func(_unused): _factory_beat(), "factory")
 	else:
 		_factory_beat()
 
 func _factory_beat() -> void:
-	game.message.text = factory_lines[factory_line_number]
+	var prompt := factory_lines[factory_line_number]
 	if factory_line_number < factory_lines.size() - 1:
-		game.dialogue.choices(["Next"] as Array[String], func(_unused):
+		game.dialogue.ask("C1_FACTORY_BEAT", prompt, ["Next"] as Array[String], func(_unused):
 			factory_line_number += 1
 			_factory_beat()
-		)
+		, "factory")
 	else:
-		game.dialogue.choices(["Return to boardroom"] as Array[String], func(_unused):
+		game.dialogue.ask("C1_FACTORY_RETURN", prompt, ["Return to boardroom"] as Array[String], func(_unused):
 			game.factory_root.visible = false
 			game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
 			game.boardroom_root.process_mode = Node.PROCESS_MODE_INHERIT
 			game.boardroom_root.visible = true
 			factory_completed.call()
-		)
+		, "factory")
 
 func _make_strategy_board() -> void:
 	strategy_board = game.boardroom_root.get_node_or_null("StrategyBoard") as Node3D
@@ -237,8 +237,7 @@ func unlock_factory_door() -> void:
 
 func _visit_factory_independently() -> void:
 	if not game.state.factory_seen:
-		var lines: Array[String] = ["DAVE: No reason to visit the factory just yet."]
-		game.dialogue.start(lines)
+		game.dialogue.start(game.content.lines("factory_locked"))
 		return
 	ensure_factory()
 	var door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
@@ -261,10 +260,10 @@ func _return_from_factory() -> void:
 			return
 		_update_strategy_markers()
 		var options: Array[String] = ["Return to boardroom"]
-		game.dialogue.choices(options, func(_unused):
+		game.dialogue.ask_from_current_line("C2_QA_RETURN", options, func(_unused):
 			_restore_boardroom()
 			chapter_two.closing()
-		)
+		, "factory")
 		return
 	_restore_boardroom()
 
@@ -356,8 +355,8 @@ func continue_after_dialogue(continuation: String) -> void:
 			game.departments.unlock()
 			chapter_number = 3
 		"decision":
+			# The introductory lines have ended; now present the authored question.
 			show_decision()
-			game.panel.visible = true
 		"factory":
 			visit_factory()
 		"strategy_recovery":

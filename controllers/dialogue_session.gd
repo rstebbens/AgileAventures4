@@ -21,6 +21,11 @@ var drag_offset := Vector2.ZERO
 var cinematic_press_armed := false
 var dialogue_press := Vector2.ZERO
 var dialogue_press_scroll := 0
+# Decision state lives here, not in chapter-owned Label or Button mutations.
+var question_id := ""
+var question_prompt := ""
+var question_options: Array[String] = []
+var presentation_generation := 0
 
 func setup(coordinator, hud: Control) -> void:
 	game = coordinator
@@ -89,18 +94,70 @@ func _set_dialogue_placement(placement: String) -> void:
 	panel.offset_left = 0
 	panel.offset_right = 0
 
-func choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
-	# A returning conversation can begin directly with choices, without a dialogue line.
-	if not options.is_empty() and not panel.visible:
-		game.dave.stop()
-		cancel_press()
+# PHASE: ABOUT TO ASK A QUESTION.
+# A new decision always arrives as one complete request. Populate the prompt and
+# finish its reveal BEFORE installing response buttons, even after close().
+# The caller supplies the authored text, options and consequence callback.
+func ask(id: String, prompt: String, options: Array[String], callback: Callable, phase: String = "decision", layout: int = 0, history: String = "") -> void:
+	if id.is_empty() or prompt.strip_edges().is_empty() or options.is_empty() or not callback.is_valid():
+		push_error("Invalid dialogue question: " + id)
+		return
+	var was_visible := panel.visible
+	_begin_presentation()
+	if not was_visible:
 		_set_dialogue_placement("bottom")
-		panel.call("present_line", "", "")
-		panel.call("finish_reveal")
-		panel.show()
-	panel.call("set_choices", options, callback, layout)
+	game.dave.stop()
+	question_id = id
+	question_prompt = prompt
+	question_options.assign(options)
+	# PHASE: PRESENT QUESTION. Do not expose buttons with a blank or stale label.
+	panel.call("present_line", history, question_prompt)
+	panel.call("finish_reveal")
+	# PHASE: AWAIT EXPLICIT RESPONSE. The renderer must never advance this as a line.
+	game.phase = phase
+	panel.call("set_choices", question_options, callback, layout)
+	panel.show()
+	_scroll_to_current_line.call_deferred(presentation_generation)
+
+# A decision at the end of a conversation uses its final authored line as context.
+# Only the active visible line is eligible; never reuse a hidden production status.
+func ask_from_current_line(id: String, options: Array[String], callback: Callable, phase: String = "decision", layout: int = 0) -> void:
+	if not panel.visible or message.text.strip_edges().is_empty():
+		push_error("Missing current dialogue context for: " + id)
+		return
+	ask(id, message.text, options, callback, phase, layout, dialogue_history.text)
+
+# Status/inspection screens have no response menu until one is explicitly attached.
+func show_status(prompt: String, phase: String) -> void:
+	_begin_presentation()
+	game.dave.stop()
+	_set_dialogue_placement("bottom")
+	game.phase = phase
+	panel.call("present_line", "", prompt)
+	panel.call("finish_reveal")
+	panel.show()
+
+func clear_choices() -> void:
+	panel.call("set_choices", [] as Array[String], Callable())
+
+func hide_for_action(phase: String) -> void:
+	_begin_presentation()
+	game.phase = phase
+	panel.hide()
+
+func _begin_presentation() -> void:
+	presentation_generation += 1
+	cancel_press()
+	question_id = ""
+	question_prompt = ""
+	question_options.clear()
+	clear_choices()
 
 func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:
+	if new_lines.is_empty():
+		push_error("Cannot start an empty dialogue")
+		return
+	_begin_presentation()
 	game.dave.stop()
 	dialogue_line_action = on_line
 	final_line_action = on_final_line
@@ -114,16 +171,18 @@ func start(new_lines: Array[String], next_phase: String = "explore", placement: 
 	_show_line()
 
 func _show_line() -> void:
+	_begin_presentation()
 	panel.call("present_line", "\n\n".join(lines.slice(0, line_number)), lines[line_number])
-	_scroll_to_current_line.call_deferred()
+	_scroll_to_current_line.call_deferred(presentation_generation)
 	game.dave.react_to_dialogue(message.text)
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
 		return
 	finish_line()
 
-func _scroll_to_current_line() -> void:
+func _scroll_to_current_line(generation: int) -> void:
 	await game.get_tree().process_frame
-	if is_instance_valid(dialogue_scroll) and game.phase in ["dialogue", "character_action", "warehouse_choice"]:
+	# Deferred layout work from the previous line must not move a newer prompt.
+	if generation == presentation_generation and panel.visible and is_instance_valid(dialogue_scroll):
 		dialogue_scroll.scroll_vertical = int(message.position.y)
 
 func _dialogue_feed_input(event: InputEvent) -> void:
@@ -151,7 +210,7 @@ func finish_line() -> void:
 		final_line_action = Callable()
 		action.call()
 		return
-	choices(["Continue"], func(_unused): advance())
+	panel.call("set_choices", ["Continue"] as Array[String], func(_unused): advance())
 
 func advance() -> void:
 	if game.phase != "dialogue" or not paused_phase.is_empty():
@@ -194,9 +253,11 @@ func close() -> void:
 	if is_instance_valid(resume_button):
 		resume_button.hide()
 	closing.emit(game.phase)
+	_begin_presentation()
 	panel.call("finish_reveal")
 	dialogue_history.hide()
 	dialogue_history.text = ""
+	message.text = ""
 	dialogue_scroll.scroll_vertical = 0
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
@@ -247,14 +308,11 @@ func _cinematic_tap() -> void:
 
 
 func inspect(text: String) -> void:
-	game.dave.stop()
-	game.phase = "inspect"
 	game.dave.emote = "neutral"
-	panel.show()
-	message.text = text
-	choices([], func(_unused): pass)
+	show_status(text, "inspect")
 
 func inspect_camera(view: Camera3D) -> void:
+	_begin_presentation()
 	game.dave.stop()
 	previous_inspection_camera = game.get_viewport().get_camera_3d()
 	view.make_current()

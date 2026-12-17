@@ -14,7 +14,8 @@ flowchart TD
     START -. "Try FactoryDoor before first test" .-> LOCK["No reason to visit the factory just yet."]:::talk
     LOCK -. "Repeat" .-> START
     START --> SC001["SC001 / Martin: order 1,200 by Christmas; 27 gears; mismatched research and target customer"]:::talk
-    SC001 --> DC{"What are we prioritizing?"}:::choice
+    SC001 --> PREP["ABOUT TO ASK: show_decision loads decision.prompt/options"]:::talk
+    PREP --> DC{"C1_PRODUCTION_PRIORITY: What are we prioritizing?"}:::choice
     DC -->|"Speed"| SP["DC001: cost 20%, quality 10%, speed 70%; CO001: omit brakes"]:::effect
     DC -->|"Comfort"| COM["DC002: cost 20%, quality 70%, speed 10%; CO002: unnecessary suspension"]:::effect
     DC -->|"Cost"| COST["DC003: cost 70%, quality 10%, speed 20%; CO003: subscription brakes"]:::effect
@@ -81,15 +82,15 @@ All chapter 1 objectives refresh on notebook opening; completion latches in `set
 
 | ID / node | Exact content source and dispatch |
 |---|---|
-| SC001, DC001–003 | `halvefords.json/dialogue.SC001`, `decision.prompt/options`; `halvefords_conversation → show_decision → decide` |
+| SC001, DC001–003 | `halvefords.json/dialogue.SC001`, `decision.prompt/options`; `halvefords_conversation → show_decision → dialogue.ask → decide`; [question lifecycle](../dialogue-lifecycle.md) |
 | COMMIT / REPEAT | `dialogue.commit`, `dialogue.committed`; priority substituted in lower case; `committed_conversation` |
 | SC002 | `factory.Speed/Comfort/Cost`, `results`; `visit_factory → _start_factory → _factory_beat → factory_failure_completed` |
 | SC003 | `dialogue.SC003`; `factory_failure_completed` after return |
-| SC004 | `dialogue.SC004`; `interact("Strategy")`, `_strategy_help_options`; subsequent reminder or camera inspection |
+| SC004 | `dialogue.SC004`; `interact("Strategy")`, `_strategy_help_options`; subsequent `dialogue.strategy_reminder` or camera inspection |
 | SC005 / NEXT | `dialogue.SC005`, `dialogue.investigating`; `investigation → investigation_agreed → investigation_pending` |
 | EXP | `details.Research/Order/Coffee`, authored [Research](../../scenes/objects/research_laptop.tscn), [Order](../../scenes/objects/order_laptop.tscn), [Coffee](../../scenes/objects/coffee_station.tscn) props; `inspection_text`. Dashboard uses [camera/metrics](../../scenes/objects/sales_monitor.gd), bypassing textual result when its inspection camera is valid. |
-| LOCK / independent return | `_visit_factory_independently`, `_return_from_factory`, `_restore_boardroom`, `_replay_factory_animation` |
+| LOCK / independent return | `dialogue.factory_locked`; `_visit_factory_independently`, `_return_from_factory`, `_restore_boardroom`, `_replay_factory_animation` |
 
 ## Regression coverage
 
-[`tests/chapter_regression.gd`](../../tests/chapter_regression.gd): invalid and immutable choice, first failure counts, strategy help dismissal and camera return, recovery idempotence, factory registration. [`narrative_validator.gd`](../../tests/narrative_validator.gd) checks each choice's dialogue/consequence structure. Full animated playthrough of each first-priority branch is not asserted; model values are statically reconciled with DC001–DC003/CO001–CO003. No gameplay change.
+[`tests/chapter_regression.gd`](../../tests/chapter_regression.gd): real SC001-to-question transition, prompt/choice visibility, mode/viewport changes, pause/resume, invalid and immutable choice, first failure counts, strategy help dismissal and camera return, recovery idempotence, factory registration. [`narrative_validator.gd`](../../tests/narrative_validator.gd) checks each choice's dialogue/consequence structure. Full animated playthrough of each first-priority branch is not asserted; model values are statically reconciled with DC001–DC003/CO001–CO003. No gameplay change.

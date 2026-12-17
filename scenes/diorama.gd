@@ -90,6 +90,7 @@ func _make_ui() -> void:
 	notebook = preload("res://scenes/ui/PlayerNotebook.tscn").instantiate()
 	hud.add_child(notebook)
 	var ui_diagnostics = preload("res://debug/ui_diagnostics.gd").new()
+	ui_diagnostics.session = dialogue
 	ui_diagnostics.toolbar = camera_controls
 	ui_diagnostics.dialogue = panel
 	var diagnostics_layer := CanvasLayer.new()

@@ -197,8 +197,69 @@ func run() -> void:
 			validate_branch(branches[choice])
 	game.chapter.decide("Invalid")
 	check(game.state.choice == "", "Invalid choice rejected")
-	game.chapter.decide("Speed")
-	check(game.state.choice == "Speed", "Chapter 1 choice")
+	# Reproduce the real Chapter 1 path: SC001 -> close -> new question -> choices.
+	# The former test called decide() directly and missed the blank question entirely.
+	settings.set_dialogue_mode("classic")
+	game.chapter.halvefords_conversation()
+	for i in range(game.dialogue.lines.size()):
+		game.dialogue.advance()
+	var expected_prompt: String = game.content.data["decision"]["prompt"]
+	check(game.phase == "decision" and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Chapter 1 enters explicit question phase")
+	check(game.message.text == expected_prompt, "Real Chapter 1 question survives opening a new panel")
+	check(game.actions.get_child_count() == 3 and game.panel.visible, "Chapter 1 question and three choices shown together")
+	var original_viewport := root.size
+	# Geometry check after native containers have completed their deferred layout.
+	for mode in ["classic", "cinematic"]:
+		settings.set_dialogue_mode(mode)
+		for viewport in [Vector2i(1100, 700), Vector2i(700, 1100), Vector2i(1100, 400)]:
+			root.size = viewport
+			game.panel.refresh_sizing()
+			await process_frame
+			await process_frame
+			check(game.message.text == expected_prompt and game.message.visible_characters == -1, "Question survives mode/viewport change: %s %s" % [mode, viewport])
+			var prompt_rect: Rect2 = game.message.get_global_rect()
+			var scroll_rect: Rect2 = game.dialogue_scroll.get_global_rect()
+			var view_rect: Rect2 = game.panel.get_viewport_rect()
+			check(game.panel.prompt_has_visible_area(), "Question has visible area: %s %s | label=%s scroll=%s view=%s line=%s" % [mode, viewport, prompt_rect, scroll_rect, view_rect, game.message.get_line_height()])
+			check(game.actions.visible and game.actions.get_child_count() == 3, "All options remain present: %s %s" % [mode, viewport])
+			if game.actions.get_child_count() == 3:
+				for i in range(3):
+					var button: Button = game.actions.get_child(i)
+					check(button.is_visible_in_tree() and button.text == game.content.data["decision"]["options"][i], "Authored option remains visible: " + button.text)
+	root.size = original_viewport
+	settings.set_dialogue_mode("classic")
+	game.panel.refresh_sizing()
+	await process_frame
+	game.dialogue.advance()
+	check(game.state.choice.is_empty() and game.message.text == expected_prompt, "Advance cannot skip decision")
+	game.dialogue.dismiss()
+	game.dialogue.resume()
+	check(game.message.text == expected_prompt and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Pause/resume preserves question")
+	# Test the default cinematic path independently, including completing each reveal.
+	game.dialogue.close()
+	settings.set_dialogue_mode("cinematic")
+	game.chapter.halvefords_conversation()
+	for i in range(game.dialogue.lines.size()):
+		game.panel.finish_reveal()
+		game.dialogue.advance()
+	await process_frame
+	await process_frame
+	check(game.phase == "decision" and game.message.text == expected_prompt and game.panel.prompt_has_visible_area(), "Cinematic introduction enters a visible question")
+	# Negative control: the diagnostic must reject missing visual content even
+	# when the right question string remains populated and choices still exist.
+	game.message.hide()
+	check(not game.panel.prompt_has_visible_area(), "Hidden question fails the geometry contract")
+	game.message.show()
+	await process_frame
+	await process_frame
+	if game.actions.get_child_count() == 3:
+		var old_button: Button = game.actions.get_child(0)
+		old_button.pressed.emit()
+		var committed_line: String = game.message.text
+		old_button.pressed.emit()
+		check(game.message.text == committed_line and game.dialogue.line_number == 0, "Stale response cannot advance new conversation")
+	check(game.state.choice == "Speed", "Chapter 1 choice committed through rendered button")
+	settings.set_dialogue_mode("classic")
 	game.chapter.decide("Cost")
 	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
 	game.chapter.factory_failure_completed()
@@ -336,7 +397,7 @@ func run() -> void:
 			game.dialogue.close()
 			check(conversation.interact("Helen"), "Finance revisit handled")
 			check(game.phase == "warehouse_choice" and game.panel.visible and game.actions.visible, "Finance revisit displays choices after recruitment")
-			check(game.message.text.is_empty(), "Finance revisit does not display stale production prompt")
+			check(game.message.text == "Finance discussion" and game.dialogue.question_id == "C3_FINANCE_TOPICS", "Finance revisit supplies explicit context, not a stale or blank prompt")
 			game.dialogue.close()
 			game.chapter_03.refresh_objectives()
 			check(game.state.objectives["finance"]["label"].ends_with("(1/3)") and not game.state.objectives["finance"]["completed"], "Finance one topic is partial progress")

@@ -11,8 +11,7 @@ func present(game, result: Dictionary) -> void:
 	var factory: Node3D = game.factory_root
 	var old_mode := factory.process_mode
 	var old_visible := factory.visible
-	game.phase = "daily_production"
-	game.panel.hide()
+	game.dialogue.hide_for_action("daily_production")
 	room.hide()
 	factory.show()
 	factory.process_mode = Node.PROCESS_MODE_INHERIT

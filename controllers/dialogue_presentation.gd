@@ -12,6 +12,7 @@ var compact_ui := false
 var last_display := Vector2.ZERO
 var response_size := 22
 var target_button := 72.0
+var choice_generation := 0
 
 func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
@@ -64,9 +65,17 @@ func fit_compact_feed() -> void:
 		return
 	var logical := get_viewport_rect().size
 	var feed: VBoxContainer = message.get_parent()
-	var minimum := 0.0
-	var limit := logical.y * prompt_height_fraction
-	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y, minimum, maxf(minimum, limit))
+	# A question must retain at least one readable line while the native scroll
+	# container handles longer content. Never fit a populated prompt to zero.
+	# Label metrics can be fractional while ScrollContainer uses integer scroll
+	# positions. Round up and leave two logical pixels so a fitting line never
+	# retains a one-pixel scroll offset when rotating a device (Godot 4.4.1).
+	var minimum := ceilf(float(message.get_line_height())) + 2.0 if not message.text.strip_edges().is_empty() else 0.0
+	var limit := maxf(minimum, logical.y * prompt_height_fraction)
+	var feed_height := ceilf(feed.get_combined_minimum_size().y) + 2.0
+	dialogue_scroll.custom_minimum_size.y = clampf(feed_height, minimum, limit)
+	if feed_height <= limit:
+		dialogue_scroll.scroll_vertical = 0
 	var required := get_combined_minimum_size().y
 	# Reset the actual rectangle as well as its offsets when shrinking.
 	offset_top = offset_bottom - required
@@ -80,9 +89,15 @@ func style_choice(button: Button) -> void:
 		button.add_theme_stylebox_override("normal", choice_theme.get_stylebox("normal", "Button"))
 
 func set_choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
+	choice_generation += 1
+	var generation := choice_generation
 	requested_layout = layout
-	# Decision prompts may be assigned directly by chapter controllers.
-	# Clear any reveal limit inherited from the preceding cinematic line.
+	# Reject orphan buttons even if a future caller bypasses DialogueSession.ask.
+	if not options.is_empty() and message.text.strip_edges().is_empty():
+		push_error("Cannot render choices without a prompt")
+		options = [] as Array[String]
+	# Defensive compatibility with an externally changed label; chapters should
+	# use DialogueSession rather than assigning to this visual control.
 	if message.text != reveal_line:
 		finish_reveal()
 	if options.size() > 1:
@@ -104,6 +119,9 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 		if cinematic:
 			button.add_theme_font_size_override("font_size", response_size)
 		button.pressed.connect(func():
+			# Removed buttons may have queued input; never dispatch an old response.
+			if generation != choice_generation or not is_visible_in_tree():
+				return
 			if finish_reveal():
 				return
 			callback.call(option))
@@ -176,6 +194,19 @@ func apply_mode(mode: String) -> void:
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
 	queue_compact_layout()
+
+# Geometry diagnostic: at least one line must intersect both the scroll area
+# and the viewport. This is not a substitute for browser screenshot testing.
+func prompt_has_visible_area() -> bool:
+	if not message.is_visible_in_tree() or message.text.strip_edges().is_empty() or message.visible_characters == 0:
+		return false
+	var shown := message.get_global_rect().intersection(dialogue_scroll.get_global_rect()).intersection(get_viewport_rect())
+	# Godot 4.4.1 can position a fractional-height Label one logical pixel
+	# above its integer ScrollContainer rectangle even at scroll offset zero.
+	# Account for that measured quantisation, not missing content: a hidden,
+	# zero-sized, or substantially clipped line must still fail this check.
+	var line_area := minf(float(message.get_line_height()), message.size.y)
+	return shown.size.x > 0.0 and shown.size.y > 0.0 and shown.size.y + 1.01 >= line_area
 
 func prompt_overflows() -> bool:
 	var bar := dialogue_scroll.get_v_scroll_bar()
