@@ -107,6 +107,37 @@ func run() -> void:
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Resize preserves zoom")
 	var sample_lines: Array[String] = ["First test line", "Second test line"]
 	game.panel.default_layout = 0 # Exercise Auto independently of the authored Inspector preset.
+	# A stage cue should turn Dave towards the active camera, not appear as
+	# either a separate line or part of the scrolling history. Exercise a
+	# rotated camera, not merely the default yaw.
+	var stage_camera: Camera3D = game.get_viewport().get_camera_3d()
+	var saved_camera_rotation := stage_camera.rotation
+	stage_camera.rotate_y(0.4)
+	game.dialogue.start(["DAVE: Before the cue.", "@dave_camera", "@dave_animate.wave", "DAVE: After the cue.", "@martin_animate.thinking"] as Array[String])
+	game.panel.finish_reveal()
+	game.dialogue.advance()
+	check(game.message.text == "DAVE: After the cue." and game.dialogue.dialogue_history.text == "DAVE: Before the cue.", "Camera directions skipped in dialogue and history")
+	var desired: Vector3 = stage_camera.global_transform.basis.z if stage_camera.projection == Camera3D.PROJECTION_ORTHOGONAL else stage_camera.global_position - game.dave.global_position
+	var facing: Vector3 = game.dave.dave_art.global_transform.basis.z
+	desired.y = 0
+	facing.y = 0
+	check(facing.normalized().dot(desired.normalized()) > 0.99, "Dave physically faces rotated camera")
+	var dave_player: AnimationPlayer = game.dave.dave_animation
+	var martin_player: AnimationPlayer = game.martin.animation_player
+	check(dave_player.current_animation.get_file().to_lower() == "wave", "Dave stage animation starts on a real clip")
+	check(martin_player.current_animation.get_file().to_lower() == "thinking", "Trailing command stages Martin on the last spoken beat")
+	await physics_frame
+	check(dave_player.current_animation.get_file().to_lower() == "wave", "Dave's movement loop preserves stage animation")
+	# Mode switching reflows the last statement, not the command.
+	dave_player.advance(0.15)
+	var wave_position := dave_player.current_animation_position
+	settings.set_dialogue_mode("cinematic")
+	settings.set_dialogue_mode("classic")
+	check(dave_player.current_animation_position >= wave_position, "Stage command is not replayed by a mode switch")
+	game.panel.finish_reveal()
+	game.dialogue.advance()
+	check(game.phase == "explore", "Trailing stage direction needs no extra click")
+	stage_camera.rotation = saved_camera_rotation
 	game.dialogue.start(sample_lines)
 	check(zoom.conversation_active and is_equal_approx(zoom.magnification, maxf(saved_zoom, zoom.conversation_zoom)), "Conversation enters camera focus")
 	zoom._process(10.0)
@@ -124,7 +155,7 @@ func run() -> void:
 	game._unhandled_input(opening_release)
 	check(game.panel.visible and game.dialogue.line_number == 0, "Opening release does not advance dialogue")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
-	game.panel.fit_compact_feed()
+	game.panel.fit_dialogue()
 	check(game.dialogue_scroll.scene_file_path == "res://scenes/ui/CharacterPrompt.tscn", "Prompt is independently editable")
 	check(game.dialogue_scroll.scroll_deadzone == 12, "Native touch scrolling has a gesture deadzone")
 	check(game.actions.scene_file_path == "res://scenes/ui/ResponseChoices.tscn", "Choices are independently editable")
@@ -202,6 +233,9 @@ func run() -> void:
 	settings.set_dialogue_mode("classic")
 	game.chapter.halvefords_conversation()
 	for i in range(game.dialogue.lines.size()):
+		if game.phase != "dialogue":
+			break
+		check(not game.dialogue.stage_directions.is_command(game.message.text), "Chapter 1 commands remain silent")
 		game.dialogue.advance()
 	var expected_prompt: String = game.content.data["decision"]["prompt"]
 	check(game.phase == "decision" and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Chapter 1 enters explicit question phase")
@@ -240,6 +274,8 @@ func run() -> void:
 	settings.set_dialogue_mode("cinematic")
 	game.chapter.halvefords_conversation()
 	for i in range(game.dialogue.lines.size()):
+		if game.phase != "dialogue":
+			break
 		game.panel.finish_reveal()
 		game.dialogue.advance()
 	await process_frame

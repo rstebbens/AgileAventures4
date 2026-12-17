@@ -10,6 +10,9 @@ func run(test_tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	var settings = tree.root.get_node("PresentationSettings")
 	var old_mode: String = settings.dialogue_mode
 	var old_speed := Engine.time_scale
+	var old_viewport := tree.root.size
+	var old_width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var old_height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	# Run every terminal branch and repeat a deferred recruitment in both modes.
 	# Preserve real production tweens/animations, at a faster test clock.
 	Engine.time_scale = 4.0
@@ -20,11 +23,22 @@ func run(test_tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		await tree.process_frame
 		preload("res://debug/test_scenarios.gd").apply(game, {"chapter": 3, "priority": "Speed", "checkpoint": 0, "accepted": 3})
 		settings.set_dialogue_mode("cinematic" if case != 1 else "classic")
-		await tree.process_frame
+		# Match Rob's native desktop diagnostic, including display/viewport scale.
+		# The third route starts with a representative mobile landscape viewport.
+		if case == 0:
+			configure_viewport(game, Vector2i(1190, 700), Vector2i(1920, 1129), false)
+		elif case == 2:
+			configure_viewport(game, Vector2i(1996, 700), Vector2i(864, 303), true)
+		else:
+			configure_viewport(game, old_viewport, Vector2i(old_width, old_height), false)
+		await settle_layout()
 		await play(game, case)
 		game.queue_free()
 		await tree.process_frame
 	Engine.time_scale = old_speed
+	tree.root.size = old_viewport
+	ProjectSettings.set_setting("display/window/size/viewport_width", old_width)
+	ProjectSettings.set_setting("display/window/size/viewport_height", old_height)
 	settings.set_dialogue_mode(old_mode)
 
 func play(game, case: int) -> void:
@@ -33,22 +47,51 @@ func play(game, case: int) -> void:
 	var start_day: int = game.state.elapsed_days
 	var room: Node3D = game.active_room
 	check.call(room == game.departments.rooms.get("Finance"), "Finance fixture enters room")
+	if case == 0:
+		var helen: Node3D = room.get_node("Helen")
+		var player: AnimationPlayer = helen.find_child("AnimationPlayer", true, false)
+		game.dialogue.start(["@helen_animate.thinking", "HELEN: Stage direction fixture."] as Array[String])
+		check.call(player.current_animation.get_file().to_lower() == "thinking", "Central stage controller targets Helen's real Thinking clip")
+		check.call(game.message.text == "HELEN: Stage direction fixture." and game.dialogue.dialogue_history.text.is_empty(), "Leading NPC animation cue is silent")
+		await read_lines(game)
+		expect_exploration(game, start_day)
 	game.interactions.interact("Helen")
 	await read_lines(game)
 	await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
+	check.call(game.dialogue.question_prompt == data["opening"][-2], "Headcount statement, not camera direction, is the question prompt")
+	check_facing_camera(game)
+	# Reproduce the reported switch while the first menu is active. Importantly,
+	# assert geometry BEFORE the switch: toggling CIN previously masked the bug.
+	if case == 0:
+		var settings = tree.root.get_node("PresentationSettings")
+		settings.set_dialogue_mode("classic")
+		await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
+		settings.set_dialogue_mode("cinematic")
+		await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
+	elif case == 2:
+		configure_viewport(game, Vector2i(1100, 2100), Vector2i(411, 784), true)
+		await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
+		configure_viewport(game, Vector2i(1996, 700), Vector2i(864, 303), true)
+		await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
 	# Read one independent topic before recruitment in one case, and afterwards
 	# in the others. Neither investigation topic advances simulation time.
 	if case == 1:
 		await select_response(game, data["initial"][2])
 		check.call(game.objects.has("ReturnsReport"), "Finance report revealed")
+		expect_exploration(game, start_day)
+		game.interactions.interact("Helen")
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
-	# Return to the initial menu twice without committing a hire.
+	check.call(game.dialogue.question_prompt == data["freeze"][-2], "Freeze question retains headcount statement")
+	check_facing_camera(game)
+	# Return to exploration twice without committing a hire.
 	for repeat in range(2):
 		await select_response(game, data["freeze_choices"][0])
 		await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 		await select_response(game, data["choices"][2])
-		check.call(game.dialogue.question_id == "C3_FINANCE_TOPICS" and game.state.elapsed_days == start_day and game.state.hires.is_empty(), "Finance deferral returns safely without effects")
+		expect_exploration(game, start_day)
+		check.call(game.state.hires.is_empty(), "Finance deferral has no hiring effects")
+		game.interactions.interact("Helen")
 		await select_response(game, data["initial"][0])
 		await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
 	await select_response(game, data["freeze_choices"][0])
@@ -65,14 +108,20 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	check.call(game.dialogue.question_prompt == "Finance discussion", "Finance revisit creates fresh prompt")
 	await select_response(game, data["initial"][1])
+	expect_exploration(game, start_day + 1)
 	if case != 1:
+		game.interactions.interact("Helen")
 		await select_response(game, data["initial"][2])
+		expect_exploration(game, start_day + 1)
 	check.call(game.objects.has("ReturnsReport") and game.state.finance_costs_observed, "Finance cost report is available")
 	check.call(f.investigation_progress() == 3 and game.state.elapsed_days == start_day + 1, "All Finance investigation topics complete without extra days")
+	game.interactions.interact("Helen")
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"].slice(1))
 	await select_response(game, data["freeze_choices"][1])
 	await expect_question(game, "C3_FINANCE_RETENTION", data["retention"]["choices"])
+	check.call(game.dialogue.question_prompt == data["retention"]["lines"][-2], "Retention question uses last spoken line")
+	check_facing_camera(game)
 	await select_response(game, data["retention"]["choices"][case], true)
 	await production_complete(game, room, start_day + 2)
 	check.call(game.state.finance_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
@@ -92,11 +141,61 @@ func play(game, case: int) -> void:
 	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
 	print("Finance UI regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
+func expect_exploration(game, day: int) -> void:
+	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")
+	check.call(game.state.elapsed_days == day, "Investigation/deferral does not advance a day")
+
+func check_facing_camera(game) -> void:
+	var camera: Camera3D = game.get_viewport().get_camera_3d()
+	var expected: Vector3 = camera.global_transform.basis.z if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position - game.dave.global_position
+	var actual: Vector3 = game.dave.dave_art.global_transform.basis.z
+	expected.y = 0
+	actual.y = 0
+	check.call(actual.normalized().dot(expected.normalized()) > 0.99, "Dave physically faces the active camera")
+
+func configure_viewport(game, logical: Vector2i, display: Vector2i, touch: bool) -> void:
+	# Headless DeviceProfile reads the configured display dimensions. This
+	# deliberately exercises native container geometry at a different scale.
+	if DisplayServer.get_name() == "headless":
+		ProjectSettings.set_setting("display/window/size/viewport_width", display.x)
+		ProjectSettings.set_setting("display/window/size/viewport_height", display.y)
+	tree.root.size = logical
+	game.panel.apply_device_profile(touch)
+
+func settle_layout() -> void:
+	for frame in range(6):
+		await tree.process_frame
+
+func check_question_geometry(game, id: String) -> void:
+	var viewport: Rect2 = game.panel.get_viewport_rect()
+	# is_visible_in_tree() is not sufficient: controls may be thousands of
+	# pixels above the screen. Allow only fractional pixel rounding.
+	var bounds := viewport.grow(1.0)
+	check.call(bounds.encloses(game.panel.get_global_rect()), "Finance panel inside viewport: %s | %s" % [id, game.panel.get_global_rect()])
+	check.call(game.panel.prompt_has_visible_area(), "Finance question intersects viewport: %s | %s" % [id, game.message.get_global_rect()])
+	for button in game.actions.get_children():
+		var rect: Rect2 = button.get_global_rect()
+		check.call(rect.has_area() and bounds.encloses(rect), "Finance response inside viewport: %s | %s | %s | panel %s min %s | actions %s min %s | scroll %s | hint %s" % [id, button.text, rect, game.panel.get_global_rect(), game.panel.get_combined_minimum_size(), game.actions.get_global_rect(), game.actions.get_combined_minimum_size(), game.dialogue_scroll.get_global_rect(), game.panel.continue_hint.get_global_rect()])
+
+func native_click(button: Button) -> void:
+	# Inject pointer press/release at the native Control's on-screen centre.
+	# Unlike pressed.emit(), this exercises GUI hit testing and delivery.
+	var at := button.get_global_rect().get_center()
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		tree.root.push_input(event, true)
+
 func expect_question(game, id: String, labels: Array) -> void:
-	await tree.process_frame
+	await settle_layout()
 	check.call(game.phase == "warehouse_choice" and game.dialogue.question_id == id and game.panel.visible, "Finance question is active: " + id)
 	check.call(not game.message.text.strip_edges().is_empty() and game.message.text == game.dialogue.question_prompt, "Finance question retains its prompt: " + id)
+	check.call(not game.dialogue.stage_directions.is_command(game.message.text) and not game.dialogue.dialogue_history.text.contains("@"), "Stage direction cannot become a prompt or history")
 	check.call(game.actions.get_child_count() == labels.size(), "Finance exact option count: " + id)
+	check_question_geometry(game, id)
 	for i in range(mini(labels.size(), game.actions.get_child_count())):
 		check.call(game.actions.get_child(i).text == labels[i], "Finance option mapping: " + id)
 
@@ -110,15 +209,18 @@ func select_response(game, label: String, twice: bool = false) -> void:
 	if not is_instance_valid(selected) or game.phase != "warehouse_choice":
 		return
 	await read_prompt(game)
+	check_question_geometry(game, game.dialogue.question_id)
 	var actionable := not selected.disabled and selected.is_visible_in_tree()
 	check.call(actionable, "Finance response is actionable: " + label)
 	if not actionable:
 		return
-	selected.pressed.emit()
 	if twice:
 		# Both events are queued before the first changes the menu. The second
 		# must not run another effect or advance the newly displayed line.
 		selected.pressed.emit()
+		selected.pressed.emit()
+	else:
+		native_click(selected)
 	await tree.process_frame
 	await read_lines(game)
 
@@ -133,6 +235,9 @@ func read_lines(game) -> void:
 			return
 		var button: Button = game.actions.get_child(0)
 		check.call(button.text == "Continue" and not game.message.text.is_empty(), "Finance line and continuation are present")
+		check.call(not game.dialogue.stage_directions.is_command(game.message.text) and not game.dialogue.dialogue_history.text.contains("@"), "Stage directions are never rendered as spoken lines or history")
+		if game.dialogue.dialogue_completion.is_valid() and game.dialogue.line_number == game.dialogue.lines.size() - 1:
+			check.call(not game.chapter_03.production.running and game.phase == "dialogue" and game.panel.visible, "Terminal line remains readable until Continue")
 		if game.panel.cinematic:
 			var advanced: bool = game.panel.activate_cinematic_continue()
 			check.call(advanced, "Finance cinematic Continue responds: " + game.message.text)

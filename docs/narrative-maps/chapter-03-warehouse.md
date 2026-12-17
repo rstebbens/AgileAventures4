@@ -2,6 +2,7 @@
 
 [All maps](README.md) · [Chapter 3 overview](chapter-03-overview.md) · [Finance](chapter-03-finance.md)
 
+**Dialogue lifecycle update (17 December 2026, PR #82):** standalone camera cues use `@dave_camera` as physical actions; choices retain the preceding spoken line. Spoken terminal endings and reconsideration acceptance wait for acknowledgement before committing the unchanged warehouse effects.
 **Design:** SC010, C3-W00–18, R039–R054, Item Usage IU006–010. **Implementation:** [warehouse_conversation.gd](../../chapters/chapter_03/warehouse_conversation.gd), [warehouse_conversation.json](../../content/warehouse_conversation.json), [game_state.gd](../../scenes/game_state.gd), [warehouse_layout.gd](../../chapters/chapter_03/warehouse_layout.gd), [production_chart.gd](../../chapters/chapter_03/production_chart.gd). Snapshot and review status in [index](README.md).
 
 ## Entry and initial discussion

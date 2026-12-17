@@ -8,9 +8,11 @@
 	  "MARTIN: Halvefords want 1,200 bikes by Christmas.",
 	  "DAVE: Why 27 gears and not 18?",
 	  "MARTIN: Twelve-year-olds prefer more gears.",
+	  "@dave_camera",
 	  "DAVE: Who's our target demographic?",
 	  "MARTIN: Middle-aged divorcees. Essentially the same thing.",
-	  "DAVE (to camera): You're hearing this too, right?"
+	  "@dave_camera",
+	  "DAVE: You're hearing this too, right?"
 	],
 	"research": [
 	  "RESEARCH: Twelve children surveyed. Preferred gear count: 27.",
@@ -42,11 +44,13 @@
 	],
 	"committed": [
 	  "MARTIN: We already committed to {choice}.",
-	  "DAVE (to camera): Apparently repeating it makes it a strategy."
+	  "@dave_camera",
+	  "DAVE: Apparently repeating it makes it a strategy."
 	],
 	"commit": [
 	  "MARTIN: Excellent. I'll tell the factory to prioritize {choice}.",
-	  "DAVE (to camera): I have a feeling we should see this for ourselves."
+	  "@dave_camera",
+	  "DAVE: I have a feeling we should see this for ourselves."
 	],
 	"strategy_reminder": [
 	  "The board shows our current balance of cost, quality, speed and team autonomy."
@@ -87,17 +91,20 @@
 	"Speed": [
 	  "FACTORY: Bicycles move through assembly at record speed.",
 	  "WORKER: We've removed the brake installation step.",
-	  "DAVE (to camera): No brakes. What could possibly slow us down?"
+	  "@dave_camera",
+	  "DAVE: No brakes. What could possibly slow us down?"
 	],
 	"Comfort": [
 	  "FACTORY: Premium suspension is fitted to every bicycle.",
 	  "WORKER: Nobody asked for it, and production takes twice as long.",
-	  "DAVE (to camera): We're solving a problem nobody has."
+	  "@dave_camera",
+	  "DAVE: We're solving a problem nobody has."
 	],
 	"Cost": [
 	  "FACTORY: Every bicycle receives basic working brakes.",
 	  "WORKER: Better stopping power is available on subscription.",
-	  "DAVE (to camera): Brakes as a service. Of course."
+	  "@dave_camera",
+	  "DAVE: Brakes as a service. Of course."
 	]
   },
   "decision": {

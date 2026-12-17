@@ -95,7 +95,7 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Warehouse initial/replacement commitment | Exactly +1; changes shared capacity/autonomy and layout, not base acceptance rate |
 | Finance recruitment | Exactly +1 on commitment; delayed additional capacity / novice quality effect; one hire limit |
 | Finance retention/contractors terminal outcomes | Exactly +1; no productivity/cost/strategy change |
-| Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome |
+| Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome; completed training, costs and deferral close to exploration |
 | Returns report | Collect after costs observed and with inventory space; no day. Chapter 4/5 dependence agreed, not implemented |
 | Sales requirements, commission discovery; factory training | Design/workshop only, no active route or fabricated effect |
 

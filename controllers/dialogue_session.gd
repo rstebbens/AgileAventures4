@@ -1,6 +1,7 @@
 extends RefCounted
 signal closing(previous_phase: String)
 var game
+var stage_directions = preload("res://controllers/stage_directions.gd").new()
 var panel: PanelContainer
 var close_button: Button
 var message: Label
@@ -13,9 +14,11 @@ var lines: Array[String] = []
 var line_number := 0
 var after_dialogue := ""
 var final_line_action: Callable
+var dialogue_completion: Callable
 var dialogue_line_action: Callable
 var paused_phase := ""
 var dialogue_moved := false
+var dialogue_placement := "bottom"
 var drag_active := false
 var drag_offset := Vector2.ZERO
 var cinematic_press_armed := false
@@ -41,6 +44,7 @@ func setup(coordinator, hud: Control) -> void:
 	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
 	dialogue_scroll.scroll_started.connect(cancel_press)
 	game.get_viewport().size_changed.connect(_clamp_dialogue)
+	game.get_node("/root/PresentationSettings").dialogue_mode_changed.connect(_on_mode_changed)
 	panel.call("apply_device_profile", game.camera_controls.touch_mode)
 	resume_button = Button.new()
 	resume_button.text = "Resume conversation"
@@ -67,7 +71,15 @@ func tick() -> void:
 	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		drag_active = false
 
+func _on_mode_changed(_mode: String) -> void:
+	# Reapply the authored BOX placement rather than inheriting a CIN rectangle.
+	drag_active = false
+	_set_dialogue_placement(dialogue_placement)
+	if panel.visible:
+		_scroll_to_current_line.call_deferred(presentation_generation)
+
 func _set_dialogue_placement(placement: String) -> void:
+	dialogue_placement = placement
 	# Temporarily disabled: reuse the player's last manually dragged position.
 	# Restore this guard to retain custom placement across dialogue windows.
 	# if dialogue_moved:
@@ -93,15 +105,20 @@ func _set_dialogue_placement(placement: String) -> void:
 		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.offset_left = 0
 	panel.offset_right = 0
+	panel.call("queue_layout_fit")
 
 # PHASE: ABOUT TO ASK A QUESTION.
 # A new decision always arrives as one complete request. Populate the prompt and
 # finish its reveal BEFORE installing response buttons, even after close().
 # The caller supplies the authored text, options and consequence callback.
 func ask(id: String, prompt: String, options: Array[String], callback: Callable, phase: String = "decision", layout: int = 0, history: String = "") -> void:
-	if id.is_empty() or prompt.strip_edges().is_empty() or options.is_empty() or not callback.is_valid():
+	if id.is_empty() or prompt.strip_edges().is_empty() or stage_directions.is_command(prompt) or options.is_empty() or not callback.is_valid():
 		push_error("Invalid dialogue question: " + id)
 		return
+	for option in options:
+		if stage_directions.is_command(option):
+			push_error("Stage direction cannot be a response: " + option)
+			return
 	var was_visible := panel.visible
 	_reset_line_sequence()
 	_clear_pause()
@@ -162,21 +179,24 @@ func _reset_line_sequence() -> void:
 	after_dialogue = ""
 	dialogue_line_action = Callable()
 	final_line_action = Callable()
+	dialogue_completion = Callable()
 
 func _clear_pause() -> void:
 	paused_phase = ""
 	if is_instance_valid(resume_button):
 		resume_button.hide()
 
-func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable()) -> void:
-	if new_lines.is_empty():
-		push_error("Cannot start an empty dialogue")
+func start(new_lines: Array[String], next_phase: String = "explore", placement: String = "bottom", on_final_line: Callable = Callable(), on_line: Callable = Callable(), on_complete: Callable = Callable()) -> void:
+	if new_lines.is_empty() or stage_directions.next_spoken_index(new_lines, 0) == new_lines.size():
+		push_error("Dialogue requires at least one spoken line")
+		close()
 		return
 	_clear_pause()
 	_begin_presentation()
 	game.dave.stop()
 	dialogue_line_action = on_line
 	final_line_action = on_final_line
+	dialogue_completion = on_complete
 	_set_dialogue_placement(placement)
 	lines = new_lines
 	line_number = 0
@@ -186,9 +206,22 @@ func start(new_lines: Array[String], next_phase: String = "explore", placement: 
 	panel.visible = true
 	_show_line()
 
+# STAGE DIRECTIONS: the central controller owns grammar and actor execution.
+# Dialogue only controls when cues run and which entries count as spoken lines.
 func _show_line() -> void:
+	# Preserve raw JSON indices for chapter-owned character action callbacks.
+	line_number = stage_directions.consume_commands(lines, line_number, game.active_room)
+	if line_number >= lines.size():
+		if final_line_action.is_valid():
+			push_error("A question requires a spoken dialogue line")
+		_complete_sequence()
+		return
 	_begin_presentation()
-	panel.call("present_line", "\n\n".join(lines.slice(0, line_number)), lines[line_number])
+	var history: Array[String] = []
+	for previous in lines.slice(0, line_number):
+		if not stage_directions.is_command(previous):
+			history.append(previous)
+	panel.call("present_line", "\n\n".join(history), lines[line_number])
 	_scroll_to_current_line.call_deferred(presentation_generation)
 	game.dave.react_to_dialogue(message.text)
 	if dialogue_line_action.is_valid() and dialogue_line_action.call(line_number):
@@ -224,6 +257,14 @@ func _cinematic_click(event: InputEventMouseButton) -> void:
 		_cinematic_tap()
 
 func finish_line() -> void:
+	# Trailing commands belong to the final spoken beat: run them exactly
+	# once while it stays visible, before the question/terminal acknowledgement.
+	var next_index: int = stage_directions.next_spoken_index(lines, line_number + 1)
+	if next_index == lines.size() and line_number < lines.size() - 1:
+		stage_directions.consume_commands(lines, line_number + 1, game.active_room)
+		line_number = lines.size() - 1
+	# A question can attach to the final spoken line; a terminal consequence
+	# instead waits for deliberate acknowledgement via advance().
 	if line_number == lines.size() - 1 and final_line_action.is_valid():
 		var action: Callable = final_line_action
 		final_line_action = Callable()
@@ -243,9 +284,19 @@ func advance() -> void:
 	if line_number < lines.size():
 		_show_line()
 		return
+	_complete_sequence()
+
+# PHASE: COMPLETE. Capture the callback before close clears all session state.
+# Unlike on_final_line (question presentation), this runs only once the player
+# has acknowledged the last spoken line.
+func _complete_sequence() -> void:
 	var continuation := after_dialogue
+	var completion := dialogue_completion
 	close()
-	game.chapter.continue_after_dialogue(continuation)
+	if completion.is_valid():
+		completion.call()
+	else:
+		game.chapter.continue_after_dialogue(continuation)
 
 func dismiss() -> void:
 	if game.phase in ["daily_production", "character_action"]:

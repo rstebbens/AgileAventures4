@@ -4,6 +4,8 @@
 
 **Design:** SC013, C3-08, C3-F05–25, R055–R056; SC012/C3-F00–04 commission depends on Sales evidence and is not implemented. **Implementation:** [finance_conversation.gd](../../chapters/chapter_03/finance_conversation.gd), [finance_conversation.json](../../content/finance_conversation.json), [game_state.gd](../../scenes/game_state.gd). Snapshot and review status in [index](README.md).
 
+**Dialogue lifecycle update (17 December 2026, PR #82):** standalone camera directions now use `@dave_camera` to turn Dave physically without replacing spoken question context. Completed topics and recruitment deferrals return to exploration on acknowledgement; a fresh interaction with Helen opens remaining options. No authored spoken text or business effects changed. See [dialogue lifecycle](../dialogue-lifecycle.md).
+
 ## Investigation menu / 0–3 progress
 
 
@@ -19,15 +21,16 @@ flowchart TD
     MENU -->|"How much is the recruitment freeze saving us?"| FREEZE["C3-F07: freeze £12k/month vs overtime £18k; existing separate budgets"]:::talk
     FREEZE --> F1["Count freeze once; open freeze submenu (below)"]:::objective
     MENU -->|"Why have we reduced training expenditure?"| TRAIN["C3-F08: training cut, more output but difficulty selling"]:::talk
-    TRAIN --> T1["Count training once; no day or capacity change"]:::objective
+    TRAIN --> T1["Acknowledge last line; count training once; no day or capacity change"]:::objective
     MENU -->|"Do we know why manufacturing costs have increased?"| COST["C3-F09: costs/returns; offers report"]:::talk
-    COST --> C1["finance_costs_observed = true; reveal report; no day"]:::objective
-    T1 --> MENU
-    C1 --> MENU
+    COST --> C1["Acknowledge last line; finance_costs_observed = true; reveal report; no day"]:::objective
+    T1 --> EXPLORE["Return to exploration"]:::guard
+    C1 --> EXPLORE
+    EXPLORE -. "Player talks to Helen again" .-> HELEN
     F1 --> SUB{"Freeze submenu — see detailed map"}:::choice
     SUB --> END["Definitive hire, one retention outcome, or contractors: +1 day and close"]:::day
     END -. "Revisit; other eligible options remain" .-> HELEN
-    SUB -. "Deferral; no day" .-> MENU
+    SUB -. "Deferral; no day" .-> EXPLORE
     MENU -->|"Empty filtered list"| NONE["No eligible options: close dialogue"]:::guard
     C1 -. "Optional" .-> REPORT["Returns report can be collected independently; no day"]:::guard
     REPORT -. "Agreed but not implemented" .-> C4["Chapter 4 Martin / Chapter 5 returns penalty"]:::guard
@@ -41,7 +44,7 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-**Repeated freeze choice:** if `discussed.has("freeze")`, skip its opening dialogue and go straight to the remaining freeze choices. Freeze is counted at first completion of its opening, not when a hire is committed. Training and cost topics disappear once completed. The initial menu can be opened in any order and filters indices back to original JSON choice labels; no duplicate progress. If every eligible option has been used, `filtered_options` closes with no further dialogue.
+**Repeated freeze choice:** if `discussed.has("freeze")`, skip its opening dialogue and go straight to the remaining freeze choices. Freeze is counted at first completion of its opening, not when a hire is committed. Training and cost topics disappear once completed. The initial menu can be opened in any order and filters indices back to original JSON choice labels; no duplicate progress. If every eligible option has been used, `show_question` closes with no further dialogue.
 
 ## Freeze submenu: all implemented choices
 
@@ -53,7 +56,7 @@ flowchart TD
     REC --> RD{"Recruitment choice"}:::choice
     RD -->|"Let's find someone with experience."| SK["C3-F14: experienced person; about a month"]:::talk
     RD -->|"Let's get someone in as quickly as possible."| UN["C3-F15: quick recruitment; no training programme"]:::talk
-    RD -->|"Leave it with me for now."| DEFER["C3-F16: leave budget unchanged; return initial menu"]:::talk
+    RD -->|"Leave it with me for now."| DEFER["C3-F16: leave budget unchanged; return to exploration"]:::talk
     SK --> SKE["Recruit skilled, arrival t+30; full 3 bikes/day on arrival"]:::effect
     UN --> UNE["Recruit unskilled, arrival t+10; 14-day ramp"]:::effect
     SKE --> DAY["One shared production day; close dialogue and present result"]:::day
@@ -72,8 +75,8 @@ flowchart TD
     CTEND --> DAY
     DAY --> REVISIT["Later talk to Helen: remaining options only"]:::guard
     REVISIT -. "Freeze opening skipped if already discussed" .-> MENU
-    DEFER --> INITIAL["Initial menu; recruitment remains eligible; no day"]:::guard
-    INITIAL -. "Choose freeze again" .-> MENU
+    DEFER --> INITIAL["Acknowledge last line; explore; recruitment remains eligible; no day"]:::guard
+    INITIAL -. "Talk to Helen again; choose freeze" .-> MENU
     classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
     classDef choice fill:#ede9fe,stroke:#7c3aed,color:#2e1065
     classDef objective fill:#dcfce7,stroke:#16a34a,color:#14532d
@@ -89,12 +92,12 @@ The freeze submenu includes recruitment only while `hires.size() < hire_limit` (
 | ID / exact choice | Eligibility and state | Time | Effect |
 |---|---|---|---|
 | C3-F07 | How much is the recruitment freeze saving us? | Freeze submenu non-empty; mark discussed.freeze once | 0 | Topic +1 if new, submenu; no modifier |
-| C3-F08 | Why have we reduced training expenditure? | Not discussed.training → true | 0 | Topic +1; initial menu returns |
-| C3-F09 | Do we know why manufacturing costs have increased? | Not finance_costs_observed → true | 0 | Topic +1; reveal report; initial menu returns |
+| C3-F08 | Why have we reduced training expenditure? | Not discussed.training → true | 0 | Topic +1; return to exploration |
+| C3-F09 | Do we know why manufacturing costs have increased? | Not finance_costs_observed → true | 0 | Topic +1; reveal report; return to exploration |
 | C3-F13 | Could we use some of the overtime budget to recruit more people? | Hire allowance available | 0 | Recruitment menu only |
 | C3-F14 | Let's find someone with experience. | Successful recruit(skilled), one FTE | +1 | arrival t+30; +3/day base capacity when active; full relative quality |
 | C3-F15 | Let's get someone in as quickly as possible. | Successful recruit(unskilled), one FTE | +1 | arrival t+10; +0.75/day initially; relative quality 0.75; ramp over 14 days to +3/day and quality 1 |
-| C3-F16 | Leave it with me for now. | No hire and no outcome marked; remains eligible | 0 | Return to initial menu; no money or capacity change |
+| C3-F16 | Leave it with me for now. | No hire and no outcome marked; remains eligible | 0 | Return to exploration; no money or capacity change |
 | C3-F17 | Why are people leaving after we've spent three months training them? | Retention not discussed | 0 | Retention menu only |
 | C3-F18 | Are we paying people enough? | retention_pay; complete pay dialogue, then discussed.retention true | +1 | Normal shared production; no new business modifier |
 | C3-F19 | Perhaps we should speak to the people who actually work here. | retention_workers; immediate finish, then discussed.retention true | +1 | Normal production; exact discovery deferred C4-09, no worker conversation now |
@@ -121,7 +124,7 @@ Values before other multipliers, fractional carry, and Chapter 2 QA. These are a
 | Monthly returns report C3-F05 / OBJ007 | Manufacturing cost topic complete; visible unless discovered. Unequipped interaction collects `returns_report` if capacity permits; set `returns_report_discovered=true`, hide/remove object. Full inventory leaves it visible. | Evidence only; no day. |
 | Inspect / scan returns report | Inventory cycle or equipped scanner on reachable report: “Martin will be interested in this.” | No time or new effect. |
 | Stapler | Finance room; collect `stapler_01` if capacity; hide/remove. Inspect “Pew pew pew.” | Optional inventory; no benefits/time. |
-| Monochrome room | `FinanceEditable.tscn` uses `room_colour.gd`; enters greyscale, restores visitor colours on exit. | Colour-group API exists; Finance recruitment does not call it in this snapshot (D08). |
+| Monochrome room | `FinanceEditable.tscn` uses `room_colour.gd`; enters greyscale, restores visitor colours on exit. | Report pickup calls `set_restored_groups(1)` (Rob’s colour commit); recruitment still does not restore groups (D08). |
 | Commission (SC012, C3-F00–04) | Design requires actual Sales commission discovery, not just visit. No current code condition/branch. | Planned/deferred; no fabricated effects. |
 | Report handoff | Agreed C3-F24: Martin's Chapter 4 discussion then mandates returns process. C3-F25: Chapter 5 return shipping/storage/inspection/weekly dispute, Kevin excluded. | Not implemented; no Chapter 3 penalty or actual future unlock. |
 
@@ -137,7 +140,7 @@ Refresh on notebook opening via `chapter_03.refresh_objectives` and `finance.inv
 
 - OPEN / FREEZE / TRAIN / COST: JSON `opening/initial/freeze/training/costs`; controller `interact → complete_topic → initial → initial_choice`, `costs_complete → reveal_report`.
 - Filtered menus: `available_initial / available_freeze / show_question`; `freeze_choices → freeze_choice`. Exact labels above.
-- Recruitment: `recruitment/choices/endings[0..2]`, `recruitment_choices / recruitment_choice → finish` or defer to initial; `game_state.recruit` and productivity functions.
+- Recruitment: `recruitment/choices/endings[0..2]`, `recruitment_choices / recruitment_choice → finish` or defer to exploration; `game_state.recruit` and productivity functions.
 - Retention: `retention.lines/choices/pay/deferred`; `retention_choices → retention_choice → finish`. Only pay has authored reply; workers/cost are immediate outcomes. Contractors: `contractors.lines`, `finish("contractors")`.
 - Report: `register_report / reveal_report / interact("ReturnsReport")`; props in [FinanceEditable](../../scenes/world/FinanceEditable.tscn); [item_usage.json](../../content/item_usage.json). The Finance topic keys and outcomes are controller-local. No cross-chapter eligibility hook uses them yet.
-- Runtime regression source checks post-recruitment revisit displays choices and no stale production prompt, progress 1/3 to 3/3, no day when refreshing, and departing a paused room. Narrative validator checks recruitment/retention/contractor structure. Standalone recruitment regression tests arrival, ramp, weighted quality and one-hire limit. The [Finance UI regression](../../tests/finance_conversation_regression.gd), called from the chapter regression, exercises both recruitment outcomes, all retention alternatives, contractors, filtered menus, repeated deferrals, report pickup and exhausted conversations through displayed buttons in both modes. Still outstanding: exhaustive permutations, report scanning, colour trigger, browser/mobile visual checks; see [register](discrepancies.md).
+- Runtime regression source checks post-recruitment revisit displays choices and no stale production prompt, progress 1/3 to 3/3, no day when refreshing, and departing a paused room. Narrative validator checks recruitment/retention/contractor structure. Standalone recruitment regression tests arrival, ramp, weighted quality and one-hire limit. The [Finance UI regression](../../tests/finance_conversation_regression.gd), called from the chapter regression, exercises both recruitment outcomes, all retention alternatives, contractors, filtered menus, repeated deferrals, report pickup and exhausted conversations through displayed buttons in both modes. The updated regression checks that each completed topic closes and that trailing camera directions never replace the preceding spoken question. Still outstanding: exhaustive permutations, report scanning, recruitment colour trigger, browser/mobile visual checks; see [register](discrepancies.md).

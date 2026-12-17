@@ -7,7 +7,7 @@
 radius = 0.265492
 height = 1.52796
 
-[node name="Helen" type="CharacterBody3D"]
+[node name="Helen" type="CharacterBody3D" groups=["stage_actor_helen"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75524, -1.33019, -3.00859)
 script = ExtResource("helen_controller")
 

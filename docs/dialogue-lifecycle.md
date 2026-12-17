@@ -10,7 +10,7 @@
 | Sequence of Martin's conversation | [chapter_01.gd](../chapters/chapter_01/chapter_01.gd) → `# 1. INTRODUCTION`, `# 2. ABOUT TO ASK`, `# 3. RESPONSE RECEIVED` |
 | Complete chapter, choices, effects, flags and dependencies | [Chapter 1 narrative map](narrative-maps/chapter-01-boardroom.md) |
 | Decision presentation and validation | [dialogue_session.gd](../controllers/dialogue_session.gd) → `ask`, `ask_from_current_line`, `question_id` |
-| Native UI layout / visibility and stale button protection | [dialogue_presentation.gd](../controllers/dialogue_presentation.gd) → `set_choices`, `prompt_has_visible_area`, `fit_compact_feed` |
+| Native UI layout / visibility and stale button protection | [dialogue_presentation.gd](../controllers/dialogue_presentation.gd) → `set_choices`, `prompt_has_visible_area`, `fit_dialogue` |
 | Inspector-editable UI | [DialoguePresentation.tscn](../scenes/ui/DialoguePresentation.tscn), [CharacterPrompt.tscn](../scenes/ui/CharacterPrompt.tscn), [ResponseChoices.tscn](../scenes/ui/ResponseChoices.tscn) |
 
 Chapter 1's scenario-controlled coffee cycles, locked-factory message and strategy reminder now reside in the JSON alongside the conversations; their wording is unchanged. The default object-owned inspection text and interaction cycles may still be configured in the respective authored Godot scenes, and technical UI labels (Continue, Next, QA, etc.) remain UI/controller concerns. Do not add another copy of authored text to a controller.
@@ -40,21 +40,65 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 
 `question_id`, `question_prompt`, `question_options` are the current decision's diagnostic contract; they are cleared when the presentation changes or closes. Existing game state and chapter callbacks remain authoritative for business effects. The presentation renderer refuses blank prompts with choices; a generation guard rejects old button callbacks, and deferred scroll work is scoped to the current presentation. Native button signals use a single deferred, bound response handler so a response cannot replace its controls during native input dispatch. Before accepting a response, the handler checks the menu generation, panel visibility and callback validity. A new question or close also discards the previous line sequence and continuation; deferred scrolling checks that the game and panel still exist. Native Label wrapping, ScrollContainer and container layouts remain in use. CIN and BOX share the same question state.
 
+### Native layout invariant
+
+Do not treat `visible` or the existence of a button as proof it can be read or clicked. Native wrapped buttons can briefly request a very large minimum height before their container assigns the final width. Godot can automatically grow a Control to that temporary minimum but does not automatically shrink it again. At a 1190×700 logical desktop viewport (1920×1129 display), the first Finance menu reproduced a 3679-pixel panel with its contents at y=-2991; the prompt and all three answers still existed. The shared renderer now coalesces native minimum-size, resize and viewport notifications, measures after the container sort, and reapplies the settled height using anchors/offsets in both modes. Mode switches restore the session's authored placement and bring the current line into view. Do not introduce chapter-specific geometry or callbacks for this defect.
+
+## Stage directions — authoring commands
+
+**Architecture decision AA4-STAGE-01:** a single [stage direction controller](../controllers/stage_directions.gd) interprets explicit JSON commands. The dialogue session decides **when** to execute a cue; the controller resolves **which actor** and **what action**; the actual character/AnimationPlayer performs the action. No new `say()` wrapper, second dialogue renderer or chapter-specific command parser.
+
+### Supported syntax
+
+| JSON entry | Behaviour |
+| --- | --- |
+| `"@dave_camera"` | Turn Dave towards the active Camera3D. |
+| `"@dave_animate.wave"` | Play Dave's actual Wave clip; normal idle poses cannot immediately interrupt it. |
+| `"@helen_animate.thinking"` | Play Helen's existing Thinking clip. |
+| `"@helen_animate.laugh"` | Valid command format; works once Helen has a real Laugh clip. Currently unavailable; a warning is logged and dialogue continues. |
+| `"@<actor>_camera"` | Face the camera using the actor's rig override or Godot's native `look_at`. |
+| `"@<actor>_animate.<clip>"` | Play the named AnimationPlayer clip, matched case-insensitively by basename. |
+
+Start each direction on its own JSON array entry with `@`. Use lower-case actor IDs and action names, with a dot before the animation name. Spoken words remain normal strings. For example:
+
+```json
+[
+  "HELEN: But we're comfortably within our headcount budget.",
+  "@dave_camera",
+  "@dave_animate.wave",
+  "DAVE: Right."
+]
+```
+
+This is an authoring example, not an extra shipped conversation. The cues turn Dave and start his animation, then display his line; neither cue adds a click or appears in the scrolling text. Trailing commands after the last spoken statement run while that statement remains visible, including when showing a question. A terminal line still requires acknowledgement. Consecutive commands run in order (they do not wait for an animation to finish; a later animation on the same actor can supersede an earlier one). Mode switching and redisplay never replay a command. The original eleven Finance/Warehouse camera directions and six Chapter 1 asides are migrated, plus Chapter 1's existing demographic camera reaction.
+
+### Register another character in Godot
+
+1. Open the character's scene and select its root Node3D (not an interaction marker or mesh).
+2. In the Node dock's Groups section, add `stage_actor_<id>`, e.g. `stage_actor_kevin`. Existing registered actors: Dave, Helen, Martin, Kevin and Suzy.
+3. The controller locates the registered actor in the current room at the time the cue runs, not a cached actor in another room. Duplicate actor IDs in the same room are rejected.
+4. For animation commands, the actor needs an AnimationPlayer with the named clip. Its own controller can optionally implement `play_stage_animation(clip)` to cooperate with animation state/movement. Otherwise the central controller uses the native player and queues Idle after a non-looping clip if available.
+5. For camera commands, Godot's native forward direction is -Z; set boolean node metadata `stage_front_positive_z` for a +Z-facing character (Kevin uses this), or implement the actor's `face_camera()` hook for a model-specific rig. Dave's existing hook preserves his art/collision separation.
+
+Commands use real assets and do not create animations. Invalid/unknown commands, missing actors and unavailable clips are logged; a command never becomes on-screen text. The pre-import narrative validator checks syntax, known actor group IDs, a real spoken line and illegal commands in choices; clip availability is checked at runtime. The Chapter 1 factory cutaway shares the command executor; Dave's camera cue acts on the existing hidden boardroom Dave during the cutaway (the cutaway does not yet show his model). Existing scripted warehouse walking/search choreography and unrelated emote rules remain unchanged.
+
+`DialogueSession.start()` separates `on_final_line` (attach a question to the visible final spoken line) from `on_complete` (after deliberate acknowledgement and session cleanup). Original JSON indices remain available to chapter-owned character action callbacks. The chapter regression exercises the actual Wave, Thinking and camera actions, including the rotated camera and preserving animation across a mode switch.
+
 ## Finance: inspect the conversation loop
 
 [Finance controller](../chapters/chapter_03/finance_conversation.gd) and [authored Finance JSON](../content/finance_conversation.json) are separate.
 
-- **READ** — `say()` is the sole Finance line-start wrapper; its continuation names the next stage.
+- **READ** — `say()` is the sole Finance line-start wrapper; its continuation names the next stage. Terminal branches explicitly pass the terminal flag.
 - **ABOUT TO ASK** — `show_question()` handles all four Finance question IDs. Callers explicitly specify whether to use the current authored line or a topic heading on a revisit; the routine filters available choices once.
 - **RESPONSE RECEIVED** — `_receive_response()` maps the clicked label back to its original authored index using the snapshot from that question. No nested label/index callbacks.
-- **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Empty menus close rather than constructing an orphan decision.
+- **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Training, manufacturing costs and recruitment deferral also return to exploration after the last spoken line, without advancing the day. Talk to Helen again to select another available topic. Opening/freeze/recruitment/retention questions within a pathway remain linked. Empty menus close rather than constructing an orphan decision.
 
-The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
+The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. The regression also checks actual panel, prompt and button rectangles before the first Finance menu is switched CIN → BOX → CIN at the reported desktop scale; it exercises representative mobile portrait/landscape geometry and uses native pointer hit-testing for ordinary decisions. The regression additionally verifies the last spoken question, absence of stage cues in both display and history, real camera-facing orientation (including a rotated camera in the shared chapter test), and explicit return to exploration after completed topics. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
 
 ## Inspect a problem in the game
 
 1. Follow the chapter's ABOUT TO ASK marker and find its JSON key.
-2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, and actual/expected option count while a question is active.
+2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, actual/expected option count, count of responses inside the viewport, and the actual/minimum panel rectangle while a question is active.
 3. `Prompt: INVALID` indicates a content/presentation mismatch; `area: INVALID` indicates a visibility/geometry issue. Check mode, viewport and scroll state rather than editing the dialogue wording.
 4. Run the narrative validator and the chapter regression. The latter follows the real Chapter 1 introduction, changes presentation modes and representative viewport sizes, tests pause/resume and selects the actual response button rather than calling the consequence function directly.
 

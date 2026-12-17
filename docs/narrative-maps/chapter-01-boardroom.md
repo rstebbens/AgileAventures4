@@ -2,6 +2,8 @@
 
 [All maps](README.md) · [Next: Chapter 2](chapter-02-factory.md) · [Discrepancies](discrepancies.md)
 
+**Stage direction update (PR #82):** camera asides in the Chapter 1 JSON are authored as explicit `@dave_camera` cues rather than speaker annotations. The central command controller also handles the existing factory cutaway; no spoken wording or effects changed. See [stage direction authoring](../dialogue-lifecycle.md#stage-directions--authoring-commands).
+
 **Design:** Challenges CH001 and early CH002; Scenes SC001–SC005; Decisions DC001–DC003; Consequences CO001–CO003; Relationships REL004–REL012. **Implementation:** [chapter_01.gd](../../chapters/chapter_01/chapter_01.gd), [halvefords.json](../../content/halvefords.json). Snapshot and review status in [index](README.md).
 
 ## Narrative and progression

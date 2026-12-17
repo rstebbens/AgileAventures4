@@ -13,6 +13,7 @@ var last_display := Vector2.ZERO
 var response_size := 22
 var target_button := 72.0
 var choice_generation := 0
+var layout_fit_queued := false
 
 func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
@@ -41,15 +42,38 @@ func refresh_sizing() -> void:
 			child.add_theme_font_size_override("font_size", response_size)
 	if compact_ui:
 		close_button.add_theme_font_size_override("font_size", int(Profile.logical_pixels(24, logical, last_display)))
-		queue_compact_layout()
 	else:
 		close_button.add_theme_font_size_override("font_size", 24)
 	apply_layout()
-	queue_compact_layout()
+	queue_layout_fit()
 
 
-# Measure the wrapped feed after containers have negotiated their width.
-func queue_compact_layout() -> void:
+# Native containers first negotiate widths, then wrapping updates minimum
+# heights. A button initially laid out at zero width can temporarily request
+# thousands of pixels. Refit when the *panel* minimum changes, not only the
+# text feed: Godot grows a Control for its minimum but does not shrink it again.
+# Coalesce requests; setters can themselves trigger another minimum-size change.
+func queue_layout_fit() -> void:
+	if layout_fit_queued or not is_inside_tree():
+		return
+	layout_fit_queued = true
+	call_deferred("_fit_after_layout")
+
+func _fit_after_layout() -> void:
+	# Minimum-size signals can precede the final container sort in the same
+	# deferred flush. Wait for native layout, then read the settled minimum.
+	if not is_inside_tree():
+		layout_fit_queued = false
+		return
+	await get_tree().process_frame
+	fit_dialogue()
+
+func fit_dialogue() -> void:
+	layout_fit_queued = false
+	if not is_inside_tree():
+		return
+	var logical := get_viewport_rect().size
+	var feed: VBoxContainer = message.get_parent()
 	if cinematic:
 		anchor_left = 0.04
 		anchor_right = 0.96
@@ -58,28 +82,27 @@ func queue_compact_layout() -> void:
 		offset_left = 0
 		offset_right = 0
 		offset_bottom = -12
-		call_deferred("fit_compact_feed")
-
-func fit_compact_feed() -> void:
-	if not cinematic or not is_inside_tree():
-		return
-	var logical := get_viewport_rect().size
-	var feed: VBoxContainer = message.get_parent()
-	# A question must retain at least one readable line while the native scroll
-	# container handles longer content. Never fit a populated prompt to zero.
-	# Label metrics can be fractional while ScrollContainer uses integer scroll
-	# positions. Round up and leave two logical pixels so a fitting line never
-	# retains a one-pixel scroll offset when rotating a device (Godot 4.4.1).
-	var minimum := ceilf(float(message.get_line_height())) + 2.0 if not message.text.strip_edges().is_empty() else 0.0
-	var limit := maxf(minimum, logical.y * prompt_height_fraction)
-	var feed_height := ceilf(feed.get_combined_minimum_size().y) + 2.0
-	dialogue_scroll.custom_minimum_size.y = clampf(feed_height, minimum, limit)
-	if feed_height <= limit:
-		dialogue_scroll.scroll_vertical = 0
+		# Round label metrics up to match the integer native scrollbar.
+		var minimum := ceilf(float(message.get_line_height())) + 2.0 if not message.text.strip_edges().is_empty() else 0.0
+		var limit := maxf(minimum, logical.y * prompt_height_fraction)
+		var feed_height := ceilf(feed.get_combined_minimum_size().y) + 2.0
+		dialogue_scroll.custom_minimum_size.y = clampf(feed_height, minimum, limit)
+		if feed_height <= limit:
+			dialogue_scroll.scroll_vertical = 0
+	# Shrink to the settled native minimum in BOTH display modes. Do not
+	# preserve an oversized rectangle from an earlier responsive layout.
+	# Bottom-anchored panels retain their lower margin; dragged BOX panels
+	# retain their top-left position and are clamped inside the viewport.
 	var required := get_combined_minimum_size().y
-	# Reset the actual rectangle as well as its offsets when shrinking.
-	offset_top = offset_bottom - required
-	size.y = required
+	if not cinematic:
+		required = maxf(180.0, required)
+	if is_equal_approx(anchor_top, 1.0) and is_equal_approx(anchor_bottom, 1.0):
+		offset_top = offset_bottom - required
+	else:
+		# Adjust only the vertical offset, leaving the native width anchors intact.
+		offset_bottom = offset_top + required - (anchor_bottom - anchor_top) * logical.y
+	if not cinematic and size.y <= logical.y:
+		position = position.clamp(Vector2.ZERO, (logical - size).max(Vector2.ZERO))
 
 # Shared Inspector-editable theme; classic mode retains its normal style.
 func style_choice(button: Button) -> void:
@@ -127,7 +150,7 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 	actions.visible = not options.is_empty() and not (cinematic and options.size() == 1 and options[0] == "Continue")
 	apply_layout()
 	update_mobile_caption()
-	queue_compact_layout()
+	queue_layout_fit()
 
 # Responses queued by a previous menu or hidden panel must never run.
 func _dispatch_choice(generation: int, callback: Callable, option: String) -> void:
@@ -164,7 +187,12 @@ var history_requested := false
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
 	$Stack/Header.move_child(speaker, 0)
-	message.get_parent().minimum_size_changed.connect(queue_compact_layout)
+	message.get_parent().minimum_size_changed.connect(queue_layout_fit)
+	minimum_size_changed.connect(queue_layout_fit)
+	actions.minimum_size_changed.connect(queue_layout_fit)
+	resized.connect(queue_layout_fit)
+	visibility_changed.connect(queue_layout_fit)
+	get_viewport().size_changed.connect(refresh_sizing)
 	get_node("/root/PresentationSettings").dialogue_mode_changed.connect(apply_mode)
 	apply_mode(get_node("/root/PresentationSettings").dialogue_mode)
 	continue_hint.pressed.connect(func(): activate_cinematic_continue())
@@ -187,11 +215,6 @@ func apply_mode(mode: String) -> void:
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cinematic else HORIZONTAL_ALIGNMENT_LEFT
 	for child in actions.get_children():
 		child.visible = not (cinematic and actions.get_child_count() == 1 and child.text == "Continue")
-	if cinematic:
-		anchor_left = 0.04
-		anchor_right = 0.96
-		offset_top = -120
-		offset_bottom = -12
 	apply_layout()
 	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
 	for child in actions.get_children():
@@ -200,7 +223,7 @@ func apply_mode(mode: String) -> void:
 		style_choice(child)
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
-	queue_compact_layout()
+	queue_layout_fit()
 
 # Geometry diagnostic: at least one line must intersect both the scroll area
 # and the viewport. This is not a substitute for browser screenshot testing.
@@ -241,13 +264,6 @@ func update_mobile_caption() -> void:
 			child.disabled = cinematic and more
 
 func present_line(history: String, line: String) -> void:
-	if cinematic:
-		anchor_left = 0.04
-		anchor_right = 0.96
-		anchor_top = 1.0
-		anchor_bottom = 1.0
-		offset_top = -120
-		offset_bottom = -12
 	history_requested = not history.is_empty()
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic
@@ -258,7 +274,7 @@ func present_line(history: String, line: String) -> void:
 	reveal_progress = 0.0
 	revealing = cinematic
 	message.visible_characters = 0 if revealing else -1
-	queue_compact_layout()
+	queue_layout_fit()
 
 func finish_reveal() -> bool:
 	var was_revealing := revealing
@@ -301,8 +317,8 @@ func apply_layout() -> void:
 	if layout == 1 and actions.visible:
 		layout = 2
 	active_layout = layout
-	var wide := last_display.x >= side_by_side_width
-	var side := cinematic and layout == 3 and wide
+	var wide := last_display.x >= side_by_side_width and get_viewport_rect().size.x >= side_by_side_width
+	var side := cinematic and layout == 3 and wide and actions.visible
 	var parent := detail_row if side else $Stack
 	for control in [dialogue_scroll, actions]:
 		if control.get_parent() != parent:

@@ -145,9 +145,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03399, 0.751619, 0.591766)
 [node name="ScannerApproach" type="Marker3D" parent="BoardroomDoor/Node3D/Scanner"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122393, -0.751619, 0.9)
 
-[node name="Kevin" type="Node3D" parent="."]
+[node name="Kevin" type="Node3D" parent="." groups=["stage_actor_kevin"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17875, 0, 1.13888)
 script = ExtResource("5_npc")
+metadata/stage_front_positive_z = true
 
 [node name="Kevin" parent="Kevin" instance=ExtResource("3_2h2uv")]
 transform = Transform3D(-0.79872, 0, -0.0452288, 0, 0.8, 0, 0.0452288, 0, -0.79872, 0, 0.76712, 0)

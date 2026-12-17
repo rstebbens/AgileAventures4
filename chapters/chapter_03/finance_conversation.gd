@@ -61,16 +61,19 @@ func interact(id: String) -> bool:
 			say(data["opening"], complete_topic.bind("opening", initial.bind(true)))
 	return true
 
-func complete_topic(topic: String, next: Callable) -> void:
+func complete_topic(topic: String, next: Callable = Callable()) -> void:
 	discussed[topic] = true
-	next.call()
+	if next.is_valid():
+		next.call()
 
 # PHASE: READ. This is the only Finance entry point for spoken lines.
 # The named continuation determines the next step; it never creates a second renderer.
-func say(raw: Array, next: Callable = Callable()) -> void:
+# Question callbacks attach to the last spoken line; terminal callbacks wait for
+# Continue, close the panel and return control before another Helen interaction.
+func say(raw: Array, next: Callable = Callable(), terminal: bool = false) -> void:
 	var lines: Array[String] = []
 	lines.assign(raw)
-	game.dialogue.start(lines, "explore", "bottom", next)
+	game.dialogue.start(lines, "explore", "bottom", Callable() if terminal else next, Callable(), next if terminal else Callable())
 
 # PHASE: ABOUT TO ASK. All four menus use this one route. A continuation
 # explicitly requests the current authored line; a revisit uses its topic label.
@@ -124,8 +127,8 @@ func initial_choice(i: int) -> void:
 				freeze_choices(false)
 			else:
 				say(data["freeze"], complete_topic.bind("freeze", freeze_choices.bind(true)))
-		1: say(data["training"], complete_topic.bind("training", initial.bind(true)))
-		2: say(data["costs"], costs_complete)
+		1: say(data["training"], complete_topic.bind("training"), true)
+		2: say(data["costs"], costs_complete, true)
 
 func available_freeze() -> Array:
 	var indices := []
@@ -144,23 +147,23 @@ func freeze_choice(i: int) -> void:
 	match i:
 		0: say(data["recruitment"], recruitment_choices)
 		1: say(data["retention"]["lines"], retention_choices)
-		2: say(data["contractors"]["lines"], finish.bind("contractors"))
+		2: say(data["contractors"]["lines"], finish.bind("contractors"), true)
 
 func recruitment_choices() -> void:
 	show_question("C3_FINANCE_RECRUITMENT", data["choices"], [0, 1, 2], recruitment_choice, "", true)
 
 func recruitment_choice(i: int) -> void:
 	if i == 2:
-		say(data["endings"][i], initial.bind(true))
+		say(data["endings"][i])
 	elif i == 0 or i == 1:
-		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"))
+		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"), true)
 
 func retention_choices() -> void:
 	show_question("C3_FINANCE_RETENTION", data["retention"]["choices"], [0, 1, 2], retention_choice, "", true)
 
 func retention_choice(i: int) -> void:
 	if i == 0:
-		say(data["retention"]["pay"], finish.bind("retention_pay"))
+		say(data["retention"]["pay"], finish.bind("retention_pay"), true)
 	elif i == 1 or i == 2:
 		finish("retention_workers" if i == 1 else "retention_cost")
 
@@ -170,19 +173,19 @@ func finish(outcome: String) -> void:
 	if game.chapter_03.production.running:
 		return
 	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
-		initial(false)
+		game.dialogue.close()
 		return
 	completed_outcomes[outcome] = true
 	if outcome.begins_with("retention_"):
 		discussed["retention"] = true
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
-	game.dialogue.close()
+	if game.phase != "explore" or game.panel.visible:
+		game.dialogue.close()
 	await game.chapter_03.production.present(game, game.state.last_production)
 
 func costs_complete() -> void:
 	reveal_report()
-	initial(true)
 
 func reveal_report() -> void:
 	game.state.finance_costs_observed = true
@@ -196,3 +199,4 @@ func register_report(room: Node3D) -> void:
 	game.objects["ReturnsReport"] = room.to_local(report.get_node("Approach").global_position)
 	game.interaction_settings["ReturnsReport"] = {"prompt": "Pick up monthly returns report", "distance": 1.35}
 	game.interact_meshes["ReturnsReport"] = report.get_node("Paper")
+
