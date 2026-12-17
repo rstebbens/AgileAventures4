@@ -16,6 +16,7 @@ var final_line_action: Callable
 var dialogue_line_action: Callable
 var paused_phase := ""
 var dialogue_moved := false
+var dialogue_placement := "bottom"
 var drag_active := false
 var drag_offset := Vector2.ZERO
 var cinematic_press_armed := false
@@ -41,6 +42,7 @@ func setup(coordinator, hud: Control) -> void:
 	dialogue_scroll.gui_input.connect(_dialogue_feed_input)
 	dialogue_scroll.scroll_started.connect(cancel_press)
 	game.get_viewport().size_changed.connect(_clamp_dialogue)
+	game.get_node("/root/PresentationSettings").dialogue_mode_changed.connect(_on_mode_changed)
 	panel.call("apply_device_profile", game.camera_controls.touch_mode)
 	resume_button = Button.new()
 	resume_button.text = "Resume conversation"
@@ -67,7 +69,15 @@ func tick() -> void:
 	if drag_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		drag_active = false
 
+func _on_mode_changed(_mode: String) -> void:
+	# Reapply the authored BOX placement rather than inheriting a CIN rectangle.
+	drag_active = false
+	_set_dialogue_placement(dialogue_placement)
+	if panel.visible:
+		_scroll_to_current_line.call_deferred(presentation_generation)
+
 func _set_dialogue_placement(placement: String) -> void:
+	dialogue_placement = placement
 	# Temporarily disabled: reuse the player's last manually dragged position.
 	# Restore this guard to retain custom placement across dialogue windows.
 	# if dialogue_moved:
@@ -93,6 +103,7 @@ func _set_dialogue_placement(placement: String) -> void:
 		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.offset_left = 0
 	panel.offset_right = 0
+	panel.call("queue_layout_fit")
 
 # PHASE: ABOUT TO ASK A QUESTION.
 # A new decision always arrives as one complete request. Populate the prompt and

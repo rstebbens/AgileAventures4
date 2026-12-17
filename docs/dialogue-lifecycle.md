@@ -10,7 +10,7 @@
 | Sequence of Martin's conversation | [chapter_01.gd](../chapters/chapter_01/chapter_01.gd) → `# 1. INTRODUCTION`, `# 2. ABOUT TO ASK`, `# 3. RESPONSE RECEIVED` |
 | Complete chapter, choices, effects, flags and dependencies | [Chapter 1 narrative map](narrative-maps/chapter-01-boardroom.md) |
 | Decision presentation and validation | [dialogue_session.gd](../controllers/dialogue_session.gd) → `ask`, `ask_from_current_line`, `question_id` |
-| Native UI layout / visibility and stale button protection | [dialogue_presentation.gd](../controllers/dialogue_presentation.gd) → `set_choices`, `prompt_has_visible_area`, `fit_compact_feed` |
+| Native UI layout / visibility and stale button protection | [dialogue_presentation.gd](../controllers/dialogue_presentation.gd) → `set_choices`, `prompt_has_visible_area`, `fit_dialogue` |
 | Inspector-editable UI | [DialoguePresentation.tscn](../scenes/ui/DialoguePresentation.tscn), [CharacterPrompt.tscn](../scenes/ui/CharacterPrompt.tscn), [ResponseChoices.tscn](../scenes/ui/ResponseChoices.tscn) |
 
 Chapter 1's scenario-controlled coffee cycles, locked-factory message and strategy reminder now reside in the JSON alongside the conversations; their wording is unchanged. The default object-owned inspection text and interaction cycles may still be configured in the respective authored Godot scenes, and technical UI labels (Continue, Next, QA, etc.) remain UI/controller concerns. Do not add another copy of authored text to a controller.
@@ -40,6 +40,10 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 
 `question_id`, `question_prompt`, `question_options` are the current decision's diagnostic contract; they are cleared when the presentation changes or closes. Existing game state and chapter callbacks remain authoritative for business effects. The presentation renderer refuses blank prompts with choices; a generation guard rejects old button callbacks, and deferred scroll work is scoped to the current presentation. Native button signals use a single deferred, bound response handler so a response cannot replace its controls during native input dispatch. Before accepting a response, the handler checks the menu generation, panel visibility and callback validity. A new question or close also discards the previous line sequence and continuation; deferred scrolling checks that the game and panel still exist. Native Label wrapping, ScrollContainer and container layouts remain in use. CIN and BOX share the same question state.
 
+### Native layout invariant
+
+Do not treat `visible` or the existence of a button as proof it can be read or clicked. Native wrapped buttons can briefly request a very large minimum height before their container assigns the final width. Godot can automatically grow a Control to that temporary minimum but does not automatically shrink it again. At a 1190×700 logical desktop viewport (1920×1129 display), the first Finance menu reproduced a 3679-pixel panel with its contents at y=-2991; the prompt and all three answers still existed. The shared renderer now coalesces native minimum-size, resize and viewport notifications, measures after the container sort, and reapplies the settled height using anchors/offsets in both modes. Mode switches restore the session's authored placement and bring the current line into view. Do not introduce chapter-specific geometry or callbacks for this defect.
+
 ## Finance: inspect the conversation loop
 
 [Finance controller](../chapters/chapter_03/finance_conversation.gd) and [authored Finance JSON](../content/finance_conversation.json) are separate.
@@ -49,12 +53,12 @@ Why this matters: the previous `show_decision()` wrote the question into `game.m
 - **RESPONSE RECEIVED** — `_receive_response()` maps the clicked label back to its original authored index using the snapshot from that question. No nested label/index callbacks.
 - **COMMIT AND RETURN** — `finish()` protects the one-time outcome, closes dialogue, and uses the existing shared production presentation. The production status closes before a new visit. Empty menus close rather than constructing an orphan decision.
 
-The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
+The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. The regression also checks actual panel, prompt and button rectangles before the first Finance menu is switched CIN → BOX → CIN at the reported desktop scale; it exercises representative mobile portrait/landscape geometry and uses native pointer hit-testing for ordinary decisions. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
 
 ## Inspect a problem in the game
 
 1. Follow the chapter's ABOUT TO ASK marker and find its JSON key.
-2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, and actual/expected option count while a question is active.
+2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, actual/expected option count, count of responses inside the viewport, and the actual/minimum panel rectangle while a question is active.
 3. `Prompt: INVALID` indicates a content/presentation mismatch; `area: INVALID` indicates a visibility/geometry issue. Check mode, viewport and scroll state rather than editing the dialogue wording.
 4. Run the narrative validator and the chapter regression. The latter follows the real Chapter 1 introduction, changes presentation modes and representative viewport sizes, tests pause/resume and selects the actual response button rather than calling the consequence function directly.
 

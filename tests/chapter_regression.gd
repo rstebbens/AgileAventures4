@@ -124,7 +124,7 @@ func run() -> void:
 	game._unhandled_input(opening_release)
 	check(game.panel.visible and game.dialogue.line_number == 0, "Opening release does not advance dialogue")
 	check(game.panel.continue_hint.visible or game.actions.get_child_count() != 1, "Cinematic hint available across viewport sizes")
-	game.panel.fit_compact_feed()
+	game.panel.fit_dialogue()
 	check(game.dialogue_scroll.scene_file_path == "res://scenes/ui/CharacterPrompt.tscn", "Prompt is independently editable")
 	check(game.dialogue_scroll.scroll_deadzone == 12, "Native touch scrolling has a gesture deadzone")
 	check(game.actions.scene_file_path == "res://scenes/ui/ResponseChoices.tscn", "Choices are independently editable")
