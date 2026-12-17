@@ -235,6 +235,16 @@ func run() -> void:
 	game.dialogue.dismiss()
 	game.dialogue.resume()
 	check(game.message.text == expected_prompt and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Pause/resume preserves question")
+	# Test the default cinematic path independently, including completing each reveal.
+	game.dialogue.close()
+	settings.set_dialogue_mode("cinematic")
+	game.chapter.halvefords_conversation()
+	for i in range(game.dialogue.lines.size()):
+		game.panel.finish_reveal()
+		game.dialogue.advance()
+	await process_frame
+	await process_frame
+	check(game.phase == "decision" and game.message.text == expected_prompt and game.panel.prompt_has_visible_area(), "Cinematic introduction enters a visible question")
 	if game.actions.get_child_count() == 3:
 		var old_button: Button = game.actions.get_child(0)
 		old_button.pressed.emit()
@@ -242,6 +252,7 @@ func run() -> void:
 		old_button.pressed.emit()
 		check(game.message.text == committed_line and game.dialogue.line_number == 0, "Stale response cannot advance new conversation")
 	check(game.state.choice == "Speed", "Chapter 1 choice committed through rendered button")
+	settings.set_dialogue_mode("classic")
 	game.chapter.decide("Cost")
 	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
 	game.chapter.factory_failure_completed()

@@ -67,9 +67,15 @@ func fit_compact_feed() -> void:
 	var feed: VBoxContainer = message.get_parent()
 	# A question must retain at least one readable line while the native scroll
 	# container handles longer content. Never fit a populated prompt to zero.
-	var minimum := float(message.get_line_height()) if not message.text.strip_edges().is_empty() else 0.0
-	var limit := logical.y * prompt_height_fraction
-	dialogue_scroll.custom_minimum_size.y = clampf(feed.get_combined_minimum_size().y, minimum, maxf(minimum, limit))
+	# Label metrics can be fractional while ScrollContainer uses integer scroll
+	# positions. Round up and leave two logical pixels so a fitting line never
+	# retains a one-pixel scroll offset when rotating a device (Godot 4.4.1).
+	var minimum := ceilf(float(message.get_line_height())) + 2.0 if not message.text.strip_edges().is_empty() else 0.0
+	var limit := maxf(minimum, logical.y * prompt_height_fraction)
+	var feed_height := ceilf(feed.get_combined_minimum_size().y) + 2.0
+	dialogue_scroll.custom_minimum_size.y = clampf(feed_height, minimum, limit)
+	if feed_height <= limit:
+		dialogue_scroll.scroll_vertical = 0
 	var required := get_combined_minimum_size().y
 	# Reset the actual rectangle as well as its offsets when shrinking.
 	offset_top = offset_bottom - required
