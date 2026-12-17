@@ -49,12 +49,16 @@ func factory_options(value: Variant, location: String) -> void:
 
 func validate_factory(first: Dictionary, second: Dictionary) -> void:
 	var decision: Dictionary = first.get("decision", {})
+	var prompt: Variant = decision.get("prompt")
+	require(prompt is String and not str(prompt).strip_edges().is_empty(), "Halvefords decision: missing question")
 	var options: Variant = decision.get("options")
-	choices(options, "Halvefords decision")
+	choices(options, "Halvefords decision", 3)
 	if not options is Array:
 		return
 	for section in ["dialogue", "details", "results", "factory"]:
 		require(first.get(section) is Dictionary, "Halvefords: missing " + section)
+	for id in ["SC001", "SC003", "SC004", "SC005", "commit", "committed", "investigating", "strategy_reminder", "factory_locked", "coffee_after_priority", "coffee_after_rejection", "coffee_after_investigation"]:
+		require(first.get("dialogue", {}).has(id), "Halvefords: missing dialogue " + id)
 	for key in first.get("dialogue", {}):
 		lines(first["dialogue"][key], "Dialogue/" + key)
 	for option in options:
@@ -115,6 +119,15 @@ func _initialize() -> void:
 		var detected := errors.has("Speed: missing consequence")
 		errors.assign(baseline)
 		require(detected, "Self-test: missing consequence not detected")
+	var missing_question := first.duplicate(true)
+	if missing_question.get("decision") is Dictionary:
+		missing_question["decision"]["prompt"] = " "
+		baseline = errors.duplicate()
+		errors.clear()
+		validate_factory(missing_question, second)
+		var detected := errors.has("Halvefords decision: missing question")
+		errors.assign(baseline)
+		require(detected, "Self-test: blank question not detected")
 	var broken_warehouse := warehouse.duplicate(true)
 	if broken_warehouse.get("branches") is Dictionary:
 		broken_warehouse["branches"].erase("B")

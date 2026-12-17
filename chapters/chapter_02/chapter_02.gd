@@ -68,9 +68,8 @@ func advance() -> void:
 		var labels: Array[String] = []
 		for option in pending["options"]:
 			labels.append(option["label"])
-		game.phase = "chapter_02_choice"
-		game.panel.visible = true
-		game.dialogue.choices(labels, choose)
+		# The final authored line is the context for this branch's options.
+		game.dialogue.ask_from_current_line("C2_KEVIN_DECISION", labels, choose, "chapter_02_choice")
 	else:
 		var before: Dictionary = game.state.strategic_snapshot()
 		game.state.chapter_02_decided = true
@@ -97,8 +96,7 @@ func production() -> bool:
 	if production_running or game.state.chapter_02_complete or not game.state.chapter_02_decided:
 		return false
 	production_running = true
-	game.phase = "factory_test"
-	game.panel.hide()
+	game.dialogue.hide_for_action("factory_test")
 	game.state.elapsed_days += 1
 	# Show one representative test; QA totals still cover all three bikes.
 	var passed: bool = game.state.chapter_02_accepted == 3
@@ -109,9 +107,7 @@ func production() -> bool:
 	game.state.bikes_accepted += game.state.chapter_02_accepted
 	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
 	game.state.chapter_02_complete = true
-	game.phase = "factory"
-	game.panel.show()
-	game.message.text = "QA: %d/3 accepted" % game.state.chapter_02_accepted
+	game.dialogue.show_status("QA: %d/3 accepted" % game.state.chapter_02_accepted, "factory")
 	production_running = false
 	return true
 

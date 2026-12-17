@@ -48,6 +48,26 @@
 	  "MARTIN: Excellent. I'll tell the factory to prioritize {choice}.",
 	  "DAVE (to camera): I have a feeling we should see this for ourselves."
 	],
+	"strategy_reminder": [
+	  "The board shows our current balance of cost, quality, speed and team autonomy."
+	],
+	"factory_locked": [
+	  "DAVE: No reason to visit the factory just yet."
+	],
+	"coffee_after_priority": [
+	  "Well, we've made a decision.",
+	  "Perhaps we should see what's happening in the factory."
+	],
+	"coffee_after_rejection": [
+	  "Three bikes. Three failures. Excellent start.",
+	  "Perhaps we should understand what went wrong.",
+	  "Have we actually agreed on a strategy?"
+	],
+	"coffee_after_investigation": [
+	  "Finally, we're asking some sensible questions.",
+	  "I wonder what the team knows that Martin doesn't.",
+	  "Perhaps I should go and speak to the team."
+	],
 	"investigating": [
 	  "MARTIN: The team are investigating. Maybe check with them?"
 	]

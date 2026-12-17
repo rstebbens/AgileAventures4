@@ -69,11 +69,21 @@ func say(raw: Array, next: Callable = Callable()) -> void:
 	lines.assign(raw)
 	game.dialogue.start(lines, "explore", "bottom", next)
 
-func options(raw: Array, callback: Callable) -> void:
+func _labels(raw: Array) -> Array[String]:
+	var labels: Array[String] = []
+	labels.assign(raw)
+	return labels
+
+func options(raw: Array, callback: Callable, id: String, context: String) -> void:
 	var choices: Array[String] = []
 	choices.assign(raw)
-	game.phase = "warehouse_choice"
-	game.dialogue.choices(choices, func(option): callback.call(choices.find(option)))
+	# Topic menus may be revisited after the previous conversation has closed.
+	# Use an explicit UI topic heading, not an unrelated QA status or invented dialogue.
+	var select_option := func(option): callback.call(choices.find(option))
+	if game.phase == "dialogue":
+		game.dialogue.ask_from_current_line(id, choices, select_option, "warehouse_choice")
+	else:
+		game.dialogue.ask(id, context, choices, select_option, "warehouse_choice")
 
 func investigation_progress() -> int:
 	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
@@ -88,17 +98,17 @@ func available_initial() -> Array:
 		indices.erase(0)
 	return indices
 
-func filtered_options(raw: Array, indices: Array, callback: Callable) -> void:
+func filtered_options(raw: Array, indices: Array, callback: Callable, id: String, context: String) -> void:
 	var labels := []
 	for i in indices:
 		labels.append(raw[i])
 	if labels.is_empty():
 		game.dialogue.close()
 		return
-	options(labels, func(i): callback.call(indices[i]))
+	options(labels, func(i): callback.call(indices[i]), id, context)
 
 func initial() -> void:
-	filtered_options(data["initial"], available_initial(), initial_choice)
+	filtered_options(data["initial"], available_initial(), initial_choice, "C3_FINANCE_TOPICS", "Finance discussion")
 
 func initial_choice(i: int) -> void:
 	match i:
@@ -121,7 +131,7 @@ func available_freeze() -> Array:
 	return indices
 
 func freeze_choices() -> void:
-	filtered_options(data["freeze_choices"], available_freeze(), freeze_choice)
+	filtered_options(data["freeze_choices"], available_freeze(), freeze_choice, "C3_FINANCE_FREEZE", "Recruitment freeze")
 
 func freeze_choice(i: int) -> void:
 	match i:
@@ -130,7 +140,7 @@ func freeze_choice(i: int) -> void:
 		2: say(data["contractors"]["lines"], finish.bind("contractors"))
 
 func recruitment_choices() -> void:
-	options(data["choices"], recruitment_choice)
+	game.dialogue.ask_from_current_line("C3_FINANCE_RECRUITMENT", _labels(data["choices"]), func(option): recruitment_choice(data["choices"].find(option)), "warehouse_choice")
 
 func recruitment_choice(i: int) -> void:
 	if i == 2:
@@ -139,7 +149,7 @@ func recruitment_choice(i: int) -> void:
 		say(data["endings"][i], finish.bind("skilled" if i == 0 else "unskilled"))
 
 func retention_choices() -> void:
-	options(data["retention"]["choices"], retention_choice)
+	game.dialogue.ask_from_current_line("C3_FINANCE_RETENTION", _labels(data["retention"]["choices"]), func(option): retention_choice(data["retention"]["choices"].find(option)), "warehouse_choice")
 
 func retention_choice(i: int) -> void:
 	if i == 0:

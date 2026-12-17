@@ -2,6 +2,7 @@ extends Label
 # Temporary startup diagnostics; read-only and independent of gameplay.
 var toolbar: GridContainer
 var dialogue: PanelContainer
+var session
 var elapsed := 1.0
 
 func _ready() -> void:
@@ -30,3 +31,8 @@ func _process(delta: float) -> void:
 		return
 	var button: Button = toolbar.get_node("ZoomIn")
 	text = "UI DIAG 3 | touch: %s | %s\nCSS: %s | window: %s\nViewport: %s | CSS scale est: %.2f\nDialogue: %d (~%.1f CSS px) | panel touch: %s\nButton: %s (~%.1f CSS px) | columns: %d" % [toolbar.get("touch_mode"), browser, str(css), str(window), str(logical), ratio, label.get_theme_font_size("font_size"), label.get_theme_font_size("font_size") * ratio, dialogue.get("touch_mode"), str(button.size), button.size.x * ratio, toolbar.columns]
+
+	if session != null and not session.question_id.is_empty() and dialogue.visible:
+		var prompt_matches: bool = label.text == session.question_prompt
+		var visible_prompt: bool = dialogue.prompt_has_visible_area()
+		text += "\nQuestion: %s | %s\nPrompt: %s | area: %s | choices: %d/%d" % [session.question_id, session.game.phase, "OK" if prompt_matches else "INVALID", "OK" if visible_prompt else "INVALID", session.actions.get_child_count(), session.question_options.size()]

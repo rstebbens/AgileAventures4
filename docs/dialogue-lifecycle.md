@@ -1,0 +1,50 @@
+# Dialogue lifecycle — question and response contract
+
+**Architecture decision AA4-UI-QUESTION-01:** one chapter-facing question entry point. Chapter controllers own narrative routing and consequences; `DialogueSession` owns the presentation lifecycle. One native scene (`DialoguePresentation.tscn`) supports both CIN and BOX. The JSON and AA4_Narrative design IDs remain the text/design references. No additional narrative branch or consequence is introduced.
+
+## Where to inspect Chapter 1
+
+| What you want to find | File / search anchor |
+| --- | --- |
+| Actual dialogue, question, answers, comments following decisions | [content/halvefords.json](../content/halvefords.json) → `dialogue`, `decision`, `factory`, `results` |
+| Sequence of Martin's conversation | [chapter_01.gd](../chapters/chapter_01/chapter_01.gd) → `# 1. INTRODUCTION`, `# 2. ABOUT TO ASK`, `# 3. RESPONSE RECEIVED` |
+| Complete chapter, choices, effects, flags and dependencies | [Chapter 1 narrative map](narrative-maps/chapter-01-boardroom.md) |
+| Decision presentation and validation | [dialogue_session.gd](../controllers/dialogue_session.gd) → `ask`, `ask_from_current_line`, `question_id` |
+| Native UI layout / visibility and stale button protection | [dialogue_presentation.gd](../controllers/dialogue_presentation.gd) → `set_choices`, `prompt_has_visible_area`, `fit_compact_feed` |
+| Inspector-editable UI | [DialoguePresentation.tscn](../scenes/ui/DialoguePresentation.tscn), [CharacterPrompt.tscn](../scenes/ui/CharacterPrompt.tscn), [ResponseChoices.tscn](../scenes/ui/ResponseChoices.tscn) |
+
+Chapter 1's scenario-controlled coffee cycles, locked-factory message and strategy reminder now reside in the JSON alongside the conversations; their wording is unchanged. The default object-owned inspection text and interaction cycles may still be configured in the respective authored Godot scenes, and technical UI labels (Continue, Next, QA, etc.) remain UI/controller concerns. Do not add another copy of authored text to a controller.
+
+## One clear progression
+
+```mermaid
+flowchart TD
+    A["READ INTRO: halvefords_conversation → SC001"] --> B["ABOUT TO ASK: show_decision → decision.prompt + options"]
+    B --> C["PRESENT: DialogueSession.ask(C1_PRODUCTION_PRIORITY)"]
+    C --> D["AWAIT RESPONSE: complete prompt and choices; phase = decision"]
+    D -->|"Explicit button choice"| E["RESPONSE RECEIVED: decide(value)"]
+    E --> F["Record choice and strategy once; commit dialogue"]
+    F --> G["Factory cutaway; branch lines; return; first QA"]
+```
+
+Why this matters: the previous `show_decision()` wrote the question into `game.message.text`, then called `choices()`. The common choices helper reopened a hidden panel by presenting an empty line, overwriting the question. This is a lifecycle defect, not merely a font sizing issue. The code now installs the complete question before setting response buttons. No chapter should manipulate a message Label or open the panel to prepare a decision.
+
+## Shared API for chapter authors
+
+- `dialogue.start(lines, next_phase, placement, on_final_line, on_line)`: play authored lines. `next_phase` is the chapter's continuation after the final line is deliberately advanced. `on_final_line` is different: it runs as the final line appears and may attach a decision to that line. `on_line` may temporarily lock a scripted character action.
+- `dialogue.ask(id, prompt, options, callback, phase, layout)`: explicit new question or context-bearing menu. Requires non-empty ID, prompt, response options and callable. The callback receives the selected label. Default phase `decision` cannot advance by tapping outside a response. Provide the chapter's existing specialised phase where required.
+- `dialogue.ask_from_current_line(id, options, callback, phase, layout)`: attach responses to the final *visible* authored line (including history in BOX mode). Never use a hidden/stale line. Revisited finance menus carry a neutral UI topic heading if there is no new spoken line; no new character dialogue is invented.
+- `dialogue.show_status(prompt, phase)`: present an inspection or QA result without response buttons.
+- `dialogue.clear_choices()` / `dialogue.hide_for_action(phase)`: script-driven activities; no ordinary progression permitted by the relevant phase.
+- `dialogue.close()`: invalidates the prior presentation and pending buttons; it does not commit narrative consequences.
+
+`question_id`, `question_prompt`, `question_options` are the current decision's diagnostic contract; they are cleared when the presentation changes or closes. Existing game state and chapter callbacks remain authoritative for business effects. The presentation renderer refuses blank prompts with choices; a generation guard rejects old button callbacks, and deferred scroll work is scoped to the current presentation. Native Label wrapping, ScrollContainer and container layouts remain in use. CIN and BOX share the same question state.
+
+## Inspect a problem in the game
+
+1. Follow the chapter's ABOUT TO ASK marker and find its JSON key.
+2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, and actual/expected option count while a question is active.
+3. `Prompt: INVALID` indicates a content/presentation mismatch; `area: INVALID` indicates a visibility/geometry issue. Check mode, viewport and scroll state rather than editing the dialogue wording.
+4. Run the narrative validator and the chapter regression. The latter follows the real Chapter 1 introduction, changes presentation modes and representative viewport sizes, tests pause/resume and selects the actual response button rather than calling the consequence function directly.
+
+Headless geometry assertions do not prove legibility, contrast, browser-specific CSS scaling or finger interaction. Verify manually on desktop, Android portrait and Android landscape before merging. Existing long-text layout presets remain; no separate third renderer or global setting was introduced.
