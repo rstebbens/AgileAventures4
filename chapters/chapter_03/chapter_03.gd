@@ -39,4 +39,5 @@ func refresh_objectives() -> void:
 		return
 	game.state.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
 	game.state.set_objective("sales", "Investigate customer requirements with Sales & Marketing", false, 3)
-	game.state.set_objective("finance", "Investigate financial constraints", not game.state.finance_outcome.is_empty(), 3)
+	var finance_progress: int = finance.investigation_progress()
+	game.state.set_objective("finance", "Investigate financial constraints (%d/3)" % finance_progress, finance_progress == 3, 3)
