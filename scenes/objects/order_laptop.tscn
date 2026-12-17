@@ -82,4 +82,4 @@ material_override = SubResource("ORMMaterial3D_6vtlo")
 mesh = SubResource("BoxMesh_gq33a")
 
 [node name="InteractionTarget" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, -0.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.29061, 0, 1.07623, 0.464648)
