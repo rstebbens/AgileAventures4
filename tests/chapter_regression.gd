@@ -245,6 +245,13 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(game.phase == "decision" and game.message.text == expected_prompt and game.panel.prompt_has_visible_area(), "Cinematic introduction enters a visible question")
+	# Negative control: the diagnostic must reject missing visual content even
+	# when the right question string remains populated and choices still exist.
+	game.message.hide()
+	check(not game.panel.prompt_has_visible_area(), "Hidden question fails the geometry contract")
+	game.message.show()
+	await process_frame
+	await process_frame
 	if game.actions.get_child_count() == 3:
 		var old_button: Button = game.actions.get_child(0)
 		old_button.pressed.emit()

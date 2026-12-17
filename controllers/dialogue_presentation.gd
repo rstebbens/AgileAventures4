@@ -201,7 +201,12 @@ func prompt_has_visible_area() -> bool:
 	if not message.is_visible_in_tree() or message.text.strip_edges().is_empty() or message.visible_characters == 0:
 		return false
 	var shown := message.get_global_rect().intersection(dialogue_scroll.get_global_rect()).intersection(get_viewport_rect())
-	return shown.size.x > 0.0 and shown.size.y >= minf(float(message.get_line_height()), message.size.y) and shown.size.y > 0.0
+	# Godot 4.4.1 can position a fractional-height Label one logical pixel
+	# above its integer ScrollContainer rectangle even at scroll offset zero.
+	# Account for that measured quantisation, not missing content: a hidden,
+	# zero-sized, or substantially clipped line must still fail this check.
+	var line_area := minf(float(message.get_line_height()), message.size.y)
+	return shown.size.x > 0.0 and shown.size.y > 0.0 and shown.size.y + 1.01 >= line_area
 
 func prompt_overflows() -> bool:
 	var bar := dialogue_scroll.get_v_scroll_bar()
