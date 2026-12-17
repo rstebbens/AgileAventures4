@@ -217,7 +217,10 @@ func run() -> void:
 			await process_frame
 			await process_frame
 			check(game.message.text == expected_prompt and game.message.visible_characters == -1, "Question survives mode/viewport change: %s %s" % [mode, viewport])
-			check(game.panel.prompt_has_visible_area(), "Question has visible area: %s %s" % [mode, viewport])
+			var prompt_rect: Rect2 = game.message.get_global_rect()
+			var scroll_rect: Rect2 = game.dialogue_scroll.get_global_rect()
+			var view_rect: Rect2 = game.panel.get_viewport_rect()
+			check(game.panel.prompt_has_visible_area(), "Question has visible area: %s %s | label=%s scroll=%s view=%s line=%s" % [mode, viewport, prompt_rect, scroll_rect, view_rect, game.message.get_line_height()])
 			check(game.actions.visible and game.actions.get_child_count() == 3, "All options remain present: %s %s" % [mode, viewport])
 			if game.actions.get_child_count() == 3:
 				for i in range(3):
