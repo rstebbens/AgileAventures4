@@ -33,6 +33,7 @@ func interact(id: String) -> bool:
 	if id == "ReturnsReport":
 		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
 			game.state.returns_report_discovered = true
+			game.active_room.set_restored_groups(1)
 			game.active_room.get_node("ReturnsReport").hide()
 			game.objects.erase(id)
 			game.interaction_settings.erase(id)
