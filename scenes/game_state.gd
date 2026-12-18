@@ -34,6 +34,9 @@ func set_objective(id: String, label: String, completed: bool = false, chapter_i
 	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
 
 func unlocked_chapter() -> int:
+	# The completed report transfer is the Chapter 4 entry condition.
+	if returns_report_handed_over:
+		return 4
 	return 3 if chapter_03_unlocked else 2 if recovery_discussed else 1
 
 var strategy_inspected := false
@@ -89,7 +92,7 @@ func toggle_equipped() -> void:
 	elif inventory.has(last_equipped_item):
 		equip_item(last_equipped_item)
 
-# Chapter 3 daily production: independent of visual presentation.
+# Shared production and departmental progression: independent of visual presentation.
 var finance_outcome := ""
 var finance_costs_observed := false
 var returns_report_discovered := false

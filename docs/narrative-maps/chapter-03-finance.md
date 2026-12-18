@@ -1,6 +1,6 @@
 # Chapter 3 — Finance / Helen
 
-[All maps](README.md) · [Chapter 3 overview](chapter-03-overview.md) · [Warehouse](chapter-03-warehouse.md)
+[All maps](README.md) · [Chapter 3 overview](chapter-03-overview.md) · [Warehouse](chapter-03-warehouse.md) · [Chapter 4 returns](chapter-04-returns.md)
 
 **Design:** SC013, C3-08, C3-F05–25, R055–R056; SC012/C3-F00–01 commission is implemented after Sales evidence; C3-F02–04 deferred. **Implementation:** [finance_conversation.gd](../../chapters/chapter_03/finance_conversation.gd), [finance_conversation.json](../../content/finance_conversation.json), [game_state.gd](../../scenes/game_state.gd). Snapshot and review status in [index](README.md).
 
@@ -38,6 +38,7 @@ flowchart TD
     REPORT --> EQUIP["Return to Boardroom; equip report (no day)"]:::guard
     EQUIP --> GIFT["Give returns report to Martin: C3-F24 dialogue"]:::talk
     GIFT --> C4["Final acknowledgement: transfer report, +1 normal production day"]:::day
+    C4 --> OBJ4["Chapter 4 unlocked; Resolve the returns losses (pending)"]:::objective
     C4 -. "Deferred" .-> C5["Chapter 5 returns processing penalty"]:::guard
     ENTER -. "Optional" .-> STAPLER["Optional stapler pickup; no day"]:::talk
     STAPLER -. "Return to exploration" .-> HELEN
@@ -131,7 +132,7 @@ Values before other multipliers, fractional carry, and Chapter 2 QA. These are a
 | Stapler | Finance room; collect `stapler_01` if capacity; hide/remove. Inspect “Pew pew pew.” | Optional inventory; no benefits/time. |
 | Monochrome room | `FinanceEditable.tscn` uses `room_colour.gd`; enters greyscale, restores visitor colours on exit. | Report pickup calls `set_restored_groups(1)` (Rob’s colour commit); recruitment still does not restore groups (D08). |
 | Commission (SC012, C3-F00–01) | Actual Sales commission discovery unlocks one optional Helen topic; acknowledgement sets finance_commission_discussed. | No day, budget, capacity or objective contribution. Further F02–04 deferred. |
-| Report handoff | C3-F24: equip collected report, approach Martin, select Give returns report; acknowledge final spoken line to remove report from inventory/hand and set `returns_report_handed_over`. Unequipped report leaves normal conversation intact. | +1 shared production day; no replay or respawn. C3-F25 warehouse penalty and Chapter 5 remain deferred. |
+| Report handoff | C3-F24: equip collected report, approach Martin, select Give returns report; acknowledge final spoken line to remove report from inventory/hand and set `returns_report_handed_over`, unlocking Chapter 4 and its unresolved objective. Unequipped report leaves normal conversation intact. | +1 shared production day; no replay or respawn. C3-F25 warehouse penalty and Chapter 5 remain deferred. |
 
 ## Notebook objective
 
@@ -147,5 +148,5 @@ Refresh on notebook opening via `chapter_03.refresh_objectives` and `finance.inv
 - Filtered menus: `available_initial / available_freeze / show_question`; `freeze_choices → freeze_choice`. Exact labels above.
 - Recruitment: `recruitment/choices/endings[0..2]`, `recruitment_choices / recruitment_choice → finish` or defer to exploration; `game_state.recruit` and productivity functions.
 - Retention: `retention.lines/choices/pay/deferred`; `retention_choices → retention_choice → finish`. Only pay has authored reply; workers/cost are immediate outcomes. Contractors: `contractors.lines`, `finish("contractors")`.
-- Report: `register_report / reveal_report / interact("ReturnsReport")`; props in [FinanceEditable](../../scenes/world/FinanceEditable.tscn); [item_usage.json](../../content/item_usage.json). The Finance topic keys and outcomes are controller-local. The equipped report and registered item action enable [returns_conversation.gd](../../chapters/chapter_03/returns_conversation.gd); [returns_handover.json](../../content/returns_handover.json) owns dialogue. Discovery prevents respawn. Desk and hand reuse the editable [ReturnsReportPaper.tscn](../../scenes/items/ReturnsReportPaper.tscn) mesh.
+- Report: `register_report / reveal_report / interact("ReturnsReport")`; props in [FinanceEditable](../../scenes/world/FinanceEditable.tscn); [item_usage.json](../../content/item_usage.json). The Finance topic keys and outcomes are controller-local. The equipped report and registered item action enable [chapter_04.gd](../../chapters/chapter_04/chapter_04.gd); [chapter_04.json](../../content/chapter_04.json) owns dialogue. Discovery prevents respawn. Desk and hand reuse the editable [ReturnsReportPaper.tscn](../../scenes/items/ReturnsReportPaper.tscn) mesh.
 - Runtime regression source checks post-recruitment revisit displays choices and no stale production prompt, progress 1/3 to 3/3, no day when refreshing, and departing a paused room. Narrative validator checks recruitment/retention/contractor structure. Standalone recruitment regression tests arrival, ramp, weighted quality and one-hire limit. The [Finance UI regression](../../tests/finance_conversation_regression.gd), called from the chapter regression, exercises both recruitment outcomes, all retention alternatives, contractors, filtered menus, repeated deferrals, report pickup and exhausted conversations through displayed buttons in both modes. The updated regression checks that each completed topic closes and that trailing camera directions never replace the preceding spoken question. Still outstanding: exhaustive permutations, report scanning, recruitment colour trigger, browser/mobile visual checks; see [register](discrepancies.md).
