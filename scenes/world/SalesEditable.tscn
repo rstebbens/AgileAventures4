@@ -1,8 +1,10 @@
-[gd_scene load_steps=51 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene load_steps=52 format=3 uid="uid://b08ss3ilh6c4i"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://cixurldmu5w5s" path="res://scenes/characters/Priya.tscn" id="3_okpv8"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+
+[ext_resource type="Script" path="res://chapters/chapter_03/sales_showroom.gd" id="sales_showroom"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
 albedo_color = Color(0.0422745, 0.0478371, 0.0586493, 1)
@@ -198,6 +200,8 @@ emission = Color(0.866575, 0.217243, 0.358228, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_gbdxw"]
 
 [node name="SalesEditable" type="Node3D"]
+script = ExtResource("sales_showroom")
+display_bikes = Array[NodePath]([NodePath("Display05/DisplayBike"), NodePath("Display06/DisplayBike"), NodePath("Display02/DisplayBike"), NodePath("Display03/DisplayBike"), NodePath("Display04/DisplayBike"), NodePath("HeroBike/DisplayBike")])
 
 [node name="RoomShell" type="Node3D" parent="."]
 

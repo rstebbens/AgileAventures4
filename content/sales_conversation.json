@@ -1,0 +1,111 @@
+{
+  "opening": [
+    "@priya_expression.smile:4",
+    "PRIYA: Please tell me you're here to sort out the factory. I've secured the biggest Christmas order we've ever had, and those idiots can't even produce a bicycle that works.",
+    "@priya_animate.point",
+    "PRIYA: Look at that. I'm already at 120% of my sales target. I don't know what everyone else is doing."
+  ],
+  "previous": {
+    "Speed": {
+      "dave": "DAVE: Well, the factory was producing bicycles without brakes. Is that what you wanted?",
+      "priya": "PRIYA: And what do you mean no brakes? How the hell am I supposed to market that?"
+    },
+    "Cost": {
+      "dave": "DAVE: Well, the factory was offering premium stopping power as a subscription. Is that what you wanted?",
+      "priya": "PRIYA: And what do you mean a subscription for the brakes? How the hell am I supposed to market that?"
+    },
+    "Comfort": {
+      "dave": "DAVE: Well, the factory was fitting premium suspension to every bike. Is that what you wanted?",
+      "priya": "PRIYA: And what do you mean premium suspension? How the hell am I supposed to market that as affordable?"
+    }
+  },
+  "requirements": [
+    "@priya_brow.both.high:3",
+    "PRIYA: What? No! Halvefords wanted an affordable commuter bike. Something people could ride to work.",
+    "PRIYA: Look. Lightweight, reliable, low maintenance. It's all here. I sent this to Martin months ago."
+  ],
+  "closing": [
+    "PRIYA: Anyway, that's not my problem. I've sold them. Someone else needs to work out how to build them."
+  ],
+  "topics": {
+    "A": "Get the requirements to the factory.",
+    "B": "When do you get paid your commission?",
+    "C": "What if you spent an hour with the people building the bikes?"
+  },
+  "handoff_prompt": [
+    "DAVE: These requirements need to reach the factory."
+  ],
+  "branches": {
+    "A1": {
+      "label": "I'll take them.",
+      "multiplier": 1.05,
+      "days": 0,
+      "lines": [
+        "DAVE: Can you send me the requirements? I'll speak to the factory.",
+        "PRIYA: Absolutely. Finally, someone's taking responsibility.",
+        "@priya_animate.point",
+        "PRIYA: Actually, whilst you're down there, could you find out when they'll have something I can photograph? Marketing's been using a picture of a bicycle off the internet.",
+        "DAVE: Right. Anything else?",
+        "PRIYA: Now you mention it, I've got a few questions from another customer. I'll forward those to you as well.",
+        "@dave_camera",
+        "@dave_animate.FacePalm"
+      ]
+    },
+    "A2": {
+      "label": "You take them, Priya.",
+      "multiplier": 1.1,
+      "days": 0,
+      "lines": [
+        "DAVE: You take them, Priya. You know the customer and what they've asked for.",
+        "@priya_brow.both.high:4",
+        "PRIYA: Me? I thought that was Martin's job.",
+        "DAVE: You've got the requirements. Why send them through another person?",
+        "@priya_animate.thinking",
+        "PRIYA: Fine. I'll take them straight to the factory. They can ask me if anything's unclear.",
+        "@dave_camera"
+      ]
+    },
+    "B": {
+      "lines": [
+        "DAVE: When do you get paid your commission? When you sell the bikes or when Halvefords accepts them?",
+        "PRIYA: When they sign the contract, obviously.",
+        "DAVE: And if we don't deliver?",
+        "PRIYA: Well, that's a delivery failure, isn't it? Why should I lose my commission because someone else can't do their job?",
+        "DAVE: So you've already been paid for 1,200 bicycles that we've yet to deliver?",
+        "@priya_expression.smile:3",
+        "PRIYA: Technically, yes. Although I prefer to think of it as recognising commercial success.",
+        "@dave_camera",
+        "@dave_animate.RubbingEye",
+        "PRIYA: Anyway, if you've got a problem with the commission structure, speak to finance. I didn't design it."
+      ]
+    },
+    "C": {
+      "multiplier": 1.15,
+      "days": 1,
+      "lines": [
+        "DAVE: What would happen if you spent an hour with the people actually building the bikes?",
+        "PRIYA: I've given the factory the requirements.",
+        "DAVE: OK, but will Halvefords order from you again if you don't give them what they want?",
+        "PRIYA: That's not my problem. I've given the factory the requirements.",
+        "DAVE: No, it really is if the team doesn't fully understand the requirements.",
+        "PRIYA: So what am I supposed to do? Stand next to the production line explaining what a bicycle is? I've got another six customers to deal with this week.",
+        "PRIYA: Besides, nobody from the factory has ever asked to speak to me.",
+        "DAVE: Why do you think that is?",
+        "@priya_animate.thinking",
+        "PRIYA: Well, everything goes through Martin. I give him the requirements, he tells them what to build.",
+        "PRIYA: Actually, I don't even know who runs the production line. They probably don't know who I am either.",
+        "PRIYA: Seems a bit ridiculous, doesn't it? We're in the same bloody building.",
+        "DAVE: Maybe they should hear it from you. Cut out the middleman.",
+        "PRIYA: You mean Martin?",
+        "PRIYA: Well, that would certainly save me explaining everything twice. Although Martin does like to be involved in absolutely everything.",
+        "PRIYA: Fine. I'll go down there tomorrow. It'll probably take less time than dealing with 1,200 customer complaints at Christmas.",
+        "@dave_camera"
+      ]
+    }
+  },
+  "revisit": {
+    "A1": "PRIYA: I've forwarded the other customer questions to you as well.",
+    "A2": "PRIYA: I've taken the requirements to the factory.",
+    "C": "PRIYA: I've arranged to speak directly to the factory."
+  }
+}

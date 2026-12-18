@@ -94,6 +94,10 @@ var finance_outcome := ""
 var finance_costs_observed := false
 var returns_report_discovered := false
 var returns_report_handed_over := false
+var sales_requirements_discovered := false
+var sales_commission_discovered := false
+var finance_commission_discussed := false
+var sales_commitment := ""
 # Chapter-specific authorisations can increase the limit in later chapters.
 var hire_limit := 1
 var hires: Array[Dictionary] = []
@@ -165,6 +169,23 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	advance_production_day()
 	return true
 
+# Sales interventions share the existing capacity modifier system. A1/A2
+# activate now; C advances using the previous capacity (start is next day).
+func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
+	if not chapter_03_unlocked or not sales_requirements_discovered or not sales_commitment.is_empty() or not key in ["A1", "A2", "C"]:
+		return false
+	var days := int(effect.get("days", -1))
+	var multiplier := float(effect.get("multiplier", 0.0))
+	if days != (1 if key == "C" else 0) or not is_finite(multiplier) or multiplier < 1.0:
+		return false
+	sales_commitment = key
+	production_modifiers["sales_throughput"] = {"multiplier": multiplier, "start": elapsed_days + days, "end": -1}
+	if days == 1:
+		advance_production_day()
+	return true
+
+signal production_day_advanced
+
 const DELIVERY_DAYS := 113
 var last_production: Dictionary = {}
 # Only completed simulation days are recorded; no forecast data.
@@ -209,3 +230,4 @@ func advance_production_day() -> void:
 	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
 	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "baseline": BASE_DAILY_CAPACITY})
 	elapsed_days += 1
+	production_day_advanced.emit()

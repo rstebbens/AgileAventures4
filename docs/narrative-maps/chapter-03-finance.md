@@ -2,7 +2,7 @@
 
 [All maps](README.md) · [Chapter 3 overview](chapter-03-overview.md) · [Warehouse](chapter-03-warehouse.md)
 
-**Design:** SC013, C3-08, C3-F05–25, R055–R056; SC012/C3-F00–04 commission depends on Sales evidence and is not implemented. **Implementation:** [finance_conversation.gd](../../chapters/chapter_03/finance_conversation.gd), [finance_conversation.json](../../content/finance_conversation.json), [game_state.gd](../../scenes/game_state.gd). Snapshot and review status in [index](README.md).
+**Design:** SC013, C3-08, C3-F05–25, R055–R056; SC012/C3-F00–01 commission is implemented after Sales evidence; C3-F02–04 deferred. **Implementation:** [finance_conversation.gd](../../chapters/chapter_03/finance_conversation.gd), [finance_conversation.json](../../content/finance_conversation.json), [game_state.gd](../../scenes/game_state.gd). Snapshot and review status in [index](README.md).
 
 **Dialogue lifecycle update (17 December 2026, PR #82):** standalone camera directions now use `@dave_camera` to turn Dave physically without replacing spoken question context. Completed topics and recruitment deferrals return to exploration on acknowledgement; a fresh interaction with Helen opens remaining options. No authored spoken text or business effects changed. See [dialogue lifecycle](../dialogue-lifecycle.md).
 
@@ -24,6 +24,8 @@ flowchart TD
     TRAIN --> T1["Acknowledge last line; count training once; no day or capacity change"]:::objective
     MENU -->|"Do we know why manufacturing costs have increased?"| COST["C3-F09: costs/returns; offers report"]:::talk
     COST --> C1["Acknowledge last line; finance_costs_observed = true; reveal report; no day"]:::objective
+    MENU -->|"Commission discovered and undiscussed"| COMM["C3-F01: Ask about sales commission; acknowledge; no day or effect"]:::talk
+    COMM --> EXPLORE
     T1 --> EXPLORE["Return to exploration"]:::guard
     C1 --> EXPLORE
     EXPLORE -. "Player talks to Helen again" .-> HELEN
@@ -47,7 +49,7 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-**Repeated freeze choice:** if `discussed.has("freeze")`, skip its opening dialogue and go straight to the remaining freeze choices. Freeze is counted at first completion of its opening, not when a hire is committed. Training and cost topics disappear once completed. The initial menu can be opened in any order and filters indices back to original JSON choice labels; no duplicate progress. If every eligible option has been used, `show_question` closes with no further dialogue.
+**Repeated freeze choice:** if `discussed.has("freeze")`, skip its opening dialogue and go straight to the remaining freeze choices. Freeze is counted at first completion of its opening, not when a hire is committed. Training and cost topics disappear once completed. The initial menu can be opened in any order and filters indices back to original JSON choice labels; no duplicate progress. The commission topic appends only when Priya has disclosed her commission and Helen has not yet completed C3-F01. It contributes no Finance objective progress or business modifier. If every eligible option has been used, `show_question` closes with no further dialogue.
 
 ## Freeze submenu: all implemented choices
 
@@ -128,7 +130,7 @@ Values before other multipliers, fractional carry, and Chapter 2 QA. These are a
 | Inspect / scan returns report | Inventory cycle or equipped scanner on reachable report: “Martin will be interested in this.” | No time or new effect. |
 | Stapler | Finance room; collect `stapler_01` if capacity; hide/remove. Inspect “Pew pew pew.” | Optional inventory; no benefits/time. |
 | Monochrome room | `FinanceEditable.tscn` uses `room_colour.gd`; enters greyscale, restores visitor colours on exit. | Report pickup calls `set_restored_groups(1)` (Rob’s colour commit); recruitment still does not restore groups (D08). |
-| Commission (SC012, C3-F00–04) | Design requires actual Sales commission discovery, not just visit. No current code condition/branch. | Planned/deferred; no fabricated effects. |
+| Commission (SC012, C3-F00–01) | Actual Sales commission discovery unlocks one optional Helen topic; acknowledgement sets finance_commission_discussed. | No day, budget, capacity or objective contribution. Further F02–04 deferred. |
 | Report handoff | C3-F24: equip collected report, approach Martin, select Give returns report; acknowledge final spoken line to remove report from inventory/hand and set `returns_report_handed_over`. Unequipped report leaves normal conversation intact. | +1 shared production day; no replay or respawn. C3-F25 warehouse penalty and Chapter 5 remain deferred. |
 
 ## Notebook objective

@@ -28,8 +28,8 @@ func update() -> void:
 		return
 	var settings: Dictionary = game.interaction_settings.get(nearby, {})
 	var outline: Node3D
-	if game.active_room == game.boardroom_root and game.interaction_points.has(nearby):
-		var marker = game.interaction_points[nearby]
+	var marker = active_marker(nearby)
+	if marker != null:
 		if not marker.proximity_outline.is_empty():
 			outline = marker.get_node_or_null(marker.proximity_outline) as Node3D
 	var mesh: MeshInstance3D = game.interact_meshes.get(nearby) if not is_instance_valid(outline) else null
@@ -60,11 +60,11 @@ func interact(name: String) -> void:
 			if game.objects.has(name):
 				direction = game.objects[name] - game.dave.position
 			await game.dave.play_scan(direction, game.state.equipped_item)
-		var response: String = game.item_usage.use_item(game.state, name, game.interaction_points.get(name))
+		var response: String = game.item_usage.use_item(game.state, name, active_marker(name))
 		game.dialogue.inspect(response if not response.is_empty() else "No useful result.")
 		return
-	if game.interaction_points.has(name):
-		var marker = game.interaction_points[name]
+	var marker = active_marker(name)
+	if marker != null:
 		if not marker.inspection_camera.is_empty():
 			var view := marker.get_node_or_null(marker.inspection_camera) as Camera3D
 			if is_instance_valid(view):
@@ -77,10 +77,14 @@ func interact(name: String) -> void:
 func inspect(name: String) -> void:
 	game.dialogue.inspect(game.chapter.inspection_text(name))
 
+func active_marker(key: String):
+	var marker = game.interaction_points.get(key)
+	return marker if is_instance_valid(marker) and game.active_room.is_ancestor_of(marker) else null
+
 func authored_target(key: String) -> Node3D:
-	if game.active_room != game.boardroom_root or not game.interaction_points.has(key):
+	var marker = active_marker(key)
+	if marker == null:
 		return null
-	var marker = game.interaction_points[key]
 	if marker.interaction_target.is_empty():
 		return null
 	return marker.get_node_or_null(marker.interaction_target) as Node3D
@@ -109,8 +113,8 @@ func handle_click(at: Vector2) -> void:
 	for key in game.objects:
 		var floor_exit: bool = game.interaction_settings.get(key, {}).get("floor_exit", false)
 		var click_position: Vector3 = game.active_room.to_global(game.objects[key] + Vector3(0, 0.08 if floor_exit else 1.0, 0))
-		if game.interaction_points.has(key) and game.active_room == game.boardroom_root:
-			var marker = game.interaction_points[key]
+		var marker = active_marker(key)
+		if marker != null:
 			if not marker.inspection_camera.is_empty():
 				click_position = marker.get_parent().global_position
 		var target := authored_target(key)
@@ -123,9 +127,9 @@ func handle_click(at: Vector2) -> void:
 	var destination: Vector3 = game.objects[selected] if not selected.is_empty() else game.active_room.to_local(point)
 	game.dave.move_to(destination, selected)
 
-func register_room(coordinator, boardroom_root: Node3D) -> void:
+func register_room(coordinator, room: Node3D, authored_only: bool = false) -> void:
 	game = coordinator
-	for marker in boardroom_root.find_children("*", "Marker3D", true, false):
+	for marker in room.find_children("*", "Marker3D", true, false):
 		var key := String(marker.name)
 		var custom: bool = marker.get_script() == preload("res://scenes/components/interaction_point.gd")
 		if custom:
@@ -138,13 +142,13 @@ func register_room(coordinator, boardroom_root: Node3D) -> void:
 				game.interaction_settings[key]["prompt"] = marker.prompt_text
 			if not marker.inspection_text.is_empty():
 				game.interaction_settings[key]["text"] = marker.inspection_text
-		elif not game.objects.has(key):
+		elif authored_only or not game.objects.has(key):
 			continue
-		game.objects[key] = boardroom_root.to_local(marker.global_position)
+		game.objects[key] = room.to_local(marker.global_position)
 		var mesh: MeshInstance3D
 		if custom and not marker.highlight_mesh.is_empty():
 			mesh = marker.get_node_or_null(marker.highlight_mesh) as MeshInstance3D
 		else:
-			mesh = boardroom_root.find_child(key + "Highlight", true, false) as MeshInstance3D
+			mesh = room.find_child(key + "Highlight", true, false) as MeshInstance3D
 		if mesh != null:
 			game.interact_meshes[key] = mesh
