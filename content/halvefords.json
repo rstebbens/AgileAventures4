@@ -2,7 +2,8 @@
   "dialogue": {
 	"SC005": [
 	  "DAVE: Three bikes, none accepted. Can we investigate the failure before producing more?",
-	  "MARTIN: Fine. Let the team investigate."
+	  "MARTIN: Fine. Let the team investigate.",
+	  "@martin_animate.thinking"
 	],
 	"SC001": [
 	  "MARTIN: Halvefords want 1,200 bikes by Christmas.",
@@ -12,7 +13,8 @@
 	  "DAVE: Who's our target demographic?",
 	  "MARTIN: Middle-aged divorcees. Essentially the same thing.",
 	  "@dave_camera",
-	  "DAVE: You're hearing this too, right?"
+	  "DAVE: You're hearing this too, right?",
+	  "@dave_animate.Rubbingeye"
 	],
 	"research": [
 	  "RESEARCH: Twelve children surveyed. Preferred gear count: 27.",
@@ -108,7 +110,7 @@
 	]
   },
   "decision": {
-	"prompt": "MARTIN: What are we prioritizing?",
+	"prompt": "MARTIN: What are we prioritising?",
 	"options": [
 	  "Speed",
 	  "Comfort",

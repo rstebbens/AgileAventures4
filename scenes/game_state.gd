@@ -4,8 +4,11 @@ var choice := ""
 var factory_seen := false
 var strategy := Vector3(0.45, 0.10, 0.45)
 var autonomy := 0.25
+# after the first failure did we check anything with the team?  
 var recovery_discussed := false
+# have we surveyed workers and happiness? 
 var retain_workers :=false
+#
 # Player-owned records, independent of the room and presentation.
 const INVENTORY_CAPACITY := 6
 var inventory: Dictionary = {}
