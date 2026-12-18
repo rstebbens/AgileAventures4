@@ -11,17 +11,6 @@ extends Marker3D
 @export var dialogue_cycle: Array[String] = []
 var _dialogue_index: int = 0
 
-func next_dialogue() -> String:
-	if dialogue_cycle.is_empty():
-		return ""
-	var line: String = dialogue_cycle[_dialogue_index % dialogue_cycle.size()]
-	_dialogue_index = (_dialogue_index + 1) % dialogue_cycle.size()
-	return line
-
-func set_dialogue(lines: Array[String]) -> void:
-	dialogue_cycle = lines.duplicate()
-	_dialogue_index = 0
-
 @export var collectible_id: String = ""
 @export var collectible_label: String = ""
 @export_multiline var collectible_description: String = ""
@@ -32,3 +21,14 @@ func set_dialogue(lines: Array[String]) -> void:
 
 ## Optional visual target, separate from the navigable approach marker.
 @export var interaction_target: NodePath
+
+func next_dialogue() -> String:
+	if dialogue_cycle.is_empty():
+		return ""
+	var line: String = dialogue_cycle[_dialogue_index % dialogue_cycle.size()]
+	_dialogue_index = (_dialogue_index + 1) % dialogue_cycle.size()
+	return line
+
+func set_dialogue(lines: Array[String]) -> void:
+	dialogue_cycle = lines.duplicate()
+	_dialogue_index = 0

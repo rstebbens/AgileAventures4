@@ -16,6 +16,7 @@ A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbe
 
 - **[Stage directions and Dave commands](docs/stage-directions.md)** — all camera, animation, expression, eyebrow and duration commands, with ready-to-paste JSON examples.
 - [Dialogue lifecycle](docs/dialogue-lifecycle.md) — how the game presents dialogue, questions and stage directions.
+- [GDScript readability and lint rule](docs/gdscript-style.md) — class-level declarations and local validation.
 
 ## Run locally
 Install Godot 4.4.1, import `project.godot`, press F5.
