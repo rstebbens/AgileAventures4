@@ -179,7 +179,7 @@ func finish(outcome: String) -> void:
 	if outcome.begins_with("retention_"):
 		discussed["retention"] = true
 		game.state.retain_workers = true
-		game.active_room.restore_colour_group(2)
+		game.active_room.restore_color_group(2)
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:

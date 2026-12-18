@@ -20,6 +20,28 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	# Validate the imported bike, not merely the wrapper or a successful import.
+	# Godot treats the _Wheel suffix as a VehicleWheel3D marker by default.
+	var bike = preload("res://Models/Bike.glb").instantiate()
+	root.add_child(bike)
+	for wheel_name in ["Front_Wheel", "Rear_Wheel"]:
+		var wheel = bike.get_node_or_null("Bicycle/" + wheel_name)
+		check(wheel != null and not wheel is VehicleWheel3D, "Bike preserves authored wheel node: " + wheel_name)
+		if wheel != null:
+			var spokes := 0
+			for child in wheel.get_children():
+				if child.name.begins_with("Spoke") and child is MeshInstance3D:
+					spokes += 1
+			check(spokes == 16, "Bike preserves 16 spoke meshes: " + wheel_name)
+	var bike_player: AnimationPlayer = bike.find_child("AnimationPlayer", true, false)
+	check(bike_player != null and bike_player.has_animation("BikeCrash"), "Bike retains crash animation")
+	if bike_player != null and bike_player.has_animation("BikeCrash"):
+		var animation := bike_player.get_animation("BikeCrash")
+		var animation_root := bike_player.get_node(bike_player.root_node)
+		for track in animation.get_track_count():
+			var target := animation.track_get_path(track)
+			check(animation_root.has_node(NodePath(str(target).get_slice(":", 0))), "BikeCrash track resolves: " + str(target))
+	bike.free()
 	var state = preload("res://scenes/game_state.gd").new()
 	check(state.bikes_produced == 0 and state.bikes_accepted == 0, "Initial production")
 	for i in range(6):
