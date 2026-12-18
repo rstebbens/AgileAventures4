@@ -125,7 +125,11 @@ func play(game, case: int) -> void:
 	await select_response(game, data["retention"]["choices"][case], true)
 	await production_complete(game, room, start_day + 2)
 	check.call(game.state.finance_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
-	game.interactions.interact("Helen")
+	# Exercise actual walking/arrival, not just a direct conversation callback.
+	await walk_to(game, "Helen")
+	check.call(game.phase == "warehouse_choice", "Dave physically reaches Helen and opens the final topic")
+	if game.phase != "warehouse_choice":
+		return
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", [data["freeze_choices"][2]])
 	await select_response(game, data["freeze_choices"][2])
@@ -139,7 +143,35 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	check.call(game.state.inventory.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
 	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
+	# Exploration must actually accept movement after all topics and production.
+	# A phase assertion alone does not prove Dave is free to leave.
+	var travelled: float = await walk_to(game, "BoardroomExit")
+	check.call(game.active_room == game.boardroom_root and game.phase == "explore", "Dave can walk out after every Finance conversation")
+	check.call(travelled > 0.1, "Dave physically changes position after Finance")
 	print("Finance UI regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+
+func walk_to(game, id: String) -> float:
+	var room: Node3D = game.active_room
+	var start: Vector3 = game.dave.position
+	var target: Vector3 = room.to_global(game.objects[id] + Vector3(0, 0.08 if game.interaction_settings.get(id, {}).get("floor_exit", false) else 1.0, 0))
+	var at: Vector2 = game.camera.unproject_position(target)
+	# Send world clicks through the same input path as a player's pointer.
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		tree.root.push_input(event, true)
+	var travelled := 0.0
+	for frame in range(600):
+		await tree.physics_frame
+		if game.active_room == room:
+			travelled = maxf(travelled, game.dave.position.distance_to(start))
+		if not game.dave.auto_walk:
+			return travelled
+	check.call(false, "Movement must finish within a bounded time: " + id)
+	return travelled
 
 func expect_exploration(game, day: int) -> void:
 	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")

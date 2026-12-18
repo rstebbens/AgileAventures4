@@ -9,6 +9,7 @@ var dave_animation: AnimationPlayer
 var dave_wave_active := false
 var stage_clip: StringName = &""
 var emote := "neutral"
+@onready var body_collider: CollisionShape3D = $CollisionShape3D
 @onready var dave_art: Node3D = $DaveArt
 @onready var stage_face = $StageFace
 @onready var stage_body_timer: Timer = $StageBodyTimer
@@ -233,7 +234,7 @@ func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool,
 				target = current
 				route_pending = true
 		if route_pending:
-			walk_path = navigator.route(self, get_parent_node_3d().to_global(target), room_bounds)
+			walk_path = navigator.route(self, get_parent_node_3d().to_global(target), room_bounds, NAN, body_collider)
 			path_index = 0
 			route_pending = false
 			stuck_time = 0.0
@@ -244,19 +245,26 @@ func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool,
 				break
 			path_index += 1
 		if path_index >= walk_path.size():
-			var destination := pending_interaction
-			stop()
-			move = Vector3.ZERO
-			if not destination.is_empty() and objects.has(destination) and position.distance_to(objects[destination]) < float(settings.get(destination, {}).get("distance", 1.85)):
-				return destination
+			return _finish_walk(objects, settings)
 	if move.length() > 0:
 		var previous := position
 		_pose_dave("walk" if move_character(move, room_bounds, delta) else "neutral", delta)
 		if auto_walk:
 			stuck_time = stuck_time + delta if position.distance_to(previous) < 0.002 else 0.0
 			if stuck_time > 0.5:
-				stop()
+				# A static target can be inside a collider. If Dave is already
+				# in interaction range, finish rather than silently losing the click.
+				return _finish_walk(objects, settings)
 	else:
 		velocity = Vector3.ZERO
 		_pose_dave("neutral", delta)
+	return ""
+
+# Path completed or physically blocked: resolve the interaction at most once,
+# using the same activation distance as the normal proximity hint.
+func _finish_walk(objects: Dictionary, settings: Dictionary) -> String:
+	var destination := pending_interaction
+	stop()
+	if not destination.is_empty() and objects.has(destination) and position.distance_to(objects[destination]) < float(settings.get(destination, {}).get("distance", 1.85)):
+		return destination
 	return ""
