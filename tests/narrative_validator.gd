@@ -154,6 +154,7 @@ func _initialize() -> void:
 	validate_factory(first, second)
 	validate_warehouse(warehouse)
 	validate_finance(read_content("finance_conversation"))
+	lines(read_content("returns_handover").get("C3-F24"), "Returns handover C3-F24")
 	# Negative controls: prove missing outcomes and branches are detected.
 	var baseline := errors.duplicate()
 	var broken := first.duplicate(true)

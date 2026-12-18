@@ -1,0 +1,15 @@
+{
+  "C3-F24": [
+    "DAVE: Martin, have you seen the monthly returns report?",
+    "MARTIN: Bloody hell. Are we getting that many bicycles back?",
+    "@martin_animate.thinking",
+    "MARTIN: What's wrong with them?",
+    "DAVE: We don't know.",
+    "MARTIN: What do you mean, we don't know?",
+    "@dave_animate.RubbingEye",
+    "DAVE: Finance tracks what the returns cost. Nobody seems to be tracking why they're coming back.",
+    "MARTIN: Right. We need a proper process for this. I'll get Suzy to sort something out.",
+    "@dave_camera",
+    "@dave_animate.FacePalm"
+  ]
+}

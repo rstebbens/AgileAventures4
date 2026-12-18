@@ -80,9 +80,22 @@ func toggle_equipped() -> void:
 var finance_outcome := ""
 var finance_costs_observed := false
 var returns_report_discovered := false
+var returns_report_handed_over := false
 # Chapter-specific authorisations can increase the limit in later chapters.
 var hire_limit := 1
 var hires: Array[Dictionary] = []
+
+# Transfer the evidence once; keep discovery recorded so Finance never respawns it.
+func handover_returns_report() -> bool:
+	if not chapter_03_unlocked or returns_report_handed_over or not inventory.has("returns_report"):
+		return false
+	returns_report_handed_over = true
+	inventory.erase("returns_report")
+	if equipped_item == "returns_report":
+		unequip_item()
+	if last_equipped_item == "returns_report":
+		last_equipped_item = ""
+	return true
 
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:

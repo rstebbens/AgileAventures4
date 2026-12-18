@@ -139,7 +139,31 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	check.call(game.state.inventory.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
 	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
-	print("Finance UI regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+	# The collected report takes precedence over the old delivery warning;
+	# consumption and production must happen only after final acknowledgement.
+	game.interactions.interact("BoardroomExit")
+	var boardroom: Node3D = game.boardroom_root
+	check.call(game.active_room == boardroom, "Returns report can be taken to Martin")
+	var before_bikes: int = game.state.bikes_produced
+	var before_history: int = game.state.production_history.size()
+	var before_capacity: float = game.state.daily_capacity()
+	var before_warehouse: String = game.state.warehouse_commitment
+	game.interactions.interact("Martin")
+	check.call(game.message.text.begins_with("DAVE: Martin, have you seen"), "Collected report unlocks Martin handover on normal interaction")
+	check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.elapsed_days == start_day + 3, "Report is not handed over or time advanced on opening")
+	await read_lines(game)
+	await production_complete(game, boardroom, start_day + 4, "Production figures have been updated.")
+	check.call(game.state.returns_report_handed_over and game.state.returns_report_discovered and not game.state.inventory.has("returns_report"), "Returns report transferred once; discovery retained")
+	check.call(game.state.production_history.size() == before_history + 1 and game.state.bikes_produced == before_bikes + int(game.state.last_production["produced"]), "Handover runs exactly one shared production calculation")
+	check.call(game.state.warehouse_commitment == before_warehouse and is_equal_approx(game.state.daily_capacity(), before_capacity), "Returns handover leaves warehouse and capacity unchanged")
+	game.interactions.interact("Martin")
+	check.call("400 days" in game.message.text, "Martin restores existing delivery warning after report handover")
+	await read_lines(game)
+	expect_exploration(game, start_day + 4)
+	game.interactions.interact("FinanceExit")
+	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
+	game.interactions.interact("BoardroomExit")
+	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
 func expect_exploration(game, day: int) -> void:
 	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")
@@ -264,13 +288,13 @@ func read_prompt(game) -> void:
 			return
 	check.call(false, "Finance prompt could not be read to the end: " + game.message.text)
 
-func production_complete(game, room: Node3D, day: int) -> void:
+func production_complete(game, room: Node3D, day: int, status: String = "Check back in the boardroom for an update on progress.") -> void:
 	check.call(game.chapter_03.production.running and game.phase == "daily_production", "Finance commitment enters production cutaway")
 	for frame in range(1800):
 		if not game.chapter_03.production.running:
 			break
 		await tree.process_frame
 	check.call(not game.chapter_03.production.running and game.state.elapsed_days == day and game.active_room == room and room.visible, "Finance cutaway returns once to the same room and day")
-	check.call(game.message.text == "Check back in the boardroom for an update on progress.", "Finance cutaway presents status")
+	check.call(game.message.text == status, "Finance cutaway presents status")
 	await read_lines(game)
 	check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0, "Finance production status closes cleanly")
