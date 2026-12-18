@@ -146,6 +146,30 @@ func validate_finance(data: Dictionary) -> void:
 	lines(contractors.get("lines"), "Finance contractors")
 	require(contractors.get("terminal") == true, "Finance contractors: missing terminal marker")
 
+func validate_sales(data: Dictionary) -> void:
+	for key in ["opening", "requirements", "closing", "handoff_prompt"]:
+		lines(data.get(key), "Sales/" + key)
+	for priority in ["Speed", "Cost", "Comfort"]:
+		var previous: Dictionary = data.get("previous", {}).get(priority, {})
+		lines([previous.get("dave"), previous.get("priya")], "Sales/previous/" + priority, false, false)
+	var topics: Dictionary = data.get("topics", {})
+	choices([topics.get("A"), topics.get("B"), topics.get("C")], "Sales topics", 3)
+	var handoff: Array = []
+	for key in ["A1", "A2", "B", "C"]:
+		var branch: Dictionary = data.get("branches", {}).get(key, {})
+		lines(branch.get("lines"), "Sales/" + key)
+		if key == "B":
+			require(not branch.has("multiplier") and not branch.has("days"), "Sales commission must be informational")
+			continue
+		if key in ["A1", "A2"]:
+			handoff.append(branch.get("label"))
+		var multiplier: Variant = branch.get("multiplier")
+		var days: Variant = branch.get("days")
+		require((multiplier is float or multiplier is int) and float(multiplier) >= 1.0, "Sales/" + key + ": missing valid capacity multiplier")
+		require((days is float or days is int) and float(days) == (1.0 if key == "C" else 0.0), "Sales/" + key + ": incorrect day consequence")
+		lines([data.get("revisit", {}).get(key)], "Sales/revisit/" + key)
+	choices(handoff, "Sales handoff", 2)
+
 func _initialize() -> void:
 	discover_stage_actors("res://scenes")
 	var first := read_content("halvefords")
@@ -153,7 +177,12 @@ func _initialize() -> void:
 	var warehouse := read_content("warehouse_conversation")
 	validate_factory(first, second)
 	validate_warehouse(warehouse)
-	validate_finance(read_content("finance_conversation"))
+	var finance := read_content("finance_conversation")
+	validate_finance(finance)
+	var commission: Dictionary = finance.get("commission", {})
+	choices([commission.get("label")], "Finance commission topic", 1)
+	lines(commission.get("lines"), "Finance/commission")
+	validate_sales(read_content("sales_conversation"))
 	lines(read_content("returns_handover").get("C3-F24"), "Returns handover C3-F24")
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")

@@ -726,6 +726,7 @@ func run() -> void:
 	await process_frame
 	await preload("res://tests/finance_conversation_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/priya_stage_regression.gd").new().run(self, scene, check)
+	await preload("res://tests/sales_conversation_regression.gd").new().run(self, scene, check)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 

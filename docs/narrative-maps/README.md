@@ -12,6 +12,7 @@ These are maps of implemented paths in Chapters 1–3, not new narrative. The wo
 | [Chapter 2 — Factory](chapter-02-factory.md) | All eight terminal Kevin outcomes, scanner, QA, capacity warning |
 | [Chapter 3 — Beyond the factory](chapter-03-overview.md) | Shared hub, parallel access, objective predicates, daily simulation |
 | [Chapter 3 — Warehouse](chapter-03-warehouse.md) | Every initial/redirect/commit/reconsideration option, effects and optional discovery |
+| [Chapter 3 — Sales](chapter-03-sales.md) | Priya, customer requirements, three exclusive capacity choices, commission, visual showroom sales |
 | [Chapter 3 — Finance](chapter-03-finance.md) | Every currently eligible budget branch, 0/3–3/3, one hire, retention, contractors, returns evidence |
 | [Discrepancy and validation register](discrepancies.md) | Design versus implementation, deferred paths, known gaps and test coverage |
 
@@ -32,7 +33,7 @@ flowchart TD
     UNLOCK3 --> HUB["SC009: Boardroom remains hub"]:::guard
     HUB <--> W["SC010: Warehouse / Suzy"]:::talk
     HUB <--> F["SC013: Finance / Helen"]:::talk
-    HUB <--> S["SC011: Sales room; no implemented narrative"]:::guard
+    HUB <--> S["SC011: Sales room / Priya"]:::guard
     HUB <--> K["Factory revisit: Kevin reminder; no QA rerun"]:::talk
     W --> DAY["Committed actions: +1 production day"]:::day
     F --> DAY
@@ -42,7 +43,11 @@ flowchart TD
     EQUIP --> C4["C3-F24: acknowledge dialogue; transfer report and +1 normal production day"]:::day
     C4 --> HUB
     C4 -. "Deferred" .-> C5["Chapter 5: warehouse returns burden; no numerical penalty agreed"]:::guard
-    S -. "Design only: commission discovery" .-> FC["SC012: Finance commission discussion"]:::guard
+    S --> SR["Discover requirements; A.1/A.2/C one capacity intervention"]:::choice
+    SR -->|"C only"| DAY
+    S -->|"Commission B discovered"| FC["SC012: Helen commission discussion; no day"]:::talk
+    DAY --> SOLD["Sell one showroom bike if stock remains"]:::effect
+    SOLD -. "Chapter 5 or 6: deferred" .-> RETAIL["Retail demand alongside Halvefords"]:::guard
     classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
     classDef choice fill:#ede9fe,stroke:#7c3aed,color:#2e1065
     classDef objective fill:#dcfce7,stroke:#16a34a,color:#14532d

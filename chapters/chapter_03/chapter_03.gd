@@ -5,6 +5,7 @@ var layout = preload("res://chapters/chapter_03/warehouse_layout.gd").new()
 var production = preload("res://controllers/daily_production.gd").new()
 var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
 
+var sales = preload("res://chapters/chapter_03/sales_conversation.gd").new()
 var finance = preload("res://chapters/chapter_03/finance_conversation.gd").new()
 var returns_handover = preload("res://chapters/chapter_03/returns_conversation.gd").new()
 
@@ -12,6 +13,7 @@ func setup(controller) -> void:
 	game = controller
 	warehouse.setup(controller)
 	finance.setup(controller)
+	sales.setup(controller)
 	returns_handover.setup(controller)
 	game.dialogue.closing.connect(_on_dialogue_closing)
 
@@ -25,6 +27,8 @@ func register_room(room: Node3D) -> void:
 		layout.refresh(room, game.state)
 	elif room == game.departments.rooms.get("Finance"):
 		finance.register(room)
+	elif room == game.departments.rooms.get("Sales"):
+		sales.register(room)
 
 func refresh_interactions() -> void:
 	if game.active_room == game.departments.rooms.get("Warehouse"):
@@ -34,12 +38,12 @@ func refresh_interactions() -> void:
 		suzy.set_engaged(game.phase != "explore")
 
 func interact(id: String) -> bool:
-	return finance.interact(id) or warehouse.interact(id)
+	return finance.interact(id) or warehouse.interact(id) or sales.interact(id)
 
 func refresh_objectives() -> void:
 	if not game.state.chapter_03_unlocked:
 		return
 	game.state.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
-	game.state.set_objective("sales", "Investigate customer requirements with Sales & Marketing", false, 3)
+	game.state.set_objective("sales", "Investigate customer requirements with Sales & Marketing", game.state.sales_requirements_discovered, 3)
 	var finance_progress: int = finance.investigation_progress()
 	game.state.set_objective("finance", "Investigate financial constraints (%d/3)" % finance_progress, finance_progress == 3, 3)
