@@ -139,7 +139,63 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	check.call(game.state.inventory.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
 	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
-	print("Finance UI regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+	# The equipped report takes precedence over the old delivery warning;
+	# possession alone must leave the normal Martin interaction intact.
+	game.interactions.interact("BoardroomExit")
+	var boardroom: Node3D = game.boardroom_root
+	check.call(game.active_room == boardroom, "Returns report can be taken to Martin")
+	var before_bikes: int = game.state.bikes_produced
+	var before_history: int = game.state.production_history.size()
+	var before_capacity: float = game.state.daily_capacity()
+	var before_warehouse: String = game.state.warehouse_commitment
+	game.interactions.interact("Martin")
+	check.call("400 days" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
+	await read_lines(game)
+	expect_exploration(game, start_day + 3)
+	# Equip through the existing notebook rather than setting the state flag directly.
+	game.notebook.open_for(game.dave, "Dave", game.state, "")
+	var report_slot: int = game.notebook.item_ids.find("returns_report")
+	check.call(report_slot >= 0, "Report available in notebook")
+	if report_slot < 0:
+		return
+	game.notebook.get_node("Items").get_child(report_slot).pressed.emit()
+	check.call(game.notebook.get_node("Description").text == "Martin will be interested in this.", "Report inspection retains hint")
+	game.notebook.get_node("Equip").pressed.emit()
+	game.notebook.close()
+	await tree.process_frame
+	check.call(game.state.equipped_item == "returns_report" and game.dave.held_item.current == "returns_report", "Report equipped through notebook")
+	check.call(is_instance_valid(game.dave.held_item.held) and game.dave.held_item.held.get_parent() == game.dave.held_item.socket, "Report attached at Dave's authored hand socket")
+	check.call(not game.item_usage.has_action(game.state, "Coffee"), "Equipped report does not intercept unrelated targets")
+	game.dave.position = game.objects["Martin"]
+	game.interactions.update()
+	check.call(game.interactions.nearby == "Martin" and game.interactions.hint.prompt.text == "[E] Give returns report", "Equipped report changes Martin proximity prompt")
+	game.interactions.interact("Martin")
+	check.call(game.message.text.begins_with("DAVE: Martin, have you seen"), "Equipped report unlocks Martin handover")
+	if case == 1:
+		# Leaving an interrupted classic dialogue must not consume the report or time.
+		game.dialogue.dismiss()
+		game.interactions.interact("FinanceExit")
+		check.call(game.active_room == room and game.state.inventory.has("returns_report") and game.state.elapsed_days == start_day + 3, "Interrupted handover leaves evidence and day intact")
+		game.interactions.interact("BoardroomExit")
+		game.interactions.interact("Martin")
+		check.call(game.message.text.begins_with("DAVE: Martin, have you seen"), "Interrupted handover can be retried")
+	check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.elapsed_days == start_day + 3, "Report is not handed over or time advanced on opening")
+	await read_lines(game)
+	await production_complete(game, boardroom, start_day + 4, "Production figures have been updated.")
+	check.call(game.state.returns_report_handed_over and game.state.returns_report_discovered and not game.state.inventory.has("returns_report"), "Returns report transferred once; discovery retained")
+	check.call(game.state.equipped_item.is_empty() and game.state.last_equipped_item.is_empty() and not is_instance_valid(game.dave.held_item.held), "Handed-over report removed from Dave's hand and quick-equipment")
+	game.state.toggle_equipped()
+	check.call(game.state.equipped_item.is_empty() and not game.item_usage.has_action(game.state, "Martin"), "Handed-over report cannot be re-equipped or handed over twice")
+	check.call(game.state.production_history.size() == before_history + 1 and game.state.bikes_produced == before_bikes + int(game.state.last_production["produced"]), "Handover runs exactly one shared production calculation")
+	check.call(game.state.warehouse_commitment == before_warehouse and is_equal_approx(game.state.daily_capacity(), before_capacity), "Returns handover leaves warehouse and capacity unchanged")
+	game.interactions.interact("Martin")
+	check.call("400 days" in game.message.text, "Martin restores existing delivery warning after report handover")
+	await read_lines(game)
+	expect_exploration(game, start_day + 4)
+	game.interactions.interact("FinanceExit")
+	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
+	game.interactions.interact("BoardroomExit")
+	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
 func expect_exploration(game, day: int) -> void:
 	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")
@@ -238,6 +294,8 @@ func read_lines(game) -> void:
 		check.call(not game.dialogue.stage_directions.is_command(game.message.text) and not game.dialogue.dialogue_history.text.contains("@"), "Stage directions are never rendered as spoken lines or history")
 		if game.dialogue.dialogue_completion.is_valid() and game.dialogue.line_number == game.dialogue.lines.size() - 1:
 			check.call(not game.chapter_03.production.running and game.phase == "dialogue" and game.panel.visible, "Terminal line remains readable until Continue")
+			if game.dialogue.lines == game.chapter_03.returns_handover.lines:
+				check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over, "Report remains owned through final spoken beat until acknowledgement")
 		if game.panel.cinematic:
 			var advanced: bool = game.panel.activate_cinematic_continue()
 			check.call(advanced, "Finance cinematic Continue responds: " + game.message.text)
@@ -264,13 +322,13 @@ func read_prompt(game) -> void:
 			return
 	check.call(false, "Finance prompt could not be read to the end: " + game.message.text)
 
-func production_complete(game, room: Node3D, day: int) -> void:
+func production_complete(game, room: Node3D, day: int, status: String = "Check back in the boardroom for an update on progress.") -> void:
 	check.call(game.chapter_03.production.running and game.phase == "daily_production", "Finance commitment enters production cutaway")
 	for frame in range(1800):
 		if not game.chapter_03.production.running:
 			break
 		await tree.process_frame
 	check.call(not game.chapter_03.production.running and game.state.elapsed_days == day and game.active_room == room and room.visible, "Finance cutaway returns once to the same room and day")
-	check.call(game.message.text == "Check back in the boardroom for an update on progress.", "Finance cutaway presents status")
+	check.call(game.message.text == status, "Finance cutaway presents status")
 	await read_lines(game)
 	check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0, "Finance production status closes cleanly")

@@ -8,6 +8,7 @@ const ITEMS = {
 	"checklist": preload("res://scenes/items/HeldChecklist.tscn"),
 	"screwdriver": preload("res://scenes/items/HeldScrewdriver.tscn"),
 	"stapler_01": preload("res://scenes/objects/Stapler.tscn"),
+	"returns_report": preload("res://scenes/items/HeldReturnsReport.tscn"),
 }
 
 func sync(actor: Node3D, item: String) -> void:

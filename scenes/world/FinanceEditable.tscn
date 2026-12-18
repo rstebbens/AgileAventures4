@@ -1,10 +1,12 @@
-[gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene load_steps=215 format=3 uid="uid://bj6kqd1mt0d8a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_20yss"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
 [ext_resource type="PackedScene" uid="uid://yutwxpqki44n" path="res://scenes/characters/helen.tscn" id="4_gtgqp"]
 [ext_resource type="Script" uid="uid://c5aerw7jyst1f" path="res://controllers/room_colour.gd" id="room_colour"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+
+[ext_resource type="PackedScene" path="res://scenes/items/ReturnsReportPaper.tscn" id="returns_paper"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.42, 0.4, 0.37, 1)
@@ -820,15 +822,6 @@ size = Vector3(0.025, 0.79, 0.15)
 [sub_resource type="BoxMesh" id="mesh206"]
 material = SubResource("green")
 size = Vector3(0.025, 0.88, 0.15)
-
-[sub_resource type="BoxMesh" id="ReturnsPaperMesh"]
-size = Vector3(0.23, 0.025, 0.31)
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_xl1qe"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5455"]
-albedo_color = Color(0.84889, 0.173835, 0.630491, 1)
-albedo_texture = SubResource("CanvasTexture_xl1qe")
 
 [node name="FinanceEditable" type="Node3D"]
 script = ExtResource("room_colour")
@@ -1750,10 +1743,8 @@ transform = Transform3D(-0.971578, 0, 0.236719, 0, 1, 0, -0.236719, 0, -0.971578
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0837154, 0.893812, -0.525937)
 visible = false
 
-[node name="Paper" type="MeshInstance3D" parent="ReturnsReport"]
+[node name="Paper" parent="ReturnsReport" instance=ExtResource("returns_paper")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.368366, 0.286914, 0)
-mesh = SubResource("ReturnsPaperMesh")
-surface_material_override/0 = SubResource("StandardMaterial3D_f5455")
 
 [node name="Approach" type="Marker3D" parent="ReturnsReport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0.75)
