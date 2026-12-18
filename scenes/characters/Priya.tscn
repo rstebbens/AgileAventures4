@@ -1,10 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://cixurldmu5w5s"]
 
 [ext_resource type="PackedScene" uid="uid://dbelpnbcx2j31" path="res://scenes/characters/Priya.glb" id="1_4tawa"]
-
 [ext_resource type="Script" path="res://controllers/stage_actor.gd" id="2_stage"]
-[ext_resource type="Script" path="res://controllers/character_face.gd" id="3_face"]
-[ext_resource type="Script" path="res://scenes/components/interaction_point.gd" id="4_interaction"]
+[ext_resource type="Script" uid="uid://bsx1il1pqh7jg" path="res://controllers/character_face.gd" id="3_face"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="4_interaction"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2gtyt"]
 
@@ -28,7 +27,7 @@ script = ExtResource("3_face")
 one_shot = true
 
 [node name="Approach" type="Marker3D" parent="."]
-position = Vector3(0, -0.802833, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.802833, 1.2)
 script = ExtResource("4_interaction")
 interaction_id = "Priya"
 prompt_text = "Talk to Priya"
@@ -36,4 +35,4 @@ activation_distance = 1.35
 interaction_target = NodePath("../InteractionTarget")
 
 [node name="InteractionTarget" type="Marker3D" parent="."]
-position = Vector3(0, 0.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)

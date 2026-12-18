@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://cixurldmu5w5s" path="res://scenes/characters/Priya.tscn" id="3_okpv8"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
-
 [ext_resource type="Script" path="res://chapters/chapter_03/sales_showroom.gd" id="sales_showroom"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
