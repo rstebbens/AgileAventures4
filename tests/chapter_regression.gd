@@ -592,7 +592,7 @@ func run() -> void:
 	check(game.state.elapsed_days == days + 1, "Commit advances one day")
 	check(game.state.days_remaining() == 113 - days - 1, "Delivery countdown")
 	check(game.state.last_production.produced == 2, "Disrupted daily output")
-	while game.chapter_03.production.running:
+	while game.production.running:
 		await process_frame
 	check(game.active_room == game.departments.rooms["Warehouse"], "Production preserves warehouse room")
 	check(game.dialogue.lines.has("Check back in the boardroom for an update on progress."), "Production directs player to boardroom")

@@ -138,7 +138,7 @@ func commit(key: String) -> void:
 		return
 	game.dialogue.close()
 	discussion = ""
-	await game.chapter_03.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.last_production)
 
 # Presentation cues correspond to the existing opening dialogue indices.
 func opening_action(index: int) -> bool:
@@ -229,4 +229,4 @@ func commit_reorganisation() -> void:
 	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
 		return
 	game.dialogue.close()
-	await game.chapter_03.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.last_production)

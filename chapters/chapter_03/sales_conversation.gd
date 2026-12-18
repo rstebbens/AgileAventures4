@@ -104,10 +104,10 @@ func discover_commission() -> void:
 	game.state.sales_commission_discovered = true
 
 func commit_intervention(key: String) -> void:
-	if game.chapter_03.production.running:
+	if game.production.running:
 		return
 	var effect: Dictionary = data["branches"][key]
 	if not game.state.commit_sales_intervention(key, effect):
 		return
 	if int(effect["days"]) > 0:
-		await game.chapter_03.production.present(game, game.state.last_production)
+		await game.production.present(game, game.state.last_production)

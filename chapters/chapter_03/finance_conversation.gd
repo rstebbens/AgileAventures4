@@ -180,7 +180,7 @@ func retention_choice(i: int) -> void:
 # PHASE: COMMIT AND RETURN. End the conversation before presenting the
 # already-committed production day. A revisit constructs a fresh topic menu.
 func finish(outcome: String) -> void:
-	if game.chapter_03.production.running:
+	if game.production.running:
 		return
 	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
 		game.dialogue.close()
@@ -194,7 +194,7 @@ func finish(outcome: String) -> void:
 	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
-	await game.chapter_03.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.last_production)
 
 func costs_complete() -> void:
 	reveal_report()

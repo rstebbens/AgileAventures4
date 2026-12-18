@@ -183,7 +183,7 @@ func _initialize() -> void:
 	choices([commission.get("label")], "Finance commission topic", 1)
 	lines(commission.get("lines"), "Finance/commission")
 	validate_sales(read_content("sales_conversation"))
-	lines(read_content("returns_handover").get("C3-F24"), "Returns handover C3-F24")
+	lines(read_content("chapter_04").get("C3-F24"), "Returns handover C3-F24")
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")
 	# Negative controls: prove missing outcomes and branches are detected.

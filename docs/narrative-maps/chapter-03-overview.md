@@ -1,6 +1,6 @@
 # Chapter 3 — Beyond the factory
 
-[All maps](README.md) · [Warehouse](chapter-03-warehouse.md) · [Finance](chapter-03-finance.md) · [Sales](chapter-03-sales.md) · [Previous: Chapter 2](chapter-02-factory.md)
+[All maps](README.md) · [Warehouse](chapter-03-warehouse.md) · [Finance](chapter-03-finance.md) · [Sales](chapter-03-sales.md) · [Previous: Chapter 2](chapter-02-factory.md) · [Next: Chapter 4](chapter-04-returns.md)
 
 **Design:** CH003 / SC009–SC013, C3-01–09, C3-X01–04, R033–R056. **Implementation:** [chapter_03.gd](../../chapters/chapter_03/chapter_03.gd), [department_navigation.gd](../../controllers/department_navigation.gd), [game_state.gd](../../scenes/game_state.gd), [daily_production.gd](../../controllers/daily_production.gd). Snapshot and review status in [index](README.md).
 
@@ -24,6 +24,7 @@ flowchart TD
     PICKUP --> EQUIP["Equip returns report in notebook"]:::talk
     EQUIP --> MARTIN["C3-F24: Give returns report to Martin"]:::talk
     MARTIN --> MDAY["Acknowledge final line: transfer report, remember handover, +1 day"]:::day
+    MDAY --> OBJ4["Chapter 4 unlocked: Resolve the returns losses (pending)"]:::objective
     MDAY --> PRESENT
     MARTIN -. "Chapter 5: deferred" .-> FUTURE["Returns administration and warehouse burden"]:::guard
     FINANCE -. "Optional" .-> STAPLER["Optional stapler pickup / report pickup; no day"]:::talk
@@ -52,7 +53,7 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. There is no implemented Chapter 3 completion transition, no Chapter 4 unlock. Sales requirements and independent commission discovery are implemented; the latter unlocks Helen’s extra informational topic. Martin normally repeats the capacity warning; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, he retains the normal capacity warning. The report is transferred and one day advances on final acknowledgement; subsequent visits restore the previous warning. Chapter 5 returns effects remain deferred.
+There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. The Chapter 4 opening is the completed report handover; there is no separate Chapter 3 completion gate. Chapter 3 interactions remain available. Sales requirements and independent commission discovery are implemented; the latter unlocks Helen’s extra informational topic. Martin normally repeats the capacity warning; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, he retains the normal capacity warning. The report is transferred, Chapter 4 unlocks and one day advances on final acknowledgement; subsequent visits restore the previous warning. Chapter 5 returns effects remain deferred.
 
 ## Shared day and production rules
 
@@ -107,7 +108,7 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Finance recruitment | Exactly +1 on commitment; delayed additional capacity / novice quality effect; one hire limit |
 | Finance retention/contractors terminal outcomes | Exactly +1; no productivity/cost/strategy change |
 | Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome; completed training, costs and deferral close to exploration |
-| Returns report | Collect after costs observed and with inventory space; no day. Equip report and give it to Martin once; +1 normal production day on acknowledgement; item consumed and unequipped. Chapter 5 penalty deferred. |
+| Returns report | Collect after costs observed and with inventory space; no day. Equip report and give it to Martin once; +1 normal production day on acknowledgement; item consumed and unequipped; Chapter 4 unlocked and its returns objective remains pending. Chapter 5 penalty deferred. |
 | Sales requirements and commission B / Helen commission | No day or capacity change; B knowledge enables Helen once |
 | Sales A.1/A.2 | ×1.05/×1.10 capacity immediately; no day; mutually exclusive with each other and C |
 | Sales C | Exactly +1 shared day at prior capacity, then ×1.15 |
