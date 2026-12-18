@@ -33,7 +33,7 @@ func interact(id: String) -> bool:
 	if id == "ReturnsReport":
 		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
 			game.state.returns_report_discovered = true
-			game.active_room.set_restored_groups(1)
+			game.active_room.restore_colour_group(1)
 			game.active_room.get_node("ReturnsReport").hide()
 			game.objects.erase(id)
 			game.interaction_settings.erase(id)
@@ -179,7 +179,7 @@ func finish(outcome: String) -> void:
 	if outcome.begins_with("retention_"):
 		discussed["retention"] = true
 		game.state.retain_workers = true
-		game.active_room.set_restored_groups(2)
+		game.active_room.restore_colour_group(2)
 	game.state.finance_outcome = outcome
 	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
