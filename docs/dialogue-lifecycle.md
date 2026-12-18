@@ -54,6 +54,14 @@ Do not treat `visible` or the existence of a button as proof it can be read or c
 | --- | --- |
 | `"@dave_camera"` | Turn Dave towards the active Camera3D. |
 | `"@dave_animate.wave"` | Play Dave's actual Wave clip; normal idle poses cannot immediately interrupt it. |
+| `"@dave_animate.thinking"` | Play Dave's Thinking once, then return to Idle. |
+| `"@dave_animate.thinking:3"` | Repeat Thinking for three seconds, then return to Idle. |
+| `"@dave_expression.smile"` | Smile until another mouth cue changes it. |
+| `"@dave_expression.sad:2.5"` | Look sad for 2.5 seconds, then return to neutral. |
+| `"@dave_expression.neutral"` | Reset the mouth immediately to neutral. |
+| `"@dave_brow.left.high"` | Raise the left eyebrow until changed. |
+| `"@dave_brow.right.low:2"` | Lower the right eyebrow for two seconds, then return it to medium. |
+| `"@dave_brow.both.medium"` | Return both eyebrows to medium (also accepts `med`). Each side accepts `high`, `medium` and `low`. |
 | `"@helen_animate.thinking"` | Play Helen's existing Thinking clip. |
 | `"@helen_animate.laugh"` | Valid command format; works once Helen has a real Laugh clip. Currently unavailable; a warning is logged and dialogue continues. |
 | `"@<actor>_camera"` | Face the camera using the actor's rig override or Godot's native `look_at`. |
@@ -72,12 +80,28 @@ Start each direction on its own JSON array entry with `@`. Use lower-case actor 
 
 This is an authoring example, not an extra shipped conversation. The cues turn Dave and start his animation, then display his line; neither cue adds a click or appears in the scrolling text. Trailing commands after the last spoken statement run while that statement remains visible, including when showing a question. A terminal line still requires acknowledgement. Consecutive commands run in order (they do not wait for an animation to finish; a later animation on the same actor can supersede an earlier one). Mode switching and redisplay never replay a command. The original eleven Finance/Warehouse camera directions and six Chapter 1 asides are migrated, plus Chapter 1's existing demographic camera reaction.
 
+### Expression timing and the Dave rig
+
+**AA4-STAGE-02:** use a single optional `:seconds` suffix (positive seconds, including decimals). Mouth, left brow, right brow and body are independent channels. With no duration, a mouth/brow pose persists across dialogue steps, mode switches, conversation endings and room changes until explicitly changed. With a duration, it resets to that channel's default (neutral mouth, medium brow) rather than the previous pose. A newer cue on the same channel cancels its earlier reset; other channels are unaffected. Time runs during dialogue and exploration; the cue does not pause conversation or add a click. Body clips without a duration use their existing natural playback; a timed body clip repeats until the timer expires, then resumes Idle. Walking or scanning interrupts the directed body clip. Example:
+
+```json
+[
+  "@dave_camera",
+  "@dave_animate.thinking:3",
+  "@dave_brow.left.high:3",
+  "@dave_expression.sad:3",
+  "DAVE: Right."
+]
+```
+
+Dave's updated GLB contains the actual Thinking clip and native blend shapes on Mouth_smile (Smile, Neutral, Sad), Brow_L and Brow_R (SetHigh, SetMed, SetLow). The [facial component](../controllers/character_face.gd) selects one blend shape per mesh (other pose weights zero) so authored poses do not accidentally stack; it owns independent native one-shot Timers. The default neutral/medium selection intentionally replaces the GLB's exported multi-key weights. Select **StageFace** inside Dave.tscn to configure mesh names in the Inspector. The shared controller does not know the mesh paths; Dave delegates facial commands to this component. Other characters can reuse it once their equivalent shape keys are available. Timed body clips currently require Dave's controller; untimed clips remain supported for all registered actors.
+
 ### Register another character in Godot
 
 1. Open the character's scene and select its root Node3D (not an interaction marker or mesh).
 2. In the Node dock's Groups section, add `stage_actor_<id>`, e.g. `stage_actor_kevin`. Existing registered actors: Dave, Helen, Martin, Kevin and Suzy.
 3. The controller locates the registered actor in the current room at the time the cue runs, not a cached actor in another room. Duplicate actor IDs in the same room are rejected.
-4. For animation commands, the actor needs an AnimationPlayer with the named clip. Its own controller can optionally implement `play_stage_animation(clip)` to cooperate with animation state/movement. Otherwise the central controller uses the native player and queues Idle after a non-looping clip if available.
+4. For animation commands, the actor needs an AnimationPlayer with the named clip. Its own controller can optionally implement `play_stage_animation(clip, duration = 0.0)` to cooperate with animation state/movement. Otherwise the central controller uses the native player and queues Idle after a non-looping clip if available.
 5. For camera commands, Godot's native forward direction is -Z; set boolean node metadata `stage_front_positive_z` for a +Z-facing character (Kevin uses this), or implement the actor's `face_camera()` hook for a model-specific rig. Dave's existing hook preserves his art/collision separation.
 
 Commands use real assets and do not create animations. Invalid/unknown commands, missing actors and unavailable clips are logged; a command never becomes on-screen text. The pre-import narrative validator checks syntax, known actor group IDs, a real spoken line and illegal commands in choices; clip availability is checked at runtime. The Chapter 1 factory cutaway shares the command executor; Dave's camera cue acts on the existing hidden boardroom Dave during the cutaway (the cutaway does not yet show his model). Existing scripted warehouse walking/search choreography and unrelated emote rules remain unchanged.

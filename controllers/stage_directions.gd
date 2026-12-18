@@ -6,7 +6,8 @@ const ACTOR_GROUP_PREFIX := "stage_actor_"
 static func is_command(line: String) -> bool:
 	return line.strip_edges().begins_with("@")
 
-# @actor_camera or @actor_animate.clip (clip names are case-insensitive).
+# @actor_camera, @actor_animate.clip, @actor_expression.pose,
+# @actor_brow.left|right|both.pose. Optional :seconds applies to the pose/clip.
 # Return an empty dictionary for anything outside the supported grammar.
 static func parse(line: String) -> Dictionary:
 	var text := line.strip_edges()
@@ -23,8 +24,29 @@ static func parse(line: String) -> Dictionary:
 		return {}
 	if action == "camera" and parts.size() == 1:
 		return {"actor": actor, "action": action}
-	if action == "animate" and parts.size() == 2 and not parts[1].is_empty() and parts[1] == parts[1].strip_edges():
-		return {"actor": actor, "action": action, "clip": parts[1]}
+	if parts.size() != 2:
+		return {}
+	var argument := parts[1].split(":", true)
+	if argument.size() > 2 or argument[0].is_empty() or argument[0] != argument[0].strip_edges():
+		return {}
+	var seconds := 0.0 # No suffix means persistent facial pose / natural body clip.
+	if argument.size() == 2:
+		if not argument[1].is_valid_float():
+			return {}
+		seconds = argument[1].to_float()
+		if not is_finite(seconds) or seconds <= 0.0:
+			return {}
+	var pose := argument[0].to_lower()
+	match action:
+		"animate":
+			return {"actor": actor, "action": action, "clip": argument[0], "duration": seconds}
+		"expression":
+			if pose in ["smile", "neutral", "sad"]:
+				return {"actor": actor, "action": action, "channel": "mouth", "pose": pose, "duration": seconds}
+		"brow":
+			var brow := pose.split(".")
+			if brow.size() == 2 and brow[0] in ["left", "right", "both"] and brow[1] in ["high", "med", "medium", "low"]:
+				return {"actor": actor, "action": action, "channel": brow[0], "pose": "med" if brow[1] == "medium" else brow[1], "duration": seconds}
 	return {}
 
 static func next_spoken_index(lines: Array[String], index: int) -> int:
@@ -53,7 +75,12 @@ func execute(line: String, room: Node3D) -> bool:
 		"camera":
 			return _face_camera(actor)
 		"animate":
-			return _animate(actor, command["clip"])
+			return _animate(actor, command["clip"], command["duration"])
+		"expression", "brow":
+			if actor.has_method("set_stage_expression") and actor.set_stage_expression(command["channel"], command["pose"], command["duration"]):
+				return true
+			push_warning("Stage expression not supported by actor: " + line)
+			return false
 	return false
 
 func _find_actor(id: String, room: Node3D) -> Node3D:
@@ -85,7 +112,7 @@ func _face_camera(actor: Node3D) -> bool:
 		actor.look_at(actor.global_position + direction, Vector3.UP, bool(actor.get_meta("stage_front_positive_z", false)))
 	return true
 
-func _animate(actor: Node3D, wanted: String) -> bool:
+func _animate(actor: Node3D, wanted: String, duration: float = 0.0) -> bool:
 	var player := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if not is_instance_valid(player):
 		push_warning("No AnimationPlayer on stage actor: " + str(actor.name))
@@ -97,8 +124,11 @@ func _animate(actor: Node3D, wanted: String) -> bool:
 	# Dave's movement controller must respect a deliberate clip rather than
 	# replacing it with Idle every frame. NPCs can override the same hook.
 	if actor.has_method("play_stage_animation"):
-		actor.play_stage_animation(clip)
+		actor.play_stage_animation(clip, duration)
 	else:
+		if duration > 0.0:
+			push_warning("Timed stage animation requires a character controller: " + str(actor.name))
+			return false
 		player.play(clip, 0.2)
 		var idle := _find_clip(player, "idle")
 		if idle != &"" and idle != clip and player.get_animation(clip).loop_mode == Animation.LOOP_NONE:

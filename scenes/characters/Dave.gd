@@ -10,6 +10,8 @@ var dave_wave_active := false
 var stage_clip: StringName = &""
 var emote := "neutral"
 @onready var dave_art: Node3D = $DaveArt
+@onready var stage_face = $StageFace
+@onready var stage_body_timer: Timer = $StageBodyTimer
 
 func configure_model() -> Node3D:
 	var root := get_node("DaveArt") as Node3D
@@ -33,10 +35,13 @@ func configure_model() -> Node3D:
 			var short_name := String(clip).get_file().to_lower()
 			if short_name == "idle" or short_name == "walk":
 				animation.loop_mode = Animation.LOOP_LINEAR
-			elif short_name in ["wave", "point"]:
+			elif short_name in ["wave", "point", "thinking"]:
 				animation.loop_mode = Animation.LOOP_NONE
+		dave_animation.animation_finished.connect(_on_stage_animation_finished)
 	else:
 		push_warning("DaveRigged has no AnimationPlayer.")
+	stage_face.configure(model)
+	stage_body_timer.timeout.connect(_finish_stage_animation)
 	root.rotation.y = 0.78
 	return root
 
@@ -56,6 +61,7 @@ func _pose_dave(state: String, _dt: float) -> void:
 		if state != "walk" and dave_animation.is_playing() and dave_animation.current_animation == stage_clip:
 			return
 		stage_clip = &""
+		stage_body_timer.stop()
 	var wanted := "Idle"
 	if state == "walk":
 		wanted = "Walk"
@@ -120,6 +126,8 @@ func sync_equipment(item: String) -> void:
 	held_item.sync(dave_art, item)
 
 func play_scan(direction: Vector3, item: String) -> void:
+	stage_clip = &""
+	stage_body_timer.stop()
 	if Vector2(direction.x, direction.z).length() > 0.01:
 		dave_art.rotation.y = atan2(direction.x, direction.z)
 	sync_equipment(item)
@@ -155,9 +163,32 @@ func enter_room(room: Node3D, spawn: Vector3) -> void:
 	reparent(room, false)
 	position = Vector3(spawn.x, 0.06, spawn.z)
 
-func play_stage_animation(clip: StringName) -> void:
+# Body cues without a duration finish naturally; timed cues repeat until
+# their timer expires. The walking/scanning controller still takes priority.
+func play_stage_animation(clip: StringName, duration: float = 0.0) -> void:
+	stage_body_timer.stop()
 	stage_clip = clip
 	dave_animation.play(clip, 0.18, 1.0)
+	dave_animation.seek(0.0)
+	if duration > 0.0:
+		stage_body_timer.start(duration)
+
+func _on_stage_animation_finished(clip: StringName) -> void:
+	if clip == stage_clip and not stage_body_timer.is_stopped():
+		dave_animation.play(clip, 0.0, 1.0)
+		dave_animation.seek(0.0)
+
+func _finish_stage_animation() -> void:
+	stage_clip = &""
+	_pose_dave("neutral", 0.0)
+
+# The shared stage controller handles command syntax; the rig owns the pose.
+func set_stage_expression(channel: String, pose: String, duration: float = 0.0) -> bool:
+	if channel == "both":
+		var left: bool = stage_face.set_pose("left", pose, duration)
+		var right: bool = stage_face.set_pose("right", pose, duration)
+		return left and right
+	return stage_face.set_pose(channel, pose, duration)
 
 func face_camera() -> void:
 	# Face the active camera, including after room/camera rotation. Orthographic
