@@ -1,6 +1,28 @@
 extends Node3D
 @onready var animation_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
 
+@export var walk_speed := 1.0
+@export var walk_animation_speed := 1.67
+@export var pause_min := 1.0
+@export var pause_max := 3.0
+@export var patrol_bounds := Rect2(-5.5, -4.5, 11, 9)
+@export var patrol_points: Node3D
+@export var alphabetical_rest := Vector2(3, 5)
+@export var assembly_rest := Vector2(4, 6)
+@export var list_rest := Vector2(2, 4)
+var productivity_multiplier := 1.0
+var rest_override := Vector2.ZERO
+
+var navigator = preload("res://scenes/player_navigation.gd").new()
+var path := PackedVector3Array()
+var waypoint := 0
+var pause_left := 1.0
+var engaged := false
+var scripted := false
+var scripted_goal := Vector3.ZERO
+var scripted_success := false
+var last_marker: Node3D
+
 func _ready() -> void:
 	idle()
 
@@ -28,18 +50,6 @@ func _clip(wanted: String) -> StringName:
 				return clip
 	return &""
 
-@export var walk_speed := 1.0
-@export var walk_animation_speed := 1.67
-@export var pause_min := 1.0
-@export var pause_max := 3.0
-@export var patrol_bounds := Rect2(-5.5, -4.5, 11, 9)
-@export var patrol_points: Node3D
-@export var alphabetical_rest := Vector2(3, 5)
-@export var assembly_rest := Vector2(4, 6)
-@export var list_rest := Vector2(2, 4)
-var productivity_multiplier := 1.0
-var rest_override := Vector2.ZERO
-
 func apply_productivity(multiplier: float, decision: String) -> void:
 	productivity_multiplier = multiplier
 	rest_override = Vector2.ZERO
@@ -48,16 +58,6 @@ func apply_productivity(multiplier: float, decision: String) -> void:
 			"A": rest_override = alphabetical_rest
 			"B": rest_override = assembly_rest
 			"C": rest_override = list_rest
-
-var navigator = preload("res://scenes/player_navigation.gd").new()
-var path := PackedVector3Array()
-var waypoint := 0
-var pause_left := 1.0
-var engaged := false
-var scripted := false
-var scripted_goal := Vector3.ZERO
-var scripted_success := false
-var last_marker: Node3D
 
 func set_engaged(value: bool) -> void:
 	if engaged == value:

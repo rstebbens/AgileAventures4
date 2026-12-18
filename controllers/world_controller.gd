@@ -1,5 +1,8 @@
 extends RefCounted
 
+const FACTORY_PATH = "res://scenes/world/FactoryEditable.tscn"
+var factory_requested := false
+
 # Creates the shared environment and instantiates authored rooms.
 func setup(game: Node3D) -> Camera3D:
 	var environment := WorldEnvironment.new()
@@ -24,9 +27,6 @@ func setup(game: Node3D) -> Camera3D:
 	camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
 	camera.make_current()
 	return camera
-
-const FACTORY_PATH = "res://scenes/world/FactoryEditable.tscn"
-var factory_requested := false
 
 func load_boardroom(game: Node3D) -> Node3D:
 	var room := (load("res://scenes/world/BoardroomEditable.tscn") as PackedScene).instantiate() as Node3D

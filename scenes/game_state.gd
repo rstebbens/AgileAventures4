@@ -1,48 +1,85 @@
 extends RefCounted
 
+signal production_day_advanced
+
+const INVENTORY_CAPACITY := 6
+const BASE_DAILY_CAPACITY := 3.0
+const DELIVERY_DAYS := 113
+
+# Chapter progression
 var choice := ""
 var factory_seen := false
+var recovery_discussed := false
+var chapter_02_decided := false
+var chapter_02_complete := false
+var chapter_03_unlocked := false
+
+# Strategy and autonomy
 var strategy := Vector3(0.45, 0.10, 0.45)
 var autonomy := 0.25
-# after the first failure did we check anything with the team?  
-var recovery_discussed := false
-# have we surveyed workers and happiness? 
-var retain_workers :=false
-#
-# Player-owned records, independent of the room and presentation.
-const INVENTORY_CAPACITY := 6
+var clarity_discovered := false
+var strategy_inspected := false
+var strategy_help_dismissed := false
+var strategic_changes: Array[Dictionary] = []
+
+# Inventory, equipment and objectives
 var inventory: Dictionary = {}
+var equipped_item := ""
+var last_equipped_item := ""
 var objectives: Dictionary = {}
 
-func collect_item(id: String, label: String, description: String = "", icon_path: String = "", dialogue: Array = []) -> bool:
-	if inventory.has(id) or inventory.size() >= INVENTORY_CAPACITY:
-		return false
-	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
-	return true
+# Production and delivery
+var chapter_02_accepted := 0
+var elapsed_days := 0
+var bikes_produced := 0
+var bikes_accepted := 0
+var bikes_waste := 0
+var production_modifiers: Dictionary = {}
+var production_carry := 0.0
+var acceptance_carry := 0.0
+var last_production: Dictionary = {}
+# Only completed simulation days are recorded; no forecast data.
+var production_history: Array[Dictionary] = []
 
-# A transferred item frees a slot and cannot be restored by quick-equipping.
-func remove_item(id: String) -> bool:
-	if not inventory.erase(id):
-		return false
-	if equipped_item == id:
-		unequip_item()
-	if last_equipped_item == id:
-		last_equipped_item = ""
-	return true
+# Workforce
+# Chapter-specific authorisations can increase the limit in later chapters.
+var hire_limit := 1
+var hires: Array[Dictionary] = []
+var retain_workers := false
 
-func set_objective(id: String, label: String, completed: bool = false, chapter_id: int = 1) -> void:
-	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
+# Warehouse
+var warehouse_commitment := ""
+var warehouse_commitment_count := 0
+var warehouse_reconsideration_closed := false
+var warehouse_autonomy_applied := 0.0
 
+# Finance
+var finance_outcome := ""
+var finance_costs_observed := false
+var finance_commission_discussed := false
+
+# Sales
+var sales_requirements_discovered := false
+var sales_commission_discovered := false
+var sales_commitment := ""
+
+# Returns
+var returns_report_discovered := false
+var returns_report_handed_over := false
+
+
+# Chapter progression and objectives
 func unlocked_chapter() -> int:
 	# The completed report transfer is the Chapter 4 entry condition.
 	if returns_report_handed_over:
 		return 4
 	return 3 if chapter_03_unlocked else 2 if recovery_discussed else 1
 
-var strategy_inspected := false
-var strategy_help_dismissed := false
-var strategic_changes: Array[Dictionary] = []
+func set_objective(id: String, label: String, completed: bool = false, chapter_id: int = 1) -> void:
+	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
 
+
+# Strategy and autonomy
 func strategic_snapshot() -> Dictionary:
 	return {"priorities": strategy, "autonomy": autonomy, "clarity": clarity_discovered}
 
@@ -62,20 +99,24 @@ func latest_strategy_text() -> String:
 	var q: Vector3 = after["priorities"]
 	return "%s\nCost %.0f%% → %.0f%% | Quality %.0f%% → %.0f%% | Speed %.0f%% → %.0f%%\nAutonomy %.0f%% → %.0f%% | Clarity: %s" % [entry["label"], p.x*100, q.x*100, p.y*100, q.y*100, p.z*100, q.z*100, float(before["autonomy"])*100, float(after["autonomy"])*100, "discovered" if after["clarity"] else "not discovered"]
 
-# Production and Chapter 2 persistence.
-var chapter_02_decided := false
-var chapter_02_complete := false
-var chapter_03_unlocked := false
-var chapter_02_accepted := 0
-var clarity_discovered := false
-var elapsed_days := 0
-var bikes_produced := 0
-var bikes_accepted := 0
-var bikes_waste := 0
 
-# Equipped item is runtime state, not a visual attachment.
-var equipped_item := ""
-var last_equipped_item := ""
+# Inventory and equipment
+func collect_item(id: String, label: String, description: String = "", icon_path: String = "", dialogue: Array = []) -> bool:
+	if inventory.has(id) or inventory.size() >= INVENTORY_CAPACITY:
+		return false
+	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
+	return true
+
+# A transferred item frees a slot and cannot be restored by quick-equipping.
+func remove_item(id: String) -> bool:
+	if not inventory.erase(id):
+		return false
+	if equipped_item == id:
+		unequip_item()
+	if last_equipped_item == id:
+		last_equipped_item = ""
+	return true
+
 func equip_item(id: String) -> bool:
 	if not inventory.has(id):
 		return false
@@ -92,19 +133,8 @@ func toggle_equipped() -> void:
 	elif inventory.has(last_equipped_item):
 		equip_item(last_equipped_item)
 
-# Shared production and departmental progression: independent of visual presentation.
-var finance_outcome := ""
-var finance_costs_observed := false
-var returns_report_discovered := false
-var returns_report_handed_over := false
-var sales_requirements_discovered := false
-var sales_commission_discovered := false
-var finance_commission_discussed := false
-var sales_commitment := ""
-# Chapter-specific authorisations can increase the limit in later chapters.
-var hire_limit := 1
-var hires: Array[Dictionary] = []
 
+# Returns
 func can_handover_returns_report() -> bool:
 	return chapter_03_unlocked and returns_report_discovered and not returns_report_handed_over and inventory.has("returns_report")
 
@@ -116,6 +146,7 @@ func handover_returns_report() -> bool:
 	return true
 
 
+# Workforce
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:
 		return false
@@ -145,15 +176,8 @@ func workforce_quality_factor() -> float:
 		weighted += BASE_DAILY_CAPACITY * productivity * quality
 	return weighted / workforce_capacity()
 
-var warehouse_commitment := ""
-var warehouse_commitment_count := 0
-var warehouse_reconsideration_closed := false
-var warehouse_autonomy_applied := 0.0
-var production_modifiers: Dictionary = {}
-var production_carry := 0.0
-var acceptance_carry := 0.0
-const BASE_DAILY_CAPACITY := 3.0
 
+# Warehouse
 func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	if not chapter_03_unlocked or warehouse_commitment_count >= 2 or warehouse_reconsideration_closed or warehouse_busy() or key == warehouse_commitment or not key in ["A", "B", "C"]:
 		return false
@@ -172,6 +196,23 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	advance_production_day()
 	return true
 
+func warehouse_busy() -> bool:
+	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
+	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
+
+# The board reports implemented improvements, never promised outcomes.
+func warehouse_wait_minutes() -> int:
+	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
+	if modifier.is_empty() or elapsed_days < int(modifier["start"]):
+		return 30
+	return int({"A": 20, "B": 10, "C": 25}.get(warehouse_commitment, 30))
+
+func warehouse_improvement() -> float:
+	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
+	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
+
+
+# Sales
 # Sales interventions share the existing capacity modifier system. A1/A2
 # activate now; C advances using the previous capacity (start is next day).
 func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
@@ -187,30 +228,10 @@ func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
 		advance_production_day()
 	return true
 
-signal production_day_advanced
 
-const DELIVERY_DAYS := 113
-var last_production: Dictionary = {}
-# Only completed simulation days are recorded; no forecast data.
-var production_history: Array[Dictionary] = []
-
+# Production and delivery
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)
-
-func warehouse_busy() -> bool:
-	var disruption: Dictionary = production_modifiers.get("warehouse_disruption", {})
-	return not disruption.is_empty() and elapsed_days >= int(disruption["start"]) and elapsed_days < int(disruption["end"])
-
-# The board reports implemented improvements, never promised outcomes.
-func warehouse_wait_minutes() -> int:
-	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
-	if modifier.is_empty() or elapsed_days < int(modifier["start"]):
-		return 30
-	return int({"A": 20, "B": 10, "C": 25}.get(warehouse_commitment, 30))
-
-func warehouse_improvement() -> float:
-	var modifier: Dictionary = production_modifiers.get("warehouse_throughput", {})
-	return float(modifier["multiplier"]) if not modifier.is_empty() and elapsed_days >= int(modifier["start"]) else 1.0
 
 func daily_capacity() -> float:
 	var capacity := workforce_capacity()
