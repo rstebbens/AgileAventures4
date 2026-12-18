@@ -38,7 +38,9 @@ flowchart TD
     F --> DAY
     DAY --> HUB
     F --> REPORT["Optional: collect Monthly returns report"]:::guard
-    REPORT -. "Agreed, not implemented" .-> C4["Chapter 4: show Martin, formal returns process"]:::guard
+    REPORT --> EQUIP["Equip report, approach Martin: Give returns report"]:::guard
+    EQUIP --> C4["C3-F24: acknowledge dialogue; transfer report and +1 normal production day"]:::day
+    C4 --> HUB
     C4 -. "Deferred" .-> C5["Chapter 5: warehouse returns burden; no numerical penalty agreed"]:::guard
     S -. "Design only: commission discovery" .-> FC["SC012: Finance commission discussion"]:::guard
     classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
@@ -53,9 +55,9 @@ Solid arrows are implemented progression/dependencies; dashed arrows are optiona
 
 ## Shared interaction and notebook rules
 
-- [`interaction_controller.gd::interact`](../../controllers/interaction_controller.gd) handles a paused conversation first (resume unless a registered department exit explicitly closes it), then department exits, equipped scanner/item usage, authored inspection cameras, Chapter 3 interaction, Chapter 1/2 routing. While scanner is equipped, non-door ordinary interactions may be intercepted even without a scanner rule (result: “No useful result.”); unequip to talk/collect normally.
+- [`interaction_controller.gd::interact`](../../controllers/interaction_controller.gd) handles a paused conversation first (resume unless a registered department exit explicitly closes it), then department exits, registered equipped-item actions, scanner/item inspection, authored inspection cameras, Chapter 3 interaction, Chapter 1/2 routing. While scanner is equipped, non-door ordinary interactions may be intercepted even without a scanner rule (result: “No useful result.”); unequip to talk/collect normally.
 - [`dialogue_session.gd`](../../controllers/dialogue_session.gd) treats cinematic taps as reveal/continue, not implicit choices; classic dismiss pauses dialogue/choice phases when allowed. Explicit department exit clears pause. Factory tests, daily production, and scripted character actions cannot be dismissed; Chapter 2 choices are locked. Last-line callbacks run as the final line is presented (`finish_line`), whereas named continuations run after advancing past the final line. The maps use “complete” for the corresponding callback/continuation, not a promise of a separate final click.
 - [`diorama.gd::_toggle_notebook`](../../scenes/diorama.gd) refreshes all three chapter objective sets immediately before opening in explore mode. [`player_notebook.gd`](../../scenes/ui/player_notebook.gd) shows the unlocked chapter by default and permits earlier unlocked tabs; [`game_state.gd::set_objective`](../../scenes/game_state.gd) latches completed status. No checkbox is directly editable; unlocking uses state predicates, not checkbox totals.
-- Inventory is shared, capacity six; duplicate/full collection fails without removing the object. Inspecting items cycles authored lines where provided; equipping/toggling does not advance days. Scanner is optional; all currently modelled scanner results are informational (see [item rules](../../content/item_usage.json)).
+- Inventory is shared, capacity six; duplicate/full collection fails without removing the object. Inspecting items cycles authored lines where provided; equipping/toggling does not advance days. The report handover requires the equipped report and consumes it only on final acknowledgement; scanner results remain informational (see [item rules](../../content/item_usage.json)).
 - This documentation follows the [mapping standard](../narrative-mapping-standard.md). Update affected diagrams and discrepancy register alongside narrative/gameplay changes; do not silently fill gaps.
 

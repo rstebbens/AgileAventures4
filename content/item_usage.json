@@ -72,5 +72,11 @@
 		"Martin will be interested in this."
 	  ]
 	}
+  },
+  "returns_report": {
+    "Martin": {
+      "action": "Give returns report",
+      "kind": "handover"
+    }
   }
 }

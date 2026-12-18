@@ -21,7 +21,8 @@ flowchart TD
     HELEN --> FDAY["Definitive hire, retention outcome or contractors: +1 day"]:::day
     HELEN --> REPORT["Manufacturing-cost observation unlocks returns report; no day"]:::guard
     REPORT --> PICKUP["Collect report; no day"]:::guard
-    PICKUP --> MARTIN["C3-F24: next normal Martin interaction; report handover"]:::talk
+    PICKUP --> EQUIP["Equip returns report in notebook"]:::talk
+    EQUIP --> MARTIN["C3-F24: Give returns report to Martin"]:::talk
     MARTIN --> MDAY["Acknowledge final line: transfer report, remember handover, +1 day"]:::day
     MDAY --> PRESENT
     MARTIN -. "Chapter 5: deferred" .-> FUTURE["Returns administration and warehouse burden"]:::guard
@@ -46,7 +47,7 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. There is no implemented Chapter 3 completion transition, no Chapter 4 unlock, no commission knowledge gate or Sales dialogue. Martin normally repeats the capacity warning; after collecting the monthly returns report, his next normal interaction prioritises the one-time C3-F24 handoff. The report is transferred and one day advances on final acknowledgement; subsequent visits restore the previous warning. Chapter 5 returns effects remain deferred.
+There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. There is no implemented Chapter 3 completion transition, no Chapter 4 unlock, no commission knowledge gate or Sales dialogue. Martin normally repeats the capacity warning; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, he retains the normal capacity warning. The report is transferred and one day advances on final acknowledgement; subsequent visits restore the previous warning. Chapter 5 returns effects remain deferred.
 
 ## Shared day and production rules
 
@@ -100,7 +101,7 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Finance recruitment | Exactly +1 on commitment; delayed additional capacity / novice quality effect; one hire limit |
 | Finance retention/contractors terminal outcomes | Exactly +1; no productivity/cost/strategy change |
 | Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome; completed training, costs and deferral close to exploration |
-| Returns report | Collect after costs observed and with inventory space; no day. Show Martin once; +1 normal production day on acknowledgement. Chapter 5 penalty deferred. |
+| Returns report | Collect after costs observed and with inventory space; no day. Equip report and give it to Martin once; +1 normal production day on acknowledgement; item consumed and unequipped. Chapter 5 penalty deferred. |
 | Sales requirements, commission discovery; factory training | Design/workshop only, no active route or fabricated effect |
 
 ## Source index
@@ -112,4 +113,4 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 
 ## Regression coverage
 
-[`chapter_regression.gd`](../../tests/chapter_regression.gd) checks exit unlock/cache/room isolation, paused exits, Finance progress 1/3–3/3, Warehouse day/quality and modifier outcomes, scope of objective completion and notebook tabs. [`recruitment_regression.gd`](../../tests/recruitment_regression.gd) exercises capacity and ramp (not invoked in the inspected CI workflow); separate execution recorded in [validation register](discrepancies.md). The Finance UI regression now also covers the report pickup, one-time Martin handoff, normal production cycle, fallback dialogue and no report respawn. Chapter 3 completion and Chapter 5 remain unimplemented.
+[`chapter_regression.gd`](../../tests/chapter_regression.gd) checks exit unlock/cache/room isolation, paused exits, Finance progress 1/3–3/3, Warehouse day/quality and modifier outcomes, scope of objective completion and notebook tabs. [`recruitment_regression.gd`](../../tests/recruitment_regression.gd) exercises capacity and ramp (not invoked in the inspected CI workflow); separate execution recorded in [validation register](discrepancies.md). The Finance UI regression now also covers the report pickup, notebook equipment and held paper, contextual Martin prompt, interrupted handoff, one-time completion, normal production cycle, fallback dialogue and no report respawn. Chapter 3 completion and Chapter 5 remain unimplemented.

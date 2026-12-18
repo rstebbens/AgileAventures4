@@ -34,7 +34,7 @@ func refresh_interactions() -> void:
 		suzy.set_engaged(game.phase != "explore")
 
 func interact(id: String) -> bool:
-	return returns_handover.interact(id) or finance.interact(id) or warehouse.interact(id)
+	return finance.interact(id) or warehouse.interact(id)
 
 func refresh_objectives() -> void:
 	if not game.state.chapter_03_unlocked:

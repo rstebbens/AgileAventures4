@@ -20,6 +20,16 @@ func collect_item(id: String, label: String, description: String = "", icon_path
 	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
 	return true
 
+# A transferred item frees a slot and cannot be restored by quick-equipping.
+func remove_item(id: String) -> bool:
+	if not inventory.erase(id):
+		return false
+	if equipped_item == id:
+		unequip_item()
+	if last_equipped_item == id:
+		last_equipped_item = ""
+	return true
+
 func set_objective(id: String, label: String, completed: bool = false, chapter_id: int = 1) -> void:
 	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
 
@@ -88,17 +98,16 @@ var returns_report_handed_over := false
 var hire_limit := 1
 var hires: Array[Dictionary] = []
 
+func can_handover_returns_report() -> bool:
+	return chapter_03_unlocked and returns_report_discovered and not returns_report_handed_over and inventory.has("returns_report")
+
 # Transfer the evidence once; keep discovery recorded so Finance never respawns it.
 func handover_returns_report() -> bool:
-	if not chapter_03_unlocked or returns_report_handed_over or not inventory.has("returns_report"):
+	if not can_handover_returns_report() or not remove_item("returns_report"):
 		return false
 	returns_report_handed_over = true
-	inventory.erase("returns_report")
-	if equipped_item == "returns_report":
-		unequip_item()
-	if last_equipped_item == "returns_report":
-		last_equipped_item = ""
 	return true
+
 
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:

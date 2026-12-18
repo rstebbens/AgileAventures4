@@ -33,7 +33,10 @@ func update() -> void:
 		if not marker.proximity_outline.is_empty():
 			outline = marker.get_node_or_null(marker.proximity_outline) as Node3D
 	var mesh: MeshInstance3D = game.interact_meshes.get(nearby) if not is_instance_valid(outline) else null
-	hint.show_target(str(settings.get("prompt", game.chapter.interaction_label(nearby))), game.objects[nearby], authored_target(nearby), outline, mesh, settings.get("color", Color(1.0, 0.78, 0.25, 0.22)))
+	var label := str(settings.get("prompt", game.chapter.interaction_label(nearby)))
+	if game.item_usage.has_action(game.state, nearby):
+		label = game.item_usage.action_label(game.state, nearby)
+	hint.show_target(label, game.objects[nearby], authored_target(nearby), outline, mesh, settings.get("color", Color(1.0, 0.78, 0.25, 0.22)))
 
 func interact(name: String) -> void:
 	game.dialogue.cancel_press()
@@ -46,6 +49,8 @@ func interact(name: String) -> void:
 			return
 	game.dave.stop()
 	if game.departments.interact(name):
+		return
+	if game.item_usage.dispatch_action(game.state, name):
 		return
 	if not name.ends_with("Door") and (game.state.equipped_item == "scanner" or game.item_usage.available(game.state, name)):
 		if game.state.equipped_item == "scanner":

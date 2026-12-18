@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/ReturnsReportPaper.tscn" id="1"]
+
+[node name="HeldReturnsReport" type="Node3D"]
+rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
+scale = Vector3(70, 70, 70)
+
+[node name="Paper" parent="." instance=ExtResource("1")]
+position = Vector3(0.065, 0, 0.12)
