@@ -7,8 +7,8 @@ var lines: Array[String] = []
 func setup(controller) -> void:
 	game = controller
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://content/chapter_04.json"))
-	if parsed is Dictionary and parsed.get("C3-F24") is Array:
-		lines.assign(parsed["C3-F24"])
+	if parsed is Dictionary and parsed.get("TheReturnsReport") is Array:
+		lines.assign(parsed["TheReturnsReport"])
 	game.item_usage.register_action("returns_report", "Martin", eligible, interact)
 
 func eligible() -> bool:
