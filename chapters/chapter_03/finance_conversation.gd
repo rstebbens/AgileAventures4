@@ -114,11 +114,15 @@ func available_initial() -> Array:
 		indices.append(2)
 	if available_freeze().is_empty():
 		indices.erase(0)
+	if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
+		indices.append(3)
 	return indices
 
 # PHASE: TOPIC SELECTION. Only unresolved topics are offered on a revisit.
 func initial(from_line: bool) -> void:
-	show_question("C3_FINANCE_TOPICS", data["initial"], available_initial(), initial_choice, "Finance discussion", from_line)
+	var topics: Array = data["initial"].duplicate()
+	topics.append(data["commission"]["label"])
+	show_question("C3_FINANCE_TOPICS", topics, available_initial(), initial_choice, "Finance discussion", from_line)
 
 func initial_choice(i: int) -> void:
 	match i:
@@ -129,6 +133,12 @@ func initial_choice(i: int) -> void:
 				say(data["freeze"], complete_topic.bind("freeze", freeze_choices.bind(true)))
 		1: say(data["training"], complete_topic.bind("training"), true)
 		2: say(data["costs"], costs_complete, true)
+		3:
+			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
+				say(data["commission"]["lines"], commission_complete, true)
+
+func commission_complete() -> void:
+	game.state.finance_commission_discussed = true
 
 func available_freeze() -> Array:
 	var indices := []
@@ -170,7 +180,7 @@ func retention_choice(i: int) -> void:
 # PHASE: COMMIT AND RETURN. End the conversation before presenting the
 # already-committed production day. A revisit constructs a fresh topic menu.
 func finish(outcome: String) -> void:
-	if game.chapter_03.production.running:
+	if game.production.running:
 		return
 	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
 		game.dialogue.close()
@@ -184,7 +194,7 @@ func finish(outcome: String) -> void:
 	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
-	await game.chapter_03.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.last_production)
 
 func costs_complete() -> void:
 	reveal_report()
