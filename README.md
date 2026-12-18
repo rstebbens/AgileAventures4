@@ -12,6 +12,11 @@ A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbe
 - Separate 3D factory reveal for Speed, Comfort or Cost
 - Return to boardroom with updated dashboard and Martin dialogue
 
+## Authoring reference
+
+- **[Stage directions and Dave commands](docs/stage-directions.md)** — all camera, animation, expression, eyebrow and duration commands, with ready-to-paste JSON examples.
+- [Dialogue lifecycle](docs/dialogue-lifecycle.md) — how the game presents dialogue, questions and stage directions.
+
 ## Run locally
 Install Godot 4.4.1, import `project.godot`, press F5.
 
