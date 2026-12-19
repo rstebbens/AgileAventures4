@@ -1,5 +1,9 @@
 name: Godot regression
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '27 3 * * 1'
 concurrency:
   group: regression-${{ github.ref }}
   cancel-in-progress: true
@@ -35,6 +39,25 @@ jobs:
           godot --headless --path . --script res://scenes/diorama.gd --check-only > /tmp/godot-check.log 2>&1 || { cat /tmp/godot-check.log; exit 1; }
           cat /tmp/godot-check.log
           if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/godot-check.log; then exit 1; fi
+      - name: Headless playthroughs
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          suite=fast
+          if [ "$EVENT" = schedule ]; then suite=wide; fi
+          timeout 60 godot --headless --script tests/playthrough.gd -- "$suite" > /tmp/playthrough.log 2>&1 || { cat /tmp/playthrough.log; exit 1; }
+          cat /tmp/playthrough.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Failed to load script' /tmp/playthrough.log; then exit 1; fi
+          grep -Fx 'Playthrough failures: 0' /tmp/playthrough.log
+          grep -E '^Playthrough ms |^Coverage ' /tmp/playthrough.log >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: failure() || github.event_name == 'schedule'
+        with:
+          name: playthrough-traces
+          path: |
+            playthrough-*.json
+            /tmp/playthrough.log
+          retention-days: 14
       - name: Required chapter regression tests
         run: |
           timeout 180 godot --headless --path . --script res://tests/chapter_regression.gd > /tmp/chapter-regression.log 2>&1 || { cat /tmp/chapter-regression.log; exit 1; }
