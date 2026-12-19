@@ -1,4 +1,5 @@
 extends RefCounted
+const Topics = preload("res://controllers/topic_resolver.gd")
 
 # Chapter 1: The absence of strategy.
 # Read the authored dialogue in content/halvefords.json; the chapter owns sequencing
@@ -25,16 +26,20 @@ func _init(controller) -> void:
 	game = controller
 	chapter_two = preload("res://chapters/chapter_02/chapter_02.gd").new(game)
 
+func martin_candidates() -> Array:
+	var state = game.state
+	return [
+		Topics.topic("delivery", "" if state.chapter_02_complete else "QA pending", Topics.Priority.ESSENTIAL),
+		Topics.topic("pending", "" if state.recovery_discussed else "Investigation pending", Topics.Priority.FEEDBACK),
+		Topics.topic("investigate", "" if state.factory_seen else "First batch pending"),
+		Topics.topic("committed", "" if state.choice != "" else "Priority pending", Topics.Priority.OPTIONAL),
+		Topics.topic("opening", "", Topics.Priority.FALLBACK),
+	]
+
 func martin_topic() -> Callable:
-	if game.state.chapter_02_complete:
-		return chapter_two.closing
-	if game.state.recovery_discussed:
-		return investigation_pending
-	if game.state.factory_seen:
-		return investigation
-	if not game.state.choice.is_empty():
-		return committed_conversation
-	return halvefords_conversation
+	var handlers := {"delivery": chapter_two.closing, "pending": investigation_pending,
+		"investigate": investigation, "committed": committed_conversation, "opening": halvefords_conversation}
+	return handlers[Topics.available(martin_candidates())[0]]
 
 func interact(name: String) -> void:
 	match name:

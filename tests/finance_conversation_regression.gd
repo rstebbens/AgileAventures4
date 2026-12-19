@@ -131,6 +131,11 @@ func play(game, case: int) -> void:
 	await select_response(game, data["freeze_choices"][2])
 	await production_complete(game, room, start_day + 3)
 	check.call(game.state.finance_outcome == "contractors" and f.completed_outcomes.size() == 3, "Finance exactly three committed outcomes")
+	var rebuilt = preload("res://chapters/chapter_03/finance_conversation.gd").new()
+	rebuilt.setup(game)
+	check.call(rebuilt.available_initial().is_empty() and rebuilt.investigation_progress() == 3, "Controller reconstruction preserves progress")
+	check.call(game.state.retention_route == ["retention_pay", "retention_workers", "retention_cost"][case], "Later contractor outcome preserves retention")
+	check.call(game.interaction_settings["Helen"]["prompt"] == "No new Finance topics", "Exhausted Helen has explicit feedback")
 	for repeat in range(2):
 		game.interactions.interact("Helen")
 		await tree.process_frame
