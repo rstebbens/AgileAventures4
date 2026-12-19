@@ -220,6 +220,7 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	expect_exploration(game, start_day + 4)
 	game.interactions.interact("FinanceExit")
+	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")
 	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
 	game.interactions.interact("BoardroomExit")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
