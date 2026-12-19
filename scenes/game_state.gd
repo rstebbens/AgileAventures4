@@ -21,6 +21,7 @@ var autonomy := 0.25
 var clarity_discovered := false
 var strategy_inspected := false
 var strategy_help_dismissed := false
+var trace = preload("res://scenes/decision_trace.gd").new()
 var strategic_changes: Array[Dictionary] = []
 
 # Inventory, equipment and objectives
@@ -94,6 +95,7 @@ func record_strategy_change(id: String, label: String, before: Dictionary) -> vo
 	for entry in strategic_changes:
 		if entry["id"] == id:
 			return
+	trace.record(elapsed_days, id, "strategy", before, strategic_snapshot())
 	strategic_changes.append({"id": id, "label": label, "before": before.duplicate(true), "after": strategic_snapshot(), "day": elapsed_days})
 
 func latest_strategy_text() -> String:
@@ -152,6 +154,7 @@ func handover_returns_report() -> bool:
 	if not can_handover_returns_report() or not remove_item("returns_report"):
 		return false
 	returns_report_handed_over = true
+	trace.record(elapsed_days, "returns_report", "transferred", {"chapter": 3}, {"chapter": unlocked_chapter()})
 	validate_transition("report_transfer")
 	return true
 
@@ -173,6 +176,7 @@ func commit_finance(outcome: String) -> bool:
 		_:
 			return false
 	finance_outcomes[outcome] = true
+	trace.record(elapsed_days, outcome, "finance", {"last": finance_outcome}, {"last": outcome})
 	finance_outcome = outcome
 	advance_production_day(outcome)
 	return true
@@ -181,7 +185,9 @@ func commit_finance(outcome: String) -> bool:
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:
 		return false
+	var prior := intervention_status()
 	hires.append({"kind": kind, "committed": elapsed_days, "arrival": elapsed_days + (30 if kind == "skilled" else 10)})
+	trace.transitions(elapsed_days, prior, intervention_status())
 	return true
 
 func hire_productivity(hire: Dictionary) -> float:
@@ -213,6 +219,7 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 	if not chapter_03_unlocked or warehouse_commitment_count >= 2 or warehouse_reconsideration_closed or warehouse_busy() or key == warehouse_commitment or not key in ["A", "B", "C"]:
 		return false
 	var before := strategic_snapshot()
+	var prior := intervention_status()
 	warehouse_commitment = key
 	warehouse_commitment_count += 1
 	var previous_autonomy := autonomy
@@ -224,6 +231,7 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 		Interventions.schedule(self, "warehouse_disruption", key, effect["disruption_multiplier"], 0, duration)
 	Interventions.schedule(self, "warehouse_throughput", key, effect["throughput_multiplier"], duration)
 	record_strategy_change("warehouse" if warehouse_commitment_count == 1 else "warehouse_reconsideration", {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
+	trace.transitions(elapsed_days, prior, intervention_status())
 	advance_production_day("warehouse_" + key)
 	return true
 
@@ -253,8 +261,10 @@ func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
 	var multiplier := float(effect.get("multiplier", 0.0))
 	if days != (1 if key == "C" else 0) or not is_finite(multiplier) or multiplier < 1.0:
 		return false
+	var prior := intervention_status()
 	sales_commitment = key
 	Interventions.schedule(self, "sales_throughput", key, multiplier, days)
+	trace.transitions(elapsed_days, prior, intervention_status())
 	if days == 1:
 		advance_production_day("sales_" + key)
 	else:
@@ -300,6 +310,7 @@ func complete_qa() -> bool:
 	bikes_accepted += chapter_02_accepted
 	bikes_waste += 3 - chapter_02_accepted
 	chapter_02_complete = true
+	trace.record(elapsed_days - 1, "chapter_02_qa", "batch", {}, {"produced": 3, "accepted": chapter_02_accepted})
 	validate_transition("chapter_02_qa", elapsed_days - 1)
 	return true
 
@@ -310,6 +321,7 @@ func validate_transition(action: String, previous_day := 0) -> void:
 
 func advance_production_day(action := "production") -> void:
 	var previous_day := elapsed_days
+	var prior := intervention_status()
 	var capacity := daily_capacity()
 	production_carry += capacity
 	var produced := floori(production_carry + 0.000001)
@@ -321,7 +333,9 @@ func advance_production_day(action := "production") -> void:
 	bikes_accepted += accepted
 	bikes_waste += produced - accepted
 	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
+	trace.record(elapsed_days, action, "production", {"capacity": capacity, "acceptance": effective_acceptance()}, last_production)
 	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "rejected": produced - accepted, "baseline": BASE_DAILY_CAPACITY})
 	elapsed_days += 1
+	trace.transitions(elapsed_days, prior, intervention_status())
 	validate_transition(action, previous_day)
 	production_day_advanced.emit()
