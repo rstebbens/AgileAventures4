@@ -15,6 +15,27 @@ var target_button := 72.0
 var choice_generation := 0
 var layout_fit_queued := false
 
+var cinematic := false
+var revealing := false
+var reveal_line := ""
+var reveal_progress := 0.0
+var classic_style: StyleBox
+var history_requested := false
+@onready var speaker: Label = $Stack/Header/Speaker
+@onready var continue_hint: Button = $Stack/ContinueHint
+@export var cinematic_style: StyleBox
+@export var choice_theme: Theme
+@export_range(0.1, 0.8) var prompt_height_fraction := 0.35
+
+# Native containers own placement. Only the responsive preset selection is scripted.
+@export_enum("Auto", "Subtitle", "Compact", "Detailed") var default_layout := 0
+@export var short_choice_characters := 24
+@export var side_by_side_width := 850.0
+@export var compact_choice_width := 420.0
+var requested_layout := 0
+var active_layout := 1
+@onready var detail_row: HBoxContainer = $Stack/DetailRow
+
 func apply_device_profile(touch: bool) -> void:
 	touch_mode = touch
 	refresh_sizing()
@@ -172,18 +193,6 @@ func activate_cinematic_continue() -> bool:
 	button.pressed.emit()
 	return true
 
-var cinematic := false
-var revealing := false
-var reveal_line := ""
-var reveal_progress := 0.0
-var classic_style: StyleBox
-var history_requested := false
-@onready var speaker: Label = $Stack/Header/Speaker
-@onready var continue_hint: Button = $Stack/ContinueHint
-@export var cinematic_style: StyleBox
-@export var choice_theme: Theme
-@export_range(0.1, 0.8) var prompt_height_fraction := 0.35
-
 func _ready() -> void:
 	classic_style = get_theme_stylebox("panel")
 	$Stack/Header.move_child(speaker, 0)
@@ -294,15 +303,6 @@ func _process(delta: float) -> void:
 	message.visible_characters = int(reveal_progress)
 	if message.visible_characters >= message.get_total_character_count():
 		finish_reveal()
-
-# Native containers own placement. Only the responsive preset selection is scripted.
-@export_enum("Auto", "Subtitle", "Compact", "Detailed") var default_layout := 0
-@export var short_choice_characters := 24
-@export var side_by_side_width := 850.0
-@export var compact_choice_width := 420.0
-var requested_layout := 0
-var active_layout := 1
-@onready var detail_row: HBoxContainer = $Stack/DetailRow
 
 func apply_layout() -> void:
 	if not is_instance_valid(detail_row):

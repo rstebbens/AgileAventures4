@@ -3,7 +3,7 @@ extends RefCounted
 var running := false
 var test = preload("res://controllers/factory_test.gd").new()
 
-func present(game, result: Dictionary) -> void:
+func present(game, result: Dictionary, status: String = "Check back in the boardroom for an update on progress.") -> void:
 	if running or result.is_empty():
 		return
 	running = true
@@ -23,5 +23,5 @@ func present(game, result: Dictionary) -> void:
 	room.show()
 	game.phase = "explore"
 	running = false
-	var lines: Array[String] = ["Check back in the boardroom for an update on progress."]
+	var lines: Array[String] = [status]
 	game.dialogue.start(lines)

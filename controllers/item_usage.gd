@@ -2,6 +2,21 @@ extends RefCounted
 # Generic item-target rules loaded from narrative data.
 var rules: Dictionary = {}
 var cursors: Dictionary = {}
+# Stateful item interactions register chapter-owned guards and callbacks.
+# Text-only inspection rules remain handled by use_item().
+var actions: Dictionary = {}
+
+func register_action(item: String, target: String, eligible: Callable, handler: Callable) -> void:
+	actions[item + ":" + target] = {"eligible": eligible, "handler": handler}
+
+func has_action(state, target: String) -> bool:
+	return actions.has(state.equipped_item + ":" + target) and available(state, target)
+
+func dispatch_action(state, target: String) -> bool:
+	if not has_action(state, target):
+		return false
+	actions[state.equipped_item + ":" + target]["handler"].call()
+	return true
 
 func _init() -> void:
 	var file := FileAccess.open("res://content/item_usage.json", FileAccess.READ)
@@ -11,7 +26,13 @@ func _init() -> void:
 			rules = parsed
 
 func available(state, target: String) -> bool:
-	return state.inventory.has(state.equipped_item) and rules.get(state.equipped_item, {}).has(target)
+	if not state.inventory.has(state.equipped_item) or not rules.get(state.equipped_item, {}).has(target):
+		return false
+	var rule: Dictionary = rules[state.equipped_item][target]
+	if rule.get("kind", "") == "handover":
+		var action: Dictionary = actions.get(state.equipped_item + ":" + target, {})
+		return not action.is_empty() and action["eligible"].call()
+	return true
 
 func action_label(state, target: String) -> String:
 	return str(rules.get(state.equipped_item, {}).get(target, {}).get("action", ""))

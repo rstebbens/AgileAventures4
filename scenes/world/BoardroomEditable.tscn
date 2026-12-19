@@ -2020,7 +2020,7 @@ mesh = SubResource("BoxMesh_4shn7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
 
 [node name="Chair1" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -0.580354)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@161" type="StaticBody3D" parent="Chair1"]
@@ -2060,7 +2060,7 @@ material_override = SubResource("StandardMaterial3D_nnuof")
 mesh = SubResource("BoxMesh_eeb6h")
 
 [node name="Chair2" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.0488899, 1.85)
+transform = Transform3D(0.995121, 0, 0.09866, 0, 1, 0, -0.0986596, 0, 0.995121, -1.2931, 0.0488899, 0.994365)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@169" type="StaticBody3D" parent="Chair2"]
@@ -2100,7 +2100,7 @@ material_override = SubResource("StandardMaterial3D_et3tg")
 mesh = SubResource("BoxMesh_c1oc8")
 
 [node name="Chair3" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.597401)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@177" type="StaticBody3D" parent="Chair3"]
@@ -2140,7 +2140,7 @@ material_override = SubResource("StandardMaterial3D_q67kt")
 mesh = SubResource("BoxMesh_j8f3x")
 
 [node name="Chair4" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0593069, 1.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0593069, 1.13159)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@185" type="StaticBody3D" parent="Chair4"]
@@ -2180,7 +2180,7 @@ material_override = SubResource("StandardMaterial3D_ltrpx")
 mesh = SubResource("BoxMesh_1nkfv")
 
 [node name="Chair5" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -0.576758)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@193" type="StaticBody3D" parent="Chair5"]
@@ -2220,7 +2220,7 @@ material_override = SubResource("StandardMaterial3D_hqub6")
 mesh = SubResource("BoxMesh_makhf")
 
 [node name="Chair6" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.0198867, 1.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.40278, 0.0198867, 1.08569)
 metadata/_edit_group_ = true
 
 [node name="@StaticBody3D@201" type="StaticBody3D" parent="Chair6"]

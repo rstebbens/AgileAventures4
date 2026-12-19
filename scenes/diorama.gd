@@ -2,6 +2,8 @@ extends Node3D
 
 # Generic runtime composition. Controllers own behaviour; chapters own content.
 var chapter_03 = preload("res://chapters/chapter_03/chapter_03.gd").new()
+var chapter_04 = preload("res://chapters/chapter_04/chapter_04.gd").new()
+var production = preload("res://controllers/daily_production.gd").new()
 var departments = preload("res://controllers/department_navigation.gd").new()
 var world = preload("res://controllers/world_controller.gd").new()
 var content = preload("res://scenes/narrative_content.gd").new()
@@ -59,9 +61,9 @@ func _ready() -> void:
 	chapter.setup()
 	departments.setup(self)
 	chapter_03.setup(self)
+	chapter_04.setup(self)
 	_make_ui()
 	interactions.setup(self)
-	chapter.start()
 	print("AA4 startup ready (ms): ", Time.get_ticks_msec() - startup_started)
 	if OS.is_debug_build():
 		var tools = preload("res://debug/DeveloperTools.tscn").instantiate()
@@ -121,6 +123,7 @@ func _toggle_notebook() -> void:
 	chapter.refresh_objectives()
 	chapter.chapter_two.refresh_objectives()
 	chapter_03.refresh_objectives()
+	chapter_04.refresh_objectives()
 	notebook.open_for(dave, dave.name, state, chapter.status_text())
 
 func _unhandled_input(event: InputEvent) -> void:

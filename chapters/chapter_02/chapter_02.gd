@@ -97,16 +97,14 @@ func production() -> bool:
 		return false
 	production_running = true
 	game.dialogue.hide_for_action("factory_test")
-	game.state.elapsed_days += 1
 	# Show one representative test; QA totals still cover all three bikes.
 	var passed: bool = game.state.chapter_02_accepted == 3
 	var played: bool = await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
 	if not played:
 		push_warning("Chapter 2 animation failed; showing agreed QA result instead.")
-	game.state.bikes_produced += 3
-	game.state.bikes_accepted += game.state.chapter_02_accepted
-	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
-	game.state.chapter_02_complete = true
+	if not game.state.complete_qa():
+		production_running = false
+		return false
 	game.dialogue.show_status("QA: %d/3 accepted" % game.state.chapter_02_accepted, "factory")
 	production_running = false
 	return true
@@ -115,9 +113,11 @@ func closing() -> void:
 	var lines: Array[String] = ["MARTIN: Even if we get three good bikes out every day, it'll take us 400 days to fulfil the order. We've got until Christmas."]
 	game.dialogue.start(lines, "chapter_02_end")
 
-func refresh_objectives() -> void:
+func refresh_objectives(target = null) -> void:
+	if target == null:
+		target = game.state
 	if not game.state.recovery_discussed:
 		return
-	game.state.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided, 2)
-	game.state.set_objective("qa", "Review the production results", game.state.chapter_02_complete, 2)
-	game.state.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.chapter_03_unlocked, 2)
+	target.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided, 2)
+	target.set_objective("qa", "Review the production results", game.state.chapter_02_complete, 2)
+	target.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.chapter_03_unlocked, 2)

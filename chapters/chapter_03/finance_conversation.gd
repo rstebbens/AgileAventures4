@@ -1,9 +1,14 @@
 extends RefCounted
 # Finance dialogue uses authored content; unresolved interventions remain deferred.
+const Topics = preload("res://controllers/topic_resolver.gd")
 var game
 var data: Dictionary = {}
-var discussed: Dictionary = {}
-var completed_outcomes: Dictionary = {}
+var discussed: Dictionary:
+	get:
+		return game.state.finance_topics
+var completed_outcomes: Dictionary:
+	get:
+		return game.state.finance_outcomes
 
 func setup(controller) -> void:
 	game = controller
@@ -18,6 +23,7 @@ func register(room: Node3D) -> void:
 	game.objects["Helen"] = point
 	game.interaction_settings["Helen"] = {"prompt": "Talk to Helen", "distance": 1.85}
 	register_report(room)
+	refresh_prompt()
 	var stapler = room.get_node("Stapler")
 	if game.state.inventory.has("stapler_01"):
 		stapler.hide()
@@ -30,10 +36,13 @@ func register(room: Node3D) -> void:
 func interact(id: String) -> bool:
 	if game.active_room != game.departments.rooms.get("Finance"):
 		return false
+	if game.state.returns_report_handed_over:
+		game.active_room.restore_color_group(3)
 	if id == "ReturnsReport":
-		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Show Martin in Chapter 4.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
+		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Equip this and give it to Martin.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
+			game.state.trace.discovery(game.state.elapsed_days, "returns_report_discovered", game.state.returns_report_discovered)
 			game.state.returns_report_discovered = true
-			game.active_room.set_restored_groups(1)
+			game.active_room.restore_color_group(1)
 			game.active_room.get_node("ReturnsReport").hide()
 			game.objects.erase(id)
 			game.interaction_settings.erase(id)
@@ -62,7 +71,9 @@ func interact(id: String) -> bool:
 	return true
 
 func complete_topic(topic: String, next: Callable = Callable()) -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_" + topic, discussed.has(topic))
 	discussed[topic] = true
+	refresh_prompt()
 	if next.is_valid():
 		next.call()
 
@@ -106,19 +117,31 @@ func _receive_response(label: String, option_indices: Dictionary, callback: Call
 func investigation_progress() -> int:
 	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
 
+func topic_candidates() -> Array:
+	var commission := ""
+	if not game.state.sales_commission_discovered:
+		commission = "Ask Priya about commission first"
+	elif game.state.finance_commission_discussed:
+		commission = "Commission discussed"
+	return [
+		Topics.topic(0, "Freeze actions exhausted" if available_freeze().is_empty() else ""),
+		Topics.topic(1, "Training discussed" if discussed.has("training") else ""),
+		Topics.topic(2, "Costs investigated" if game.state.finance_costs_observed else ""),
+		Topics.topic(3, commission),
+	]
+
 func available_initial() -> Array:
-	var indices := [0]
-	if not discussed.has("training"):
-		indices.append(1)
-	if not game.state.finance_costs_observed:
-		indices.append(2)
-	if available_freeze().is_empty():
-		indices.erase(0)
-	return indices
+	return Topics.available(topic_candidates())
+
+func refresh_prompt() -> void:
+	if game.interaction_settings.has("Helen"):
+		game.interaction_settings["Helen"]["prompt"] = "No new Finance topics" if available_initial().is_empty() else "Talk to Helen"
 
 # PHASE: TOPIC SELECTION. Only unresolved topics are offered on a revisit.
 func initial(from_line: bool) -> void:
-	show_question("C3_FINANCE_TOPICS", data["initial"], available_initial(), initial_choice, "Finance discussion", from_line)
+	var topics: Array = data["initial"].duplicate()
+	topics.append(data["commission"]["label"])
+	show_question("C3_FINANCE_TOPICS", topics, available_initial(), initial_choice, "Finance discussion", from_line)
 
 func initial_choice(i: int) -> void:
 	match i:
@@ -129,12 +152,20 @@ func initial_choice(i: int) -> void:
 				say(data["freeze"], complete_topic.bind("freeze", freeze_choices.bind(true)))
 		1: say(data["training"], complete_topic.bind("training"), true)
 		2: say(data["costs"], costs_complete, true)
+		3:
+			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
+				say(data["commission"]["lines"], commission_complete, true)
+
+func commission_complete() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_commission_discussed", game.state.finance_commission_discussed)
+	game.state.finance_commission_discussed = true
+	refresh_prompt()
 
 func available_freeze() -> Array:
 	var indices := []
 	if game.state.hires.size() < game.state.hire_limit:
 		indices.append(0)
-	if not discussed.has("retention"):
+	if not game.state.retain_workers:
 		indices.append(1)
 	if not completed_outcomes.has("contractors"):
 		indices.append(2)
@@ -170,27 +201,24 @@ func retention_choice(i: int) -> void:
 # PHASE: COMMIT AND RETURN. End the conversation before presenting the
 # already-committed production day. A revisit constructs a fresh topic menu.
 func finish(outcome: String) -> void:
-	if game.chapter_03.production.running:
+	if game.production.running:
 		return
-	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
-		game.dialogue.close()
+	if not game.state.commit_finance(outcome):
 		return
-	completed_outcomes[outcome] = true
+	refresh_prompt()
 	if outcome.begins_with("retention_"):
-		discussed["retention"] = true
-		game.state.retain_workers = true
-		game.active_room.set_restored_groups(2)
-	game.state.finance_outcome = outcome
-	game.state.advance_production_day()
+		game.active_room.restore_color_group(2)
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
-	await game.chapter_03.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.last_production)
 
 func costs_complete() -> void:
 	reveal_report()
 
 func reveal_report() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_costs_observed", game.state.finance_costs_observed)
 	game.state.finance_costs_observed = true
+	refresh_prompt()
 	register_report(game.active_room)
 
 func register_report(room: Node3D) -> void:

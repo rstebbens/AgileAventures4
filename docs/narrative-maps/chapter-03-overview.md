@@ -1,6 +1,6 @@
 # Chapter 3 — Beyond the factory
 
-[All maps](README.md) · [Warehouse](chapter-03-warehouse.md) · [Finance](chapter-03-finance.md) · [Previous: Chapter 2](chapter-02-factory.md)
+[All maps](README.md) · [Warehouse](chapter-03-warehouse.md) · [Finance](chapter-03-finance.md) · [Sales](chapter-03-sales.md) · [Previous: Chapter 2](chapter-02-factory.md) · [Next: Chapter 4](chapter-04-returns.md)
 
 **Design:** CH003 / SC009–SC013, C3-01–09, C3-X01–04, R033–R056. **Implementation:** [chapter_03.gd](../../chapters/chapter_03/chapter_03.gd), [department_navigation.gd](../../controllers/department_navigation.gd), [game_state.gd](../../scenes/game_state.gd), [daily_production.gd](../../controllers/daily_production.gd). Snapshot and review status in [index](README.md).
 
@@ -20,11 +20,22 @@ flowchart TD
     HELEN --> F["finance checkbox: freeze, training, costs each count once"]:::objective
     HELEN --> FDAY["Definitive hire, retention outcome or contractors: +1 day"]:::day
     HELEN --> REPORT["Manufacturing-cost observation unlocks returns report; no day"]:::guard
-    REPORT -. "Planned only" .-> FUTURE["C3-F24: show Martin / Chapter 4; Chapter 5 returns burden"]:::guard
+    REPORT --> PICKUP["Collect report; no day"]:::guard
+    PICKUP --> EQUIP["Equip returns report in notebook"]:::talk
+    EQUIP --> MARTIN["C3-F24: Give returns report to Martin"]:::talk
+    MARTIN --> MDAY["Acknowledge final line: transfer report, remember handover, +1 day"]:::day
+    MDAY --> OBJ4["Chapter 4 unlocked: Resolve the returns losses (pending)"]:::objective
+    MDAY --> PRESENT
+    MARTIN -. "Chapter 5: deferred" .-> FUTURE["Returns administration and warehouse burden"]:::guard
     FINANCE -. "Optional" .-> STAPLER["Optional stapler pickup / report pickup; no day"]:::talk
-    HUB --> SALES["SalesExit: showroom accessible; no conversation route"]:::guard
-    SALES --> SOBJ["sales checkbox: false; no completion path"]:::objective
-    SALES -. "Not implemented" .-> SC012["SC011 commission discovery → SC012 finance commission; planned only"]:::guard
+    HUB --> SALES["SalesExit: showroom / Priya"]:::talk
+    SALES --> SOBJ["sales checkbox: requirements discovered"]:::objective
+    SOBJ --> SCHOICE{"A.1 / A.2 / C: one intervention"}:::choice
+    SCHOICE -->|"A.1 / A.2"| SCAP["Capacity ×1.05 / ×1.10; no day"]:::effect
+    SCHOICE -->|"C"| SDAY["+1 day at previous capacity; thereafter ×1.15"]:::day
+    SDAY --> PRESENT
+    SALES -->|"B: commission discovered"| SC012["Helen: one commission conversation; no day/effect"]:::talk
+    PRESENT --> SOLD["Showroom: one display bike sold per shared day, capped at stock"]:::effect
     HUB -. "Optional" .-> FACTORY["FactoryDoor: Kevin revisit, bike replay only"]:::talk
     WDAY --> PRESENT["Shared daily-production presentation, then return to same room"]:::effect
     FDAY --> PRESENT
@@ -42,21 +53,22 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. There is no implemented Chapter 3 completion transition, no Chapter 4 unlock, no commission knowledge gate or Sales dialogue. Martin repeats the capacity warning; visiting departments does not make any further dialogue eligible in Chapter 3's factory.
+There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. The Chapter 4 opening is the completed report handover; there is no separate Chapter 3 completion gate. Chapter 3 interactions remain available. Sales requirements and independent commission discovery are implemented; the latter unlocks Helen’s extra informational topic. Martin normally repeats the capacity warning; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, he retains the normal capacity warning. The report is transferred, Chapter 4 unlocks and one day advances on final acknowledgement; subsequent visits restore the previous warning. Chapter 5 returns effects remain deferred.
 
 ## Shared day and production rules
 
 
 ```mermaid
 flowchart TD
-    ACTION["Successful warehouse commit/replacement OR completed finance outcome"]:::guard --> SET["Write effects / hire / outcome before simulation"]:::effect
+    ACTION["Successful warehouse commit/replacement OR completed finance outcome OR Martin report handover OR Sales C"]:::guard --> SET["Write effects / hire / outcome before simulation"]:::effect
     SET --> TIME["Use starting elapsed_days t; choose active modifiers and arrivals"]:::guard
     TIME --> CAP["Capacity = sum effective FTE × active multipliers"]:::effect
     CAP --> GROSS["Carry fractional gross capacity; floor to produced"]:::effect
     GROSS --> ACCEPT["Carry fractional accepted output; Chapter 2 QA rate × workforce quality factor"]:::effect
     ACCEPT --> RECORD["Update produced, accepted, waste, last_production and observed history"]:::effect
     RECORD --> ADV["elapsed_days = t + 1"]:::day
-    ADV --> VIS["Factory test presentation: pass if rejected == 0; otherwise crash, then same room"]:::talk
+    ADV --> SOLD["Refresh showroom from shared history; one sale if stock remains"]:::effect
+    SOLD --> VIS["Factory test presentation: pass if rejected == 0; otherwise crash, then same room"]:::talk
     VIS --> PROMPT["Check back in the boardroom for an update on progress."]:::talk
     PROMPT --> HUB2["Explore again; next action may mature a modifier"]:::guard
     HUB2 -. "Another eligible commitment" .-> ACTION
@@ -73,7 +85,7 @@ flowchart TD
 Source: `game_state.gd::recruit, hire_productivity, workforce_capacity, workforce_quality_factor, daily_capacity, advance_production_day, warehouse_busy, warehouse_wait_minutes, days_remaining`.
 
 - Baseline existing workforce capacity is 3.0 bikes/day (not a count of factory characters). Fully productive extra hire adds 3.0. Before arrival, contributes 0; skilled arrives after 30 days, novice after 10. Novice productivity ramps from 0.25 to 1.0 over 14 days (linear, capped) and relative quality from 0.75 to 1.0; weighted by effective output including baseline 3. See [Finance](chapter-03-finance.md).
-- (M) is the product of active independent multipliers with inclusive start and exclusive end, or an indefinite end of -1. Warehouse disruption and sustained throughput do not overlap; replacing a warehouse decision replaces modifiers rather than stacking them. See [Warehouse](chapter-03-warehouse.md).
+- (M) is the product of active independent multipliers with inclusive start and exclusive end, or an indefinite end of -1. Warehouse disruption and sustained throughput do not overlap; replacing a warehouse decision replaces modifiers rather than stacking them. See [Warehouse](chapter-03-warehouse.md). Sales A.1/A.2/C add one independent multiplier ×1.05/×1.10/×1.15; C starts after its committed day.
 - At start of day (t), (C = workforce_capacity × M), add C to `production_carry`; gross = floor(carry + 0.000001), subtract gross from carry. Acceptance = min(gross, floor(previous acceptance carry + gross × clamped QA rate × workforce quality factor + 0.000001)); subtract accepted from acceptance carry. Waste = gross − accepted. C/3 is displayed productivity (not gross output or delivery). No money model or separate return flow implemented.
 - History appends only completed shared-production days with day = t+1, produced, accepted, baseline 3. First two chapter runs use separate logic. No forecast; warehouse graph shows produced versus 3/day baseline. Boardroom sales monitor reflects cumulative totals, accepted/1200 and current capacity/3.
 - Day counter shows `elapsed_days+1`; `days_remaining = max(0, 113 − elapsed_days)`. Narrative deadline 23 December per R043; monitor footer confirms. No automatic simulation merely by waiting or inspecting, and no normal player-facing “advance day” action identified. Debug methods are not normal game paths. No end-of-deadline/fulfilment gate is implemented in these chapters.
@@ -86,7 +98,7 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | ID | Exact label | Completion predicate | Dependencies / status |
 |---|---|---|---|
 | warehouse | Investigate warehouse efficiency and agree an action | `!warehouse_commitment.is_empty()` | Definitive commitment, not elapsed implementation/disruption; alternatives still eligible per guard |
-| sales | Investigate customer requirements with Sales & Marketing | `false` | No implementation path; cannot tick |
+| sales | Investigate customer requirements with Sales & Marketing | `sales_requirements_discovered` | First Priya opening reaches topic question; no intervention required |
 | finance | Investigate financial constraints (N/3) | `finance.investigation_progress() == 3` | N = freeze discussed + training discussed + finance_costs_observed; no hire/report needed; no day for count itself |
 
 | Interaction / choice | Day effect / cross-room prerequisite |
@@ -96,8 +108,12 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Finance recruitment | Exactly +1 on commitment; delayed additional capacity / novice quality effect; one hire limit |
 | Finance retention/contractors terminal outcomes | Exactly +1; no productivity/cost/strategy change |
 | Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome; completed training, costs and deferral close to exploration |
-| Returns report | Collect after costs observed and with inventory space; no day. Chapter 4/5 dependence agreed, not implemented |
-| Sales requirements, commission discovery; factory training | Design/workshop only, no active route or fabricated effect |
+| Returns report | Collect after costs observed and with inventory space; no day. Equip report and give it to Martin once; +1 normal production day on acknowledgement; item consumed and unequipped; Chapter 4 unlocked and its returns objective remains pending. Chapter 5 penalty deferred. |
+| Sales requirements and commission B / Helen commission | No day or capacity change; B knowledge enables Helen once |
+| Sales A.1/A.2 | ×1.05/×1.10 capacity immediately; no day; mutually exclusive with each other and C |
+| Sales C | Exactly +1 shared day at prior capacity, then ×1.15 |
+| Showroom sale | One existing display bicycle per shared day, capped at stock; no change to Halvefords totals. Retail demand Chapter 5/6 deferred |
+| Factory training | Design/workshop only |
 
 ## Source index
 
@@ -108,4 +124,4 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 
 ## Regression coverage
 
-[`chapter_regression.gd`](../../tests/chapter_regression.gd) checks exit unlock/cache/room isolation, paused exits, Finance progress 1/3–3/3, Warehouse day/quality and modifier outcomes, scope of objective completion and notebook tabs. [`recruitment_regression.gd`](../../tests/recruitment_regression.gd) exercises capacity and ramp (not invoked in the inspected CI workflow); separate execution recorded in [validation register](discrepancies.md). No automatic test demonstrates complete Chapter 3 or later handoff; those routes do not exist.
+[`chapter_regression.gd`](../../tests/chapter_regression.gd) checks exit unlock/cache/room isolation, paused exits, Finance progress 1/3–3/3, Warehouse day/quality and modifier outcomes, scope of objective completion and notebook tabs. [`recruitment_regression.gd`](../../tests/recruitment_regression.gd) exercises capacity and ramp (not invoked in the inspected CI workflow); separate execution recorded in [validation register](discrepancies.md). The Finance UI regression now also covers the report pickup, notebook equipment and held paper, contextual Martin prompt, interrupted handoff, one-time completion, normal production cycle, fallback dialogue and no report respawn. Chapter 3 completion and Chapter 5 remain unimplemented.

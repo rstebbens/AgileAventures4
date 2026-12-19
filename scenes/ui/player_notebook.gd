@@ -70,7 +70,7 @@ func _build_chapter_tabs() -> void:
 	for page in range(1, maxi(chapter_names.size(), player_state_ref.unlocked_chapter()) + 1):
 		var tab := CHAPTER_TAB.instantiate() as Button
 		var chapter_name := chapter_names[page - 1] if page <= chapter_names.size() else ""
-		tab.text = "Chapter %d\n%s" % [page, chapter_name]
+		tab.text = "Chapter %d" % page if chapter_name.is_empty() else "Chapter %d\n%s" % [page, chapter_name]
 		tab.pressed.connect(_select_chapter.bind(page))
 		$ChapterScroll/Tabs.add_child(tab)
 

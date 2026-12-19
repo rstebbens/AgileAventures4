@@ -24,11 +24,7 @@ static func apply(game: Node, config: Dictionary) -> void:
 		3:
 			game.state.chapter_02_decided = true
 			game.state.chapter_02_accepted = int(config["accepted"])
-			game.state.chapter_02_complete = true
-			game.state.elapsed_days += 1
-			game.state.bikes_produced += 3
-			game.state.bikes_accepted += game.state.chapter_02_accepted
-			game.state.bikes_waste += 3 - game.state.chapter_02_accepted
+			game.state.complete_qa()
 			chapter._restore_boardroom()
 			chapter.chapter_two.closing()
 			if finance_start:

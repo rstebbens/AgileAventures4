@@ -93,3 +93,27 @@ text = "Reset session and load scenario"
 
 [node name="Close" type="Button" parent="Menu/Stack"]
 text = "Close"
+
+[node name="Inspect" type="Button" parent="Menu/Stack"]
+text = "Inspect game state (F6)"
+
+[node name="Inspector" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Stack" type="VBoxContainer" parent="Inspector"]
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Inspector/Stack"]
+layout_mode = 2
+text = "Close state inspector (F6)"
+
+[node name="Report" type="RichTextLabel" parent="Inspector/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+selection_enabled = true
+autowrap_mode = 3
