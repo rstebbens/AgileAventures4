@@ -340,14 +340,16 @@ func ensure_factory() -> void:
 		green.albedo_color = Color(0.12, 0.75, 0.32)
 		return_door.get_node("Status").material_override = green
 
-func refresh_objectives() -> void:
-	game.state.set_objective("opportunity", "Understand the Halvefords opportunity", game.state.choice != "")
+func refresh_objectives(target = null) -> void:
+	if target == null:
+		target = game.state
+	target.set_objective("opportunity", "Understand the Halvefords opportunity", game.state.choice != "")
 	if game.state.choice != "":
-		game.state.set_objective("production", "Observe the first production run", game.state.factory_seen)
+		target.set_objective("production", "Observe the first production run", game.state.factory_seen)
 	if game.state.factory_seen:
-		game.state.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
+		target.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
 	if game.state.factory_seen:
-		game.state.set_objective("strategy_review", "Review the strategy board", game.state.strategy_inspected)
+		target.set_objective("strategy_review", "Review the strategy board", game.state.strategy_inspected)
 
 func status_text() -> String:
 	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]

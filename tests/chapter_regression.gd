@@ -59,6 +59,18 @@ func run() -> void:
 	var game = scene.instantiate()
 	root.add_child(game)
 	await process_frame
+	if OS.is_debug_build():
+		var tools = game.get_node("DeveloperTools")
+		var inspector_camera = root.get_camera_3d()
+		var initial_objectives: Dictionary = game.state.objectives.duplicate(true)
+		tools.open_inspector()
+		var report = tools.get_node("Inspector/Stack/Report")
+		check(paused and report.is_visible_in_tree() and report.text.contains("Chapter 3 locked"), "Read-only inspector opens with reasons")
+		tools.close_menu()
+		check(not paused and not report.is_visible_in_tree() and root.get_camera_3d() == inspector_camera, "Inspector restores pause and camera")
+		check(game.state.objectives == initial_objectives and game.state.trace.snapshot().is_empty(), "Inspector cannot advance objectives or events")
+	else:
+		check(not game.has_node("DeveloperTools"), "Release build excludes state inspector")
 	var settings = root.get_node("PresentationSettings")
 	check(game.interaction_points.has("Order") and game.interaction_points.has("Research"), "Both laptops have distinct interaction IDs")
 	check(is_instance_valid(game.interactions.authored_target("Order")), "Order laptop has authored visual target")
@@ -682,6 +694,22 @@ func run() -> void:
 	check(not label.visible, "Original warehouse has no organised labels")
 	var effect: Dictionary = debug_game.chapter_03.warehouse.data["branches"]["B"]["effect"]
 	check(debug_game.state.commit_warehouse("B", effect), "Commit assembly layout")
+	if OS.is_debug_build():
+		var debug_tools = debug_game.get_node("DeveloperTools")
+		var saved_size := root.size
+		var trace_before: Array = debug_game.state.trace.snapshot()
+		for size in [Vector2i(390, 700), Vector2i(700, 390)]:
+			root.size = size
+			debug_tools.open_inspector()
+			await process_frame
+			await process_frame
+			var text_view = debug_tools.get_node("Inspector/Stack/Report")
+			check(text_view.text.contains("warehouse_throughput") and text_view.text.contains("RECENT EVENTS"), "Inspector refreshes after warehouse commitment")
+			print("Inspector bounds ", size, " actual ", text_view.size, " content ", text_view.get_content_height(), " root ", root.get_visible_rect())
+			check(text_view.scroll_active and text_view.get_content_height() > text_view.size.y, "Long state report scrolls in compact view")
+			debug_tools.close_menu()
+		root.size = saved_size
+		check(trace_before == debug_game.state.trace.snapshot(), "Inspector refresh leaves history untouched")
 	debug_game.chapter_03.layout.refresh(warehouse_room, debug_game.state)
 	check(rack.transform == original and not label.visible, "Rack unchanged during disruption")
 	check(warehouse_room.get_node("WaitTimeBoard").text == "WAIT TIME 30 minutes", "Board unchanged during disruption")

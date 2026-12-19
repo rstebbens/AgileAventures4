@@ -113,9 +113,11 @@ func closing() -> void:
 	var lines: Array[String] = ["MARTIN: Even if we get three good bikes out every day, it'll take us 400 days to fulfil the order. We've got until Christmas."]
 	game.dialogue.start(lines, "chapter_02_end")
 
-func refresh_objectives() -> void:
+func refresh_objectives(target = null) -> void:
+	if target == null:
+		target = game.state
 	if not game.state.recovery_discussed:
 		return
-	game.state.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided, 2)
-	game.state.set_objective("qa", "Review the production results", game.state.chapter_02_complete, 2)
-	game.state.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.chapter_03_unlocked, 2)
+	target.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided, 2)
+	target.set_objective("qa", "Review the production results", game.state.chapter_02_complete, 2)
+	target.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.chapter_03_unlocked, 2)
