@@ -6,6 +6,7 @@ const Interventions = preload("res://scenes/interventions.gd")
 const INVENTORY_CAPACITY := 6
 const BASE_DAILY_CAPACITY := 3.0
 const DELIVERY_DAYS := 113
+const DEFAULT_ORDER_TARGET := 1200
 
 # Chapter progression
 var choice := ""
@@ -33,6 +34,7 @@ var objectives: Dictionary = {}
 # Production and delivery
 var chapter_02_accepted := 0
 var elapsed_days := 0
+var order_target := DEFAULT_ORDER_TARGET
 var bikes_produced := 0
 var bikes_accepted := 0
 var bikes_waste := 0
@@ -330,6 +332,42 @@ func production_snapshot() -> Dictionary:
 	return {"day": elapsed_days + 1, "days_left": days_remaining(), "workforce": workforce_capacity(),
 		"gross": capacity, "base": base_acceptance(), "workforce_factor": workforce_quality_factor(),
 		"effective": rate, "expected_good": capacity * rate}
+
+# Shared current-rate estimate; -1 means no finite forecast.
+func delivery_forecast() -> Dictionary:
+	var p := production_snapshot()
+	var remaining := maxi(0, order_target - bikes_accepted)
+	var days := 0 if remaining == 0 else (ceili(remaining / p.expected_good) if p.expected_good > 0.0 else -1)
+	return {"remaining": remaining, "expected_good": p.expected_good, "days": days, "days_left": p.days_left}
+
+func can_advance_review() -> bool:
+	return chapter_03_unlocked and days_remaining() > 0 and bikes_accepted < order_target
+
+func advance_review(limit: int) -> Dictionary:
+	var result := {"days": 0, "produced": 0, "accepted": 0, "rejected": 0, "events": []}
+	for tick in clampi(limit, 0, 7):
+		if not can_advance_review():
+			break
+		var before := intervention_status()
+		advance_production_day("martin_review")
+		result.days += 1
+		for key in ["produced", "accepted", "rejected"]:
+			result[key] += last_production[key]
+		var after := intervention_status()
+		for id in before:
+			if before[id].remaining == 1 and after[id].remaining != 1:
+				var event: String = id
+				if id.begins_with("hire_"):
+					event = "hire_arrival" if before[id].status == "pending" else "hire_full"
+				if event not in result.events:
+					result.events.append(event)
+		if bikes_accepted >= order_target:
+			result.events.append("target")
+		if days_remaining() == 0:
+			result.events.append("deadline")
+		if not result.events.is_empty():
+			break
+	return result
 
 func complete_qa() -> bool:
 	if chapter_02_complete or not chapter_02_decided or chapter_02_accepted not in range(4):

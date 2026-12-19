@@ -24,5 +24,16 @@
     "quality": 0.05,
     "pending": "KEVIN: They’re learning on the job. Production days left: %d.",
     "complete": "KEVIN: They’ve got the hang of it. Output’s up 5% and the acceptance rate’s gained up to 5 percentage points."
+  },
+  "review": {
+    "poor": [
+      "DAVE: We're building bikes, but we're still expecting rejects.",
+      "KEVIN: About %.0f%% of the bikes are unlikely to pass at our current rate."
+    ],
+    "sales": "KEVIN: Have we checked with Priya what the customer actually ordered?",
+    "training": "KEVIN: Are we all building them the same way?",
+    "source": "KEVIN: Why are we finding the defects after assembly? We ought to look at where they're introduced.",
+    "good": "KEVIN: At our current rate we expect the bikes to pass. Let's keep those standards up.",
+    "pending": "KEVIN: Give the changes time to take effect."
   }
 }

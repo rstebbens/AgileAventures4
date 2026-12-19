@@ -4,7 +4,7 @@ extends Node3D
 @export var display_bikes: Array[NodePath] = []
 
 func set_sold_count(shared_days: int) -> void:
-	var sold := clampi(shared_days, 0, display_bikes.size())
+	var sold := clampi(shared_days, 0, mini(1, display_bikes.size()))
 	for i in display_bikes.size():
 		var bike := get_node_or_null(display_bikes[i]) as Node3D
 		if is_instance_valid(bike):

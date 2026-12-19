@@ -451,7 +451,7 @@ func run() -> void:
 	for id in ["Finance", "Sales", "Warehouse"]:
 		check(game.objects.has(id + "Exit"), "Department exit unlocked: " + id)
 	game.chapter.interact("Martin")
-	check(game.message.text == closing_line, "Martin repeats delivery warning after Chapter 2")
+	check("good bikes a day" in game.message.text and game.message.text != closing_line, "Martin reviews current forecast after Chapter 2")
 	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
 	game.chapter._visit_factory_independently()
 	check(game.factory_root == cached_factory, "Factory instance retained")
@@ -758,6 +758,7 @@ func run() -> void:
 	await preload("res://tests/priya_stage_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/sales_conversation_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/training_regression.gd").run(self, scene, check)
+	await preload("res://tests/review_regression.gd").run(self, scene, check)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
 

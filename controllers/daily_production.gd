@@ -3,7 +3,7 @@ extends RefCounted
 var running := false
 var test = preload("res://controllers/factory_test.gd").new()
 
-func present(game, result: Dictionary, status: String = "Check back in the boardroom for an update on progress.") -> void:
+func present(game, result: Dictionary, status: String = "Check back in the boardroom for an update on progress.", speed := 1.0) -> void:
 	if running or result.is_empty():
 		return
 	running = true
@@ -15,7 +15,7 @@ func present(game, result: Dictionary, status: String = "Check back in the board
 	room.hide()
 	factory.show()
 	factory.process_mode = Node.PROCESS_MODE_INHERIT
-	var played: bool = await test.test_bike(factory, &"BikePass" if int(result["rejected"]) == 0 else &"BikeCrash")
+	var played: bool = await test.test_bike(factory, &"BikePass" if int(result["rejected"]) == 0 else &"BikeCrash", speed)
 	if not played:
 		push_warning("Daily production animation unavailable; returning to exploration")
 	factory.visible = old_visible
@@ -23,5 +23,6 @@ func present(game, result: Dictionary, status: String = "Check back in the board
 	room.show()
 	game.phase = "explore"
 	running = false
-	var lines: Array[String] = [status]
+	var lines: Array[String] = []
+	lines.assign(status.split("\n"))
 	game.dialogue.start(lines)
