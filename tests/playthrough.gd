@@ -4,11 +4,11 @@ const Checks = preload("res://scenes/state_checks.gd")
 const Inspector = preload("res://debug/state_inspector.gd")
 # Prioritise these actions when available, then exhaust remaining commitments.
 const PROFILES := {
-	"optimiser": "Comfort11 warehouse.B sales sales.C finance freeze skilled retain.0",
+	"optimiser": "Comfort11 learn.training warehouse.B sales sales.C finance freeze skilled retain.0",
 	"micromanager": "Cost00 sales sales.A1 warehouse.A",
-	"poor": "Speed0 finance freeze unskilled retain.2",
+	"poor": "Speed0 learn.experience finance freeze unskilled retain.2",
 	"explorer": "Speed10 sales sales.B finance commission warehouse.C",
-	"rapid": "Comfort10 finance freeze unskilled advance",
+	"rapid": "Comfort10 finance freeze unskilled learn.training advance",
 	"finance-first": "Speed11 finance costs report equip handover",
 	"sales-first": "Cost01 sales sales.A2 sales.B finance commission",
 	"collector": "Cost1 item.scanner item.screwdriver item.checklist item.stapler_01 finance costs report",
@@ -58,7 +58,7 @@ func classify(game, remaining: Array, repeated: bool, exhausted: bool, intention
 		for id in ["opportunity", "production", "investigation", "strategy_review", "team", "qa", "delivery", "warehouse", "sales", "finance"]:
 			if not objectives.get(id, {}).get("completed", false):
 				return "blocked"
-		if s.returns_report_handed_over and objectives.has("returns_losses") and not s.sales_commitment.is_empty() and s.finance_commission_discussed and s.finance_outcomes.size() == 3:
+		if s.production_modifiers.has("factory_learning") and s.returns_report_handed_over and objectives.has("returns_losses") and not s.sales_commitment.is_empty() and s.finance_commission_discussed and s.finance_outcomes.size() == 3:
 			return "pending content"
 		return "blocked"
 	return "budget exhausted" if exhausted else ""
@@ -161,7 +161,7 @@ func run():
 			failed = true
 		check(play("micromanager", 106, "loop"), "no-progress loop")
 		check(play("optimiser", 106, "budget"), "budget exhausted")
-		for action in ["sales.A1", "sales.A2", "sales.C", "sales.B", "skilled", "unskilled", "retain.0", "retain.1", "retain.2", "warehouse.A", "warehouse.B", "warehouse.C", "keep", "defer", "unequip", "handover"]:
+		for action in ["learn.training", "learn.experience", "sales.A1", "sales.A2", "sales.C", "sales.B", "skilled", "unskilled", "retain.0", "retain.1", "retain.2", "warehouse.A", "warehouse.B", "warehouse.C", "keep", "defer", "unequip", "handover"]:
 			if not coverage.has(action):
 				print("Missing coverage ", action)
 				failed = true

@@ -159,10 +159,11 @@ func validate_sales(data: Dictionary) -> void:
 		var branch: Dictionary = data.get("branches", {}).get(key, {})
 		lines(branch.get("lines"), "Sales/" + key)
 		if key == "B":
-			require(not branch.has("multiplier") and not branch.has("days"), "Sales commission must be informational")
+			require(not branch.has("quality") and not branch.has("multiplier") and not branch.has("days"), "Sales commission must be informational")
 			continue
 		if key in ["A1", "A2"]:
 			handoff.append(branch.get("label"))
+		require(branch.get("quality") == 0.10, "Sales/" + key + ": expected 10 percentage points")
 		var multiplier: Variant = branch.get("multiplier")
 		var days: Variant = branch.get("days")
 		require((multiplier is float or multiplier is int) and float(multiplier) >= 1.0, "Sales/" + key + ": missing valid capacity multiplier")
@@ -172,6 +173,7 @@ func validate_sales(data: Dictionary) -> void:
 
 func _initialize() -> void:
 	errors.append_array(preload("res://tests/intervention_regression.gd").run())
+	errors.append_array(preload("res://tests/quality_regression.gd").run())
 	errors.append_array(preload("res://tests/progression_regression.gd").run())
 	print("Coverage: bounded Chapter 1–4 milestone graph; pending returns_losses (#100); recruitment beyond available days (#93).")
 	discover_stage_actors("res://scenes")
@@ -186,6 +188,15 @@ func _initialize() -> void:
 	choices([commission.get("label")], "Finance commission topic", 1)
 	lines(commission.get("lines"), "Finance/commission")
 	validate_sales(read_content("sales_conversation"))
+	var learning := read_content("factory_training")
+	lines(learning.get("opening"), "Factory training")
+	var labels := []
+	for route in ["training", "experience"]:
+		var branch: Dictionary = learning.get(route, {})
+		labels.append(branch.get("label"))
+		lines([branch.get("pending"), branch.get("complete")], "Factory learning/" + route)
+		require(str(branch.get("pending")).count("%d") == 1, "Missing remaining-day placeholder")
+	choices(labels, "Factory learning", 2)
 	lines(read_content("chapter_04").get("TheReturnsReport"), "Returns handover C3-F24")
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")

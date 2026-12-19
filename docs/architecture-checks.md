@@ -17,7 +17,7 @@ Check manually for UI business calculations, controller-only durable facts, cros
 
 ## Finance colour (#109)
 
-Public group IDs count Inspector entries from one. Keep the original object paths in order. Report collection restores 2 (AnalystDesk/DeskPlant), retention restores 3 (FloorPlant), report transfer restores 4 (EntrancePlant). Finance registration rebuilds the whole set before the visitor enters. Local commitments refresh only the active Finance room. Do not call the active room from another department. Slot 1 remains unassigned for now. Restore original materials on exit.
+Public group IDs count Inspector entries from one. Keep the original object paths in order. Report collection restores 2 (AnalystDesk/DeskPlant), retention restores 3 (FloorPlant), report transfer restores 4 (EntrancePlant). Finance registration rebuilds the whole set before the visitor enters. Local commitments refresh only the active Finance room. Do not call the active room from another department. Priya’s commission discovery restores 1 (ManagerDesk/DeskPlant) independently of Helen. Restore original materials on exit.
 
 ## In-memory snapshots (#111)
 

@@ -40,6 +40,7 @@ func play(game, i: int) -> void:
 	var initial_produced: int = state.bikes_produced
 	var initial_history: int = state.production_history.size()
 	var commission_label: String = finance["commission"]["label"]
+	check.call(not game.active_room.restored_groups.has(1), "Manager plant locked before commission")
 	# Prior to Sales discovery, Helen has only the existing budget options.
 	game.interactions.interact("Helen")
 	await ui.read_lines(game)
@@ -93,7 +94,8 @@ func play(game, i: int) -> void:
 	check.call(state.sales_commitment == key and is_equal_approx(state.daily_capacity(), initial_capacity * boost), "Sales route applies exact capacity multiplier: " + key)
 	check.call(state.elapsed_days == day + advanced and state.production_history.size() == initial_history + advanced, "Correct Sales route day count: " + key)
 	check.call(state.bikes_produced == initial_produced + (int(state.last_production["produced"]) if advanced else 0) and state.bikes_accepted == initial_accepted + (int(state.last_production["accepted"]) if advanced else 0), "Only normal production updates Halvefords totals")
-	check.call(is_equal_approx(state.autonomy, initial_autonomy) and state.chapter_02_accepted == 3, "Sales capacity only; no invented autonomy or quality number")
+	check.call(is_equal_approx(state.autonomy, initial_autonomy) and state.chapter_02_accepted == 3, "Sales preserves autonomy and historic QA")
+	check.call(is_equal_approx(state.quality_bonus(), 0.10) and state.base_acceptance() == 1.0, "Sales quality once, capped")
 	check.call(visible_bikes(room) == 6 - advanced and room.get_node("Display05/IlluminatedBase").visible, "One bike sold per shared day; plinth remains")
 	# A/B/C cannot stack; commission remains independently reachable if not done.
 	if i != 2:
@@ -108,6 +110,7 @@ func play(game, i: int) -> void:
 	# Helen's new topic appears alongside all previous Finance budget routes.
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("FinanceExit")
+	check.call(game.active_room.restored_groups == [1] and game.active_room.colour_groups[0] == ^"ManagerDesk/DeskPlant", "Only the manager plant before Helen")
 	game.interactions.interact("Helen")
 	var finance_topics: Array = finance["initial"].duplicate()
 	finance_topics.append(commission_label)

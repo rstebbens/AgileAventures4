@@ -44,7 +44,7 @@ flowchart TD
 | B | Commission undiscovered; knowledge on completion; no day, no capacity effect | Commission is earned at signature rather than acceptance. Enables C3-F01 as an optional extra topic with Helen, once. |
 | C | No intervention; exactly one shared day before multiplier 1.15 starts | Ongoing direct collaboration rather than a single handoff. |
 
-A.1/A.2/C use a single `sales_commitment` and a single `sales_throughput` modifier, so they cannot stack or replay. Sales modifiers multiply with existing workforce and warehouse effects. No numeric autonomy/quality change. Percentages are not shown in the choices. B can be discovered before or after any intervention; Helen's existing budget options and Finance 0/3–3/3 progress are unchanged. A paused classic conversation can be left and retried before commitment. Requirements discovery is independent from intervention completion and ticks the Sales objective as the first topic menu appears.
+A.1/A.2/C use a single `sales_commitment` and a single `sales_throughput` modifier, so they cannot stack or replay. Sales modifiers multiply with existing workforce and warehouse effects. Each commitment adds 10 percentage points of base acceptance when its throughput starts. C runs one day at the previous rate first. No autonomy change. B restores Finance group 1 (ManagerDesk/DeskPlant) on entry. Percentages are not shown in the choices. B can be discovered before or after any intervention; Helen's existing budget options and Finance 0/3–3/3 progress are unchanged. A paused classic conversation can be left and retried before commitment. Requirements discovery is independent from intervention completion and ticks the Sales objective as the first topic menu appears.
 
 ## Showroom stock and future demand
 

@@ -5,10 +5,10 @@ const RAMP_DAYS := 14
 static func active(effect: Dictionary, day: int) -> bool:
 	return not effect.is_empty() and day >= effect.start and (effect.end < 0 or day < effect.end)
 
-static func schedule(state, id: String, source: String, multiplier: float, delay: int, duration := -1) -> void:
+static func schedule(state, id: String, source: String, multiplier: float, delay: int, duration := -1, quality := 0.0) -> void:
 	var start: int = state.elapsed_days + delay
 	state.production_modifiers[id] = {"source": source, "committed": state.elapsed_days,
-		"multiplier": multiplier, "start": start, "end": start + duration if duration >= 0 else -1}
+		"quality": quality, "multiplier": multiplier, "start": start, "end": start + duration if duration >= 0 else -1}
 
 static func snapshot(state) -> Dictionary:
 	var day: int = state.elapsed_days
