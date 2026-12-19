@@ -19,14 +19,22 @@ var rejection_stamp_played := false
 var factory_completed: Callable
 var factory_lines: Array[String] = []
 var factory_line_number := 0
-var martin_interaction: Callable
+
 
 func _init(controller) -> void:
 	game = controller
 	chapter_two = preload("res://chapters/chapter_02/chapter_02.gd").new(game)
 
-func start() -> void:
-	martin_interaction = halvefords_conversation
+func martin_topic() -> Callable:
+	if game.state.chapter_02_complete:
+		return chapter_two.closing
+	if game.state.recovery_discussed:
+		return investigation_pending
+	if game.state.factory_seen:
+		return investigation
+	if not game.state.choice.is_empty():
+		return committed_conversation
+	return halvefords_conversation
 
 func interact(name: String) -> void:
 	match name:
@@ -39,10 +47,7 @@ func interact(name: String) -> void:
 		"TestBike":
 			_replay_factory_animation()
 		"Martin":
-			if game.state.chapter_02_complete:
-				chapter_two.closing()
-			else:
-				martin_interaction.call()
+			martin_topic().call()
 		"Strategy":
 			_update_strategy_markers()
 			var view := strategy_board.get_node("InspectionCamera") as Camera3D
@@ -96,7 +101,6 @@ func decide(value: String) -> void:
 			game.state.strategy = Vector3(0.7, 0.1, 0.2)
 	game.state.record_strategy_change("priority", "Production priority: " + value, before)
 	_update_strategy_markers()
-	martin_interaction = committed_conversation
 	set_coffee_dialogue(game.content.lines("coffee_after_priority"))
 	game.dialogue.start(game.content.lines("commit", {"choice": value.to_lower()}), "factory")
 
@@ -123,7 +127,6 @@ func factory_failure_completed() -> void:
 	strategy_board.visible = true
 	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", false)
 	game.objects["Strategy"] = game.boardroom_root.to_local(strategy_board.get_node("Approach").global_position)
-	martin_interaction = investigation
 	set_coffee_dialogue(game.content.lines("coffee_after_rejection"))
 	game.dialogue.start(game.content.lines("SC003"))
 
@@ -139,7 +142,6 @@ func investigation_agreed() -> void:
 	game.state.autonomy = clampf(game.state.autonomy + 0.2, 0.0, 1.0)
 	game.state.record_strategy_change("investigation", "Team investigation agreed", before)
 	_update_strategy_markers()
-	martin_interaction = investigation_pending
 	set_coffee_dialogue(game.content.lines("coffee_after_investigation"))
 
 func investigation_pending() -> void:

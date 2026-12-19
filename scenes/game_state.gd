@@ -45,7 +45,7 @@ var production_history: Array[Dictionary] = []
 # Chapter-specific authorisations can increase the limit in later chapters.
 var hire_limit := 1
 var hires: Array[Dictionary] = []
-var retain_workers := false
+
 
 # Warehouse
 var warehouse_commitment := ""
@@ -54,7 +54,13 @@ var warehouse_reconsideration_closed := false
 var warehouse_autonomy_applied := 0.0
 
 # Finance
-var finance_outcome := ""
+var finance_topics: Dictionary = {}
+var finance_outcomes: Dictionary = {}
+var finance_outcome := "" # Last outcome only, never use for eligibility.
+var retention_route := ""
+var retain_workers: bool:
+	get:
+		return not retention_route.is_empty()
 var finance_costs_observed := false
 var finance_commission_discussed := false
 
@@ -145,6 +151,27 @@ func handover_returns_report() -> bool:
 	returns_report_handed_over = true
 	return true
 
+
+# Finance
+func commit_finance(outcome: String) -> bool:
+	if not chapter_03_unlocked or finance_outcomes.has(outcome):
+		return false
+	match outcome:
+		"retention_workers", "retention_cost", "retention_pay":
+			if retain_workers:
+				return false
+			retention_route = outcome
+		"skilled", "unskilled":
+			if not recruit(outcome):
+				return false
+		"contractors":
+			pass
+		_:
+			return false
+	finance_outcomes[outcome] = true
+	finance_outcome = outcome
+	advance_production_day()
+	return true
 
 # Workforce
 func recruit(kind: String) -> bool:

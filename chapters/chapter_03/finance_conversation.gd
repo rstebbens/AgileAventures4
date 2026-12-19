@@ -2,8 +2,12 @@ extends RefCounted
 # Finance dialogue uses authored content; unresolved interventions remain deferred.
 var game
 var data: Dictionary = {}
-var discussed: Dictionary = {}
-var completed_outcomes: Dictionary = {}
+var discussed: Dictionary:
+	get:
+		return game.state.finance_topics
+var completed_outcomes: Dictionary:
+	get:
+		return game.state.finance_outcomes
 
 func setup(controller) -> void:
 	game = controller
@@ -146,7 +150,7 @@ func available_freeze() -> Array:
 	var indices := []
 	if game.state.hires.size() < game.state.hire_limit:
 		indices.append(0)
-	if not discussed.has("retention"):
+	if not game.state.retain_workers:
 		indices.append(1)
 	if not completed_outcomes.has("contractors"):
 		indices.append(2)
@@ -184,16 +188,10 @@ func retention_choice(i: int) -> void:
 func finish(outcome: String) -> void:
 	if game.production.running:
 		return
-	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
-		game.dialogue.close()
+	if not game.state.commit_finance(outcome):
 		return
-	completed_outcomes[outcome] = true
 	if outcome.begins_with("retention_"):
-		discussed["retention"] = true
-		game.state.retain_workers = true
 		game.active_room.restore_color_group(2)
-	game.state.finance_outcome = outcome
-	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
 	await game.production.present(game, game.state.last_production)
