@@ -1,7 +1,7 @@
 """Negative and positive examples for the declaration-order gate."""
 import unittest
 
-from lint_gdscript import violations
+from lint_gdscript import architecture, reuse_prompts, violations
 
 
 class DeclarationOrderTests(unittest.TestCase):
@@ -59,6 +59,29 @@ class DeclarationOrderTests(unittest.TestCase):
 
     def test_lambda_is_not_a_class_method(self):
         self.check('var callback = func():\n\tpass\nvar count = 0\nfunc run():\n\tpass\n', [])
+
+
+class ArchitectureTests(unittest.TestCase):
+    def test_clock(self):
+        for path in ["controllers/test.gd", "debug/world.gd", "scenes/game_state.gd"]:
+            self.assertEqual(len(list(architecture(path, "func skip():\n    state.elapsed_days += 1"))), 1)
+        for path, source in [
+            ("tests/a.gd", "state.elapsed_days = 7"),
+            ("controllers/a.gd", 'if state.elapsed_days == 7: # elapsed_days = 5\n    print("elapsed_days += 2")'),
+            ("scenes/game_state.gd", "var elapsed_days := 0\nfunc complete_qa():\n    elapsed_days += 1"),
+        ]:
+            self.assertFalse(list(architecture(path, source)))
+
+    def test_coordinator(self):
+        path = "scenes/diorama.gd"
+        self.assertFalse(list(architecture(path, 'chapter_03.setup(self)\n# state.sales_commitment')))
+        self.assertEqual(list(architecture(path, "if state.returns_report_handed_over:"))[0][0], "error")
+
+    def test_advisories(self):
+        notes = list(architecture("a.gd", "func f():\n    if x:\n        if y:\n            return", 2, 2, 1))
+        self.assertEqual([n[0] for n in notes], ["review"] * 3)
+        sources = {f"controllers/{i}.gd": "    game.refresh_interactions()\n" * 4 for i in range(3)}
+        self.assertEqual(len(list(reuse_prompts(sources))), 1)
 
 
 if __name__ == "__main__":

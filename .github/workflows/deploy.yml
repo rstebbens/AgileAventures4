@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Lint GDScript declaration order
+      - name: Lint GDScript architecture and declaration order
         run: python3 -B tools/lint_gdscript.py
       - uses: chickensoft-games/setup-godot@v2
         with:
