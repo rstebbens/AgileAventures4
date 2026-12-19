@@ -1,4 +1,4 @@
-[gd_scene load_steps=52 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene load_steps=51 format=3 uid="uid://b08ss3ilh6c4i"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://cixurldmu5w5s" path="res://scenes/characters/Priya.tscn" id="3_okpv8"]
@@ -172,8 +172,6 @@ emission_enabled = true
 emission = Color(0.419854, 0.970646, 0.481669, 1)
 emission_energy_multiplier = 2.16
 emission_operator = 1
-
-[sub_resource type="PortableCompressedTexture2D" id="PortableCompressedTexture2D_hqe6l"]
 
 [sub_resource type="BoxMesh" id="M38"]
 material = SubResource("white")
@@ -966,14 +964,12 @@ light_color = Color(0.151439, 0.447649, 0.879264, 1)
 light_energy = 0.15
 light_indirect_energy = 0.0
 light_volumetric_fog_energy = 0.253
-light_projector = SubResource("PortableCompressedTexture2D_hqe6l")
 light_size = 0.2
 light_specular = 14.648
 distance_fade_begin = 1.2
 distance_fade_length = 1.2
 omni_range = 0.415
 omni_attenuation = 1.409
-omni_shadow_mode = 0
 
 [node name="OrderDocument" type="MeshInstance3D" parent="SalesDesk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.98, 0.2)
@@ -1006,7 +1002,10 @@ font_size = 78
 outline_size = 0
 
 [node name="Entry" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56297, -0.0942967, 4.20924)
+
+[node name="BoardroomExit" parent="Entry" instance=ExtResource("room_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39328, 0.240014, 0.223686)
 
 [node name="PriyaPosition" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1.7)
@@ -1024,9 +1023,6 @@ shadow_enabled = true
 transform = Transform3D(0.0209363, 0, 0, 0, 0.0658299, 0, 0, 0, 9.14762, -5.77074, 0.277289, 0.130928)
 material_override = SubResource("StandardMaterial3D_hqe6l")
 mesh = SubResource("BoxMesh_gbdxw")
-
-[node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.2)
 
 [node name="Priya" parent="." instance=ExtResource("3_okpv8")]
 transform = Transform3D(-0.280767, 0, -0.959776, 0, 1, 0, 0.959776, 0, -0.280767, -1.00119, 0.802833, 2.69312)

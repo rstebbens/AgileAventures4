@@ -12,6 +12,7 @@ script = ExtResource("2_stage")
 art_path = NodePath("Node3D")
 
 [node name="Node3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0400198, 0, 0)
 
 [node name="Priya2" parent="Node3D" instance=ExtResource("1_4tawa")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)

@@ -30,6 +30,8 @@ func register(room: Node3D) -> void:
 func interact(id: String) -> bool:
 	if game.active_room != game.departments.rooms.get("Finance"):
 		return false
+	if game.state.returns_report_handed_over:
+		game.active_room.restore_color_group(3)
 	if id == "ReturnsReport":
 		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Equip this and give it to Martin.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
 			game.state.returns_report_discovered = true
