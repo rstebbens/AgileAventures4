@@ -21,6 +21,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	preload("res://tests/room_colour_regression.gd").run(check)
+	preload("res://tests/snapshot_regression.gd").run(self, check)
 	# Validate the imported bike, not merely the wrapper or a successful import.
 	# Godot treats the _Wheel suffix as a VehicleWheel3D marker by default.
 	var bike = preload("res://Models/Bike.glb").instantiate()

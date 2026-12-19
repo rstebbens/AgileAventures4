@@ -18,3 +18,11 @@ Check manually for UI business calculations, controller-only durable facts, cros
 ## Finance colour (#109)
 
 Public group IDs count Inspector entries from one. Keep the original object paths in order. Report collection restores 2 (AnalystDesk/DeskPlant), retention restores 3 (FloorPlant), report transfer restores 4 (EntrancePlant). Finance registration rebuilds the whole set before the visitor enters. Local commitments refresh only the active Finance room. Do not call the active room from another department. Slot 1 remains unassigned for now. Restore original materials on exit.
+
+## In-memory snapshots (#111)
+
+Call StateSnapshot.capture on GameState only at a stable exploration boundary after the dialogue, QA batch, production, scripted activities and room transition have finished. The caller owns this safe point. A mid-conversation checkpoint would lose pending responses. This is an internal data boundary without file I/O or a user-facing load operation.
+
+V1 requires every key in FIELDS. Fresh defaults come from GameState.new(). Keys and the authored inventory, outcome and modifier IDs are stable. Use var_to_bytes and bytes_to_var with objects disabled to retain integers, fractional carries, typed histories and Vector3. Decode returns a new state or an error and never mutates the old session. Attach a successful result before setting up controllers and signals. Register rooms again and refresh objectives to derive topic availability and colours. Do not swap an active scene's state in place.
+
+Exclude trace, presentation, nodes, callbacks and computed properties. This is the first unpublished schema. Reject other versions, missing keys or unknown fields. Before publishing a new schema add an explicit migration with defaults and fixture tests. Register new durable fields in FIELDS, describe nested types in ROWS, add consistency checks and exercise the next action and daily continuation in snapshot_regression.gd. Explicitly exempt derived properties in its field audit.
