@@ -18,6 +18,8 @@ func setup(controller) -> void:
 
 func earned_groups() -> Array[int]:
 	var groups: Array[int] = []
+	if game.state.sales_commission_discovered:
+		groups.append(1) # Manager desk plant
 	if game.state.returns_report_discovered:
 		groups.append(2) # Analyst desk plant
 	if game.state.retain_workers:

@@ -259,11 +259,14 @@ func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
 		return false
 	var days := int(effect.get("days", -1))
 	var multiplier := float(effect.get("multiplier", 0.0))
+	var quality := float(effect.get("quality", -1.0))
+	if not is_finite(quality) or quality <= 0.0 or quality > 1.0:
+		return false
 	if days != (1 if key == "C" else 0) or not is_finite(multiplier) or multiplier < 1.0:
 		return false
 	var prior := intervention_status()
 	sales_commitment = key
-	Interventions.schedule(self, "sales_throughput", key, multiplier, days)
+	Interventions.schedule(self, "sales_throughput", key, multiplier, days, -1, quality)
 	trace.transitions(elapsed_days, prior, intervention_status())
 	if days == 1:
 		advance_production_day("sales_" + key)
@@ -289,8 +292,16 @@ func intervention_status() -> Dictionary:
 func next_milestone() -> Dictionary:
 	return Interventions.next_milestone(intervention_status())
 
+# Each active source contributes once. Never rewrite a completed QA batch.
+func quality_bonus() -> float:
+	var bonus := 0.0
+	for modifier in production_modifiers.values():
+		if Interventions.active(modifier, elapsed_days):
+			bonus += float(modifier.get("quality", 0.0))
+	return bonus
+
 func base_acceptance() -> float:
-	return clampf(chapter_02_accepted / 3.0, 0.0, 1.0)
+	return clampf(chapter_02_accepted / 3.0 + quality_bonus(), 0.0, 1.0)
 
 func effective_acceptance() -> float:
 	return base_acceptance() * workforce_quality_factor()

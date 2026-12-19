@@ -23,7 +23,7 @@ const ROWS := {
 	"strategic_changes": {"id": TYPE_STRING, "label": TYPE_STRING, "day": TYPE_INT, "before": STRATEGY, "after": STRATEGY},
 	"objectives": {"label": TYPE_STRING, "completed": TYPE_BOOL, "chapter": TYPE_INT},
 	"inventory": {"label": TYPE_STRING, "description": TYPE_STRING, "icon_path": TYPE_STRING, "dialogue": TYPE_ARRAY, "dialogue_index": TYPE_INT},
-	"production_modifiers": {"source": TYPE_STRING, "committed": TYPE_INT, "multiplier": TYPE_FLOAT, "start": TYPE_INT, "end": TYPE_INT}
+	"production_modifiers": {"source": TYPE_STRING, "committed": TYPE_INT, "quality": TYPE_FLOAT, "multiplier": TYPE_FLOAT, "start": TYPE_INT, "end": TYPE_INT}
 }
 
 static func capture(s: State) -> Dictionary:
@@ -151,6 +151,8 @@ static func production_error(s: State) -> String:
 			return "Missing or extra modifier " + id
 	for id in s.production_modifiers:
 		var m: Dictionary = s.production_modifiers[id]
+		if m.quality != (0.10 if id == "sales_throughput" else 0.0):
+			return "Invalid quality for " + id
 		if m.source != sources.get(id) or m.source == "" or m.multiplier <= 0 or m.committed < 0 or m.committed > s.elapsed_days or m.start < m.committed or (m.end != -1 and m.end <= m.start):
 			return "Invalid modifier " + id
 	return ""
