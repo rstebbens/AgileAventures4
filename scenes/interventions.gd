@@ -1,0 +1,49 @@
+extends RefCounted
+# Days use elapsed_days (zero based). Next boundary applies to the next run.
+const RAMP_DAYS := 14
+
+static func active(effect: Dictionary, day: int) -> bool:
+	return not effect.is_empty() and day >= effect.start and (effect.end < 0 or day < effect.end)
+
+static func schedule(state, id: String, source: String, multiplier: float, delay: int, duration := -1) -> void:
+	var start: int = state.elapsed_days + delay
+	state.production_modifiers[id] = {"source": source, "committed": state.elapsed_days,
+		"multiplier": multiplier, "start": start, "end": start + duration if duration >= 0 else -1}
+
+static func snapshot(state) -> Dictionary:
+	var day: int = state.elapsed_days
+	var rows := {}
+	for id in state.production_modifiers:
+		var effect: Dictionary = state.production_modifiers[id]
+		var live := active(effect, day)
+		var pending: bool = day < effect.start
+		var boundary: int = effect.start if pending else effect.end
+		rows[id] = {
+			"source": effect.get("source", id), "committed": effect.get("committed", effect.start),
+			"start": effect.start, "end": effect.end, "planned": effect.multiplier,
+			"status": "pending" if pending else ("active" if live else "finished"),
+			"remaining": maxi(0, boundary - day), "multiplier": effect.multiplier if live else 1.0
+		}
+	for index in state.hires.size():
+		var hire: Dictionary = state.hires[index]
+		var full: int = hire.arrival + (RAMP_DAYS if hire.kind == "unskilled" else 0)
+		var waiting: bool = day < hire.arrival
+		rows["hire_%d" % index] = {
+			"source": hire.kind, "committed": hire.get("committed", 0), "start": hire.arrival,
+			"full": full, "status": "pending" if waiting else ("learning" if day < full else "active"),
+			"remaining": maxi(0, (hire.arrival if waiting else full) - day),
+			"capacity": state.BASE_DAILY_CAPACITY * state.hire_productivity(hire)
+		}
+	return rows
+
+static func next_milestone(rows: Dictionary) -> Dictionary:
+	var result := {"days": -1, "ids": []}
+	for id in rows:
+		var remaining: int = rows[id].remaining
+		if remaining <= 0:
+			continue
+		if result.days < 0 or remaining < result.days:
+			result = {"days": remaining, "ids": []}
+		if remaining == result.days:
+			result.ids.append(id)
+	return result
