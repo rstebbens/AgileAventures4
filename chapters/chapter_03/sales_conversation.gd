@@ -45,6 +45,7 @@ func say(raw: Array, next: Callable = Callable(), question := false) -> void:
 	game.dialogue.start(lines, "explore", "bottom", next if question else Callable(), Callable(), Callable() if question else next)
 
 func requirements_revealed() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "sales_requirements_discovered", game.state.sales_requirements_discovered)
 	game.state.sales_requirements_discovered = true
 	game.chapter_03.refresh_objectives()
 	show_topics(true)
@@ -105,6 +106,7 @@ func choose_handoff(label: String, mapping: Dictionary) -> void:
 		say(data["branches"][key]["lines"], commit_intervention.bind(key))
 
 func discover_commission() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "sales_commission_discovered", game.state.sales_commission_discovered)
 	game.state.sales_commission_discovered = true
 
 func commit_intervention(key: String) -> void:

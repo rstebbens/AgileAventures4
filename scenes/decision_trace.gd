@@ -11,6 +11,10 @@ func record(day: int, source: String, kind: String, before: Dictionary, after: D
 	if _records.size() > LIMIT:
 		_records.pop_front()
 
+func discovery(day: int, id: String, already_known: bool) -> void:
+	if not already_known:
+		record(day, id, "discovery", {"known": false}, {"known": true})
+
 func snapshot(count := LIMIT) -> Array:
 	return _records.slice(maxi(0, _records.size() - maxi(0, count))).duplicate(true)
 
