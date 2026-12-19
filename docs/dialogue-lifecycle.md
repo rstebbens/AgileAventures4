@@ -50,13 +50,49 @@ Do not treat `visible` or the existence of a button as proof it can be read or c
 
 ### Supported syntax
 
-See the dedicated [stage directions reference](stage-directions.md) for every Dave command, eyebrow combinations, durations, reset rules and copy-and-paste JSON examples. Keep the author-facing command list there rather than duplicating it here.
+| JSON entry | Behaviour |
+| --- | --- |
+| `"@dave_camera"` | Turn Dave towards the active Camera3D. |
+| `"@dave_animate.wave"` | Play Dave's actual Wave clip; normal idle poses cannot immediately interrupt it. |
+| `"@dave_animate.thinking"` | Play Dave's Thinking once, then return to Idle. |
+| `"@dave_animate.thinking:3"` | Repeat Thinking for three seconds, then return to Idle. |
+| `"@dave_expression.smile"` | Smile until another mouth cue changes it. |
+| `"@dave_expression.sad:2.5"` | Look sad for 2.5 seconds, then return to neutral. |
+| `"@dave_expression.neutral"` | Reset the mouth immediately to neutral. |
+| `"@dave_brow.left.high"` | Raise the left eyebrow until changed. |
+| `"@dave_brow.right.low:2"` | Lower the right eyebrow for two seconds, then return it to medium. |
+| `"@dave_brow.both.medium"` | Return both eyebrows to medium (also accepts `med`). Each side accepts `high`, `medium` and `low`. |
+| `"@helen_animate.thinking"` | Play Helen's existing Thinking clip. |
+| `"@helen_animate.laugh"` | Valid command format; works once Helen has a real Laugh clip. Currently unavailable; a warning is logged and dialogue continues. |
+| `"@<actor>_camera"` | Face the camera using the actor's rig override or Godot's native `look_at`. |
+| `"@<actor>_animate.<clip>"` | Play the named AnimationPlayer clip, matched case-insensitively by basename. |
 
-The original eleven Finance/Warehouse camera directions and six Chapter 1 asides were migrated to explicit cues, plus Chapter 1's existing demographic camera reaction. The dialogue session executes cues during progression rather than UI redraw.
+Start each direction on its own JSON array entry with `@`. Use lower-case actor IDs and action names, with a dot before the animation name. Spoken words remain normal strings. For example:
+
+```json
+[
+  "HELEN: But we're comfortably within our headcount budget.",
+  "@dave_camera",
+  "@dave_animate.wave",
+  "DAVE: Right."
+]
+```
+
+This is an authoring example, not an extra shipped conversation. The cues turn Dave and start his animation, then display his line; neither cue adds a click or appears in the scrolling text. Trailing commands after the last spoken statement run while that statement remains visible, including when showing a question. A terminal line still requires acknowledgement. Consecutive commands run in order (they do not wait for an animation to finish; a later animation on the same actor can supersede an earlier one). Mode switching and redisplay never replay a command. The original eleven Finance/Warehouse camera directions and six Chapter 1 asides are migrated, plus Chapter 1's existing demographic camera reaction.
 
 ### Expression timing and the Dave rig
 
-**Architecture decision AA4-STAGE-02:** facial channels use independent blend shapes and timers while the body retains its separate AnimationPlayer. See the [duration and reset rules](stage-directions.md#duration-and-reset-rules) for the author-facing contract.
+**AA4-STAGE-02:** use a single optional `:seconds` suffix (positive seconds, including decimals). Mouth, left brow, right brow and body are independent channels. With no duration, a mouth/brow pose persists across dialogue steps, mode switches, conversation endings and room changes until explicitly changed. With a duration, it resets to that channel's default (neutral mouth, medium brow) rather than the previous pose. A newer cue on the same channel cancels its earlier reset; other channels are unaffected. Time runs during dialogue and exploration; the cue does not pause conversation or add a click. Body clips without a duration use their existing natural playback; a timed body clip repeats until the timer expires, then resumes Idle. Walking or scanning interrupts the directed body clip. Example:
+
+```json
+[
+  "@dave_camera",
+  "@dave_animate.thinking:3",
+  "@dave_brow.left.high:3",
+  "@dave_expression.sad:3",
+  "DAVE: Right."
+]
+```
 
 Dave's updated GLB contains the actual Thinking clip and native blend shapes on Mouth_smile (Smile, Neutral, Sad), Brow_L and Brow_R (SetHigh, SetMed, SetLow). The [facial component](../controllers/character_face.gd) selects one blend shape per mesh (other pose weights zero) so authored poses do not accidentally stack; it owns independent native one-shot Timers. The default neutral/medium selection intentionally replaces the GLB's exported multi-key weights. Select **StageFace** inside Dave.tscn to configure mesh names in the Inspector. The shared controller does not know the mesh paths; Dave delegates facial commands to this component. Other characters can reuse it once their equivalent shape keys are available. Timed body clips currently require Dave's controller; untimed clips remain supported for all registered actors.
 
@@ -83,11 +119,14 @@ Commands use real assets and do not create animations. Invalid/unknown commands,
 
 The [Finance UI regression](../tests/finance_conversation_regression.gd) runs real displayed choices in CIN and BOX, including repeat deferrals, both hiring options, all three retention alternatives, contractors, costs/training in different orders, report pickup, exit/re-entry, exhausted menus and two queued presses. The regression also checks actual panel, prompt and button rectangles before the first Finance menu is switched CIN → BOX → CIN at the reported desktop scale; it exercises representative mobile portrait/landscape geometry and uses native pointer hit-testing for ordinary decisions. The regression additionally verifies the last spoken question, absence of stage cues in both display and history, real camera-facing orientation (including a rotated camera in the shared chapter test), and explicit return to exploration after completed topics. Both CI workflows fail on GDScript runtime errors and require the regression completion marker. This does not establish mobile/browser-specific behaviour.
 
+The regression also walks Dave to Helen through the real pointer input path for the last unresolved topic and walks him out of Finance after all conversations. A phase of `explore` alone is not enough to assert playable movement. Navigation queries use Dave's configured collision capsule (including its scale and offset), rather than the former fixed-size proxy. On arrival or a blocked route, Dave resolves the requested interaction once if he is inside its configured activation range.
+
 ## Inspect a problem in the game
 
 1. Follow the chapter's ABOUT TO ASK marker and find its JSON key.
 2. The diagnostics overlay shows the question ID, phase, whether the prompt matches the requested text, visible area, actual/expected option count, count of responses inside the viewport, and the actual/minimum panel rectangle while a question is active.
 3. `Prompt: INVALID` indicates a content/presentation mismatch; `area: INVALID` indicates a visibility/geometry issue. Check mode, viewport and scroll state rather than editing the dialogue wording.
-4. Run the narrative validator and the chapter regression. The latter follows the real Chapter 1 introduction, changes presentation modes and representative viewport sizes, tests pause/resume and selects the actual response button rather than calling the consequence function directly.
+4. If Dave cannot walk, press **F3** for the world diagnostics. The phase, movement gate, notebook/drag/production flags, pending interaction and collision count distinguish dialogue locks from navigation problems.
+5. Run the narrative validator and the chapter regression. The latter follows the real Chapter 1 introduction, changes presentation modes and representative viewport sizes, tests pause/resume and selects the actual response button rather than calling the consequence function directly.
 
 Headless geometry assertions do not prove legibility, contrast, browser-specific CSS scaling or finger interaction. Verify manually on desktop, Android portrait and Android landscape before merging. Existing long-text layout presets remain; no separate third renderer or global setting was introduced.
