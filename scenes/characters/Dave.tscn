@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://6v2n880jff1"]
 
-[ext_resource type="PackedScene" uid="uid://ck88c03v0wdip" path="res://Models/DaveRigged.glb" id="1_cikce"]
+[ext_resource type="PackedScene" uid="uid://ck88c03v0wdip" path="res://scenes/characters/DaveRigged.glb" id="1_cikce"]
 [ext_resource type="Script" uid="uid://c1l01pkq3jhlu" path="res://scenes/characters/Dave.gd" id="2_dave"]
 [ext_resource type="Script" uid="uid://bsx1il1pqh7jg" path="res://controllers/character_face.gd" id="3_face"]
 
