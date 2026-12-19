@@ -188,6 +188,15 @@ func _initialize() -> void:
 	choices([commission.get("label")], "Finance commission topic", 1)
 	lines(commission.get("lines"), "Finance/commission")
 	validate_sales(read_content("sales_conversation"))
+	var learning := read_content("factory_training")
+	lines(learning.get("opening"), "Factory training")
+	var labels := []
+	for route in ["training", "experience"]:
+		var branch: Dictionary = learning.get(route, {})
+		labels.append(branch.get("label"))
+		lines([branch.get("pending"), branch.get("complete")], "Factory learning/" + route)
+		require(str(branch.get("pending")).count("%d") == 1, "Missing remaining-day placeholder")
+	choices(labels, "Factory learning", 2)
 	lines(read_content("chapter_04").get("TheReturnsReport"), "Returns handover C3-F24")
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")

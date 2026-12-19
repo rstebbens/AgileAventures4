@@ -275,6 +275,24 @@ func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
 	return true
 
 
+# Factory learning. The permanent modifier also records the exclusive choice.
+func commit_learning(route: String, effect: Dictionary) -> bool:
+	if not chapter_03_unlocked or production_modifiers.has("factory_learning") or route not in ["training", "experience"]:
+		return false
+	var days := int(effect.get("days", 0))
+	var during := float(effect.get("during", 0))
+	var multiplier := float(effect.get("multiplier", 0))
+	var quality := float(effect.get("quality", 0))
+	if days < 1 or not (during > 0 and during <= 1 and multiplier >= 1 and is_finite(multiplier) and quality > 0 and quality <= 1):
+		return false
+	var prior := intervention_status()
+	if during != 1.0:
+		Interventions.schedule(self, "factory_release", route, during, 0, days)
+	Interventions.schedule(self, "factory_learning", route, multiplier, days, -1, quality)
+	trace.transitions(elapsed_days, prior, intervention_status())
+	advance_production_day(route)
+	return true
+
 # Production and delivery
 func days_remaining() -> int:
 	return maxi(0, DELIVERY_DAYS - elapsed_days)

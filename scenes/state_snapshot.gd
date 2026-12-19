@@ -149,9 +149,23 @@ static func production_error(s: State) -> String:
 	for id in sources:
 		if id != "warehouse_disruption" and s.production_modifiers.has(id) != (sources[id] != ""):
 			return "Missing or extra modifier " + id
+	var learning: Dictionary = s.production_modifiers.get("factory_learning", {})
+	var release: Dictionary = s.production_modifiers.get("factory_release", {})
+	if not learning.is_empty():
+		var route: String = learning.source
+		if route not in ["training", "experience"] or learning.start != learning.committed + (3 if route == "training" else 7) or learning.end != -1:
+			return "Invalid learning schedule"
+		sources.factory_learning = route
+		if route == "training":
+			if release.is_empty() or release.start != learning.committed or release.end != learning.start or release.multiplier != 0.75:
+				return "Invalid training duration"
+			sources.factory_release = route
 	for id in s.production_modifiers:
 		var m: Dictionary = s.production_modifiers[id]
-		if m.quality != (0.10 if id == "sales_throughput" else 0.0):
+		var expected := 0.10 if id == "sales_throughput" else 0.0
+		if id == "factory_learning":
+			expected = 0.20 if m.source == "training" else 0.05
+		if m.quality != expected:
 			return "Invalid quality for " + id
 		if m.source != sources.get(id) or m.source == "" or m.multiplier <= 0 or m.committed < 0 or m.committed > s.elapsed_days or m.start < m.committed or (m.end != -1 and m.end <= m.start):
 			return "Invalid modifier " + id

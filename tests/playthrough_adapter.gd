@@ -91,6 +91,10 @@ func actions() -> Dictionary:
 	return result
 
 func department_actions(result: Dictionary) -> void:
+	var training = chapter_03.training
+	if training.eligible() and not state.production_modifiers.has("factory_learning"):
+		for route in training.ROUTES:
+			result["learn." + route] = training.choose.bind(training.data[route].label)
 	var f = chapter_03.finance
 	var sales = chapter_03.sales
 	var w = chapter_03.warehouse

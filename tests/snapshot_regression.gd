@@ -10,7 +10,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 			check.call(property.name in Snapshot.FIELDS or property.name in ["trace", "retain_workers"], "Register snapshot policy: " + property.name)
 	round_trip(tree, game, check)
 	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
-			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "warehouse.B"]:
+			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B"]:
 		var actions := game.actions()
 		check.call(actions.has(id), "Snapshot fixture can reach " + id)
 		if not actions.has(id):
@@ -44,6 +44,16 @@ static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 	check.call(game.actions().keys() == restored.actions().keys(), "Restored action eligibility")
 	check.call(game.chapter_03.finance.earned_groups() == restored.chapter_03.finance.earned_groups(), "Restored Finance colours")
 	check.call(data == Snapshot.capture(restored.state), "State round trip")
+	if restored.state.can_handover_returns_report() and restored.state.equipped_item == "returns_report":
+		var reference := Adapter.new()
+		reference.state = Snapshot.decode(data).state
+		tree.root.add_child(reference)
+		reference.actions().handover.call()
+		restored.actions().handover.call()
+		check.call(restored.state.returns_report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
+		reference.free()
+		restored.free()
+		return
 	if game.state.chapter_03_unlocked:
 		var baseline = Snapshot.decode(data).state
 		for day in 32:
