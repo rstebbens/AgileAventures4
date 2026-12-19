@@ -29,6 +29,7 @@ func _init(controller) -> void:
 func martin_candidates() -> Array:
 	var state = game.state
 	return [
+		Topics.topic("retention_cost", "" if game.chapter_04.retention_cost_eligible() else "Retention costs not pending", Topics.Priority.ESSENTIAL),
 		Topics.topic("review", "" if state.chapter_03_unlocked else "Chapter 3 pending", Topics.Priority.ESSENTIAL),
 		Topics.topic("delivery", "" if state.chapter_02_complete and not state.chapter_03_unlocked else "Initial QA review unavailable", Topics.Priority.ESSENTIAL),
 		Topics.topic("pending", "" if state.recovery_discussed else "Investigation pending", Topics.Priority.FEEDBACK),
@@ -38,7 +39,7 @@ func martin_candidates() -> Array:
 	]
 
 func martin_topic() -> Callable:
-	var handlers := {"review": game.chapter_03.review.interact, "delivery": chapter_two.closing, "pending": investigation_pending,
+	var handlers := {"retention_cost": game.chapter_04.retention_cost, "review": game.chapter_03.review.interact, "delivery": chapter_two.closing, "pending": investigation_pending,
 		"investigate": investigation, "committed": committed_conversation, "opening": halvefords_conversation}
 	return handlers[Topics.available(martin_candidates())[0]]
 
@@ -269,6 +270,7 @@ func _visit_factory_independently() -> void:
 	if game.state.recovery_discussed:
 		chapter_number = 3 if game.state.chapter_03_unlocked else 2
 		chapter_two.register_factory()
+		game.chapter_04.register_factory()
 
 func _return_from_factory() -> void:
 	if game.state.chapter_02_decided and not game.state.chapter_02_complete:

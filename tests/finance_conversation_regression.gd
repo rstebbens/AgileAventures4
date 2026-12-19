@@ -216,6 +216,11 @@ func play(game, case: int) -> void:
 	game.notebook._select_chapter(4)
 	check.call(game.notebook.chapter_page == 4 and game.notebook.get_node("Objectives").text == "○ Resolve the returns losses", "Chapter 4 tab remains selectable")
 	game._toggle_notebook()
+	if case == 2:
+		game.interactions.interact("Martin")
+		check.call(not game.state.retention_cost_discovered and "How much does it cost" in game.message.text, "Retention cost accessible after handover; no early discovery")
+		await read_lines(game)
+		check.call(game.state.retention_cost_discovered and game.state.retention_cost_discussed and game.state.elapsed_days == start_day + 4, "Retention cost discovery completes without time")
 	game.interactions.interact("Martin")
 	check.call("good bikes a day" in game.message.text, "Martin restores live review after report handover")
 	await read_lines(game)
@@ -223,8 +228,15 @@ func play(game, case: int) -> void:
 	expect_exploration(game, start_day + 4)
 	game.interactions.interact("FinanceExit")
 	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")
+	check.call(room.restored_groups.has(7) == (case == 2), "Only retention cost restores BudgetBoard")
 	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
 	game.interactions.interact("BoardroomExit")
+	if case == 1:
+		game.interactions.interact("FactoryDoor")
+		check.call(game.objects.has("RetentionWorker"), "Worker investigation available after Chapter 4")
+		game.interactions.interact("RetentionWorker")
+		await read_lines(game)
+		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 4, "Worker retention discovery costs no day")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
 func walk_to(game, id: String) -> float:

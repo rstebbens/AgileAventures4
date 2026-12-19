@@ -26,6 +26,7 @@ func register_room(room: Node3D) -> void:
 	if room == game.departments.rooms.get("Warehouse"):
 		warehouse.register(room)
 		layout.refresh(room, game.state)
+		game.chapter_04.refresh_warehouse(room)
 	elif room == game.departments.rooms.get("Finance"):
 		finance.register(room)
 	elif room == game.departments.rooms.get("Sales"):

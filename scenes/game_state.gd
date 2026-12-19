@@ -62,11 +62,17 @@ var finance_topics: Dictionary = {}
 var finance_outcomes: Dictionary = {}
 var finance_outcome := "" # Last outcome only, never use for eligibility.
 var retention_route := ""
+var retention_worker_discussed := false
+var retention_cost_discovered := false
+var retention_cost_discussed := false
 var retain_workers: bool:
 	get:
 		return not retention_route.is_empty()
 var finance_costs_observed := false
 var finance_commission_discussed := false
+var commission_policy := ""
+var commission_repeat_discussed := false
+var commission_returns_discussed := false
 
 # Sales
 var sales_requirements_discovered := false
@@ -76,6 +82,11 @@ var sales_commitment := ""
 # Returns
 var returns_report_discovered := false
 var returns_report_handed_over := false
+
+# Chapter 4 safety and worker-led improvement
+var safety_reporting_policy := ""
+var suggestion_stage := 0
+var worker_assembly_choice := ""
 
 
 # Chapter progression and objectives
@@ -184,6 +195,12 @@ func commit_finance(outcome: String) -> bool:
 	return true
 
 # Workforce
+func commit_commission_policy(policy: String) -> bool:
+	if not finance_commission_discussed or not commission_policy.is_empty() or policy not in ["orders", "delivery", "shared"]:
+		return false
+	commission_policy = policy
+	return true
+
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:
 		return false
@@ -293,6 +310,42 @@ func commit_learning(route: String, effect: Dictionary) -> bool:
 	Interventions.schedule(self, "factory_learning", route, multiplier, days, -1, quality)
 	trace.transitions(elapsed_days, prior, intervention_status())
 	advance_production_day(route)
+	return true
+
+# Reporting affects the visibility of earlier incidents, never actual safety.
+func commit_safety_reporting(policy: String) -> bool:
+	if unlocked_chapter() < 4 or not safety_reporting_policy.is_empty() or policy not in ["forms", "simplify", "production"]:
+		return false
+	safety_reporting_policy = policy
+	trace.record(elapsed_days, "safety_reporting_policy", "decision", {"policy": ""}, {"policy": policy})
+	return true
+
+func reported_incidents() -> int:
+	return 7 if safety_reporting_policy == "simplify" else 0
+
+func commit_worker_suggestion(stage: int, decision: String) -> bool:
+	if unlocked_chapter() < 4 or safety_reporting_policy.is_empty() or stage != suggestion_stage or stage not in range(5):
+		return false
+	if decision not in (["dave", "worker", "existing"] if stage == 3 else ["approve"]):
+		return false
+	var before := strategic_snapshot()
+	var prior := intervention_status()
+	match stage:
+		1: Interventions.schedule(self, "worker_tools", "approve", 1.05, 0)
+		3:
+			worker_assembly_choice = decision
+			if decision != "existing":
+				Interventions.schedule(self, "worker_assembly", decision, 1.05 if decision == "dave" else 1.15, 0)
+			autonomy = clampf(autonomy + (0.10 if decision == "worker" else -0.05 if decision == "existing" else 0.0), 0.0, 1.0)
+			record_strategy_change("worker_assembly", "Worker assembly decision", before)
+		4: Interventions.schedule(self, "worker_quality", "approve", 1.0, 0, -1, 0.25)
+	suggestion_stage += 1
+	trace.record(elapsed_days, "worker_suggestion_" + str(stage), "decision", {"stage": stage}, {"stage": suggestion_stage, "choice": decision})
+	trace.transitions(elapsed_days, prior, intervention_status())
+	if decision != "existing":
+		advance_production_day("worker_suggestion_" + str(stage))
+	else:
+		validate_transition("worker_assembly_existing")
 	return true
 
 # Production and delivery

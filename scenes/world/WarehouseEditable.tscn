@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=66 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/objects/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/objects/Rack.tscn" id="1_ch05g"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://cknup13vniag0" path="res://Models/Checklist.glb" id="7_ptvfo"]
 [ext_resource type="PackedScene" path="res://scenes/items/Screwdriver.tscn" id="8_vowgt"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/ShelfBrace.tscn" id="99_brace"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.57, 0.58, 0.57, 1)
@@ -2815,5 +2817,25 @@ justification_flags = 160
 [node name="CSGBox3D" type="CSGBox3D" parent="WaitTimeBoard"]
 transform = Transform3D(2.18962, 6.98492e-10, 1.62981e-09, 3.72529e-09, 0.296654, 2.45745e-09, -7.45058e-09, -7.39237e-09, 0.225146, 0.00119829, -0.00770521, -0.130768)
 material = SubResource("StandardMaterial3D_vowgt")
+
+[node name="SafetyBrace" parent="Rack01" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack02" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack03" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack04" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack05" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack06" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack07" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack08" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="Rack09" instance=ExtResource("99_brace")]
+
+[node name="SafetyBrace" parent="RoomShell/Rack10" instance=ExtResource("99_brace")]
 
 [editable path="SuzyRigged"]

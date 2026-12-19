@@ -10,9 +10,10 @@ const FIELDS := [
 	"objectives", "chapter_02_accepted", "elapsed_days", "order_target", "bikes_produced", "bikes_accepted", "bikes_waste",
 	"production_modifiers", "production_carry", "acceptance_carry", "last_production", "production_history",
 	"hire_limit", "hires", "warehouse_commitment", "warehouse_commitment_count", "warehouse_reconsideration_closed",
-	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route",
-	"finance_costs_observed", "finance_commission_discussed", "sales_requirements_discovered",
-	"sales_commission_discovered", "sales_commitment", "returns_report_discovered", "returns_report_handed_over"
+	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route", "retention_worker_discussed", "retention_cost_discovered", "retention_cost_discussed",
+	"finance_costs_observed", "finance_commission_discussed", "commission_policy", "commission_repeat_discussed", "commission_returns_discussed", "sales_requirements_discovered",
+	"sales_commission_discovered", "sales_commitment", "returns_report_discovered", "returns_report_handed_over",
+	"safety_reporting_policy", "suggestion_stage", "worker_assembly_choice"
 ]
 const ITEMS := ["scanner", "screwdriver", "checklist", "stapler_01", "returns_report"]
 const OUTCOMES := ["skilled", "unskilled", "retention_workers", "retention_cost", "retention_pay", "contractors"]
@@ -108,6 +109,8 @@ static func consistency(s: State) -> String:
 			return "Invalid Finance outcome " + id
 	if (s.finance_outcome != "" and not s.finance_outcomes.has(s.finance_outcome)) or (s.finance_commission_discussed and not s.sales_commission_discovered):
 		return "Inconsistent Finance progress"
+	if (s.retention_worker_discussed and (s.retention_route != "retention_workers" or s.unlocked_chapter() < 4)) or (s.retention_cost_discovered and (s.retention_route != "retention_cost" or s.unlocked_chapter() < 4)) or (s.retention_cost_discussed and not s.retention_cost_discovered):
+		return "Invalid retention investigation"
 	if s.retain_workers and (not s.retention_route.begins_with("retention_") or not s.finance_outcomes.has(s.retention_route)):
 		return "Inconsistent retention route"
 	if not s.chapter_03_unlocked and (s.sales_requirements_discovered or s.finance_costs_observed or not s.finance_topics.is_empty() or not s.hires.is_empty() or not s.production_modifiers.is_empty()):
@@ -119,6 +122,14 @@ static func consistency(s: State) -> String:
 			return "Invalid objective " + id
 	if s.order_target <= 0:
 		return "Invalid order target"
+	if s.commission_policy not in ["", "orders", "delivery", "shared"] or (not s.finance_commission_discussed and (s.commission_policy != "" or s.commission_repeat_discussed or s.commission_returns_discussed)):
+		return "Invalid commission policy or discovery"
+	if s.safety_reporting_policy not in ["", "forms", "simplify", "production"] or s.suggestion_stage not in range(6):
+		return "Invalid safety or suggestion progress"
+	if (s.safety_reporting_policy != "" and s.unlocked_chapter() < 4) or (s.suggestion_stage > 0 and s.safety_reporting_policy == ""):
+		return "Safety progress before prerequisites"
+	if s.worker_assembly_choice not in ["", "dave", "worker", "existing"] or (s.suggestion_stage >= 4) != (s.worker_assembly_choice != ""):
+		return "Invalid assembly decision"
 	if s.hire_limit != 1:
 		return "Invalid recruitment limit"
 	for hire in s.hires:
@@ -151,6 +162,11 @@ static func production_error(s: State) -> String:
 	for id in sources:
 		if id != "warehouse_disruption" and s.production_modifiers.has(id) != (sources[id] != ""):
 			return "Missing or extra modifier " + id
+	var worker_sources := {"worker_tools": "approve" if s.suggestion_stage >= 2 else "", "worker_assembly": s.worker_assembly_choice if s.worker_assembly_choice in ["dave", "worker"] else "", "worker_quality": "approve" if s.suggestion_stage == 5 else ""}
+	for id in worker_sources:
+		if s.production_modifiers.has(id) != (worker_sources[id] != ""):
+			return "Missing or extra modifier " + id
+	sources.merge(worker_sources)
 	var learning: Dictionary = s.production_modifiers.get("factory_learning", {})
 	var release: Dictionary = s.production_modifiers.get("factory_release", {})
 	if not learning.is_empty():
@@ -165,8 +181,14 @@ static func production_error(s: State) -> String:
 	for id in s.production_modifiers:
 		var m: Dictionary = s.production_modifiers[id]
 		var expected := 0.10 if id == "sales_throughput" else 0.0
+		if id == "worker_quality":
+			expected = 0.25
 		if id == "factory_learning":
 			expected = 0.20 if m.source == "training" else 0.05
+		if id in worker_sources:
+			var multiplier := 1.05 if id == "worker_tools" else 1.0 if id == "worker_quality" else (1.15 if m.source == "worker" else 1.05)
+			if m.multiplier != multiplier or m.start != m.committed or m.end != -1:
+				return "Invalid worker modifier " + id
 		if m.quality != expected:
 			return "Invalid quality for " + id
 		if m.source != sources.get(id) or m.source == "" or m.multiplier <= 0 or m.committed < 0 or m.committed > s.elapsed_days or m.start < m.committed or (m.end != -1 and m.end <= m.start):

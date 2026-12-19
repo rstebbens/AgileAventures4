@@ -757,6 +757,7 @@ func run() -> void:
 	await preload("res://tests/finance_conversation_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/priya_stage_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/sales_conversation_regression.gd").new().run(self, scene, check)
+	await preload("res://tests/worker_improvements_regression.gd").new().run(self, scene, check)
 	await preload("res://tests/training_regression.gd").run(self, scene, check)
 	await preload("res://tests/review_regression.gd").run(self, scene, check)
 	print("Regression failures: ", failures)

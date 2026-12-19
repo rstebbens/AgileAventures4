@@ -146,6 +146,32 @@ func validate_finance(data: Dictionary) -> void:
 	lines(contractors.get("lines"), "Finance contractors")
 	require(contractors.get("terminal") == true, "Finance contractors: missing terminal marker")
 
+func validate_commission_followup(data: Dictionary) -> void:
+	choices(data.get("labels"), "Finance commission follow-up topics", 3)
+	choices(data.get("choices"), "Finance commission policy", 3)
+	var branches: Variant = data.get("lines")
+	require(branches is Array and branches.size() == 3, "Finance commission follow-up: missing branches")
+	if branches is Array:
+		for branch in branches:
+			lines(branch, "Finance commission follow-up")
+	for policy in ["orders", "delivery", "shared"]:
+		lines([data.get("ack", {}).get(policy)], "Priya commission acknowledgement/" + policy)
+
+func validate_worker_improvements(data: Dictionary) -> void:
+	var safety: Dictionary = data.get("safety", {})
+	lines(safety.get("opening"), "Chapter 4 safety")
+	choices(safety.get("choices"), "Chapter 4 safety policy", 3)
+	lines(safety.get("outcomes"), "Chapter 4 safety outcomes")
+	var suggestions: Variant = data.get("suggestions")
+	require(suggestions is Array and suggestions.size() == 5, "Chapter 4 needs five suggestion phases")
+	if suggestions is Array:
+		for stage in suggestions.size():
+			var row: Dictionary = suggestions[stage]
+			lines(row.get("lines"), "Suggestion " + str(stage))
+			lines([row.get("prompt")], "Suggestion prompt " + str(stage), false, false)
+			choices(row.get("choices"), "Suggestion choice " + str(stage), 4 if stage == 3 else 2)
+			lines(row.get("outcomes"), "Suggestion outcome " + str(stage))
+
 func validate_sales(data: Dictionary) -> void:
 	for key in ["opening", "requirements", "closing", "handoff_prompt"]:
 		lines(data.get(key), "Sales/" + key)
@@ -202,7 +228,14 @@ func _initialize() -> void:
 		lines([branch.get("pending"), branch.get("complete")], "Factory learning/" + route)
 		require(str(branch.get("pending")).count("%d") == 1, "Missing remaining-day placeholder")
 	choices(labels, "Factory learning", 2)
-	lines(read_content("chapter_04").get("TheReturnsReport"), "Returns handover C3-F24")
+	var chapter_four := read_content("chapter_04")
+	lines(chapter_four.get("TheReturnsReport"), "Returns handover C3-F24")
+	var retention: Dictionary = chapter_four.get("retention", {})
+	lines(retention.get("worker"), "Chapter 4 retention worker")
+	lines(retention.get("cost"), "Chapter 4 retention cost")
+	lines([retention.get("worker_recap")], "Chapter 4 retention recap")
+	validate_commission_followup(read_content("finance_conversation").get("commission_followup", {}))
+	validate_worker_improvements(chapter_four)
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")
 	# Negative controls: prove missing outcomes and branches are detected.

@@ -34,13 +34,21 @@ func interact(id: String) -> bool:
 		opening.append_array(data["closing"])
 		say(opening, requirements_revealed, true)
 	elif not available_topics().is_empty():
-		show_topics(false)
+		if game.state.commission_policy != "":
+			say([policy_ack()], show_topics.bind(true), true)
+		else:
+			show_topics(false)
 	else:
 		var lines: Array = [data["revisit"][game.state.sales_commitment]]
+		if game.state.commission_policy != "":
+			lines.append(policy_ack())
 		if game.state.production_history.size() > 1:
 			lines.append(data.further_sales)
 		say(lines)
 	return true
+
+func policy_ack() -> String:
+	return game.chapter_03.finance.data.commission_followup.ack[game.state.commission_policy]
 
 func say(raw: Array, next: Callable = Callable(), question := false) -> void:
 	var lines: Array[String] = []

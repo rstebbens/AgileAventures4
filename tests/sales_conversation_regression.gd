@@ -121,8 +121,15 @@ func play(game, i: int) -> void:
 	await ui.select_response(game, commission_label)
 	check.call(state.finance_commission_discussed and state.elapsed_days == day + advanced and state.production_modifiers == prior_modifiers and state.bikes_produced == prior_produced and state.bikes_accepted == prior_accepted, "Helen commission dialogue commits knowledge only")
 	game.interactions.interact("Helen")
-	await ui.expect_question(game, "C3_FINANCE_TOPICS", finance["initial"])
-	game.dialogue.close()
+	await ui.expect_question(game, "C3_FINANCE_TOPICS", finance["initial"] + finance.commission_followup.labels)
+	await ui.select_response(game, finance.commission_followup.labels[0])
+	await ui.expect_question(game, "C3_COMMISSION_POLICY", finance.commission_followup.choices)
+	await ui.select_response(game, finance.commission_followup.choices[i], true)
+	check.call(state.commission_policy == ["orders", "delivery", "shared"][i] and state.elapsed_days == day + advanced and state.production_modifiers == prior_modifiers, "Commission choice has no simulation effect")
+	for topic in finance.commission_followup.labels.slice(1):
+		game.interactions.interact("Helen")
+		await ui.select_response(game, topic)
+	check.call(state.commission_repeat_discussed and state.commission_returns_discussed and not state.returns_report_discovered, "Separate commission discoveries")
 	# Normal days away from Sales still sell exactly one bike. History is the
 	# clock; entry, inspection/revisit, and a full showroom never double-sell.
 	for n in range(7):
@@ -131,6 +138,10 @@ func play(game, i: int) -> void:
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("SalesExit")
 	check.call(game.active_room == room and visible_bikes(room) == 5 and state.elapsed_days == day + advanced + 7, "Remaining showroom stock persists after return without changing time")
+	game.interactions.interact("Priya")
+	check.call(finance.commission_followup.ack[state.commission_policy] in game.dialogue.lines, "Priya acknowledges selected policy without replaying Sales")
+	await ui.read_lines(game)
+	check.call(not state.commit_commission_policy("orders") and state.sales_commitment == key, "Commission decision is one-time and independent of intervention")
 	print("Sales conversation regression passed route ", key)
 
 func topic_labels(data: Dictionary, keys: Array) -> Array:

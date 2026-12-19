@@ -10,13 +10,13 @@ static func run(tree: SceneTree, check: Callable) -> void:
 			check.call(property.name in Snapshot.FIELDS or property.name in ["trace", "retain_workers"], "Register snapshot policy: " + property.name)
 	round_trip(tree, game, check)
 	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
-			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B"]:
+			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B", "safety.simplify", "suggestion.0.approve", "suggestion.1.approve", "suggestion.2.approve", "suggestion.3.worker", "suggestion.4.approve"]:
 		var actions := game.actions()
 		check.call(actions.has(id), "Snapshot fixture can reach " + id)
 		if not actions.has(id):
 			break
 		actions[id].call()
-		if id in ["finance", "equip", "handover", "warehouse.B"]:
+		if id in ["finance", "equip", "handover", "warehouse.B", "safety.simplify", "suggestion.4.approve"]:
 			round_trip(tree, game, check)
 	var original := Snapshot.capture(game.state)
 	var malformed := original.duplicate(true)
