@@ -1,0 +1,64 @@
+extends RefCounted
+const Snapshot = preload("res://scenes/state_snapshot.gd")
+const Adapter = preload("res://tests/playthrough_adapter.gd")
+
+static func run(tree: SceneTree, check: Callable) -> void:
+	var game := Adapter.new()
+	tree.root.add_child(game)
+	for property in game.state.get_property_list():
+		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			check.call(property.name in Snapshot.FIELDS or property.name in ["trace", "retain_workers"], "Register snapshot policy: " + property.name)
+	round_trip(tree, game, check)
+	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
+			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B"]:
+		var actions := game.actions()
+		check.call(actions.has(id), "Snapshot fixture can reach " + id)
+		if not actions.has(id):
+			break
+		actions[id].call()
+		if id in ["finance", "equip", "handover", "warehouse.B"]:
+			round_trip(tree, game, check)
+	var original := Snapshot.capture(game.state)
+	var malformed := original.duplicate(true)
+	malformed.fields.hires[0].arrival = "tomorrow"
+	for bad in [null, {}, {"version": 2}, malformed]:
+		check.call(Snapshot.decode(bad).has("error"), "Reject invalid snapshot")
+	for pair in [["bikes_produced", 900], ["elapsed_days", -1], ["strategy", Callable()], ["production_carry", NAN], ["equipped_item", "returns_report"], ["production_modifiers", {}]]:
+		var bad := original.duplicate(true)
+		bad.fields[pair[0]] = pair[1]
+		check.call(Snapshot.decode(bad).has("error"), "Reject invalid " + pair[0])
+	check.call(original == Snapshot.capture(game.state), "Failed loads leave live state unchanged")
+	game.free()
+
+static func round_trip(tree: SceneTree, game, check: Callable) -> void:
+	var data := Snapshot.capture(game.state)
+	var decoded := Snapshot.decode(bytes_to_var(var_to_bytes(data)))
+	check.call(decoded.has("state"), str(decoded.get("error", "Round trip")))
+	if not decoded.has("state"):
+		return
+	var restored := Adapter.new()
+	restored.state = decoded.state
+	tree.root.add_child(restored)
+	if restored.state.finance_costs_observed:
+		restored.chapter_03.finance.register_report(restored)
+	check.call(game.actions().keys() == restored.actions().keys(), "Restored action eligibility")
+	check.call(game.chapter_03.finance.earned_groups() == restored.chapter_03.finance.earned_groups(), "Restored Finance colours")
+	check.call(data == Snapshot.capture(restored.state), "State round trip")
+	if restored.state.can_handover_returns_report() and restored.state.equipped_item == "returns_report":
+		var reference := Adapter.new()
+		reference.state = Snapshot.decode(data).state
+		tree.root.add_child(reference)
+		reference.actions().handover.call()
+		restored.actions().handover.call()
+		check.call(restored.state.returns_report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
+		reference.free()
+		restored.free()
+		return
+	if game.state.chapter_03_unlocked:
+		var baseline = Snapshot.decode(data).state
+		for day in 32:
+			baseline.advance_production_day()
+			restored.state.advance_production_day()
+			check.call(Snapshot.capture(baseline) == Snapshot.capture(restored.state), "Daily continuation " + str(day))
+	check.call(data == Snapshot.capture(game.state), "No shared mutable state")
+	restored.free()

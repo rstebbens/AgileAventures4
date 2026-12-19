@@ -1,6 +1,7 @@
 extends RefCounted
 # Coordinates departmental challenges without owning their narrative.
 var game
+var training = preload("res://chapters/chapter_03/factory_training.gd").new()
 var layout = preload("res://chapters/chapter_03/warehouse_layout.gd").new()
 var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
 
@@ -9,6 +10,7 @@ var finance = preload("res://chapters/chapter_03/finance_conversation.gd").new()
 
 func setup(controller) -> void:
 	game = controller
+	training.game = controller
 	warehouse.setup(controller)
 	finance.setup(controller)
 	sales.setup(controller)
@@ -35,12 +37,17 @@ func refresh_interactions() -> void:
 		suzy.set_engaged(game.phase != "explore")
 
 func interact(id: String) -> bool:
+	if id == "Kevin" and training.eligible():
+		training.interact()
+		return true
 	return finance.interact(id) or warehouse.interact(id) or sales.interact(id)
 
-func refresh_objectives() -> void:
+func refresh_objectives(target = null) -> void:
+	if target == null:
+		target = game.state
 	if not game.state.chapter_03_unlocked:
 		return
-	game.state.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
-	game.state.set_objective("sales", "Investigate customer requirements with Sales & Marketing", game.state.sales_requirements_discovered, 3)
+	target.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
+	target.set_objective("sales", "Investigate customer requirements with Sales & Marketing", game.state.sales_requirements_discovered, 3)
 	var finance_progress: int = finance.investigation_progress()
-	game.state.set_objective("finance", "Investigate financial constraints (%d/3)" % finance_progress, finance_progress == 3, 3)
+	target.set_objective("finance", "Investigate financial constraints (%d/3)" % finance_progress, finance_progress == 3, 3)

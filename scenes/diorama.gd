@@ -64,7 +64,6 @@ func _ready() -> void:
 	chapter_04.setup(self)
 	_make_ui()
 	interactions.setup(self)
-	chapter.start()
 	print("AA4 startup ready (ms): ", Time.get_ticks_msec() - startup_started)
 	if OS.is_debug_build():
 		var tools = preload("res://debug/DeveloperTools.tscn").instantiate()

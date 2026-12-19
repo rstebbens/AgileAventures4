@@ -1,6 +1,7 @@
 extends RefCounted
 # Owns the Sales narrative and choice eligibility. The shared state owns
 # production; the room's authored component owns display-bike visibility.
+const Topics = preload("res://controllers/topic_resolver.gd")
 var game
 var data: Dictionary = {}
 
@@ -44,18 +45,22 @@ func say(raw: Array, next: Callable = Callable(), question := false) -> void:
 	game.dialogue.start(lines, "explore", "bottom", next if question else Callable(), Callable(), Callable() if question else next)
 
 func requirements_revealed() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "sales_requirements_discovered", game.state.sales_requirements_discovered)
 	game.state.sales_requirements_discovered = true
 	game.chapter_03.refresh_objectives()
 	show_topics(true)
 
+func topic_candidates() -> Array:
+	var reason := "" if game.state.sales_commitment.is_empty() else "Requirements action committed"
+	return [
+		Topics.topic("A", reason),
+		Topics.topic("B", "Commission discovered" if game.state.sales_commission_discovered else ""),
+		Topics.topic("C", reason),
+	]
+
 func available_topics() -> Array[String]:
 	var keys: Array[String] = []
-	if game.state.sales_commitment.is_empty():
-		keys.append("A")
-	if not game.state.sales_commission_discovered:
-		keys.append("B")
-	if game.state.sales_commitment.is_empty():
-		keys.append("C")
+	keys.assign(Topics.available(topic_candidates()))
 	return keys
 
 func show_topics(from_line: bool) -> void:
@@ -101,6 +106,7 @@ func choose_handoff(label: String, mapping: Dictionary) -> void:
 		say(data["branches"][key]["lines"], commit_intervention.bind(key))
 
 func discover_commission() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "sales_commission_discovered", game.state.sales_commission_discovered)
 	game.state.sales_commission_discovered = true
 
 func commit_intervention(key: String) -> void:

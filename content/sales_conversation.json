@@ -39,6 +39,7 @@
     "A1": {
       "label": "I'll take them.",
       "multiplier": 1.05,
+      "quality": 0.10,
       "days": 0,
       "lines": [
         "DAVE: Can you send me the requirements? I'll speak to the factory.",
@@ -54,6 +55,7 @@
     "A2": {
       "label": "You take them, Priya.",
       "multiplier": 1.1,
+      "quality": 0.10,
       "days": 0,
       "lines": [
         "DAVE: You take them, Priya. You know the customer and what they've asked for.",
@@ -81,6 +83,7 @@
     },
     "C": {
       "multiplier": 1.15,
+      "quality": 0.10,
       "days": 1,
       "lines": [
         "DAVE: What would happen if you spent an hour with the people actually building the bikes?",

@@ -39,6 +39,8 @@ func update() -> void:
 	hint.show_target(label, game.objects[nearby], authored_target(nearby), outline, mesh, settings.get("color", Color(1.0, 0.78, 0.25, 0.22)))
 
 func interact(name: String) -> void:
+	if game.production.running or game.phase in ["character_action", "factory_test", "scanning"]:
+		return
 	game.dialogue.cancel_press()
 	if not game.dialogue.paused_phase.is_empty():
 		# A registered room exit explicitly leaves the paused conversation.

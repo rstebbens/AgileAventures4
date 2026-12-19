@@ -125,12 +125,21 @@ func play(game, case: int) -> void:
 	await select_response(game, data["retention"]["choices"][case], true)
 	await production_complete(game, room, start_day + 2)
 	check.call(game.state.finance_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
-	game.interactions.interact("Helen")
+	# Exercise actual walking/arrival, not just a direct conversation callback.
+	await walk_to(game, "Helen")
+	check.call(game.phase == "warehouse_choice", "Dave physically reaches Helen and opens the final topic")
+	if game.phase != "warehouse_choice":
+		return
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", [data["freeze_choices"][2]])
 	await select_response(game, data["freeze_choices"][2])
 	await production_complete(game, room, start_day + 3)
 	check.call(game.state.finance_outcome == "contractors" and f.completed_outcomes.size() == 3, "Finance exactly three committed outcomes")
+	var rebuilt = preload("res://chapters/chapter_03/finance_conversation.gd").new()
+	rebuilt.setup(game)
+	check.call(rebuilt.available_initial().is_empty() and rebuilt.investigation_progress() == 3, "Controller reconstruction preserves progress")
+	check.call(game.state.retention_route == ["retention_pay", "retention_workers", "retention_cost"][case], "Later contractor outcome preserves retention")
+	check.call(game.interaction_settings["Helen"]["prompt"] == "No new Finance topics", "Exhausted Helen has explicit feedback")
 	for repeat in range(2):
 		game.interactions.interact("Helen")
 		await tree.process_frame
@@ -142,7 +151,11 @@ func play(game, case: int) -> void:
 	check.call(game.state.unlocked_chapter() == 3 and not game.state.objectives.has("returns_losses"), "Collecting report does not unlock Chapter 4")
 	# The equipped report takes precedence over the old delivery warning;
 	# possession alone must leave the normal Martin interaction intact.
-	game.interactions.interact("BoardroomExit")
+	# Exploration must actually accept movement after all topics and production.
+	# A phase assertion alone does not prove Dave is free to leave.
+	var travelled: float = await walk_to(game, "BoardroomExit")
+	check.call(game.active_room == game.boardroom_root and game.phase == "explore", "Dave can walk out after every Finance conversation")
+	check.call(travelled > 0.1, "Dave physically changes position after Finance")
 	var boardroom: Node3D = game.boardroom_root
 	check.call(game.active_room == boardroom, "Returns report can be taken to Martin")
 	var before_bikes: int = game.state.bikes_produced
@@ -207,9 +220,33 @@ func play(game, case: int) -> void:
 	await read_lines(game)
 	expect_exploration(game, start_day + 4)
 	game.interactions.interact("FinanceExit")
+	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")
 	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
 	game.interactions.interact("BoardroomExit")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+
+func walk_to(game, id: String) -> float:
+	var room: Node3D = game.active_room
+	var start: Vector3 = game.dave.position
+	var target: Vector3 = room.to_global(game.objects[id] + Vector3(0, 0.08 if game.interaction_settings.get(id, {}).get("floor_exit", false) else 1.0, 0))
+	var at: Vector2 = game.camera.unproject_position(target)
+	# Send world clicks through the same input path as a player's pointer.
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		tree.root.push_input(event, true)
+	var travelled := 0.0
+	for frame in range(600):
+		await tree.physics_frame
+		if game.active_room == room:
+			travelled = maxf(travelled, game.dave.position.distance_to(start))
+		if not game.dave.auto_walk:
+			return travelled
+	check.call(false, "Movement must finish within a bounded time: " + id)
+	return travelled
 
 func expect_exploration(game, day: int) -> void:
 	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")

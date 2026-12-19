@@ -1,2 +1,5 @@
 # Godot 4 generated editor and import cache
 .godot/
+
+# Generated headless route traces
+/playthrough-*.json

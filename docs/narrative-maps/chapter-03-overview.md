@@ -36,7 +36,7 @@ flowchart TD
     SDAY --> PRESENT
     SALES -->|"B: commission discovered"| SC012["Helen: one commission conversation; no day/effect"]:::talk
     PRESENT --> SOLD["Showroom: one display bike sold per shared day, capped at stock"]:::effect
-    HUB -. "Optional" .-> FACTORY["FactoryDoor: Kevin revisit, bike replay only"]:::talk
+    HUB -. "Optional" .-> FACTORY["FactoryDoor: Kevin training or experience, independent of Helen"]:::talk
     WDAY --> PRESENT["Shared daily-production presentation, then return to same room"]:::effect
     FDAY --> PRESENT
     PRESENT --> EXPLORE["Explore department / BoardroomExit returns to hub"]:::guard
@@ -109,11 +109,11 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Finance retention/contractors terminal outcomes | Exactly +1; no productivity/cost/strategy change |
 | Finance freeze, training, costs, recruitment deferral | No day / no business modifier until specific terminal outcome; completed training, costs and deferral close to exploration |
 | Returns report | Collect after costs observed and with inventory space; no day. Equip report and give it to Martin once; +1 normal production day on acknowledgement; item consumed and unequipped; Chapter 4 unlocked and its returns objective remains pending. Chapter 5 penalty deferred. |
-| Sales requirements and commission B / Helen commission | No day or capacity change; B knowledge enables Helen once |
-| Sales A.1/A.2 | ×1.05/×1.10 capacity immediately; no day; mutually exclusive with each other and C |
-| Sales C | Exactly +1 shared day at prior capacity, then ×1.15 |
+| Sales requirements and commission B / Helen commission | No day or capacity change; B enables Helen and restores the manager desk plant |
+| Sales A.1/A.2 | ×1.05/×1.10 capacity and +10 percentage points base acceptance immediately; no day; mutually exclusive with each other and C |
+| Sales C | Exactly +1 shared day at prior capacity and quality, then ×1.15 and +10 percentage points |
 | Showroom sale | One existing display bicycle per shared day, capped at stock; no change to Halvefords totals. Retail demand Chapter 5/6 deferred |
-| Factory training | Design/workshop only |
+| Factory training | Confirmation counts as day one. Training ×0.75 for three days, then ×1.10 and +20 percentage points. Experience ×1 for seven days, then ×1.05 and +5 points. Add to Priya before capping and applying workforce quality. Revisits only report progress. |
 
 ## Source index
 

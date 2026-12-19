@@ -17,14 +17,23 @@ func leave_room() -> void:
 		if child is Node3D:
 			greyscale.restore(child)
 
-func restore_color_group(group_number: int) -> void:
-	#restored_groups = clampi(count, 0, colour_groups.size())
-	if group_number <1 or group_number > colour_groups.size(): 
+# Public IDs are one-based Inspector slots. Invalid paths never earn colour.
+func set_colour_groups(earned: Array) -> void:
+	var valid: Array[int] = []
+	for id in earned:
+		if id is int and id >= 1 and id <= colour_groups.size() and not valid.has(id):
+			var path := colour_groups[id - 1]
+			if not path.is_empty() and get_node_or_null(path) is Node3D:
+				valid.append(id)
+	valid.sort()
+	if restored_groups == valid:
 		return
-	if not restored_groups.has(group_number):
-		restored_groups.append(group_number)
+	restored_groups = valid
 	if is_instance_valid(visitor):
 		refresh()
+
+func restore_color_group(group_number: int) -> void:
+	set_colour_groups(restored_groups + [group_number])
 
 func refresh() -> void:
 	# Restore first so nested groups never capture already-grey materials.
@@ -43,6 +52,6 @@ func refresh() -> void:
 	if is_instance_valid(visitor):
 		greyscale.apply(visitor)
 	for group_number in restored_groups:
-		var group := get_node_or_null(colour_groups[group_number])
+		var group := get_node_or_null(colour_groups[group_number - 1])
 		if group != null:
 			greyscale.restore_subtree(group)

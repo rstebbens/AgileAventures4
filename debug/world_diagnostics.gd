@@ -49,3 +49,10 @@ func tick() -> void:
 		var approach: Vector3 = game.objects[game.interactions.nearby]
 		near_text += " | local %s | %.2f m" % [str(approach), game.dave.position.distance_to(approach)]
 	debug_label.text = "DEBUG | F3 hide | F4 copy cursor XYZ\nRoom: %s | Phase: %s\nDave world: %.2f, %.2f, %.2f\nCursor world: %s\nNearby: %s\nPath waypoint: %d / %d" % [game.active_room.name, game.phase, p.x, p.y, p.z, cursor_text, near_text, game.dave.path_index, game.dave.walk_path.size()]
+	# These are the same movement gates checked by the coordinator in physics.
+	# Distinguish a retained dialogue/action, a UI blocker and a physical route.
+	debug_label.text += "\nMovement: %s | notebook: %s | drag: %s | production: %s\nAuto-walk: %s | pending: %s | collisions: %d" % [
+		"enabled" if game.phase == "explore" and not game.notebook.visible and not game.dialogue.drag_active else "blocked",
+		game.notebook.visible, game.dialogue.drag_active, game.chapter_03.production.running,
+		game.dave.auto_walk, game.dave.pending_interaction, game.dave.get_slide_collision_count()
+	]

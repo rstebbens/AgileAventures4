@@ -1,0 +1,28 @@
+{
+  "opening": [
+    "DAVE: Do the people building the bikes actually know what they're building?",
+    "KEVIN: They know how to build bikes.",
+    "DAVE: That's not quite what I asked.",
+    "KEVIN: We used to run training sessions whenever we introduced a new model. Apparently, taking people off the production line was affecting our productivity figures.",
+    "DAVE: And how's that working out?",
+    "KEVIN: Depends which figures you're looking at."
+  ],
+  "training": {
+    "label": "Invest in training.",
+    "days": 3,
+    "during": 0.75,
+    "multiplier": 1.1,
+    "quality": 0.2,
+    "pending": "KEVIN: Training’s under way. Production days left: %d.",
+    "complete": "KEVIN: Training’s finished. Output’s up 10% and the acceptance rate’s gained up to 20 percentage points."
+  },
+  "experience": {
+    "label": "Learn through experience.",
+    "days": 7,
+    "during": 1,
+    "multiplier": 1.05,
+    "quality": 0.05,
+    "pending": "KEVIN: They’re learning on the job. Production days left: %d.",
+    "complete": "KEVIN: They’ve got the hang of it. Output’s up 5% and the acceptance rate’s gained up to 5 percentage points."
+  }
+}
