@@ -54,7 +54,7 @@ func ask_from_current_line(_id, _options, _callback, _phase = ""): pass
 func close(): pass
 func face_camera(): pass
 func set_orientation(_strategy, _autonomy): pass
-func restore_color_group(_group): pass
+func set_colour_groups(_groups): pass
 func sync_equipment(_item): pass
 func present(_game, _result, _message = ""): pass
 

@@ -1,0 +1,28 @@
+# Architecture gates
+
+Run from the repository root with Python 3.10+ and the CI Godot version.
+
+1. Run `python3 -B -m unittest discover -s tools` and `python3 -B tools/lint_gdscript.py`. D001 requires class declarations above methods. D002 limits direct elapsed_days assignments to GameState initialisation, QA and production. Tests may set up fixtures. Debug tools must use the same clock. D003 flags obvious scenario checks in diorama.gd. Composition and chapter delegation belong there.
+2. Run `godot --headless --script tests/narrative_validator.gd`. The existing progression audit owns duplicate action IDs, missing facts, negative controls and invariant tests. It checks the registered graph, not arbitrary dynamic references.
+3. Import assets as in CI, then run `godot --headless --script tests/playthrough.gd` and `godot --headless --script tests/chapter_regression.gd`. Inspect script errors as well as exit status. The scheduled wide run stays separate. Check affected devices and visual interactions manually.
+4. The main deployment workflow repeats lint, validation and scene tests before HTML5 export and Pages publication. A PR pass alone does not verify export.
+
+## Advisory review
+
+Override thresholds with --function-limit 60, --script-limit 500 and --depth-limit 3. R001–003 prompt review of file size, function span and nested conditions. R004 compares four consecutive substantial statements in three or more chapter/controller scripts after masking strings and comments. Inspect matches before extracting a helper.
+
+Initial #110 measurement on 66 scripts took 0.12 s locally. No errors. One oversized chapter regression script, six long test functions, two deeply nested debug branches and no three-controller matches. These are review prompts, not exemptions.
+
+Check manually for UI business calculations, controller-only durable facts, cross-room visual changes, repeated formulas, silent fallbacks and effects without one-time guards. Pattern checks cannot prove correctness or detect every alias, dynamic assignment or indirect dependency.
+
+## Finance colour (#109)
+
+Public group IDs count Inspector entries from one. Keep the original object paths in order. Report collection restores 2 (AnalystDesk/DeskPlant), retention restores 3 (FloorPlant), report transfer restores 4 (EntrancePlant). Finance registration rebuilds the whole set before the visitor enters. Local commitments refresh only the active Finance room. Do not call the active room from another department. Slot 1 remains unassigned for now. Restore original materials on exit.
+
+## In-memory snapshots (#111)
+
+Call StateSnapshot.capture on GameState only at a stable exploration boundary after the dialogue, QA batch, production, scripted activities and room transition have finished. The caller owns this safe point. A mid-conversation checkpoint would lose pending responses. This is an internal data boundary without file I/O or a user-facing load operation.
+
+V1 requires every key in FIELDS. Fresh defaults come from GameState.new(). Keys and the authored inventory, outcome and modifier IDs are stable. Use var_to_bytes and bytes_to_var with objects disabled to retain integers, fractional carries, typed histories and Vector3. Decode returns a new state or an error and never mutates the old session. Attach a successful result before setting up controllers and signals. Register rooms again and refresh objectives to derive topic availability and colours. Do not swap an active scene's state in place.
+
+Exclude trace, presentation, nodes, callbacks and computed properties. This is the first unpublished schema. Reject other versions, missing keys or unknown fields. Before publishing a new schema add an explicit migration with defaults and fixture tests. Register new durable fields in FIELDS, describe nested types in ROWS, add consistency checks and exercise the next action and daily continuation in snapshot_regression.gd. Explicitly exempt derived properties in its field audit.

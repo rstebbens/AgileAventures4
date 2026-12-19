@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test declaration-order rule
         run: python3 -B -m unittest discover -s tools -p 'test_lint_gdscript.py'
-      - name: Lint GDScript declaration order
+      - name: Lint GDScript architecture and declaration order
         run: python3 -B tools/lint_gdscript.py
   regression:
     needs: lint
