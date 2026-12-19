@@ -75,7 +75,7 @@ static func pure() -> Array[String]:
 	var result := s.advance_review(7)
 	for tick in result.days:
 		single.advance_production_day("martin_review")
-	if result.days != 2 or not result.events.has("warehouse_disruption") or s.production_history != single.production_history or s.production_carry != single.production_carry or s.acceptance_carry != single.acceptance_carry:
+	if result.days != 2 or not result.events.has("warehouse_throughput") or not result.events.has("warehouse_disruption") or s.production_history != single.production_history or s.production_carry != single.production_carry or s.acceptance_carry != single.acceptance_carry:
 		errors.append("Warehouse milestone and batch equivalence")
 	s.order_target = s.bikes_accepted + 1
 	if s.advance_review(7).days != 1 or s.advance_review(7).days != 0:
@@ -94,6 +94,9 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	var settings = tree.root.get_node("PresentationSettings")
 	var old_mode: String = settings.dialogue_mode
 	var old_speed := Engine.time_scale
+	var viewport := tree.root.size
+	var width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	Engine.time_scale = 4.0
 	for count in [0, 1, 7]:
 		settings.set_dialogue_mode("classic")
@@ -111,6 +114,12 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		game.interactions.interact("Martin")
 		await ui.read_lines(game)
 		await ui.expect_question(game, "C3_PRODUCTION_REVIEW", data.choices)
+		if count == 7:
+			for size in [Vector2i(700, 1400), Vector2i(1996, 700)]:
+				ui.configure_viewport(game, size, size / 2, true)
+				await ui.expect_question(game, "C3_PRODUCTION_REVIEW", data.choices)
+			ui.configure_viewport(game, viewport, Vector2i(width, height), false)
+			await ui.settle_layout()
 		await ui.select_response(game, data.choices[2 if count == 0 else (0 if count == 1 else 1)], true)
 		if count > 0:
 			check.call(game.production.running, "Single batch animation starts")
