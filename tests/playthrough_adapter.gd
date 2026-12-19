@@ -104,7 +104,12 @@ func department_actions(result: Dictionary) -> void:
 		result["finance"] = f.complete_topic.bind("opening")
 	else:
 		for topic in f.available_initial():
-			if topic != 0:
+			if topic == 4:
+				for i in 3:
+					result["policy." + str(i)] = f.choose_commission_policy.bind(i)
+			elif topic in [5, 6]:
+				result[["commission.repeat", "commission.returns"][topic - 5]] = f.followup_complete.bind(topic)
+			elif topic != 0:
 				result[["", "training", "costs", "commission"][topic]] = f.initial_choice.bind(topic)
 			elif not state.finance_topics.has("freeze"):
 				result["freeze"] = f.complete_topic.bind("freeze")
@@ -140,6 +145,8 @@ func department_actions(result: Dictionary) -> void:
 			result["item." + pair[0]] = chapter_03.interact.bind(pair[1])
 	if objects.has("ReturnsReport"):
 		result["report"] = f.interact.bind("ReturnsReport")
+	if state.unlocked_chapter() >= 4:
+		chapter_four_actions(result)
 	if state.can_handover_returns_report():
 		if state.equipped_item != "returns_report":
 			result["equip"] = state.equip_item.bind("returns_report")
@@ -147,3 +154,21 @@ func department_actions(result: Dictionary) -> void:
 			result["unequip"] = state.unequip_item
 			if item_usage.has_action(state, "Martin"):
 				result["handover"] = item_usage.dispatch_action.bind(state, "Martin")
+
+
+func chapter_four_actions(result: Dictionary) -> void:
+	if state.safety_reporting_policy == "":
+		for policy in ["forms", "simplify", "production"]:
+			result["safety." + policy] = state.commit_safety_reporting.bind(policy)
+	elif state.suggestion_stage < 5:
+		var stage: int = state.suggestion_stage
+		for decision in (["dave", "worker", "existing"] if stage == 3 else ["approve"]):
+			result["suggestion.%s.%s" % [stage, decision]] = state.commit_worker_suggestion.bind(stage, decision)
+	if chapter_04.worker_eligible() and not state.retention_worker_discussed:
+		result["retention.worker"] = chapter_04.finish_retention.bind("worker")
+	if chapter_04.retention_cost_eligible():
+		result["retention.cost"] = retention_cost
+
+func retention_cost() -> void:
+	chapter_04.retention_line(1)
+	chapter_04.finish_retention("cost")

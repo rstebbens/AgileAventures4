@@ -26,6 +26,8 @@ func earned_groups() -> Array[int]:
 		groups.append(3) # Floor plant
 	if game.state.returns_report_handed_over:
 		groups.append(4) # Entrance plant
+	if game.state.retention_cost_discovered:
+		groups.append(7) # BudgetBoard
 	return groups
 
 func refresh_colour() -> void:
@@ -144,7 +146,15 @@ func topic_candidates() -> Array:
 		Topics.topic(1, "Training discussed" if discussed.has("training") else ""),
 		Topics.topic(2, "Costs investigated" if game.state.finance_costs_observed else ""),
 		Topics.topic(3, commission),
+		Topics.topic(4, followup_reason(game.state.commission_policy != "")),
+		Topics.topic(5, followup_reason(game.state.commission_repeat_discussed)),
+		Topics.topic(6, followup_reason(game.state.commission_returns_discussed)),
 	]
+
+func followup_reason(done: bool) -> String:
+	if not game.state.finance_commission_discussed:
+		return "Initial commission discussion pending"
+	return "Already discussed" if done else ""
 
 func available_initial() -> Array:
 	return Topics.available(topic_candidates())
@@ -157,6 +167,7 @@ func refresh_prompt() -> void:
 func initial(from_line: bool) -> void:
 	var topics: Array = data["initial"].duplicate()
 	topics.append(data["commission"]["label"])
+	topics.append_array(data.commission_followup.labels)
 	show_question("C3_FINANCE_TOPICS", topics, available_initial(), initial_choice, "Finance discussion", from_line)
 
 func initial_choice(i: int) -> void:
@@ -171,6 +182,24 @@ func initial_choice(i: int) -> void:
 		3:
 			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
 				say(data["commission"]["lines"], commission_complete, true)
+
+		4, 5, 6:
+			say(data.commission_followup.lines[i - 4], followup_complete.bind(i), i != 4)
+
+func followup_complete(i: int) -> void:
+	if not game.state.finance_commission_discussed:
+		return
+	match i:
+		4:
+			show_question("C3_COMMISSION_POLICY", data.commission_followup.choices, [0, 1, 2], choose_commission_policy, "Commission policy", true)
+		5: game.state.commission_repeat_discussed = true
+		6: game.state.commission_returns_discussed = true
+	refresh_prompt()
+
+func choose_commission_policy(i: int) -> void:
+	game.state.commit_commission_policy(["orders", "delivery", "shared"][i])
+	game.dialogue.close()
+	refresh_prompt()
 
 func commission_complete() -> void:
 	game.state.trace.discovery(game.state.elapsed_days, "finance_commission_discussed", game.state.finance_commission_discussed)

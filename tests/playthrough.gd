@@ -34,7 +34,7 @@ func snapshot(game) -> Dictionary:
 		"strategy": s.strategic_snapshot(), "interventions": s.intervention_status(),
 		"topics": s.finance_topics.keys(), "sales": s.sales_commitment,
 		"warehouse": [s.warehouse_commitment, s.warehouse_reconsideration_closed],
-		"event": s.trace.snapshot(1)}.duplicate(true)
+		"safety": s.safety_reporting_policy, "suggestions": [s.suggestion_stage, s.worker_assembly_choice], "event": s.trace.snapshot(1)}.duplicate(true)
 
 func plan_for(profile: String) -> Array:
 	var plan: Array = Array(PROFILES[profile].split(" ", false))
@@ -58,7 +58,7 @@ func classify(game, remaining: Array, repeated: bool, exhausted: bool, intention
 		for id in ["opportunity", "production", "investigation", "strategy_review", "team", "qa", "delivery", "warehouse", "sales", "finance"]:
 			if not objectives.get(id, {}).get("completed", false):
 				return "blocked"
-		if s.production_modifiers.has("factory_learning") and s.returns_report_handed_over and objectives.has("returns_losses") and not s.sales_commitment.is_empty() and s.finance_commission_discussed and s.finance_outcomes.size() == 3:
+		if s.production_modifiers.has("factory_learning") and s.returns_report_handed_over and objectives.has("returns_losses") and not s.sales_commitment.is_empty() and s.finance_commission_discussed and s.finance_outcomes.size() == 3 and s.suggestion_stage == 5:
 			return "pending content"
 		return "blocked"
 	return "budget exhausted" if exhausted else ""

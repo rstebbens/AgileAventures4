@@ -30,9 +30,15 @@ static func conversations(game) -> Array[String]:
 	lines.append("Martin / returns — " + report)
 	var kevin := "Investigation pending" if not s.recovery_discussed else "Available"
 	lines.append("Kevin / factory — " + ("Decision made" if s.chapter_02_decided else kevin))
+	if s.unlocked_chapter() >= 4:
+		lines.append("Kevin / safety — " + ("Available" if s.safety_reporting_policy == "" else s.safety_reporting_policy))
+		lines.append("Reported historical incidents: %d" % s.reported_incidents())
+		lines.append("Suggestion box — %d/5 phases considered" % s.suggestion_stage)
+		lines.append("Retention / %s — worker %s, cost %s" % [s.retention_route, s.retention_worker_discussed, s.retention_cost_discovered])
+		lines.append("Commission policy: " + (s.commission_policy if s.commission_policy != "" else "orders (default)"))
 	var gate := "" if s.chapter_03_unlocked else "Chapter 3 locked"
 	var finance = game.chapter_03.finance
-	lines.append_array(topic_lines("Helen", finance.topic_candidates(), ["Freeze", "Training", "Costs", "Commission"], gate))
+	lines.append_array(topic_lines("Helen", finance.topic_candidates(), ["Freeze", "Training", "Costs", "Commission", "Commission policy", "Repeat orders", "Returns"], gate))
 	var sales = game.chapter_03.sales
 	lines.append_array(topic_lines("Priya", sales.topic_candidates(), sales.data.topics, gate))
 	var suzy := gate

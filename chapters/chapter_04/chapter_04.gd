@@ -2,12 +2,14 @@ extends RefCounted
 # Chapter 4 opens when Dave gives Martin the equipped returns report.
 # Register with generic item usage; the chapter owns narrative and effects.
 var game
+var data: Dictionary = {}
 var lines: Array[String] = []
 
 func setup(controller) -> void:
 	game = controller
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://content/chapter_04.json"))
 	if parsed is Dictionary and parsed.get("TheReturnsReport") is Array:
+		data = parsed
 		lines.assign(parsed["TheReturnsReport"])
 	game.item_usage.register_action("returns_report", "Martin", eligible, interact)
 
@@ -27,6 +29,152 @@ func _complete() -> void:
 	game.state.advance_production_day("report_handover")
 	game.dave.sync_equipment(game.state.equipped_item)
 	await game.production.present(game, game.state.last_production, "Production figures have been updated.")
+
+func retention_cost_eligible() -> bool:
+	return game.state.unlocked_chapter() >= 4 and game.state.retention_route == "retention_cost" and not game.state.retention_cost_discussed
+
+func retention_cost() -> void:
+	if not retention_cost_eligible():
+		return
+	var spoken: Array[String] = []
+	spoken.assign(data.retention.cost)
+	game.dialogue.start(spoken, "explore", "bottom", Callable(), retention_line, finish_retention.bind("cost"))
+
+func retention_line(index: int) -> bool:
+	if index == 1 and retention_cost_eligible():
+		game.state.trace.discovery(game.state.elapsed_days, "retention_cost_discovered", game.state.retention_cost_discovered)
+		game.state.retention_cost_discovered = true
+	return false
+
+func finish_retention(route: String) -> void:
+	if route == "cost" and retention_cost_eligible() and game.state.retention_cost_discovered:
+		game.state.retention_cost_discussed = true
+	elif route == "worker" and worker_eligible():
+		game.state.retention_worker_discussed = true
+
+func worker_eligible() -> bool:
+	return game.state.unlocked_chapter() >= 4 and game.state.retention_route == "retention_workers"
+
+func register_factory() -> void:
+	refresh_factory()
+	if not worker_eligible():
+		return
+	var worker = game.factory_root.get_node_or_null("FactoryWorker1")
+	var marker = game.factory_root.get_node_or_null("WorkerApproach")
+	if not worker or not marker:
+		return
+	game.objects["RetentionWorker"] = game.factory_root.to_local(marker.global_position)
+	game.interaction_points["RetentionWorker"] = marker
+	game.interaction_settings["RetentionWorker"] = {"prompt": marker.prompt_text, "distance": marker.activation_distance}
+	var meshes: Array = worker.find_children("*", "MeshInstance3D", true, false)
+	if not meshes.is_empty():
+		game.interact_meshes["RetentionWorker"] = meshes[0]
+
+func interact_topic(id: String) -> bool:
+	if game.active_room != game.factory_root or game.state.unlocked_chapter() < 4 or game.production.running:
+		return false
+	if id == "Kevin" and game.state.safety_reporting_policy == "":
+		show_safety()
+		return true
+	if id == "SuggestionBox" and game.state.safety_reporting_policy != "":
+		show_suggestion()
+		return true
+	if id != "RetentionWorker" or not worker_eligible() or game.active_room != game.factory_root:
+		return false
+	var spoken: Array[String] = []
+	spoken.assign([data.retention.worker_recap] if game.state.retention_worker_discussed else data.retention.worker)
+	game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_retention.bind("worker"))
+	return true
+
+func refresh_factory() -> void:
+	var room = game.factory_root
+	var board = room.get_node_or_null("SafetyDashboard")
+	var box = room.get_node_or_null("SuggestionBox")
+	var goggles = room.get_node_or_null("FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment/SafetyGoggles")
+	if board:
+		board.visible = game.state.unlocked_chapter() >= 4
+		var reported = board.get_node("Reported")
+		var count: int = game.state.reported_incidents()
+		reported.text = "%d REPORTED INCIDENTS" % count
+		reported.modulate = Color(1.0, 0.25, 0.25) if count else Color(0.45, 1.0, 0.4)
+	if goggles:
+		goggles.visible = game.state.suggestion_stage >= 1
+	if box:
+		box.visible = game.state.safety_reporting_policy != ""
+		if box.visible and game.active_room == room:
+			var marker = box.get_node("Approach")
+			game.objects["SuggestionBox"] = room.to_local(marker.global_position)
+			game.interaction_points["SuggestionBox"] = marker
+			game.interaction_settings["SuggestionBox"] = {"prompt": marker.prompt_text, "distance": marker.activation_distance}
+			game.interact_meshes["SuggestionBox"] = box.get_node("Box")
+
+func refresh_warehouse(room: Node3D) -> void:
+	for brace in room.find_children("SafetyBrace", "Node3D", true, false):
+		brace.visible = game.state.suggestion_stage >= 3
+
+func show_safety() -> void:
+	var spoken: Array[String] = []
+	spoken.assign(data.safety.opening)
+	game.dialogue.start(spoken, "explore", "bottom", ask_safety)
+
+func ask_safety() -> void:
+	var choices: Array[String] = []
+	choices.assign(data.safety.choices)
+	game.dialogue.ask("C4_SAFETY_POLICY", data.safety.opening.back(), choices, choose_safety, "warehouse_choice")
+
+func choose_safety(label: String) -> void:
+	var index: int = data.safety.choices.find(label)
+	if index < 0 or not game.state.commit_safety_reporting(["forms", "simplify", "production"][index]):
+		return
+	refresh_factory()
+	var spoken: Array[String] = []
+	spoken.assign([data.safety.outcomes[index]])
+	game.dialogue.start(spoken)
+
+func show_suggestion() -> void:
+	var stage: int = game.state.suggestion_stage
+	var spoken: Array[String] = []
+	if stage >= data.suggestions.size():
+		spoken.assign([data.suggestions_complete])
+		game.dialogue.start(spoken)
+		return
+	var suggestion: Dictionary = data.suggestions[stage]
+	spoken.assign(suggestion.lines)
+	if stage == 1 and game.state.inventory.has("screwdriver"):
+		spoken.append(data.suggestion_screwdriver)
+	spoken.append(suggestion.prompt)
+	game.dialogue.start(spoken, "explore", "bottom", ask_suggestion.bind(stage))
+
+func ask_suggestion(stage: int) -> void:
+	var suggestion: Dictionary = data.suggestions[stage]
+	var choices: Array[String] = []
+	choices.assign(suggestion.choices)
+	game.dialogue.ask("C4_SUGGESTION_" + suggestion.id, suggestion.prompt, choices, choose_suggestion.bind(stage), "warehouse_choice")
+
+func choose_suggestion(label: String, stage: int) -> void:
+	if stage != game.state.suggestion_stage:
+		return
+	var suggestion: Dictionary = data.suggestions[stage]
+	var index: int = suggestion.choices.find(label)
+	if index < 0:
+		return
+	if index == suggestion.choices.size() - 1:
+		game.dialogue.close()
+		return
+	var decision: String = ["dave", "worker", "existing"][index] if stage == 3 else "approve"
+	var spoken: Array[String] = []
+	spoken.assign([suggestion.outcomes[index]])
+	game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_suggestion.bind(stage, decision))
+
+func finish_suggestion(stage: int, decision: String) -> void:
+	if game.production.running or not game.state.commit_worker_suggestion(stage, decision):
+		return
+	refresh_factory()
+	var warehouse = game.departments.rooms.get("Warehouse")
+	if is_instance_valid(warehouse):
+		refresh_warehouse(warehouse)
+	if decision != "existing":
+		await game.production.present(game, game.state.last_production, "Worker suggestion implemented.")
 
 func refresh_objectives(target = null) -> void:
 	if target == null:

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ck88c03v0wdip"
-path="res://.godot/imported/DaveRigged.glb-ea7bad9913cd5724b21fddfb77fd890e.scn"
+path="res://.godot/imported/DaveRigged.glb-3892df77df0c41ec8dc13996d6d5b3f4.scn"
 
 [deps]
 
-source_file="res://Models/DaveRigged.glb"
-dest_files=["res://.godot/imported/DaveRigged.glb-ea7bad9913cd5724b21fddfb77fd890e.scn"]
+source_file="res://scenes/characters/DaveRigged.glb"
+dest_files=["res://.godot/imported/DaveRigged.glb-3892df77df0c41ec8dc13996d6d5b3f4.scn"]
 
 [params]
 

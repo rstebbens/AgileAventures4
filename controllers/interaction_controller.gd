@@ -72,7 +72,7 @@ func interact(name: String) -> void:
 			if is_instance_valid(view):
 				game.dialogue.inspect_camera(view)
 				return
-	if game.chapter_03.interact(name):
+	if game.chapter_04.interact_topic(name) or game.chapter_03.interact(name):
 		return
 	game.chapter.interact(name)
 
