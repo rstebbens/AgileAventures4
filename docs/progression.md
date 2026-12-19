@@ -20,3 +20,32 @@ This is a manually maintained abstraction of the implemented objectives through 
 Scripted locks and paused sessions precede navigation, explicit equipped actions and scanner handling. Chapter providers rebuild candidates from state. Highest eligible priority wins, ties retain authored order for menus. Keep recurring topics alongside ordinary choices so they cannot hide them. Supply a reason for blocked candidates. Martin's existing single-route flow derives from cumulative milestones. Helen and Priya have ordered menus. Exhausted Finance uses a neutral interaction hint and exits immediately, preserving the existing dialogue lifecycle. Future topics (#90–97) must register with these providers and add order tests before shipping.
 
 State checks are read-only at stable QA, Finance, warehouse, report, Sales and shared-day boundaries in debug builds. A history row is a completed shared production day. Chapter 1 creates the initial batch without a day and Chapter 2 accounts for one additional day outside that history.
+
+## Inspecting a stuck interaction
+
+In a debug build press F6, or F5 then Inspect game state. The game pauses.
+Note the room, phase, equipped item, remaining days and candidate reasons.
+An eligible topic still requires being in the relevant room. A paused dialogue
+or equipped scanner can take precedence. Check the event sequence and state
+failures, then close with F6, Escape or Close. Reopen for a fresh snapshot.
+The report uses an isolated destination for notebook objective calculations.
+The inspector is only mounted in debug builds.
+
+GameState.intervention_status() returns fresh rows keyed by modifier ID or
+hire index. Times are zero-based elapsed days. Start is inclusive and end
+exclusive. A production tick uses the rates at its start, records the day's
+output, increments elapsed_days, then records activation for the following
+run. Display days and event days start at 1. next_milestone() returns all IDs
+tied at the next future boundary, or days = -1 if none. Learning changes
+capacity continuously between arrival and full effectiveness. Querying
+never advances time. Use production_snapshot() for expected rates, and
+production_history for actual rounded output. Future training and returns
+can use the same schedule without changing the clock.
+
+For a failure report, JSON.stringify(state.trace.snapshot()) gives a detached
+array of sequence, day, source, kind, before and after. status changes use the
+modifier ID as source and include its selected route in the payload. Native
+strategy vectors stringify as Godot vector text. The inspector shows the last
+12 events. Only the latest 512 records survive in memory, with monotonic IDs
+until a new GameState starts. No automatic persistence, telemetry or personal
+identifiers. The log is diagnostic and is never used to reconstruct state.

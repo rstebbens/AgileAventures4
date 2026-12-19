@@ -28,8 +28,10 @@ func _complete() -> void:
 	game.dave.sync_equipment(game.state.equipped_item)
 	await game.production.present(game, game.state.last_production, "Production figures have been updated.")
 
-func refresh_objectives() -> void:
+func refresh_objectives(target = null) -> void:
+	if target == null:
+		target = game.state
 	if game.state.unlocked_chapter() < 4:
 		return
 	# Resolution is a future Chapter 4 interaction, not the opening handover.
-	game.state.set_objective("returns_losses", "Resolve the returns losses", false, 4)
+	target.set_objective("returns_losses", "Resolve the returns losses", false, 4)

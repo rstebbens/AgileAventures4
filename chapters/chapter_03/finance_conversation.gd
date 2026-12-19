@@ -40,6 +40,7 @@ func interact(id: String) -> bool:
 		game.active_room.restore_color_group(3)
 	if id == "ReturnsReport":
 		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Equip this and give it to Martin.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
+			game.state.trace.discovery(game.state.elapsed_days, "returns_report_discovered", game.state.returns_report_discovered)
 			game.state.returns_report_discovered = true
 			game.active_room.restore_color_group(1)
 			game.active_room.get_node("ReturnsReport").hide()
@@ -70,6 +71,7 @@ func interact(id: String) -> bool:
 	return true
 
 func complete_topic(topic: String, next: Callable = Callable()) -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_" + topic, discussed.has(topic))
 	discussed[topic] = true
 	refresh_prompt()
 	if next.is_valid():
@@ -155,6 +157,7 @@ func initial_choice(i: int) -> void:
 				say(data["commission"]["lines"], commission_complete, true)
 
 func commission_complete() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_commission_discussed", game.state.finance_commission_discussed)
 	game.state.finance_commission_discussed = true
 	refresh_prompt()
 
@@ -213,6 +216,7 @@ func costs_complete() -> void:
 	reveal_report()
 
 func reveal_report() -> void:
+	game.state.trace.discovery(game.state.elapsed_days, "finance_costs_observed", game.state.finance_costs_observed)
 	game.state.finance_costs_observed = true
 	refresh_prompt()
 	register_report(game.active_room)
