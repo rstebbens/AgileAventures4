@@ -96,7 +96,7 @@ func play(game, i: int) -> void:
 	check.call(state.bikes_produced == initial_produced + (int(state.last_production["produced"]) if advanced else 0) and state.bikes_accepted == initial_accepted + (int(state.last_production["accepted"]) if advanced else 0), "Only normal production updates Halvefords totals")
 	check.call(is_equal_approx(state.autonomy, initial_autonomy) and state.chapter_02_accepted == 3, "Sales preserves autonomy and historic QA")
 	check.call(is_equal_approx(state.quality_bonus(), 0.10) and state.base_acceptance() == 1.0, "Sales quality once, capped")
-	check.call(visible_bikes(room) == 6 - advanced and room.get_node("Display05/IlluminatedBase").visible, "One bike sold per shared day; plinth remains")
+	check.call(visible_bikes(room) == 6 - advanced and room.get_node("Display05/IlluminatedBase").visible, "First shared day sells one bike; plinth remains")
 	# A/B/C cannot stack; commission remains independently reachable if not done.
 	if i != 2:
 		game.interactions.interact("Priya")
@@ -127,10 +127,10 @@ func play(game, i: int) -> void:
 	# clock; entry, inspection/revisit, and a full showroom never double-sell.
 	for n in range(7):
 		state.advance_production_day()
-		check.call(visible_bikes(room) == maxi(0, 6 - advanced - n - 1), "One persistent display sale per shared day, capped at stock")
+		check.call(visible_bikes(room) == 5, "Single illustrative sale persists across shared days")
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("SalesExit")
-	check.call(game.active_room == room and visible_bikes(room) == 0 and state.elapsed_days == day + advanced + 7, "Empty showroom persists after return without changing time")
+	check.call(game.active_room == room and visible_bikes(room) == 5 and state.elapsed_days == day + advanced + 7, "Remaining showroom stock persists after return without changing time")
 	print("Sales conversation regression passed route ", key)
 
 func topic_labels(data: Dictionary, keys: Array) -> Array:

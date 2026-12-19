@@ -67,7 +67,7 @@ flowchart TD
     GROSS --> ACCEPT["Carry fractional accepted output; Chapter 2 QA rate × workforce quality factor"]:::effect
     ACCEPT --> RECORD["Update produced, accepted, waste, last_production and observed history"]:::effect
     RECORD --> ADV["elapsed_days = t + 1"]:::day
-    ADV --> SOLD["Refresh showroom from shared history; one sale if stock remains"]:::effect
+    ADV --> SOLD["Refresh showroom from shared history; one illustrative sale only"]:::effect
     SOLD --> VIS["Factory test presentation: pass if rejected == 0; otherwise crash, then same room"]:::talk
     VIS --> PROMPT["Check back in the boardroom for an update on progress."]:::talk
     PROMPT --> HUB2["Explore again; next action may mature a modifier"]:::guard
@@ -88,7 +88,7 @@ Source: `game_state.gd::recruit, hire_productivity, workforce_capacity, workforc
 - (M) is the product of active independent multipliers with inclusive start and exclusive end, or an indefinite end of -1. Warehouse disruption and sustained throughput do not overlap; replacing a warehouse decision replaces modifiers rather than stacking them. See [Warehouse](chapter-03-warehouse.md). Sales A.1/A.2/C add one independent multiplier ×1.05/×1.10/×1.15; C starts after its committed day.
 - At start of day (t), (C = workforce_capacity × M), add C to `production_carry`; gross = floor(carry + 0.000001), subtract gross from carry. Acceptance = min(gross, floor(previous acceptance carry + gross × clamped QA rate × workforce quality factor + 0.000001)); subtract accepted from acceptance carry. Waste = gross − accepted. C/3 is displayed productivity (not gross output or delivery). No money model or separate return flow implemented.
 - History appends only completed shared-production days with day = t+1, produced, accepted, baseline 3. First two chapter runs use separate logic. No forecast; warehouse graph shows produced versus 3/day baseline. Boardroom sales monitor reflects cumulative totals, accepted/1200 and current capacity/3.
-- Day counter shows `elapsed_days+1`; `days_remaining = max(0, 113 − elapsed_days)`. Narrative deadline 23 December per R043; monitor footer confirms. No automatic simulation merely by waiting or inspecting, and no normal player-facing “advance day” action identified. Debug methods are not normal game paths. No end-of-deadline/fulfilment gate is implemented in these chapters.
+- Day counter shows `elapsed_days+1`; `days_remaining = max(0, 113 − elapsed_days)`. Narrative deadline 23 December per R043; monitor footer confirms. Martin offers one day or up to seven, stopping at the first significant intervention, target or deadline. No automatic simulation while waiting or inspecting. Existing one-time chapter events retain priority.
 - `daily_production.present` happens **after** state commit; it does not re-advance time. If test animation is unavailable it warns and returns to exploration. It shows the generic boardroom reminder, not a separate numerical result dialogue.
 
 ## Objective and dependency register
@@ -112,8 +112,8 @@ Visibility and refresh: `chapter_03.refresh_objectives` executes only after chap
 | Sales requirements and commission B / Helen commission | No day or capacity change; B enables Helen and restores the manager desk plant |
 | Sales A.1/A.2 | ×1.05/×1.10 capacity and +10 percentage points base acceptance immediately; no day; mutually exclusive with each other and C |
 | Sales C | Exactly +1 shared day at prior capacity and quality, then ×1.15 and +10 percentage points |
-| Showroom sale | One existing display bicycle per shared day, capped at stock; no change to Halvefords totals. Retail demand Chapter 5/6 deferred |
-| Factory training | Confirmation counts as day one. Training ×0.75 for three days, then ×1.10 and +20 percentage points. Experience ×1 for seven days, then ×1.05 and +5 points. Add to Priya before capping and applying workforce quality. Revisits only report progress. |
+| Showroom sale | One existing display bicycle after the first shared day; remaining stock preserved; no change to Halvefords totals. Retail demand Chapter 5/6 deferred |
+| Factory training | Confirmation counts as day one. Training ×0.75 for three days, then ×1.10 and +20 percentage points. Experience ×1 for seven days, then ×1.05 and +5 points. Add to Priya before capping and applying workforce quality. Revisits report progress and quality recovery clues. |
 
 ## Source index
 

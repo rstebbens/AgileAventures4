@@ -36,7 +36,10 @@ func interact(id: String) -> bool:
 	elif not available_topics().is_empty():
 		show_topics(false)
 	else:
-		say([data["revisit"][game.state.sales_commitment]])
+		var lines: Array = [data["revisit"][game.state.sales_commitment]]
+		if game.state.production_history.size() > 1:
+			lines.append(data.further_sales)
+		say(lines)
 	return true
 
 func say(raw: Array, next: Callable = Callable(), question := false) -> void:

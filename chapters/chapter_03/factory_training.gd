@@ -13,12 +13,36 @@ func interact() -> void:
 	var progress: Dictionary = game.state.intervention_status().get("factory_learning", {})
 	var lines: Array[String] = []
 	if progress.is_empty():
-		lines.assign(data.opening)
+		lines.assign(review_lines())
+		lines.append_array(data.opening)
 		game.dialogue.start(lines, "explore", "bottom", ask)
 	else:
 		var route: Dictionary = data[progress.source]
 		lines.append(route.pending % progress.remaining if progress.remaining else route.complete)
+		lines.append_array(review_lines())
 		game.dialogue.start(lines)
+
+func review_lines() -> Array[String]:
+	var s = game.state
+	var review: Dictionary = data.review
+	var lines: Array[String] = []
+	var rate: float = s.effective_acceptance()
+	if is_equal_approx(rate, 1.0):
+		lines.append(review.good)
+		return lines
+	lines.append(review.poor[0])
+	lines.append(review.poor[1] % (100.0 * (1.0 - rate)))
+	var learning: Dictionary = s.intervention_status().get("factory_learning", {})
+	var sales: Dictionary = s.intervention_status().get("sales_throughput", {})
+	if s.sales_commitment.is_empty():
+		lines.append(review.sales)
+	if learning.is_empty():
+		lines.append(review.training)
+	elif learning.remaining > 0:
+		lines.append(review.pending)
+	elif not sales.is_empty() and sales.status == "active":
+		lines.append(review.source)
+	return lines
 
 func ask() -> void:
 	var labels: Array[String] = []

@@ -1,6 +1,7 @@
 extends RefCounted
 # Coordinates departmental challenges without owning their narrative.
 var game
+var review = preload("res://chapters/chapter_03/production_review.gd").new()
 var training = preload("res://chapters/chapter_03/factory_training.gd").new()
 var layout = preload("res://chapters/chapter_03/warehouse_layout.gd").new()
 var warehouse = preload("res://chapters/chapter_03/warehouse_conversation.gd").new()
@@ -11,6 +12,7 @@ var finance = preload("res://chapters/chapter_03/finance_conversation.gd").new()
 func setup(controller) -> void:
 	game = controller
 	training.game = controller
+	review.game = controller
 	warehouse.setup(controller)
 	finance.setup(controller)
 	sales.setup(controller)
