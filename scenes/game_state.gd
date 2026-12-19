@@ -108,6 +108,8 @@ func latest_strategy_text() -> String:
 
 # Inventory and equipment
 func collect_item(id: String, label: String, description: String = "", icon_path: String = "", dialogue: Array = []) -> bool:
+	if id == "returns_report" and returns_report_handed_over:
+		return false
 	if inventory.has(id) or inventory.size() >= INVENTORY_CAPACITY:
 		return false
 	inventory[id] = {"label": label, "description": description, "icon_path": icon_path, "dialogue": dialogue.duplicate(), "dialogue_index": 0}
@@ -149,6 +151,7 @@ func handover_returns_report() -> bool:
 	if not can_handover_returns_report() or not remove_item("returns_report"):
 		return false
 	returns_report_handed_over = true
+	validate_transition("report_transfer")
 	return true
 
 
@@ -170,7 +173,7 @@ func commit_finance(outcome: String) -> bool:
 			return false
 	finance_outcomes[outcome] = true
 	finance_outcome = outcome
-	advance_production_day()
+	advance_production_day(outcome)
 	return true
 
 # Workforce
@@ -220,7 +223,7 @@ func commit_warehouse(key: String, effect: Dictionary) -> bool:
 		production_modifiers["warehouse_disruption"] = {"multiplier": float(effect["disruption_multiplier"]), "start": elapsed_days, "end": elapsed_days + duration}
 	production_modifiers["warehouse_throughput"] = {"multiplier": float(effect["throughput_multiplier"]), "start": elapsed_days + duration, "end": -1}
 	record_strategy_change("warehouse" if warehouse_commitment_count == 1 else "warehouse_reconsideration", {"A": "Alphabetical warehouse layout", "B": "Warehouse and factory collaboration", "C": "Updated parts lists"}[key], before)
-	advance_production_day()
+	advance_production_day("warehouse_" + key)
 	return true
 
 func warehouse_busy() -> bool:
@@ -252,7 +255,9 @@ func commit_sales_intervention(key: String, effect: Dictionary) -> bool:
 	sales_commitment = key
 	production_modifiers["sales_throughput"] = {"multiplier": multiplier, "start": elapsed_days + days, "end": -1}
 	if days == 1:
-		advance_production_day()
+		advance_production_day("sales_" + key)
+	else:
+		validate_transition("sales_" + key)
 	return true
 
 
@@ -267,7 +272,24 @@ func daily_capacity() -> float:
 			capacity *= float(modifier["multiplier"])
 	return capacity
 
-func advance_production_day() -> void:
+func complete_qa() -> bool:
+	if chapter_02_complete or not chapter_02_decided or chapter_02_accepted not in range(4):
+		return false
+	elapsed_days += 1
+	bikes_produced += 3
+	bikes_accepted += chapter_02_accepted
+	bikes_waste += 3 - chapter_02_accepted
+	chapter_02_complete = true
+	validate_transition("chapter_02_qa", elapsed_days - 1)
+	return true
+
+func validate_transition(action: String, previous_day := 0) -> void:
+	if OS.is_debug_build():
+		for failure in preload("res://scenes/state_checks.gd").errors(self, action, previous_day):
+			push_error(failure)
+
+func advance_production_day(action := "production") -> void:
+	var previous_day := elapsed_days
 	var capacity := daily_capacity()
 	production_carry += capacity
 	var produced := floori(production_carry + 0.000001)
@@ -279,6 +301,7 @@ func advance_production_day() -> void:
 	bikes_accepted += accepted
 	bikes_waste += produced - accepted
 	last_production = {"produced": produced, "accepted": accepted, "rejected": produced - accepted, "productivity": capacity / BASE_DAILY_CAPACITY}
-	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "baseline": BASE_DAILY_CAPACITY})
+	production_history.append({"day": elapsed_days + 1, "produced": produced, "accepted": accepted, "rejected": produced - accepted, "baseline": BASE_DAILY_CAPACITY})
 	elapsed_days += 1
+	validate_transition(action, previous_day)
 	production_day_advanced.emit()
