@@ -35,7 +35,7 @@ func unlock() -> void:
 	register_exits(game.boardroom_root)
 
 func register_exits(room: Node3D) -> void:
-	for marker in room.get_children():
+	for marker in room.find_children("*", "Marker3D", true, false):
 		if marker.get_script() != preload("res://controllers/room_exit.gd"):
 			continue
 		marker.show()

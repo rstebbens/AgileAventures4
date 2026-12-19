@@ -1,9 +1,14 @@
 extends RefCounted
 # Finance dialogue uses authored content; unresolved interventions remain deferred.
+const Topics = preload("res://controllers/topic_resolver.gd")
 var game
 var data: Dictionary = {}
-var discussed: Dictionary = {}
-var completed_outcomes: Dictionary = {}
+var discussed: Dictionary:
+	get:
+		return game.state.finance_topics
+var completed_outcomes: Dictionary:
+	get:
+		return game.state.finance_outcomes
 
 func setup(controller) -> void:
 	game = controller
@@ -18,6 +23,7 @@ func register(room: Node3D) -> void:
 	game.objects["Helen"] = point
 	game.interaction_settings["Helen"] = {"prompt": "Talk to Helen", "distance": 1.85}
 	register_report(room)
+	refresh_prompt()
 	var stapler = room.get_node("Stapler")
 	if game.state.inventory.has("stapler_01"):
 		stapler.hide()
@@ -65,6 +71,7 @@ func interact(id: String) -> bool:
 
 func complete_topic(topic: String, next: Callable = Callable()) -> void:
 	discussed[topic] = true
+	refresh_prompt()
 	if next.is_valid():
 		next.call()
 
@@ -108,17 +115,25 @@ func _receive_response(label: String, option_indices: Dictionary, callback: Call
 func investigation_progress() -> int:
 	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
 
+func topic_candidates() -> Array:
+	var commission := ""
+	if not game.state.sales_commission_discovered:
+		commission = "Ask Priya about commission first"
+	elif game.state.finance_commission_discussed:
+		commission = "Commission discussed"
+	return [
+		Topics.topic(0, "Freeze actions exhausted" if available_freeze().is_empty() else ""),
+		Topics.topic(1, "Training discussed" if discussed.has("training") else ""),
+		Topics.topic(2, "Costs investigated" if game.state.finance_costs_observed else ""),
+		Topics.topic(3, commission),
+	]
+
 func available_initial() -> Array:
-	var indices := [0]
-	if not discussed.has("training"):
-		indices.append(1)
-	if not game.state.finance_costs_observed:
-		indices.append(2)
-	if available_freeze().is_empty():
-		indices.erase(0)
-	if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
-		indices.append(3)
-	return indices
+	return Topics.available(topic_candidates())
+
+func refresh_prompt() -> void:
+	if game.interaction_settings.has("Helen"):
+		game.interaction_settings["Helen"]["prompt"] = "No new Finance topics" if available_initial().is_empty() else "Talk to Helen"
 
 # PHASE: TOPIC SELECTION. Only unresolved topics are offered on a revisit.
 func initial(from_line: bool) -> void:
@@ -141,12 +156,13 @@ func initial_choice(i: int) -> void:
 
 func commission_complete() -> void:
 	game.state.finance_commission_discussed = true
+	refresh_prompt()
 
 func available_freeze() -> Array:
 	var indices := []
 	if game.state.hires.size() < game.state.hire_limit:
 		indices.append(0)
-	if not discussed.has("retention"):
+	if not game.state.retain_workers:
 		indices.append(1)
 	if not completed_outcomes.has("contractors"):
 		indices.append(2)
@@ -184,16 +200,11 @@ func retention_choice(i: int) -> void:
 func finish(outcome: String) -> void:
 	if game.production.running:
 		return
-	if completed_outcomes.has(outcome) or (outcome in ["skilled", "unskilled"] and not game.state.recruit(outcome)):
-		game.dialogue.close()
+	if not game.state.commit_finance(outcome):
 		return
-	completed_outcomes[outcome] = true
+	refresh_prompt()
 	if outcome.begins_with("retention_"):
-		discussed["retention"] = true
-		game.state.retain_workers = true
 		game.active_room.restore_color_group(2)
-	game.state.finance_outcome = outcome
-	game.state.advance_production_day()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
 	await game.production.present(game, game.state.last_production)
@@ -203,6 +214,7 @@ func costs_complete() -> void:
 
 func reveal_report() -> void:
 	game.state.finance_costs_observed = true
+	refresh_prompt()
 	register_report(game.active_room)
 
 func register_report(room: Node3D) -> void:

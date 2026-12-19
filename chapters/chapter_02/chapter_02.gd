@@ -97,16 +97,14 @@ func production() -> bool:
 		return false
 	production_running = true
 	game.dialogue.hide_for_action("factory_test")
-	game.state.elapsed_days += 1
 	# Show one representative test; QA totals still cover all three bikes.
 	var passed: bool = game.state.chapter_02_accepted == 3
 	var played: bool = await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
 	if not played:
 		push_warning("Chapter 2 animation failed; showing agreed QA result instead.")
-	game.state.bikes_produced += 3
-	game.state.bikes_accepted += game.state.chapter_02_accepted
-	game.state.bikes_waste += 3 - game.state.chapter_02_accepted
-	game.state.chapter_02_complete = true
+	if not game.state.complete_qa():
+		production_running = false
+		return false
 	game.dialogue.show_status("QA: %d/3 accepted" % game.state.chapter_02_accepted, "factory")
 	production_running = false
 	return true

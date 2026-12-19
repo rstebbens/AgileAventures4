@@ -24,7 +24,7 @@ func _complete() -> void:
 	if game.production.running or not game.state.handover_returns_report():
 		return
 	refresh_objectives()
-	game.state.advance_production_day()
+	game.state.advance_production_day("report_handover")
 	game.dave.sync_equipment(game.state.equipped_item)
 	await game.production.present(game, game.state.last_production, "Production figures have been updated.")
 

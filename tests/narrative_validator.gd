@@ -171,6 +171,8 @@ func validate_sales(data: Dictionary) -> void:
 	choices(handoff, "Sales handoff", 2)
 
 func _initialize() -> void:
+	errors.append_array(preload("res://tests/progression_regression.gd").run())
+	print("Coverage: bounded Chapter 1–4 milestone graph; pending returns_losses (#100); recruitment beyond available days (#93).")
 	discover_stage_actors("res://scenes")
 	var first := read_content("halvefords")
 	var second := read_content("chapter_02")
