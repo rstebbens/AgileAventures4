@@ -1,0 +1,27 @@
+{
+  "metrics": "MARTIN: At the current rate we expect %.2f good bikes a day. %d bikes still to deliver.",
+  "forecast": "MARTIN: That's another %d production days. We've got %d days left.",
+  "zero": "MARTIN: At our current rate, we'll be delivering the order approximately never.",
+  "quality": "MARTIN: We're expecting to reject %.1f%% of what we build.",
+  "complete": "MARTIN: We've got enough accepted bikes for the order.",
+  "late": "MARTIN: At this rate we're going to miss the deadline.",
+  "on_track": "MARTIN: At this rate we should make the deadline.",
+  "deadline": "MARTIN: We've reached the delivery deadline.",
+  "prompt": "MARTIN: We've got a few things in motion now. I suppose we ought to give them a chance to work.",
+  "choices": [
+    "Let's see how tomorrow goes.",
+    "Let's review progress in a week.",
+    "There are still things I need to investigate."
+  ],
+  "recap": "MARTIN: %d production days passed. Built %d bikes, accepted %d, rejected %d.",
+  "events": {
+    "warehouse_disruption": "Warehouse disruption ended.",
+    "factory_release": "Training release ended.",
+    "factory_learning": "Factory learning improvement is effective.",
+    "hire_arrival": "The new recruit has arrived.",
+    "hire_full": "The recruit is fully effective.",
+    "target": "Order target reached.",
+    "deadline": "Delivery deadline reached.",
+    "warehouse_throughput": "Warehouse improvements are effective."
+  }
+}

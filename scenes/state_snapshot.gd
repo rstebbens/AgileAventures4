@@ -7,7 +7,7 @@ const FIELDS := [
 	"choice", "factory_seen", "recovery_discussed", "chapter_02_decided", "chapter_02_complete",
 	"chapter_03_unlocked", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
 	"strategy_help_dismissed", "strategic_changes", "inventory", "equipped_item", "last_equipped_item",
-	"objectives", "chapter_02_accepted", "elapsed_days", "bikes_produced", "bikes_accepted", "bikes_waste",
+	"objectives", "chapter_02_accepted", "elapsed_days", "order_target", "bikes_produced", "bikes_accepted", "bikes_waste",
 	"production_modifiers", "production_carry", "acceptance_carry", "last_production", "production_history",
 	"hire_limit", "hires", "warehouse_commitment", "warehouse_commitment_count", "warehouse_reconsideration_closed",
 	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route",
@@ -117,6 +117,8 @@ static func consistency(s: State) -> String:
 	for id in s.objectives:
 		if s.objectives[id].chapter not in range(1, 5) or id.is_empty():
 			return "Invalid objective " + id
+	if s.order_target <= 0:
+		return "Invalid order target"
 	if s.hire_limit != 1:
 		return "Invalid recruitment limit"
 	for hire in s.hires:

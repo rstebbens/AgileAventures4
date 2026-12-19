@@ -163,8 +163,9 @@ func play(game, case: int) -> void:
 	var before_capacity: float = game.state.daily_capacity()
 	var before_warehouse: String = game.state.warehouse_commitment
 	game.interactions.interact("Martin")
-	check.call("400 days" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
+	check.call("good bikes a day" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
 	await read_lines(game)
+	await select_response(game, game.chapter_03.review.data.choices[2])
 	expect_exploration(game, start_day + 3)
 	# Equip through the existing notebook rather than setting the state flag directly.
 	game.notebook.open_for(game.dave, "Dave", game.state, "")
@@ -216,8 +217,9 @@ func play(game, case: int) -> void:
 	check.call(game.notebook.chapter_page == 4 and game.notebook.get_node("Objectives").text == "○ Resolve the returns losses", "Chapter 4 tab remains selectable")
 	game._toggle_notebook()
 	game.interactions.interact("Martin")
-	check.call("400 days" in game.message.text, "Martin restores existing delivery warning after report handover")
+	check.call("good bikes a day" in game.message.text, "Martin restores live review after report handover")
 	await read_lines(game)
+	await select_response(game, game.chapter_03.review.data.choices[2])
 	expect_exploration(game, start_day + 4)
 	game.interactions.interact("FinanceExit")
 	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")

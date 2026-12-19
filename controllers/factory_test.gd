@@ -1,7 +1,7 @@
 extends RefCounted
 ## Performs a single factory test; chapters choose the animation, not the mechanics.
 
-func test_bike(factory: Node3D, animation_name: StringName) -> bool:
+func test_bike(factory: Node3D, animation_name: StringName, speed := 1.0) -> bool:
 	# Named scene nodes keep track positioning editable in Godot.
 	var bike := factory.get_node_or_null("BikeRun/Bike") as Node3D
 	var finish := factory.find_child("TestEnd", true, false) as Marker3D
@@ -36,19 +36,19 @@ func test_bike(factory: Node3D, animation_name: StringName) -> bool:
 			player.seek(0.0, true)
 			player.pause()
 	else:
-		player.play(animation_name)
+		player.play(animation_name, -1.0, speed)
 		player.seek(0.0, true)
 		player.pause()
 	# Move the complete bike independently of its imported component animation.
 	var travel := factory.create_tween()
 	# Move the wrapper, not the imported root which may itself be animated.
 	var carrier := bike.get_parent() as Node3D
-	travel.tween_property(carrier, "global_position", carrier.global_position + finish.global_position - bike.global_position, 2.0)
+	travel.tween_property(carrier, "global_position", carrier.global_position + finish.global_position - bike.global_position, 2.0 / speed)
 	await travel.finished
 	if travel_only:
 		return true
 	# A finite clip duration also works if the imported animation loops.
-	player.play(animation_name)
-	await factory.get_tree().create_timer(player.get_animation(animation_name).length / maxf(absf(player.speed_scale), 0.01)).timeout
+	player.play(animation_name, -1.0, speed)
+	await factory.get_tree().create_timer(player.get_animation(animation_name).length / maxf(absf(player.speed_scale * speed), 0.01)).timeout
 	player.pause()
 	return true

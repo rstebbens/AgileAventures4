@@ -56,7 +56,7 @@ func face_camera(): pass
 func set_orientation(_strategy, _autonomy): pass
 func set_colour_groups(_groups): pass
 func sync_equipment(_item): pass
-func present(_game, _result, _message = ""): pass
+func present(_game, _result, _message = "", _speed = 1.0): pass
 
 func actions() -> Dictionary:
 	var result := {}
@@ -91,6 +91,8 @@ func actions() -> Dictionary:
 	return result
 
 func department_actions(result: Dictionary) -> void:
+	if state.can_advance_review():
+		result["advance"] = state.advance_review.bind(7)
 	var training = chapter_03.training
 	if training.eligible() and not state.production_modifiers.has("factory_learning"):
 		for route in training.ROUTES:

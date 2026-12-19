@@ -29,7 +29,8 @@ func _init(controller) -> void:
 func martin_candidates() -> Array:
 	var state = game.state
 	return [
-		Topics.topic("delivery", "" if state.chapter_02_complete else "QA pending", Topics.Priority.ESSENTIAL),
+		Topics.topic("review", "" if state.chapter_03_unlocked else "Chapter 3 pending", Topics.Priority.ESSENTIAL),
+		Topics.topic("delivery", "" if state.chapter_02_complete and not state.chapter_03_unlocked else "Initial QA review unavailable", Topics.Priority.ESSENTIAL),
 		Topics.topic("pending", "" if state.recovery_discussed else "Investigation pending", Topics.Priority.FEEDBACK),
 		Topics.topic("investigate", "" if state.factory_seen else "First batch pending"),
 		Topics.topic("committed", "" if state.choice != "" else "Priority pending", Topics.Priority.OPTIONAL),
@@ -37,7 +38,7 @@ func martin_candidates() -> Array:
 	]
 
 func martin_topic() -> Callable:
-	var handlers := {"delivery": chapter_two.closing, "pending": investigation_pending,
+	var handlers := {"review": game.chapter_03.review.interact, "delivery": chapter_two.closing, "pending": investigation_pending,
 		"investigate": investigation, "committed": committed_conversation, "opening": halvefords_conversation}
 	return handlers[Topics.available(martin_candidates())[0]]
 

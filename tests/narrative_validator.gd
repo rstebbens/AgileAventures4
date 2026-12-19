@@ -174,6 +174,7 @@ func validate_sales(data: Dictionary) -> void:
 func _initialize() -> void:
 	errors.append_array(preload("res://tests/intervention_regression.gd").run())
 	errors.append_array(preload("res://tests/quality_regression.gd").run())
+	errors.append_array(preload("res://tests/review_regression.gd").pure())
 	errors.append_array(preload("res://tests/progression_regression.gd").run())
 	print("Coverage: bounded Chapter 1–4 milestone graph; pending returns_losses (#100); recruitment beyond available days (#93).")
 	discover_stage_actors("res://scenes")
@@ -188,6 +189,10 @@ func _initialize() -> void:
 	choices([commission.get("label")], "Finance commission topic", 1)
 	lines(commission.get("lines"), "Finance/commission")
 	validate_sales(read_content("sales_conversation"))
+	var review := read_content("production_review")
+	choices(review.get("choices"), "Martin production review", 3)
+	for key in ["metrics", "forecast", "zero", "quality", "complete", "late", "on_track", "deadline", "prompt", "recap"]:
+		lines([review.get(key)], "Martin review/" + key)
 	var learning := read_content("factory_training")
 	lines(learning.get("opening"), "Factory training")
 	var labels := []

@@ -17,7 +17,7 @@ const PROFILES := {
 	"completionist": "Comfort11 warehouse.C keep sales sales.A2",
 	"random": ""
 }
-const OPTIONAL := ["unequip", "defer"]
+const OPTIONAL := ["unequip", "defer", "advance"]
 var args := OS.get_cmdline_user_args()
 var revision := OS.get_environment("GITHUB_SHA")
 var coverage := {}
@@ -81,9 +81,6 @@ func play(profile: String, number: int, fixture := "", budget := 90) -> Dictiona
 	trace.initial = before
 	for index in range(budget + 1):
 		var actions: Dictionary = game.actions()
-		# Stress the simulator only. This is not a player-facing wait or recovery.
-		if not plan.is_empty() and plan.front() == "advance" and game.state.chapter_03_unlocked:
-			actions.advance = game.state.advance_production_day.bind("stress")
 		var remaining := actions.keys().filter(func(id): return id not in OPTIONAL)
 		trace.reachable = actions.keys()
 		var signature := JSON.stringify([before, trace.reachable])
@@ -157,7 +154,7 @@ func run():
 			check(play("random", number))
 		var broken := play("optimiser", 106, "broken")
 		check(broken, "blocked")
-		if broken.reachable != ["unequip"] or broken != play("optimiser", 106, "broken"):
+		if not broken.reachable.has("unequip") or broken.reachable.has("handover") or broken != play("optimiser", 106, "broken"):
 			failed = true
 		check(play("micromanager", 106, "loop"), "no-progress loop")
 		check(play("optimiser", 106, "budget"), "budget exhausted")
