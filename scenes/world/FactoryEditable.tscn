@@ -2,20 +2,18 @@
 
 [ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_jweig"]
 [ext_resource type="PackedScene" uid="uid://b2e4ev4l2p8j2" path="res://scenes/objects/FactoryDoor.tscn" id="2_return"]
-[ext_resource type="PackedScene" uid="uid://mbrtw15m2egf" path="res://Models/TechRigged.glb" id="3_2h2uv"]
 [ext_resource type="PackedScene" uid="uid://dc3dykimhux4r" path="res://Models/Scanner.glb" id="3_4rcl4"]
+[ext_resource type="PackedScene" uid="uid://brkd33fna8cjo" path="res://scenes/characters/KevinRigged.glb" id="5_dpejm"]
 [ext_resource type="Script" uid="uid://lxe6kf7u21sk" path="res://scenes/characters/martin.gd" id="5_npc"]
 [ext_resource type="PackedScene" uid="uid://c213i8dhtxnjq" path="res://scenes/objects/clock.tscn" id="6_27dp3"]
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="7_y0skl"]
 [ext_resource type="PackedScene" uid="uid://dpgantymv355w" path="res://Models/FactoryWorker1.glb" id="8_y0skl"]
 [ext_resource type="Script" uid="uid://dxupqxmpes6vu" path="res://controllers/idle_actor.gd" id="9_idle"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Workbench.tscn" id="10_bench"]
-
 [ext_resource type="PackedScene" path="res://scenes/objects/SafetyDashboard.tscn" id="11_safety"]
 [ext_resource type="PackedScene" path="res://scenes/objects/SuggestionBox.tscn" id="12_suggestion"]
 [ext_resource type="PackedScene" path="res://scenes/objects/SafetyGoggles.tscn" id="13_goggles"]
-
-[ext_resource type="Script" path="res://scenes/components/interaction_point.gd" id="14_approach"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="14_approach"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
@@ -106,7 +104,7 @@ material_override = SubResource("StandardMaterial3D_uv2xk")
 mesh = SubResource("BoxMesh_in4ps")
 
 [node name="@MeshInstance3D@404" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.7, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25618, 0.7, 0.2)
 material_override = SubResource("StandardMaterial3D_oco6m")
 mesh = SubResource("BoxMesh_idcif")
 
@@ -131,7 +129,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.928752, 0, 0, -0.189713)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.52431, 0.728778, 2.02818)
 
 [node name="TestEnd" type="Marker3D" parent="BikeRun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.31676, 0.728778, 2.22086)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.10296, 0.728778, 2.22086)
 
 [node name="BoardroomDoor" parent="." instance=ExtResource("2_return")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -5.05, 0, 3.10552)
@@ -152,12 +150,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03399, 0.751619, 0.591766)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122393, -0.751619, 0.9)
 
 [node name="Kevin" type="Node3D" parent="." groups=["stage_actor_kevin"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17875, 0, 1.13888)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.51275, 0, 1.13888)
 script = ExtResource("5_npc")
 metadata/stage_front_positive_z = true
 
-[node name="Kevin" parent="Kevin" instance=ExtResource("3_2h2uv")]
-transform = Transform3D(-0.79872, 0, -0.0452288, 0, 0.8, 0, 0.0452288, 0, -0.79872, 0, 0.76712, 0)
+[node name="KevinRigged" parent="Kevin" instance=ExtResource("5_dpejm")]
+transform = Transform3D(-0.797695, 0, 0.0606792, 0, 0.8, 0, -0.0606792, 0, -0.797695, 0, 0.776431, 0.273268)
 
 [node name="KevinApproach" type="Marker3D" parent="Kevin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0572186, 0, -0.105891)
@@ -175,8 +173,30 @@ transform = Transform3D(0.999007, 0, 0.044561, 0, 1, 0, -0.044561, 0, 0.999007, 
 transform = Transform3D(-0.749954, 0, 0.00827259, 0, 0.75, 0, -0.00827259, 0, -0.749954, 0.682141, 0.381727, -1.89878)
 script = ExtResource("9_idle")
 
+[node name="Spanner" parent="FactoryWorker1/HeadBone/Skeleton3D" index="0"]
+transform = Transform3D(0.0447673, -0.00793767, 0.0208537, -0.00188793, 0.0452328, 0.0212701, -0.0222333, -0.0198236, 0.0401833, 0.600328, -0.513493, -0.119598)
+
+[node name="Beard" parent="FactoryWorker1/HeadBone/Skeleton3D" index="1"]
+transform = Transform3D(0.997711, 0.0127065, -0.0664174, -0.00798901, 0.997457, 0.0708174, 0.0671484, -0.0701247, 0.995276, 0.00903342, 0.00321782, -0.196346)
+
+[node name="Hard_hat" parent="FactoryWorker1/HeadBone/Skeleton3D" index="2"]
+transform = Transform3D(1, -1.86265e-09, -2.79397e-09, 1.86265e-09, 1, 3.72529e-09, 2.79397e-09, -3.72529e-09, 1, -0.0212234, 0.432782, -0.0340003)
+
+[node name="Cube" parent="FactoryWorker1/HeadBone/Skeleton3D" index="3"]
+transform = Transform3D(0.0483355, -0.00319168, 0.0229269, -0.000813959, -0.0532821, -0.00570143, -0.0231337, -0.00479396, 0.0481041, -0.249151, 0.48022, -0.339546)
+
+[node name="Cube_001" parent="FactoryWorker1/HeadBone/Skeleton3D" index="4"]
+transform = Transform3D(0.0478365, 0.00128979, -0.024128, -0.00285313, -0.0528401, -0.00848126, 0.0239934, -0.00885486, 0.0470963, 0.168161, 0.463459, -0.367656)
+
+[node name="GogglesAttachment" type="BoneAttachment3D" parent="FactoryWorker1/HeadBone/Skeleton3D" index="16"]
+bone_name = "Head-obj"
+bone_idx = 18
+
+[node name="SafetyGoggles" parent="FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment" instance=ExtResource("13_goggles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.065, 0.055)
+
 [node name="WorkerApproach" type="Marker3D" parent="."]
-position = Vector3(0.68, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, -0.75)
 script = ExtResource("14_approach")
 interaction_id = "RetentionWorker"
 prompt_text = "Talk to factory worker"
@@ -186,16 +206,10 @@ interaction_target = NodePath("../FactoryWorker1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, -3.22)
 
 [node name="SafetyDashboard" parent="." instance=ExtResource("11_safety")]
-position = Vector3(1.7, 2.7, -3.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.7, -3.52)
 
 [node name="SuggestionBox" parent="." instance=ExtResource("12_suggestion")]
-position = Vector3(-0.8, 1.2, -3.42)
-
-[node name="GogglesAttachment" type="BoneAttachment3D" parent="FactoryWorker1/HeadBone/Skeleton3D"]
-bone_name = "Head-obj"
-
-[node name="SafetyGoggles" parent="FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment" instance=ExtResource("13_goggles")]
-
-[editable path="FactoryWorker1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, -3.42)
 
 [editable path="BoardroomDoor"]
+[editable path="FactoryWorker1"]
