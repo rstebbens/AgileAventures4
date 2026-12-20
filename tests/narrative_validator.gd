@@ -172,6 +172,18 @@ func validate_worker_improvements(data: Dictionary) -> void:
 			choices(row.get("choices"), "Suggestion choice " + str(stage), 4 if stage == 3 else 2)
 			lines(row.get("outcomes"), "Suggestion outcome " + str(stage))
 
+func validate_chapter_four_outcomes(data: Dictionary) -> void:
+	var returns: Dictionary = data.get("returns", {})
+	for key in ["opening", "active", "kevin", "resolution", "resolved"]:
+		lines(returns.get(key), "Chapter 4 returns/" + key)
+	for key in ["opening_improved", "opening_original"]:
+		lines(Array(str(returns.get(key, "")).split("\n")), "Chapter 4 returns/" + key)
+	choices(returns.get("choices"), "Chapter 4 returns resolution", 2)
+	choices([returns.get("topic"), returns.get("warehouse_topic")], "Chapter 4 Suzy topics", 2)
+	choices([returns.get("kevin_topic"), returns.get("safety_topic")], "Chapter 4 Kevin topics", 2)
+	for key in ["orders", "delivery", "shared"]:
+		lines([data.get("commission", {}).get("outcomes", {}).get(key)], "Chapter 4 commission/" + key)
+
 func validate_sales(data: Dictionary) -> void:
 	for key in ["opening", "requirements", "closing", "handoff_prompt"]:
 		lines(data.get(key), "Sales/" + key)
@@ -202,7 +214,7 @@ func _initialize() -> void:
 	errors.append_array(preload("res://tests/quality_regression.gd").run())
 	errors.append_array(preload("res://tests/review_regression.gd").pure())
 	errors.append_array(preload("res://tests/progression_regression.gd").run())
-	print("Coverage: bounded Chapter 1–4 milestone graph; pending returns_losses (#100); recruitment beyond available days (#93).")
+	print("Coverage: bounded Chapter 1–4 milestone graph; three Chapter 4 outcomes; recruitment beyond available days (#93).")
 	discover_stage_actors("res://scenes")
 	var first := read_content("halvefords")
 	var second := read_content("chapter_02")
@@ -236,6 +248,7 @@ func _initialize() -> void:
 	lines([retention.get("worker_recap")], "Chapter 4 retention recap")
 	validate_commission_followup(read_content("finance_conversation").get("commission_followup", {}))
 	validate_worker_improvements(chapter_four)
+	validate_chapter_four_outcomes(chapter_four)
 	var report_rule: Dictionary = read_content("item_usage").get("returns_report", {}).get("Martin", {})
 	require(report_rule.get("kind") == "handover" and report_rule.get("action") == "Give returns report", "Returns handover: missing item/target rule")
 	# Negative controls: prove missing outcomes and branches are detected.

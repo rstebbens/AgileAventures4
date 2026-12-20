@@ -47,3 +47,5 @@ Reviewed 17 December 2026 against [pinned main 11c07c9](https://github.com/rsteb
 Sources of tests: [Chapter regression](../../tests/chapter_regression.gd), [Narrative validator](../../tests/narrative_validator.gd), [Recruitment regression](../../tests/recruitment_regression.gd), [CI workflow](../../.github/workflows/godot-regression.yml).
 
 Update this register and related maps together with affected behaviour, in accordance with [the narrative mapping standard](../narrative-mapping-standard.md).
+
+**20 December update:** For current commission, health and safety, and returns closure, the [Chapter 4 map](chapter-04-returns.md) supersedes the historical D06/D09 findings. Returns bureaucracy is now Chapter 4 rather than deferred to Chapter 5.

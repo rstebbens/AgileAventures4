@@ -21,12 +21,17 @@ func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	check.call(not route.is_empty() and route[-1].distance_to(target) < 0.5, "Priya's approach is navigable from Sales entrance")
 	var screen_at: Vector2 = game.camera.unproject_position(game.interactions.authored_target("Priya").global_position)
 	game.interactions.update()
-	game.interactions.handle_click(screen_at)
+	click(tree, screen_at)
 	check.call(game.dave.pending_interaction == "Priya", "Clicking Priya targets her approach")
-	game.dave.stop()
-	game.dave.position = target
+	for frame in range(600):
+		await tree.physics_frame
+		if not game.dave.auto_walk:
+			break
+	check.call(game.phase == "dialogue" and game.message.text.contains("biggest Christmas order") and game.dave.position.distance_to(target) < approach.activation_distance, "Native click walks to Priya and starts dialogue without E")
+	game.dialogue.close()
 	game.interactions.update()
 	check.call(game.interactions.nearby == "Priya" and game.interactions.hint.prompt.text == "[E] Talk to Priya", "Priya's proximity prompt")
+	await zoomed_body_click(tree, game, priya, check)
 	var player: AnimationPlayer = priya.animation_player
 	for clip in ["Idle", "Walk", "Wave", "Point", "Thinking", "RubbingEye", "FacePalm"]:
 		check.call(player.get_animation_list().has(clip), "Priya imports animation: " + clip)
@@ -52,3 +57,38 @@ func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	game.queue_free()
 	await tree.process_frame
 	print("Priya stage and interaction regression completed")
+
+
+static func click(tree: SceneTree, at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		tree.root.push_input(event, true)
+
+# Reproduce the zoom failure: the lower body can be hundreds of pixels away
+# from the chest marker. A physics hit selects the real authored actor.
+static func zoomed_body_click(tree: SceneTree, game, priya, check: Callable) -> void:
+	var camera: Camera3D = game.camera
+	var saved_transform := camera.global_transform
+	var saved_size := camera.size
+	game.camera_controls.set_process(false)
+	for touch in [false, true]:
+		game.camera_controls.apply_device_profile(touch)
+		camera.size = 3.5
+		camera.position = priya.global_position + Vector3(14, 13, 14)
+		camera.look_at(priya.global_position)
+		await tree.physics_frame
+		var at := camera.unproject_position(priya.global_position + Vector3(0, -0.3, 0))
+		var marker_at := camera.unproject_position(game.interactions.authored_target("Priya").global_position)
+		check.call(at.distance_to(marker_at) > 75.0, "Zoom fixture exceeds legacy pixel hit radius")
+		check.call(game.interactions.actor_hit(camera.project_ray_origin(at), camera.project_ray_normal(at)) == "Priya", "Physical actor hit is independent of zoom")
+		click(tree, at)
+		check.call(game.phase == "dialogue" and game.message.text.contains("biggest Christmas order"), "Zoomed body pointer opens Priya dialogue for touch/desktop")
+		game.dialogue.close()
+	game.camera_controls.apply_device_profile(false)
+	camera.global_transform = saved_transform
+	camera.size = saved_size
+	game.camera_controls.set_process(true)

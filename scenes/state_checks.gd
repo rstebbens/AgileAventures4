@@ -15,6 +15,14 @@ static func errors(s, action: String, previous_day := 0) -> Array[String]:
 			failures.append(prefix + "missing equipment " + str(item))
 	if s.returns_report_handed_over and (s.inventory.has("returns_report") or not s.returns_report_discovered):
 		failures.append(prefix + "inconsistent report transfer")
+	if s.returns_report_handed_over:
+		var status: Dictionary = s.chapter_four_objective_status()
+		for id in status:
+			var row: Dictionary = s.objectives.get(id, {})
+			if row.get("chapter") != 4 or row.get("completed") != status[id]:
+				failures.append(prefix + "invalid Chapter 4 objective " + id)
+		if s.objectives.values().filter(func(o): return o.chapter == 4).size() != 3:
+			failures.append(prefix + "expected exactly three Chapter 4 objectives")
 	var expected: int = s.production_history.size() + int(s.chapter_02_complete)
 	if s.elapsed_days < previous_day or s.elapsed_days != expected:
 		failures.append(prefix + "expected day %d, previous %d" % [expected, previous_day])

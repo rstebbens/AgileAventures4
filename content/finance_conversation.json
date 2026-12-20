@@ -157,21 +157,14 @@
 	"HELEN: Take the monthly returns report if you like."
   ],
   "commission": {
-	"label": "Ask about sales commission.",
-	"lines": [
-	  "DAVE: Actually, I wanted to ask about sales commission.",
-	  "HELEN: What about it?",
-	  "DAVE: Priya's already been paid commission on the Halvefords order.",
-	  "HELEN: Correct. Twelve hundred units. Excellent result.",
-	  "DAVE: But we haven't delivered the bicycles.",
-	  "HELEN: That's not a sales issue. Sales are responsible for securing orders. Production are responsible for fulfilling them.",
-	  "DAVE: Even if the customer doesn't get what they asked for?",
-	  "HELEN: Well, that's a quality issue. We have a department for that too.",
-	  "@helen_animate.thinking",
-	  "HELEN: Look, if we start making people's bonuses dependent on other departments doing their jobs, how on earth are we supposed to measure individual performance?",
-	  "@dave_camera",
-	  "@dave_animate.FacePalm"
-	]
+    "label": "Ask about sales commission.",
+    "lines": [
+      "DAVE: Priya's already been paid for the Halvefords order, but we haven't delivered the bikes.",
+      "HELEN: Sales secure orders. Production fulfil them.",
+      "DAVE: Even if the customer doesn't get what they asked for?",
+      "HELEN: That's a quality issue. We have a department for that too.",
+      "@dave_camera"
+    ]
   },
   "commission_followup": {
     "labels": [
@@ -181,11 +174,8 @@
     ],
     "lines": [
       [
-        "DAVE: So if sales miss out some information about the order, whose fault is it when we build the wrong thing?",
-        "HELEN: Well, production should have checked the requirements before they started. We can't expect sales to understand every detail of manufacturing. That's why we employ people who do.",
-        "DAVE: But they know what a bike should look like. And they have the order.",
-        "HELEN: Well, yes. I suppose there's a difference between securing an order and making sure everyone understands what's been ordered.",
-        "HELEN: Are you suggesting we change what we pay commission for?"
+        "DAVE: What if we rewarded delivering the right bikes, rather than just selling them?",
+        "HELEN: What exactly would you change?"
       ],
       [
         "DAVE: How many repeat orders do we get?",

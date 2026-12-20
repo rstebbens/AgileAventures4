@@ -24,7 +24,7 @@ flowchart TD
     PICKUP --> EQUIP["Equip returns report in notebook"]:::talk
     EQUIP --> MARTIN["C3-F24: Give returns report to Martin"]:::talk
     MARTIN --> MDAY["Acknowledge final line: transfer report, remember handover, +1 day"]:::day
-    MDAY --> OBJ4["Chapter 4 unlocked: Resolve the returns losses (pending)"]:::objective
+    MDAY --> OBJ4["Chapter 4 unlocked: Three Chapter 4 objectives"]:::objective
     MDAY --> PRESENT
     MARTIN -. "Chapter 5: deferred" .-> FUTURE["Returns administration and warehouse burden"]:::guard
     FINANCE -. "Optional" .-> STAPLER["Optional stapler pickup / report pickup; no day"]:::talk
