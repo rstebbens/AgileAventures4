@@ -13,126 +13,126 @@
 	"@dave_animate.FacePalm"
   ],
   "retention": {
-    "worker": [
-      "DAVE: Why are so many people leaving?",
-      "WORKER: There aren't enough of us. We're constantly doing overtime, and Martin gets annoyed when we take breaks.",
-      "DAVE: Have you raised this with him?",
-      "WORKER: Yeah. He told us we needed to be more productive.",
-      "DAVE: Right. Of course he did."
-    ],
-    "cost": [
-      "DAVE: How much does it cost us every time someone leaves?",
-      "MARTIN: Well, there's the recruitment agency fee, and we're paying someone whilst they're learning the job.",
-      "DAVE: How many people have left this year?",
-      "MARTIN: Three.",
-      "DAVE: So we've effectively spent six months' salary replacing people, and we're still understaffed?",
-      "@martin_animate.thinking"
-    ],
-    "worker_recap": "WORKER: We're still doing overtime. We could do with a proper break."
+	"worker": [
+	  "DAVE: Why are so many people leaving?",
+	  "WORKER: There aren't enough of us. We're constantly doing overtime, and Martin gets annoyed when we take breaks.",
+	  "DAVE: Have you raised this with him?",
+	  "WORKER: Yeah. He told us we needed to be more productive.",
+	  "DAVE: Right. Of course he did."
+	],
+	"cost": [
+	  "DAVE: How much does it cost us every time someone leaves?",
+	  "MARTIN: Well, there's the recruitment agency fee, and we're paying someone whilst they're learning the job.",
+	  "DAVE: How many people have left this year?",
+	  "MARTIN: Three.",
+	  "DAVE: So we've effectively spent six months' salary replacing people, and we're still understaffed?",
+	  "@martin_animate.thinking"
+	],
+	"worker_recap": "WORKER: We're still doing overtime. We could do with a proper break."
   },
   "safety": {
-    "opening": [
-      "DAVE: What happened to your hand?",
-      "KEVIN: Caught it in the wheel assembly. Nothing serious.",
-      "DAVE: Did you report it?",
-      "KEVIN: Nah. Takes about twenty minutes to fill in the form. We've got production targets to hit.",
-      "DAVE: Does this happen often?",
-      "KEVIN: Not to the same hand, usually.",
-      "@dave_camera",
-      "DAVE: The safety board says zero reported incidents. What should we do?"
-    ],
-    "choices": [
-      "Remind everyone to complete the existing forms.",
-      "Make it easier for workers to report incidents.",
-      "Prioritise production."
-    ],
-    "outcomes": [
-      "KEVIN: Same form, same twenty minutes. Nothing's changed.",
-      "KEVIN: We've now got seven reports of incidents that were never logged. They didn't all happen today.",
-      "KEVIN: Right. The board still says zero, but we're still getting hurt."
-    ]
+	"opening": [
+	  "DAVE: What happened to your hand?",
+	  "KEVIN: Caught it in the wheel assembly. Nothing serious.",
+	  "DAVE: Did you report it?",
+	  "KEVIN: Nah. Takes about twenty minutes to fill in the form. We've got production targets to hit.",
+	  "DAVE: Does this happen often?",
+	  "KEVIN: Not to the same hand, usually.",
+	  "@dave_camera",
+	  "DAVE: The safety board says zero reported incidents. What should we do?"
+	],
+	"choices": [
+	  "Remind everyone to complete the existing forms.",
+	  "Make it easier for workers to report incidents.",
+	  "Prioritise production."
+	],
+	"outcomes": [
+	  "KEVIN: Same form, same twenty minutes. Nothing's changed.",
+	  "KEVIN: We've now got seven reports of incidents that were never logged. They didn't all happen today.",
+	  "KEVIN: Right. The board still says zero, but we're still getting hurt."
+	]
   },
   "suggestions": [
-    {
-      "id": "goggles",
-      "lines": [
-        "SUGGESTION: Can we have some proper safety goggles? Squinting isn't working.",
-        "SUGGESTION: Stop making bicycles on Fridays."
-      ],
-      "prompt": "Buy proper safety goggles?",
-      "choices": [
-        "Buy the goggles.",
-        "Not now."
-      ],
-      "outcomes": [
-        "WORKER: Thanks. It's easier to see what we're doing now."
-      ]
-    },
-    {
-      "id": "tools",
-      "lines": [
-        "SUGGESTION: Can we have a spanner that isn't broken?",
-        "SUGGESTION: Buy a left-handed screwdriver."
-      ],
-      "prompt": "Replace the broken tools?",
-      "choices": [
-        "Replace the tools.",
-        "Not now."
-      ],
-      "outcomes": [
-        "WORKER: Much better. We're not wasting time fighting the tools."
-      ]
-    },
-    {
-      "id": "shelving",
-      "lines": [
-        "SUGGESTION: Can someone secure the shelving before it kills Suzy?",
-        "SUGGESTION: Replace Martin with the coffee machine. Anonymous."
-      ],
-      "prompt": "Secure the warehouse shelving?",
-      "choices": [
-        "Secure the shelving.",
-        "Not now."
-      ],
-      "outcomes": [
-        "WORKER: Suzy will be pleased."
-      ]
-    },
-    {
-      "id": "assembly",
-      "lines": [
-        "SUGGESTION: Could we change the order in which we assemble the bikes?",
-        "WORKER: We've got an idea that would save us walking across the factory."
-      ],
-      "prompt": "How should we improve assembly?",
-      "choices": [
-        "I'll work out a better process for you.",
-        "Why don't you try your idea?",
-        "Stick to the existing process.",
-        "Not now."
-      ],
-      "outcomes": [
-        "WORKER: All right. We'll try your process.",
-        "WORKER: Brilliant. We'll try it and see what works.",
-        "WORKER: Right. We'll carry on as before."
-      ]
-    },
-    {
-      "id": "quality",
-      "lines": [
-        "SUGGESTION: Put quality control before assembly so we can reject bikes earlier.",
-        "@dave_camera",
-        "SUGGESTION: Let us test our own bikes before sending them to quality control."
-      ],
-      "prompt": "Let workers test and correct their own bikes?",
-      "choices": [
-        "Let's try it.",
-        "Not now."
-      ],
-      "outcomes": [
-        "WORKER: We'll catch problems here, before we hand the bikes over."
-      ]
-    }
+	{
+	  "id": "goggles",
+	  "lines": [
+		"SUGGESTION: Can we have some proper safety goggles? Squinting isn't working.",
+		"SUGGESTION: Stop making bicycles on Fridays."
+	  ],
+	  "prompt": "Buy proper safety goggles?",
+	  "choices": [
+		"Buy the goggles.",
+		"Not now."
+	  ],
+	  "outcomes": [
+		"WORKER: Thanks. It's easier to see what we're doing now."
+	  ]
+	},
+	{
+	  "id": "tools",
+	  "lines": [
+		"SUGGESTION: Can we have a spanner that isn't broken?",
+		"SUGGESTION: Buy a left-handed screwdriver."
+	  ],
+	  "prompt": "Replace the broken tools?",
+	  "choices": [
+		"Replace the tools.",
+		"Not now."
+	  ],
+	  "outcomes": [
+		"WORKER: Much better. We're not wasting time fighting the tools."
+	  ]
+	},
+	{
+	  "id": "shelving",
+	  "lines": [
+		"SUGGESTION: Can someone secure the shelving before it kills Suzy?",
+		"SUGGESTION: Replace Martin with the coffee machine. Anonymous."
+	  ],
+	  "prompt": "Secure the warehouse shelving?",
+	  "choices": [
+		"Secure the shelving.",
+		"Not now."
+	  ],
+	  "outcomes": [
+		"WORKER: Suzy will be pleased."
+	  ]
+	},
+	{
+	  "id": "assembly",
+	  "lines": [
+		"SUGGESTION: Could we change the order in which we assemble the bikes?",
+		"WORKER: We've got an idea that would save us walking across the factory."
+	  ],
+	  "prompt": "How should we improve assembly?",
+	  "choices": [
+		"I'll work out a better process for you.",
+		"Why don't you try your idea?",
+		"Stick to the existing process.",
+		"Not now."
+	  ],
+	  "outcomes": [
+		"WORKER: All right. We'll try your process.",
+		"WORKER: Brilliant. We'll try it and see what works.",
+		"WORKER: Right. We'll carry on as before."
+	  ]
+	},
+	{
+	  "id": "quality",
+	  "lines": [
+		"SUGGESTION: Put quality control before assembly so we can reject bikes earlier.",
+		"@dave_camera",
+		"SUGGESTION: Let us test our own bikes before sending them to quality control."
+	  ],
+	  "prompt": "Let workers test and correct their own bikes?",
+	  "choices": [
+		"Let's try it.",
+		"Not now."
+	  ],
+	  "outcomes": [
+		"WORKER: We'll catch problems here, before we hand the bikes over."
+	  ]
+	}
   ],
   "suggestions_complete": "SUGGESTION BOX: Nothing new today. Just an empty crisp packet.",
   "suggestion_screwdriver": "DAVE: I've already found one of those left-handed screwdrivers."

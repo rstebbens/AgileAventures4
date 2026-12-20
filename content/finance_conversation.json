@@ -174,45 +174,45 @@
 	]
   },
   "commission_followup": {
-    "labels": [
-      "Should we change sales commission?",
-      "How many repeat orders do we get?",
-      "How many returns do we get?"
-    ],
-    "lines": [
-      [
-        "DAVE: So if sales miss out some information about the order, whose fault is it when we build the wrong thing?",
-        "HELEN: Well, production should have checked the requirements before they started. We can't expect sales to understand every detail of manufacturing. That's why we employ people who do.",
-        "DAVE: But they know what a bike should look like. And they have the order.",
-        "HELEN: Well, yes. I suppose there's a difference between securing an order and making sure everyone understands what's been ordered.",
-        "HELEN: Are you suggesting we change what we pay commission for?"
-      ],
-      [
-        "DAVE: How many repeat orders do we get?",
-        "HELEN: I couldn't tell you off the top of my head. We track new orders and revenue.",
-        "HELEN: Although, come to think of it, we're spending considerably more on acquiring new customers than we were last year.",
-        "DAVE: That's probably worth looking into.",
-        "HELEN: Absolutely. That's something marketing should investigate. I can tell you how much we're spending on acquiring customers, but it's not my job to work out why they aren't coming back."
-      ],
-      [
-        "DAVE: How many returns do we get?",
-        "HELEN: Far too many. It's costing us a fortune.",
-        "DAVE: Do we know why they're being returned?",
-        "HELEN: No. We track the cost of returns, not the reasons. You'd have to speak to someone in quality about that.",
-        "DAVE: Hmmm.",
-        "HELEN: Look, I've highlighted the cost of returns in every monthly financial report since February. What people choose to do about it is entirely up to them.",
-        "HELEN: I count the money, Dave. I don't build the bloody bicycles."
-      ]
-    ],
-    "choices": [
-      "Leave commission as it is.",
-      "Pay commission when customers receive acceptable bikes.",
-      "Reward Sales and Manufacturing against a shared delivery target."
-    ],
-    "ack": {
-      "orders": "PRIYA: Commission still depends on securing orders.",
-      "delivery": "PRIYA: Now I get paid commission when the customer receives acceptable bikes.",
-      "shared": "PRIYA: Sales and Manufacturing are now rewarded against the same delivery target."
-    }
+	"labels": [
+	  "Should we change sales commission?",
+	  "How many repeat orders do we get?",
+	  "How many returns do we get?"
+	],
+	"lines": [
+	  [
+		"DAVE: So if sales miss out some information about the order, whose fault is it when we build the wrong thing?",
+		"HELEN: Well, production should have checked the requirements before they started. We can't expect sales to understand every detail of manufacturing. That's why we employ people who do.",
+		"DAVE: But they know what a bike should look like. And they have the order.",
+		"HELEN: Well, yes. I suppose there's a difference between securing an order and making sure everyone understands what's been ordered.",
+		"HELEN: Are you suggesting we change what we pay commission for?"
+	  ],
+	  [
+		"DAVE: How many repeat orders do we get?",
+		"HELEN: I couldn't tell you off the top of my head. We track new orders and revenue.",
+		"HELEN: Although, come to think of it, we're spending considerably more on acquiring new customers than we were last year.",
+		"DAVE: That's probably worth looking into.",
+		"HELEN: Absolutely. That's something marketing should investigate. I can tell you how much we're spending on acquiring customers, but it's not my job to work out why they aren't coming back."
+	  ],
+	  [
+		"DAVE: How many returns do we get?",
+		"HELEN: Far too many. It's costing us a fortune.",
+		"DAVE: Do we know why they're being returned?",
+		"HELEN: No. We track the cost of returns, not the reasons. You'd have to speak to someone in quality about that.",
+		"DAVE: Hmmm.",
+		"HELEN: Look, I've highlighted the cost of returns in every monthly financial report since February. What people choose to do about it is entirely up to them.",
+		"HELEN: I count the money, Dave. I don't build the bloody bicycles."
+	  ]
+	],
+	"choices": [
+	  "Leave commission as it is.",
+	  "Pay commission when customers receive acceptable bikes.",
+	  "Reward Sales and Manufacturing against a shared delivery target."
+	],
+	"ack": {
+	  "orders": "PRIYA: Commission still depends on securing orders.",
+	  "delivery": "PRIYA: Now I get paid commission when the customer receives acceptable bikes.",
+	  "shared": "PRIYA: Sales and Manufacturing are now rewarded against the same delivery target."
+	}
   }
 }
