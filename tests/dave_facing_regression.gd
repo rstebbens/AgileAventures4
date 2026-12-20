@@ -67,3 +67,47 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	check.call(actual_heading(dave).dot(towards_camera.normalized()) > 0.98, "Dave faces perspective camera under rotation")
 	room.free()
 	camera.free()
+	await boardroom_route(tree, check)
+
+# Exercise the real navigation grid, furniture collisions and approach marker,
+# not just a direct call to move_character. Allow brief turns, never sustained
+# backwards travel. A rotated body reproduces the original editor symptom.
+static func boardroom_route(tree: SceneTree, check: Callable) -> void:
+	var room := preload("res://scenes/world/BoardroomEditable.tscn").instantiate()
+	tree.root.add_child(room)
+	var dave = room.get_node("Dave")
+	dave.initialise(room.get_node("DaveSpawn").position)
+	dave.rotation.y = PI
+	var target: Vector3 = room.get_node("InteractionPoints/Martin").position
+	var bounds := Rect2(-4.55, -2.9, 9.1, 6.0)
+	var objects := {"Martin": target}
+	var settings := {"Martin": {"distance": 1.85}}
+	# Start facing away from the destination, as after a camera-facing cue.
+	dave.face_world_direction(dave.global_position - room.to_global(target))
+	await tree.physics_frame
+	await tree.physics_frame
+	dave.move_to(target, "Martin")
+	var arrived := ""
+	var backwards_frames := 0
+	var longest_backwards_run := 0
+	var forward_frames := 0
+	var travelled := 0.0
+	for frame in range(750):
+		await tree.physics_frame
+		var previous: Vector3 = dave.global_position
+		arrived = dave.tick_movement(1.0 / 60.0, true, false, false, null, bounds, objects, settings)
+		var movement: Vector3 = dave.global_position - previous
+		movement.y = 0.0
+		if movement.length() > 0.002:
+			travelled += movement.length()
+			var alignment := actual_heading(dave).dot(movement.normalized())
+			backwards_frames = backwards_frames + 1 if alignment < 0.0 else 0
+			longest_backwards_run = maxi(longest_backwards_run, backwards_frames)
+			if alignment > 0.8 and dave.dave_animation.current_animation == dave._dave_clip("Walk"):
+				forward_frames += 1
+		if not dave.auto_walk:
+			break
+	check.call(arrived == "Martin" and dave.position.distance_to(target) < 1.85, "Dave completes actual boardroom route to Martin")
+	check.call(travelled > 3.0 and forward_frames > 60, "Dave walks forwards for sustained travel towards Martin")
+	check.call(longest_backwards_run <= 8, "Dave never moonwalks for more than a brief turning interval on the route to Martin")
+	room.free()
