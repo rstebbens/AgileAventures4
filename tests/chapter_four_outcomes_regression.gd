@@ -70,6 +70,16 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	await returns_dialogue(game, ui, check)
 	game.queue_free()
 	await tree.process_frame
+	presentation.set_dialogue_mode("cinematic")
+	var checkpoint = scene.instantiate()
+	tree.root.add_child(checkpoint)
+	await tree.process_frame
+	preload("res://debug/test_scenarios.gd").apply(checkpoint, {"chapter": 4, "priority": "Speed", "checkpoint": 0, "accepted": 2})
+	check.call(checkpoint.state.unlocked_chapter() == 4 and checkpoint.active_room == checkpoint.boardroom_root, "Chapter 4 debug start works with cinematic reveal")
+	checkpoint._toggle_notebook()
+	check.call(checkpoint.notebook.get_node("Description").text.contains("Priya") and checkpoint.notebook.get_node("Description").text.contains("Kevin") and checkpoint.notebook.get_node("Description").text.contains("Suzy"), "Notebook shows three pending destination hints")
+	checkpoint.queue_free()
+	await tree.process_frame
 	presentation.set_dialogue_mode(mode)
 	Engine.time_scale = speed
 

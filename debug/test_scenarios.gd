@@ -29,7 +29,8 @@ static func apply(game: Node, config: Dictionary) -> void:
 			chapter._restore_boardroom()
 			chapter.chapter_two.closing()
 			if finance_start:
-				game.dialogue.advance()
+				game.dialogue.close()
+				chapter.continue_after_dialogue("chapter_02_end")
 				game.departments.interact("FinanceExit")
 			if chapter_four_start:
 				game.chapter_03.finance.reveal_report()
@@ -41,7 +42,8 @@ static func apply(game: Node, config: Dictionary) -> void:
 					game.state.advance_production_day("report_handover")
 					game.dave.sync_equipment(game.state.equipped_item)
 			if warehouse_start:
-				game.dialogue.advance()
+				game.dialogue.close()
+				chapter.continue_after_dialogue("chapter_02_end")
 				game.departments.interact("WarehouseExit")
 				var selection := int(config.get("warehouse", 0))
 				if selection >= 1 and selection <= 5:
