@@ -1,31 +1,39 @@
-# Chapter 4 — Returns (opening)
+# Chapter 4 — Resolve systemic problems
 
-[All maps](README.md) · [Chapter 3 Finance](chapter-03-finance.md)
+[All maps](README.md) · [Chapter 3 Finance](chapter-03-finance.md) · [Chapter 3 Sales](chapter-03-sales.md)
 
-**Design:** C3-F24, C4-R01. **Implementation:** [chapter_04.gd](../../chapters/chapter_04/chapter_04.gd), [chapter_04.json](../../content/chapter_04.json), [game_state.gd](../../scenes/game_state.gd). Added 18 December 2026; extends the Chapter 3 maps without changing the agreed spoken dialogue.
+**Design:** C4-R01–03, C4-C01, C4-H01, C4-X06; issues #100, #121–124. **Implementation:** [Chapter 4 controller](../../chapters/chapter_04/chapter_04.gd), [dialogue](../../content/chapter_04.json), [state](../../scenes/game_state.gd).
 
 ```mermaid
 flowchart TD
-    REPORT["Chapter 3: Finance costs investigated; collect monthly returns report"]:::guard
-    REPORT --> EQUIP["Equip report in Dave's notebook"]:::guard
-    EQUIP --> MARTIN["In Boardroom: Give returns report to Martin (C3-F24)"]:::talk
-    MARTIN --> ACK{"Final acknowledgement?"}:::choice
-    ACK -->|"Interrupted / exit"| EQUIP
-    ACK -->|"Yes"| TRANSFER["Transfer report; returns_report_handed_over = true"]:::effect
-    TRANSFER --> UNLOCK["Chapter 4 unlocked; previous chapters remain accessible"]:::guard
-    UNLOCK --> OBJ["○ Resolve the returns losses (0/1)"]:::objective
-    TRANSFER --> DAY["Exactly +1 shared production day; no new capacity or quality effect"]:::day
-    OBJ -. "Pending" .-> FUTURE["Other Chapter 4 interactions and objective completion not implemented"]:::guard
-    classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef choice fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-    classDef objective fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef day fill:#ffedd5,stroke:#ea580c,color:#7c2d12
-    classDef effect fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
+    REPORT["Collect Finance returns report; equip it"] --> MARTIN["Martin: complete report handover"]
+    MARTIN --> DAY["+1 shared production day; unlock Chapter 4"]
+    DAY --> COMM["Priya: commission discovery → Helen: commission discussion"]
+    DAY --> SAFETY["Kevin: reporting policy"]
+    DAY --> SUZY["Suzy: learn returns process; −25% capacity"]
+    COMM --> POLICY{"Helen: choose commission policy"}
+    POLICY --> O1["Orders +0%; delivery +5%; shared +10%"]
+    SAFETY --> BOX["Suggestion box: goggles, tools, shelf braces"]
+    BOX --> O2["Three approved safety interventions; +1 day each"]
+    SUZY --> KEVIN["Consult Kevin on direct defect feedback"]
+    KEVIN --> CHOICE{"Return to Suzy: agree simplified process?"}
+    CHOICE -->|Not now| CHOICE
+    CHOICE -->|Agree and acknowledge| O3["Remove only returns overhead; no day"]
+    O1 --> COMPLETE{"All three objectives complete?"}
+    O2 --> COMPLETE
+    O3 --> COMPLETE
+    COMPLETE -->|Yes| DONE["Chapter 4 — Complete; exploration continues"]
+    COMPLETE -->|No| REMAIN["Outstanding topics remain available"]
 ```
 
-| ID | Objective | Visibility | Completion |
-|---|---|---|---|
-| returns_losses | Resolve the returns losses | Completed report handover | Pending future Chapter 4 interaction; no completion on handover |
+| Objective ID | Notebook label | Completion predicate |
+|---|---|---|
+| commission_incentives | Resolve sales commission incentives | Commission policy selected (including retaining order-based incentives) |
+| health_safety | Improve health and safety | Reporting policy selected and first three worker suggestions implemented |
+| returns_losses | Resolve the returns losses | Suzy → Kevin → Suzy, confirmed simplified process |
 
-Collection, inspection, equipping and starting or interrupting dialogue do not advance time or unlock Chapter 4. On successful completion, the shared state derives the unlocked chapter from `returns_report_handed_over` and the controller refreshes objectives. The notebook reuses its native scrollable chapter tabs. Report transfer remains one-time; normal Martin dialogue resumes after it. The single shared production presenter is owned by the runtime, not either chapter. No other Chapter 4 storyline or Chapter 5 returns processing is implemented here.
+All three appear on report handover; they are independent. Knowledge discovered in Chapter 3 remains valid. Commission policy does not consume a day and capacity effects multiply the existing capacity, rather than modifying quality or order totals. Reporting choice alone is not a safety outcome: seven historical incidents are revealed on simplified reporting, with no time penalty. Subsequent worker autonomy and quality suggestions remain available after the safety objective.
+
+Returns escalation is deliberately reversible: the separate `returns_overhead` multiplier starts when Suzy's opening conversation completes, irrespective of warehouse layout. Consultation and deferral preserve it. Confirmation removes only that modifier; warehouse, commission and other improvements remain intact. No return-processing bikes are added to delivery totals and no automatic production day is triggered. Warehouse discussions remain available; Kevin's safety topic can be chosen while returns consultation is outstanding.
+
+Chapter 4 is complete when all three predicates hold, without unlocking Chapter 5 or blocking earlier topics. Handover and each terminal commitment are one-time. Snapshots version 2 preserve returns stage and commission capacity; v1 snapshots reconcile any previous commission decision on Chapter 4 entry. See [Chapter 4 regression](../../tests/chapter_four_outcomes_regression.gd) for all six objective orders and real dialogue deferral/confirmation.

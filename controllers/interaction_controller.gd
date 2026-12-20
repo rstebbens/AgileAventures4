@@ -97,6 +97,16 @@ func handle_click(at: Vector2) -> void:
 	var camera: Camera3D = game.camera
 	var origin := camera.project_ray_origin(at)
 	var direction := camera.project_ray_normal(at)
+	# A visible NPC's collision body is a zoom-independent hit target. The
+	# projected marker remains the fallback for objects without colliders.
+	var actor := actor_hit(origin, direction)
+	if not actor.is_empty():
+		var approach: Vector3 = game.objects[actor]
+		if game.dave.position.distance_to(approach) < float(game.interaction_settings.get(actor, {}).get("distance", 1.85)):
+			interact(actor)
+		else:
+			game.dave.move_to(approach, actor)
+		return
 	if absf(direction.y) < 0.0001:
 		return
 	var distance := -origin.y / direction.y
@@ -128,6 +138,18 @@ func handle_click(at: Vector2) -> void:
 			selected = key
 	var destination: Vector3 = game.objects[selected] if not selected.is_empty() else game.active_room.to_local(point)
 	game.dave.move_to(destination, selected)
+
+func actor_hit(origin: Vector3, direction: Vector3) -> String:
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 100.0)
+	var hit: Dictionary = game.active_room.get_world_3d().direct_space_state.intersect_ray(query)
+	var collider = hit.get("collider")
+	if not collider is CharacterBody3D or collider == game.dave:
+		return ""
+	for key in game.objects:
+		var target := authored_target(key)
+		if is_instance_valid(target) and collider.is_ancestor_of(target):
+			return key
+	return ""
 
 func register_room(coordinator, room: Node3D, authored_only: bool = false) -> void:
 	game = coordinator

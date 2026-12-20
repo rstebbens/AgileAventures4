@@ -121,15 +121,32 @@ func play(game, i: int) -> void:
 	await ui.select_response(game, commission_label)
 	check.call(state.finance_commission_discussed and state.elapsed_days == day + advanced and state.production_modifiers == prior_modifiers and state.bikes_produced == prior_produced and state.bikes_accepted == prior_accepted, "Helen commission dialogue commits knowledge only")
 	game.interactions.interact("Helen")
-	await ui.expect_question(game, "C3_FINANCE_TOPICS", finance["initial"] + finance.commission_followup.labels)
-	await ui.select_response(game, finance.commission_followup.labels[0])
-	await ui.expect_question(game, "C3_COMMISSION_POLICY", finance.commission_followup.choices)
-	await ui.select_response(game, finance.commission_followup.choices[i], true)
-	check.call(state.commission_policy == ["orders", "delivery", "shared"][i] and state.elapsed_days == day + advanced and state.production_modifiers == prior_modifiers, "Commission choice has no simulation effect")
+	await ui.expect_question(game, "C3_FINANCE_TOPICS", finance["initial"] + finance.commission_followup.labels.slice(1))
+	check.call(not state.commit_commission_policy("shared"), "Commission policy cannot commit before Chapter 4")
+	game.dialogue.close()
 	for topic in finance.commission_followup.labels.slice(1):
 		game.interactions.interact("Helen")
 		await ui.select_response(game, topic)
 	check.call(state.commission_repeat_discussed and state.commission_returns_discussed and not state.returns_report_discovered, "Separate commission discoveries")
+	# Collect the report through Finance, transfer it and return for Chapter 4 policy.
+	game.interactions.interact("Helen")
+	await ui.select_response(game, finance["initial"][2])
+	game.interactions.interact("ReturnsReport")
+	await ui.read_lines(game)
+	state.equip_item("returns_report")
+	game.interactions.interact("BoardroomExit")
+	game.interactions.interact("Martin")
+	await ui.read_lines(game)
+	await ui.production_complete(game, game.boardroom_root, day + advanced + 1, "Production figures have been updated.")
+	advanced += 1
+	game.interactions.interact("FinanceExit")
+	game.interactions.interact("Helen")
+	await ui.select_response(game, finance.commission_followup.labels[0])
+	await ui.expect_question(game, "C4_COMMISSION_POLICY", finance.commission_followup.choices)
+	var capacity_before: float = state.daily_capacity()
+	await ui.select_response(game, finance.commission_followup.choices[i])
+	check.call(state.commission_policy == ["orders", "delivery", "shared"][i] and state.elapsed_days == day + advanced and is_equal_approx(state.daily_capacity(), capacity_before * [1.0, 1.05, 1.10][i]), "Chapter 4 commission applies exact capacity once")
+	check.call(state.objectives.commission_incentives.completed, "Commission notebook objective ticks")
 	# Normal days away from Sales still sell exactly one bike. History is the
 	# clock; entry, inspection/revisit, and a full showroom never double-sell.
 	for n in range(7):

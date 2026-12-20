@@ -146,7 +146,7 @@ func topic_candidates() -> Array:
 		Topics.topic(1, "Training discussed" if discussed.has("training") else ""),
 		Topics.topic(2, "Costs investigated" if game.state.finance_costs_observed else ""),
 		Topics.topic(3, commission),
-		Topics.topic(4, followup_reason(game.state.commission_policy != "")),
+		Topics.topic(4, "Chapter 4 locked" if game.state.unlocked_chapter() < 4 else followup_reason(game.state.commission_policy != "")),
 		Topics.topic(5, followup_reason(game.state.commission_repeat_discussed)),
 		Topics.topic(6, followup_reason(game.state.commission_returns_discussed)),
 	]
@@ -183,23 +183,28 @@ func initial_choice(i: int) -> void:
 			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
 				say(data["commission"]["lines"], commission_complete, true)
 
-		4, 5, 6:
-			say(data.commission_followup.lines[i - 4], followup_complete.bind(i), i != 4)
+		4:
+			if 4 in available_initial():
+				say(data.commission_followup.lines[0], followup_complete.bind(i))
+		5, 6:
+			say(data.commission_followup.lines[i - 4], followup_complete.bind(i), true)
 
 func followup_complete(i: int) -> void:
 	if not game.state.finance_commission_discussed:
 		return
 	match i:
 		4:
-			show_question("C3_COMMISSION_POLICY", data.commission_followup.choices, [0, 1, 2], choose_commission_policy, "Commission policy", true)
+			show_question("C4_COMMISSION_POLICY", data.commission_followup.choices, [0, 1, 2], choose_commission_policy, "Commission policy", true)
 		5: game.state.commission_repeat_discussed = true
 		6: game.state.commission_returns_discussed = true
 	refresh_prompt()
 
 func choose_commission_policy(i: int) -> void:
-	game.state.commit_commission_policy(["orders", "delivery", "shared"][i])
-	game.dialogue.close()
+	var policies := ["orders", "delivery", "shared"]
+	if i < 0 or i >= policies.size() or not game.state.commit_commission_policy(policies[i]):
+		return
 	refresh_prompt()
+	game.chapter_04.commission_outcome(policies[i])
 
 func commission_complete() -> void:
 	game.state.trace.discovery(game.state.elapsed_days, "finance_commission_discussed", game.state.finance_commission_discussed)

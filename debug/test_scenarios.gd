@@ -11,7 +11,8 @@ static func apply(game: Node, config: Dictionary) -> void:
 	game.dialogue.close()
 	chapter._visit_factory_independently()
 	var warehouse_start := int(config["chapter"]) == 2
-	var finance_start := int(config["chapter"]) == 3
+	var chapter_four_start := int(config["chapter"]) == 4
+	var finance_start := int(config["chapter"]) == 3 or chapter_four_start
 	match 3 if warehouse_start or finance_start else int(config["checkpoint"]):
 		1:
 			if game.objects.has("Kevin"):
@@ -30,6 +31,15 @@ static func apply(game: Node, config: Dictionary) -> void:
 			if finance_start:
 				game.dialogue.advance()
 				game.departments.interact("FinanceExit")
+			if chapter_four_start:
+				game.chapter_03.finance.reveal_report()
+				game.chapter_03.finance.interact("ReturnsReport")
+				game.dialogue.close()
+				game.state.equip_item("returns_report")
+				game.departments.interact("BoardroomExit")
+				if game.state.handover_returns_report():
+					game.state.advance_production_day("report_handover")
+					game.dave.sync_equipment(game.state.equipped_item)
 			if warehouse_start:
 				game.dialogue.advance()
 				game.departments.interact("WarehouseExit")

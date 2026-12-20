@@ -4,7 +4,7 @@
 **Design source:** [AA4_Narrative](https://docs.google.com/spreadsheets/d/1KtxlZNjDf0CaP0McUfQW_ftK6QIjnBMe8IMi3LTbP9U/edit), read 17 December 2026; last modified 16 December 2026 20:01:42 UTC.
 **Reviewed:** 17 December 2026. Static source reconciliation; not a manual playthrough. See [discrepancies and verification](discrepancies.md).
 
-These are maps of implemented paths in Chapters 1–4 (Chapter 4 opening only), not new narrative. The workbook remains authoritative for agreed design; the pinned code shows what actually executes. The scene and workshop IDs below are workbook references; code keys and predicates identify the implementation. Links to code are relative to the repository for navigation; use the pinned snapshot above if code subsequently changes.
+These are maps of implemented paths in Chapters 1–4 (Chapter 4 outcomes updated 20 December 2026; earlier maps retain their original source snapshot), not new narrative. The workbook remains authoritative for agreed design; the pinned code shows what actually executes. The scene and workshop IDs below are workbook references; code keys and predicates identify the implementation. Links to code are relative to the repository for navigation; use the pinned snapshot above if code subsequently changes.
 
 | Map | Scope |
 |---|---|
@@ -14,7 +14,7 @@ These are maps of implemented paths in Chapters 1–4 (Chapter 4 opening only), 
 | [Chapter 3 — Warehouse](chapter-03-warehouse.md) | Every initial/redirect/commit/reconsideration option, effects and optional discovery |
 | [Chapter 3 — Sales](chapter-03-sales.md) | Priya, customer requirements, three exclusive capacity choices, commission, visual showroom sales |
 | [Chapter 3 — Finance](chapter-03-finance.md) | Every currently eligible budget branch, 0/3–3/3, one hire, retention, contractors, returns evidence |
-| [Chapter 4 — Returns](chapter-04-returns.md) | Opening Martin report handover, notebook unlock and pending returns objective |
+| [Chapter 4 — Returns](chapter-04-returns.md) | Report handover; commission, safety and returns outcomes; completion |
 | [Discrepancy and validation register](discrepancies.md) | Design versus implementation, deferred paths, known gaps and test coverage |
 
 ## Across chapters
@@ -42,7 +42,7 @@ flowchart TD
     F --> REPORT["Optional: collect Monthly returns report"]:::guard
     REPORT --> EQUIP["Equip report, approach Martin: Give returns report"]:::guard
     EQUIP --> C4["C3-F24: acknowledge dialogue; transfer report and +1 normal production day"]:::day
-    C4 --> OBJ4["Chapter 4 unlocked: Resolve the returns losses (pending)"]:::objective
+    C4 --> OBJ4["Chapter 4 unlocked: three independent objectives"]:::objective
     C4 --> HUB
     C4 -. "Deferred" .-> C5["Chapter 5: warehouse returns burden; no numerical penalty agreed"]:::guard
     S --> SR["Discover requirements; A.1/A.2/C one capacity intervention"]:::choice

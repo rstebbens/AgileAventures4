@@ -51,6 +51,7 @@ func start(_lines, _phase = "", _position = "", _question = null, _other = null,
 		terminal.call()
 
 func ask_from_current_line(_id, _options, _callback, _phase = ""): pass
+func ask(_id, _prompt, _options, _callback, _phase = ""): pass
 func close(): pass
 func face_camera(): pass
 func set_orientation(_strategy, _autonomy): pass
@@ -157,6 +158,9 @@ func department_actions(result: Dictionary) -> void:
 
 
 func chapter_four_actions(result: Dictionary) -> void:
+	if state.returns_stage != "resolved":
+		var next: String = {"": "active", "active": "consulted", "consulted": "resolved"}[state.returns_stage]
+		result["returns." + next] = chapter_04.finish_returns.bind(next)
 	if state.safety_reporting_policy == "":
 		for policy in ["forms", "simplify", "production"]:
 			result["safety." + policy] = state.commit_safety_reporting.bind(policy)

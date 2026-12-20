@@ -7,6 +7,7 @@ const INVENTORY_CAPACITY := 6
 const BASE_DAILY_CAPACITY := 3.0
 const DELIVERY_DAYS := 113
 const DEFAULT_ORDER_TARGET := 1200
+const COMMISSION_CAPACITY := {"orders": 1.0, "delivery": 1.05, "shared": 1.10}
 
 # Chapter progression
 var choice := ""
@@ -82,6 +83,7 @@ var sales_commitment := ""
 # Returns
 var returns_report_discovered := false
 var returns_report_handed_over := false
+var returns_stage := "" # active, consulted, resolved
 
 # Chapter 4 safety and worker-led improvement
 var safety_reporting_policy := ""
@@ -99,6 +101,34 @@ func unlocked_chapter() -> int:
 func set_objective(id: String, label: String, completed: bool = false, chapter_id: int = 1) -> void:
 	objectives[id] = {"label": label, "completed": completed or bool(objectives.get(id, {}).get("completed", false)), "chapter": chapter_id}
 
+
+func chapter_four_complete() -> bool:
+	return returns_report_handed_over and commission_policy != "" and safety_reporting_policy != "" and suggestion_stage >= 3 and returns_stage == "resolved"
+
+func chapter_four_hint() -> String:
+	var hints: Array[String] = []
+	if commission_policy == "":
+		hints.append("Commission: talk to " + ("Helen in Finance." if sales_commission_discovered else "Priya in Sales."))
+	if safety_reporting_policy == "":
+		hints.append("Safety: talk to Kevin in Factory.")
+	elif suggestion_stage < 3:
+		hints.append("Safety: suggestion box (%d/3)." % suggestion_stage)
+	if returns_stage != "resolved":
+		hints.append("Returns: talk to " + ("Kevin in Factory." if returns_stage == "active" else "Suzy in Warehouse."))
+	return "\n".join(hints)
+
+func chapter_four_objective_status() -> Dictionary:
+	return {"commission_incentives": commission_policy != "", "health_safety": safety_reporting_policy != "" and suggestion_stage >= 3, "returns_losses": returns_stage == "resolved"}
+
+func refresh_chapter_four_objectives(target = null) -> void:
+	if not returns_report_handed_over:
+		return
+	if target == null:
+		target = self
+	var status := chapter_four_objective_status()
+	target.set_objective("commission_incentives", "Resolve sales commission incentives", status.commission_incentives, 4)
+	target.set_objective("health_safety", "Improve health and safety", status.health_safety, 4)
+	target.set_objective("returns_losses", "Resolve the returns losses", status.returns_losses, 4)
 
 # Strategy and autonomy
 func strategic_snapshot() -> Dictionary:
@@ -167,10 +197,28 @@ func handover_returns_report() -> bool:
 	if not can_handover_returns_report() or not remove_item("returns_report"):
 		return false
 	returns_report_handed_over = true
+	apply_commission_modifier()
+	refresh_chapter_four_objectives()
 	trace.record(elapsed_days, "returns_report", "transferred", {"chapter": 3}, {"chapter": unlocked_chapter()})
 	validate_transition("report_transfer")
 	return true
 
+
+func advance_returns_stage(next: String) -> bool:
+	if not returns_report_handed_over or {"": "active", "active": "consulted", "consulted": "resolved"}.get(returns_stage, "") != next or next == "":
+		return false
+	var prior := intervention_status()
+	var previous := returns_stage
+	if next == "active":
+		Interventions.schedule(self, "returns_overhead", "bureaucracy", 0.75, 0)
+	elif next == "resolved":
+		production_modifiers.erase("returns_overhead")
+	returns_stage = next
+	trace.record(elapsed_days, "returns_process", "decision", {"stage": previous}, {"stage": next})
+	trace.transitions(elapsed_days, prior, intervention_status())
+	refresh_chapter_four_objectives()
+	validate_transition("returns_" + next, elapsed_days)
+	return true
 
 # Finance
 func commit_finance(outcome: String) -> bool:
@@ -194,12 +242,25 @@ func commit_finance(outcome: String) -> bool:
 	advance_production_day(outcome)
 	return true
 
-# Workforce
 func commit_commission_policy(policy: String) -> bool:
-	if not finance_commission_discussed or not commission_policy.is_empty() or policy not in ["orders", "delivery", "shared"]:
+	if not returns_report_handed_over or not finance_commission_discussed or not commission_policy.is_empty() or not COMMISSION_CAPACITY.has(policy):
 		return false
 	commission_policy = policy
+	apply_commission_modifier()
+	trace.record(elapsed_days, "commission_policy", "decision", {}, {"policy": policy, "multiplier": COMMISSION_CAPACITY[policy]})
+	refresh_chapter_four_objectives()
+	validate_transition("commission_policy", elapsed_days)
 	return true
+
+# Reconcile a previously selected policy at Chapter 4 entry (including v1 snapshots).
+func apply_commission_modifier() -> void:
+	if not returns_report_handed_over or commission_policy not in ["delivery", "shared"] or production_modifiers.has("commission_capacity"):
+		return
+	var prior := intervention_status()
+	Interventions.schedule(self, "commission_capacity", commission_policy, COMMISSION_CAPACITY[commission_policy], 0)
+	trace.transitions(elapsed_days, prior, intervention_status())
+
+# Workforce
 
 func recruit(kind: String) -> bool:
 	if not chapter_03_unlocked or hires.size() >= hire_limit or not kind in ["skilled", "unskilled"]:
@@ -340,6 +401,7 @@ func commit_worker_suggestion(stage: int, decision: String) -> bool:
 			record_strategy_change("worker_assembly", "Worker assembly decision", before)
 		4: Interventions.schedule(self, "worker_quality", "approve", 1.0, 0, -1, 0.25)
 	suggestion_stage += 1
+	refresh_chapter_four_objectives()
 	trace.record(elapsed_days, "worker_suggestion_" + str(stage), "decision", {"stage": stage}, {"stage": suggestion_stage, "choice": decision})
 	trace.transitions(elapsed_days, prior, intervention_status())
 	if decision != "existing":
