@@ -113,7 +113,7 @@ func move_character(direction: Vector3, bounds: Rect2, delta: float) -> bool:
 	move_and_slide()
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
-	dave_art.rotation.y = lerp_angle(dave_art.rotation.y, atan2(direction.x, direction.z), minf(delta * 12, 1.0))
+	face_world_direction(direction, minf(delta * 12, 1.0))
 	return position.distance_to(previous) > 0.002
 
 func sync_equipment(item: String) -> void:
@@ -123,7 +123,8 @@ func play_scan(direction: Vector3, item: String) -> void:
 	stage_clip = &""
 	stage_body_timer.stop()
 	if Vector2(direction.x, direction.z).length() > 0.01:
-		dave_art.rotation.y = atan2(direction.x, direction.z)
+		# Interaction targets are room-local; facing uses world directions.
+		face_world_direction(get_parent_node_3d().global_basis * direction)
 	sync_equipment(item)
 	var clip := _dave_clip("point")
 	if clip != &"" and is_instance_valid(dave_animation):
@@ -191,9 +192,14 @@ func face_camera() -> void:
 	if not is_instance_valid(view):
 		return
 	var world_direction := view.global_transform.basis.z if view.projection == Camera3D.PROJECTION_ORTHOGONAL else view.global_position - global_position
-	var local_direction := global_transform.basis.inverse() * world_direction
+	face_world_direction(world_direction)
+
+# DaveArt is local to the body; all world-space headings must be converted
+# before rotating it, including when a room or character has been rotated.
+func face_world_direction(direction: Vector3, weight := 1.0) -> void:
+	var local_direction := global_basis.inverse() * direction
 	if Vector2(local_direction.x, local_direction.z).length_squared() > 0.0001:
-		dave_art.rotation.y = atan2(local_direction.x, local_direction.z)
+		dave_art.rotation.y = lerp_angle(dave_art.rotation.y, atan2(local_direction.x, local_direction.z), weight)
 
 func is_clicked(view: Camera3D, at: Vector2) -> bool:
 	return at.distance_to(view.unproject_position(global_position + Vector3(0, 0.85, 0))) < 65.0
