@@ -87,7 +87,43 @@ static func pure() -> Array[String]:
 		errors.append("Deadline boundary")
 	return errors
 
+static func check_monitor(tree: SceneTree, check: Callable) -> void:
+	var monitor = preload("res://scenes/objects/SalesMonitor.tscn").instantiate()
+	tree.root.add_child(monitor)
+	var s := State.new()
+	monitor.bind_state(s)
+	monitor._process(0.0)
+	var metrics: Label3D = monitor.get_node("Metrics")
+	check.call("Historical acceptance: N/A" in metrics.text and "No finite estimate" in metrics.text and "Behind schedule" in metrics.text, "Empty production dashboard avoids undefined ratios")
+	# Reproduce the seven-day dashboard reported by the owner.
+	s.elapsed_days = 7
+	s.bikes_produced = 22
+	s.bikes_accepted = 14
+	s.bikes_waste = 8
+	s.chapter_02_accepted = 2
+	s.production_modifiers.warehouse = {"start": 0, "end": -1, "multiplier": 1.25}
+	s.production_modifiers.training = {"start": 0, "end": -1, "multiplier": 1.1, "quality": 0.2}
+	monitor._process(0.0)
+	for expected in ["Production capacity: +38% vs start", "Historical acceptance: 63.6%", "Expected good bikes/day: 3.58", "Required good bikes/day: 11.19", "Fulfilled: 1.2%", "Forecast: 332 days | Behind schedule"]:
+		check.call(expected in metrics.text, "Dashboard reproduces reported figures: " + expected)
+	check.call(not "Productivity" in metrics.text, "Dashboard no longer mislabels gross capacity as productivity")
+	s.production_modifiers.training.multiplier = 0.5
+	monitor._process(0.0)
+	check.call("Production capacity: -38% vs start" in metrics.text, "Dashboard shows capacity reductions")
+	s.order_target = 20
+	monitor._process(0.0)
+	check.call("On track" in metrics.text, "Dashboard shows achievable delivery")
+	s.elapsed_days = s.DELIVERY_DAYS
+	monitor._process(0.0)
+	check.call("Deadline missed" in metrics.text and "Required good bikes/day: N/A" in metrics.text, "Dashboard handles expired deadline")
+	s.bikes_accepted = s.order_target
+	s.bikes_waste = s.bikes_produced - s.bikes_accepted
+	monitor._process(0.0)
+	check.call("Order complete" in metrics.text and "Required good bikes/day: 0.00" in metrics.text, "Completed order takes precedence over expired deadline")
+	monitor.free()
+
 static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
+	check_monitor(tree, check)
 	var ui := UI.new()
 	ui.tree = tree
 	ui.check = check
