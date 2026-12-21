@@ -46,9 +46,9 @@
 			],
 			[
 				"DAVE: Helen. How many people can we recruit?",
-				"@Dave_animate.Thinking",
+				"@dave_animate.Thinking",
 				"HELEN: All right, Dave. I can move the money.",
-				"@Helen_animate.Thinking",
+				"@helen_animate.Thinking"
 			],
 			[
 				"DAVE: It's your spreadsheet, isn't it?",
