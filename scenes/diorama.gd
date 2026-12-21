@@ -102,7 +102,7 @@ func _make_ui() -> void:
 
 func _physics_process(delta: float) -> void:
 	chapter_03.refresh_interactions()
-	var destination := dave.tick_movement(delta, phase == "explore", notebook.visible or dialogue.drag_active, phase == "scanning", camera_controls, departments.bounds(), objects, interaction_settings)
+	var destination := dave.tick_movement(delta, phase == "explore", notebook.visible or dialogue.drag_active, phase == "scanning", camera_controls, objects, interaction_settings)
 	if not destination.is_empty():
 		interactions.interact(destination)
 	interactions.update()

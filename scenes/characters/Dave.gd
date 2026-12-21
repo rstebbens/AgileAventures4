@@ -134,6 +134,7 @@ func play_scan(direction: Vector3, item: String) -> void:
 
 # Single entry points for the playable character. Destinations are room-local.
 func initialise(at: Vector3) -> void:
+	_validate_walkable_area()
 	position = at
 	configure_model()
 
@@ -156,7 +157,12 @@ func move_to(destination: Vector3, interaction_id: String = "") -> void:
 func enter_room(room: Node3D, spawn: Vector3) -> void:
 	stop()
 	reparent(room, false)
+	_validate_walkable_area()
 	position = Vector3(spawn.x, 0.06, spawn.z)
+
+func _validate_walkable_area() -> void:
+	if not navigator.bounds_for(self).has_area():
+		push_warning("Room requires exactly one configured WalkableArea: " + str(get_parent_node_3d().name))
 
 # Body cues without a duration finish naturally; timed cues repeat until
 # their timer expires. The walking/scanning controller still takes priority.
@@ -204,7 +210,7 @@ func face_world_direction(direction: Vector3, weight := 1.0) -> void:
 func is_clicked(view: Camera3D, at: Vector2) -> bool:
 	return at.distance_to(view.unproject_position(global_position + Vector3(0, 0.85, 0))) < 65.0
 
-func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool, camera_controls, room_bounds: Rect2, objects: Dictionary, settings: Dictionary) -> String:
+func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool, camera_controls, objects: Dictionary, settings: Dictionary) -> String:
 	if blocked:
 		stop()
 		return ""
@@ -212,6 +218,10 @@ func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool,
 		stop()
 		if not scanning:
 			_pose_dave(emote, delta)
+		return ""
+	var room_bounds: Rect2 = navigator.bounds_for(self)
+	if not room_bounds.has_area():
+		stop()
 		return ""
 	var move := Vector3.ZERO
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): move.x -= 1
@@ -233,7 +243,7 @@ func tick_movement(delta: float, exploring: bool, blocked: bool, scanning: bool,
 				target = current
 				route_pending = true
 		if route_pending:
-			walk_path = navigator.route(self, get_parent_node_3d().to_global(target), room_bounds, NAN, body_collider)
+			walk_path = navigator.route(self, get_parent_node_3d().to_global(target), NAN, body_collider)
 			path_index = 0
 			route_pending = false
 			stuck_time = 0.0

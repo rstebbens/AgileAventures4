@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3 uid="uid://c73yyx5dic2i3"]
+[gd_scene load_steps=39 format=3 uid="uid://c73yyx5dic2i3"]
 
 [ext_resource type="PackedScene" uid="uid://480o6il30nxe" path="res://Models/Bike.glb" id="1_jweig"]
 [ext_resource type="PackedScene" uid="uid://b2e4ev4l2p8j2" path="res://scenes/objects/FactoryDoor.tscn" id="2_return"]
@@ -16,6 +16,8 @@
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="14_approach"]
 
 [ext_resource type="PackedScene" path="res://scenes/objects/Bandage.tscn" id="15_bandage"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
@@ -73,6 +75,25 @@ roughness = 0.85
 [sub_resource type="BoxMesh" id="BoxMesh_384u4"]
 size = Vector3(9.3, 0.5, 1.3)
 
+[sub_resource type="BoxShape3D" id="WalkableBounds"]
+resource_local_to_scene = true
+size = Vector3(9.1, 0.1, 6)
+
+[sub_resource type="BoxShape3D" id="FactoryBenchCollision1"]
+size = Vector3(1.9, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="FactoryBenchCollision2"]
+size = Vector3(1.9, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="FactoryBenchCollision3"]
+size = Vector3(1.9, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="FactoryBenchCollision4"]
+size = Vector3(1.9, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="FactoryTrackCollision"]
+size = Vector3(9.3, 0.5, 1.3)
+
 [node name="Factory" type="Node3D"]
 
 [node name="@MeshInstance3D@326" type="MeshInstance3D" parent="."]
@@ -95,25 +116,50 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.7, 0.2)
 material_override = SubResource("StandardMaterial3D_8trjd")
 mesh = SubResource("BoxMesh_27dp3")
 
+[node name="PhysicalBody" type="StaticBody3D" parent="@MeshInstance3D@329"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="@MeshInstance3D@329/PhysicalBody"]
+shape = SubResource("FactoryBenchCollision1")
+
 [node name="@MeshInstance3D@354" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.7, 0.2)
 material_override = SubResource("StandardMaterial3D_1m3tu")
 mesh = SubResource("BoxMesh_hsixf")
+
+[node name="PhysicalBody" type="StaticBody3D" parent="@MeshInstance3D@354"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="@MeshInstance3D@354/PhysicalBody"]
+shape = SubResource("FactoryBenchCollision2")
 
 [node name="@MeshInstance3D@379" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.7, 0.2)
 material_override = SubResource("StandardMaterial3D_uv2xk")
 mesh = SubResource("BoxMesh_in4ps")
 
+[node name="PhysicalBody" type="StaticBody3D" parent="@MeshInstance3D@379"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="@MeshInstance3D@379/PhysicalBody"]
+shape = SubResource("FactoryBenchCollision3")
+
 [node name="@MeshInstance3D@404" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25618, 0.7, 0.2)
 material_override = SubResource("StandardMaterial3D_oco6m")
 mesh = SubResource("BoxMesh_idcif")
 
+[node name="PhysicalBody" type="StaticBody3D" parent="@MeshInstance3D@404"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="@MeshInstance3D@404/PhysicalBody"]
+shape = SubResource("FactoryBenchCollision4")
+
 [node name="_MeshInstance3D_429" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.842992, 0, 0, 0, 0.928435, 0, 0, 0, 0.775773, -1.31246, 0.488687, 1.69317)
 material_override = SubResource("StandardMaterial3D_ybjma")
 mesh = SubResource("BoxMesh_384u4")
+
+[node name="PhysicalBody" type="StaticBody3D" parent="_MeshInstance3D_429"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="_MeshInstance3D_429/PhysicalBody"]
+shape = SubResource("FactoryTrackCollision")
 
 [node name="Node3D" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.916728, -0.86869)
@@ -220,6 +266,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.7, -3.52)
 [node name="SuggestionBox" parent="." instance=ExtResource("12_suggestion")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, -3.42)
 
+[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
+position = Vector3(0, 0.12, 0.1)
+
+[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+shape = SubResource("WalkableBounds")
+
 [editable path="BoardroomDoor"]
 [editable path="FactoryWorker1"]
 [editable path="Kevin/KevinRigged"]
+
+[editable path="WalkableArea"]

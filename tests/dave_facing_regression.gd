@@ -21,6 +21,7 @@ static func actual_heading(dave: Node3D) -> Vector3:
 static func run(tree: SceneTree, check: Callable) -> void:
 	var room := Node3D.new()
 	tree.root.add_child(room)
+	room.add_child(preload("res://scenes/components/WalkableArea.tscn").instantiate())
 	var camera := Camera3D.new()
 	tree.root.add_child(camera)
 	camera.position = Vector3(4, 4, 4)
@@ -79,7 +80,6 @@ static func boardroom_route(tree: SceneTree, check: Callable) -> void:
 	dave.initialise(room.get_node("DaveSpawn").position)
 	dave.rotation.y = PI
 	var target: Vector3 = room.get_node("InteractionPoints/Martin").position
-	var bounds := Rect2(-4.55, -2.9, 9.1, 6.0)
 	var objects := {"Martin": target}
 	var settings := {"Martin": {"distance": 1.85}}
 	# Start facing away from the destination, as after a camera-facing cue.
@@ -95,7 +95,7 @@ static func boardroom_route(tree: SceneTree, check: Callable) -> void:
 	for frame in range(750):
 		await tree.physics_frame
 		var previous: Vector3 = dave.global_position
-		arrived = dave.tick_movement(1.0 / 60.0, true, false, false, null, bounds, objects, settings)
+		arrived = dave.tick_movement(1.0 / 60.0, true, false, false, null, objects, settings)
 		var movement: Vector3 = dave.global_position - previous
 		movement.y = 0.0
 		if movement.length() > 0.002:

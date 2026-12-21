@@ -5,7 +5,6 @@ extends Node3D
 @export var walk_animation_speed := 1.67
 @export var pause_min := 1.0
 @export var pause_max := 3.0
-@export var patrol_bounds := Rect2(-5.5, -4.5, 11, 9)
 @export var patrol_points: Node3D
 @export var alphabetical_rest := Vector2(3, 5)
 @export var assembly_rest := Vector2(4, 6)
@@ -87,7 +86,7 @@ func _physics_process(delta: float) -> void:
 		if choices.is_empty():
 			return
 		last_marker = choices.pick_random()
-		path = navigator.route(self, last_marker.global_position, patrol_bounds, 0.06)
+		path = navigator.route(self, last_marker.global_position, get_parent_node_3d().to_global(Vector3(0, 0.06, 0)).y)
 		waypoint = 0
 		pause_left = randf_range(rest_override.x, rest_override.y) if rest_override != Vector2.ZERO else randf_range(pause_min, pause_max)
 		if path.is_empty():
@@ -112,7 +111,7 @@ func start_scripted_walk(destination: Vector3) -> void:
 	set_engaged(true)
 	scripted_goal = destination
 	scripted_success = false
-	path = navigator.route(self, destination, patrol_bounds, 0.06)
+	path = navigator.route(self, destination, get_parent_node_3d().to_global(Vector3(0, 0.06, 0)).y)
 	waypoint = 0
 	scripted = true
 

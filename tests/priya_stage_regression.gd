@@ -17,7 +17,7 @@ func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	check.call(not game.interaction_points.has("Order") and game.interactions.authored_target("Order") == null, "Boardroom markers isolated from Sales")
 	await tree.physics_frame
 	var target: Vector3 = game.objects["Priya"]
-	var route: PackedVector3Array = game.dave.navigator.route(game.dave, target, game.departments.bounds())
+	var route: PackedVector3Array = game.dave.navigator.route(game.dave, room.to_global(target))
 	check.call(not route.is_empty() and route[-1].distance_to(target) < 0.5, "Priya's approach is navigable from Sales entrance")
 	var screen_at: Vector2 = game.camera.unproject_position(game.interactions.authored_target("Priya").global_position)
 	game.interactions.update()

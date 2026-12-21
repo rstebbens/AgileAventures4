@@ -72,10 +72,3 @@ func interact(id: String) -> bool:
 		if room.has_method("enter_room"):
 			room.enter_room(game.dave)
 	return true
-
-func bounds() -> Rect2:
-	if game.active_room == rooms.get("Sales") or game.active_room == rooms.get("Warehouse"):
-		return Rect2(-5.5, -4.5, 11, 9)
-	if game.active_room == rooms.get("Finance"):
-		return Rect2(-4.5, -3.5, 9, 7)
-	return Rect2(-4.55, -2.9, 9.1, 6.0)
