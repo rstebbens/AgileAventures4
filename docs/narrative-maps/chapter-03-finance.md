@@ -54,12 +54,16 @@ flowchart TD
 
 ## Freeze submenu: all implemented choices
 
+Helen persona update (#130): two additional short player-directed interruptions, C3_FINANCE_RECRUITMENT_INTERRUPT and C3_FINANCE_RETENTION_INTERRUPT, rejoin the original decisions. All response routes preserve clues, time and effects. Neither is a commitment. Recruitment deferral and abandoned conversations remain eligible.
+
 
 ```mermaid
 flowchart TD
     MENU{"C3-F12: available_freeze() filters these options"}:::choice
     MENU -->|"Could we use some of the overtime budget to recruit more people?"| REC["C3-F13: move overtime budget; one FTE available"]:::talk
-    REC --> RD{"Recruitment choice"}:::choice
+    REC --> RI{"Recruitment interruption: listen / redirect / challenge"}:::choice
+    RI --> RJOIN["Different response; same one-FTE and hiring trade-off information; no effect"]:::talk
+    RJOIN --> RD{"Recruitment choice"}:::choice
     RD -->|"Let's find someone with experience."| SK["C3-F14: experienced person; about a month"]:::talk
     RD -->|"Let's get someone in as quickly as possible."| UN["C3-F15: quick recruitment; no training programme"]:::talk
     RD -->|"Leave it with me for now."| DEFER["C3-F16: leave budget unchanged; return to exploration"]:::talk
@@ -68,7 +72,9 @@ flowchart TD
     SKE --> DAY["One shared production day; close dialogue and present result"]:::day
     UNE --> DAY
     MENU -->|"Why are people leaving after we've spent three months training them?"| RET["C3-F17: retention opening; exit questionnaires after resignation"]:::talk
-    RET --> RT{"Choose one retention investigation"}:::choice
+    RET --> TI{"Retention interruption: ask about results / current staff / completion rate"}:::choice
+    TI --> TJOIN["Different response; same exit-questionnaire insight; no effect"]:::talk
+    TJOIN --> RT{"Choose one retention investigation"}:::choice
     RT -->|"Are we paying people enough?"| PAY["C3-F18: bonus for Sales not factory workers"]:::talk
     RT -->|"Perhaps we should speak to the people who actually work here."| WORK["C3-F19: retention_workers outcome only; deferred C4-09"]:::guard
     RT -->|"How much does it cost us every time someone leaves?"| COST["C3-F20: retention_cost outcome only; deferred C4-10"]:::guard
@@ -100,7 +106,7 @@ The freeze submenu includes recruitment only while `hires.size() < hire_limit` (
 | C3-F07 | How much is the recruitment freeze saving us? | Freeze submenu non-empty; mark discussed.freeze once | 0 | Topic +1 if new, submenu; no modifier |
 | C3-F08 | Why have we reduced training expenditure? | Not discussed.training → true | 0 | Topic +1; return to exploration |
 | C3-F09 | Do we know why manufacturing costs have increased? | Not finance_costs_observed → true | 0 | Topic +1; reveal report; return to exploration |
-| C3-F13 | Could we use some of the overtime budget to recruit more people? | Hire allowance available | 0 | Recruitment menu only |
+| C3-F13 | Could we use some of the overtime budget to recruit more people? | Hire allowance available | 0 | Interruption then recruitment menu; no effect |
 | C3-F14 | Let's find someone with experience. | Successful recruit(skilled), one FTE | +1 | arrival t+30; +3/day base capacity when active; full relative quality |
 | C3-F15 | Let's get someone in as quickly as possible. | Successful recruit(unskilled), one FTE | +1 | arrival t+10; +0.75/day initially; relative quality 0.75; ramp over 14 days to +3/day and quality 1 |
 | C3-F16 | Leave it with me for now. | No hire and no outcome marked; remains eligible | 0 | Return to exploration; no money or capacity change |
@@ -146,7 +152,7 @@ Refresh on notebook opening via `chapter_03.refresh_objectives` and `finance.inv
 
 - OPEN / FREEZE / TRAIN / COST: JSON `opening/initial/freeze/training/costs`; controller `interact → complete_topic → initial → initial_choice`, `costs_complete → reveal_report`.
 - Filtered menus: `available_initial / available_freeze / show_question`; `freeze_choices → freeze_choice`. Exact labels above.
-- Recruitment: `recruitment/choices/endings[0..2]`, `recruitment_choices / recruitment_choice → finish` or defer to exploration; `game_state.recruit` and productivity functions.
-- Retention: `retention.lines/choices/pay/deferred`; `retention_choices → retention_choice → finish`. Only pay has authored reply; workers/cost are immediate outcomes. Contractors: `contractors.lines`, `finish("contractors")`.
+- Recruitment: `recruitment/recruitment_intervention/choices/endings[0..2]`, `recruitment_choices / recruitment_choice → finish` or defer to exploration; `game_state.recruit` and productivity functions.
+- Retention: `retention.lines/intervention/choices/pay/deferred`; `retention_choices → retention_choice → finish`. Only pay has authored reply; workers/cost are immediate outcomes. Contractors: `contractors.lines`, `finish("contractors")`.
 - Report: `register_report / reveal_report / interact("ReturnsReport")`; props in [FinanceEditable](../../scenes/world/FinanceEditable.tscn); [item_usage.json](../../content/item_usage.json). The Finance topic keys and outcomes are controller-local. The equipped report and registered item action enable [chapter_04.gd](../../chapters/chapter_04/chapter_04.gd); [chapter_04.json](../../content/chapter_04.json) owns dialogue. Discovery prevents respawn. Desk and hand reuse the editable [ReturnsReportPaper.tscn](../../scenes/items/ReturnsReportPaper.tscn) mesh.
 - Runtime regression source checks post-recruitment revisit displays choices and no stale production prompt, progress 1/3 to 3/3, no day when refreshing, and departing a paused room. Narrative validator checks recruitment/retention/contractor structure. Standalone recruitment regression tests arrival, ramp, weighted quality and one-hire limit. The [Finance UI regression](../../tests/finance_conversation_regression.gd), called from the chapter regression, exercises both recruitment outcomes, all retention alternatives, contractors, filtered menus, repeated deferrals, report pickup and exhausted conversations through displayed buttons in both modes. The updated regression checks that each completed topic closes and that trailing camera directions never replace the preceding spoken question. Still outstanding: exhaustive permutations, report scanning, recruitment colour trigger, browser/mobile visual checks; see [register](discrepancies.md).

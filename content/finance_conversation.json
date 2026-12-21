@@ -29,30 +29,39 @@
 	"Could we reduce the cost of the contractors?"
   ],
   "recruitment": [
-	"HELEN: You want me to increase the headcount budget?",
-	"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
-	"HELEN: I'd have to move money between budgets.",
-	"DAVE: Can you do that?",
-	"@dave_camera",
-	"@dave_brow.left.low:6",
-	"@dave_animate.thinking",
-	"HELEN: Of course I can. It's my spreadsheet.",
-	"@dave_animate.thinking",
-	"@dave_brow.left.low:10",
-	"@dave_expression.sad:10",
-	"@dave_camera",
-	"HELEN: I could probably release enough budget for one additional person.",
-	"DAVE: One?",
-	"HELEN: Yes, Dave. One.",
-	"DAVE: Right. How quickly can we get someone?",
-	"HELEN: Depends what you're looking for. Someone with experience will be more expensive and take longer to recruit.",
-	"DAVE: And someone without experience?",
-	"HELEN: Cheaper. We could probably get someone quite quickly.",
-	"DAVE: But they'd need training.",
-	"HELEN: Well, we've got three people in the factory who know how to build bicycles.",
-	"DAVE: Do they all build them the same way?",
-	"HELEN: How would I know?"
-  ],
+		"HELEN: You want me to increase the headcount budget?",
+		"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
+		"HELEN: I'd have to move money between budgets. Now, ordinarily, that would require a budget reconciliation, although last year we introduced a slightly different approach to...",
+		"@dave_camera"
+	],
+  "recruitment_intervention": {
+		"choices": [
+			"Let Helen finish.",
+			"Helen. How many people can we recruit?",
+			"It's your spreadsheet, isn't it?"
+		],
+		"responses": [
+			[
+				"HELEN: ...moving money between cost centres. Anyway, can I do it? Of course I can. It's my spreadsheet."
+			],
+			[
+				"DAVE: Helen. How many people can we recruit?",
+				"HELEN: All right, Dave. I can move the money."
+			],
+			[
+				"DAVE: It's your spreadsheet, isn't it?",
+				"HELEN: Of course I can. It's my spreadsheet."
+			]
+		],
+		"closing": [
+			"HELEN: I could probably release enough budget for one additional person.",
+			"DAVE: One?",
+			"HELEN: Yes, Dave. One.",
+			"HELEN: Someone with experience will be more expensive and take longer to recruit. Someone without experience would be cheaper and quicker.",
+			"DAVE: But they'd need training.",
+			"HELEN: We've got three people who know how to build bicycles. Whether they all do it the same way, how would I know?"
+		]
+	},
   "choices": [
 	"Let's find someone with experience.",
 	"Let's get someone in as quickly as possible.",
@@ -87,22 +96,39 @@
   ],
   "retention": {
 	"lines": [
-	  "DAVE: Why are people leaving after we've spent three months training them?",
-	  "HELEN: Better opportunities elsewhere, presumably.",
-	  "DAVE: Better pay?",
-	  "HELEN: Possibly.",
-	  "DAVE: Better working conditions?",
-	  "HELEN: Could be.",
-	  "DAVE: Have we asked them?",
-	  "HELEN: We send them an exit questionnaire.",
-	  "DAVE: And what does that tell us?",
-	  "HELEN: Not a great deal. Most people don't fill it in.",
-	  "DAVE: What about the people who haven't left yet?",
-	  "HELEN: What about them?",
-	  "DAVE: Have we asked them what might make them leave?",
-	  "HELEN: No. We normally wait until they've resigned.",
-	  "@dave_camera"
-	],
+			"DAVE: Why are people leaving after we've spent three months training them?",
+			"HELEN: Better opportunities elsewhere, presumably. Better pay, better working conditions. We send them an exit questionnaire.",
+			"HELEN: We've recently redesigned it, actually. We've added a section on workplace satisfaction and changed the rating scale from five points to seven...",
+			"@dave_brow.left.low:6",
+			"@dave_camera"
+		],
+	"intervention": {
+			"choices": [
+				"What have the questionnaires actually told us?",
+				"Have we tried asking the people who haven't left?",
+				"Does anybody actually fill the bloody thing in?"
+			],
+			"responses": [
+				[
+					"DAVE: What have the questionnaires actually told us?",
+					"HELEN: Not a great deal. Most people don't fill them in.",
+					"DAVE: Have we asked the people who haven't left yet?"
+				],
+				[
+					"DAVE: Have we tried asking the people who haven't left?",
+					"HELEN: We hardly get any questionnaires back. Do you mean ask the people still here?"
+				],
+				[
+					"DAVE: Does anybody actually fill the bloody thing in?",
+					"HELEN: Not many, no.",
+					"DAVE: Have we asked the people who haven't left yet?"
+				]
+			],
+			"closing": [
+				"HELEN: No. We normally wait until they've resigned.",
+				"@dave_camera"
+			]
+		},
 	"choices": [
 	  "Are we paying people enough?",
 	  "Perhaps we should speak to the people who actually work here.",
