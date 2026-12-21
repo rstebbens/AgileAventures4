@@ -102,19 +102,19 @@ class CompilationGateTests(unittest.TestCase):
             return subprocess.run(["bash", str(root / "tools/check_gdscript.sh")],
                                   env=env, capture_output=True, text=True)
 
-    def test_container_checkout_is_trusted_only_for_enumeration(self):
-        result = self.run_gate(
-            '[[ "$1" == "-c" && "$2" == "safe.directory=$PWD" && "$3" == "ls-files" ]]\nprintf "example.gd\\0"',
-            actions=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_local_or_different_checkout_has_no_trust_override(self):
+    def test_valid_manifest_compiles_without_trust_override(self):
         for actions in (False, True):
             with self.subTest(actions=actions):
                 result = self.run_gate(
                     '[[ "$1" == "ls-files" ]]\nprintf "example.gd\\0"',
-                    actions=actions, workspace_matches=False)
+                    actions=actions)
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_manifest_failure_is_not_retried_with_trust_override(self):
+        result = self.run_gate('[[ "$1" == "ls-files" ]]\nexit 128',
+                               actions=True)
+        self.assertEqual(result.returncode, 128)
+        self.assertNotIn("GDScript compilation:", result.stdout)
 
     def test_partial_manifest_with_git_failure_cannot_pass(self):
         result = self.run_gate('printf "example.gd\\0"\nexit 128')

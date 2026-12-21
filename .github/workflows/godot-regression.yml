@@ -35,7 +35,11 @@ jobs:
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
       - name: Compile every GDScript with strict warnings
-        run: bash tools/check_gdscript.sh
+        run: |
+          # The checkout is mounted into this disposable container under a different UID.
+          # Git 2.34.1 requires exact-directory trust in global/system config.
+          git config --global --add safe.directory "$(pwd -P)"
+          bash tools/check_gdscript.sh
       - name: Headless playthroughs
         env:
           EVENT: ${{ github.event_name }}

@@ -6,17 +6,9 @@ work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 compile_log="$work_dir/compile.log"
 
-# Checkout is mounted into the Godot CI container under a different UID.
-# Trust only the exact Actions checkout, and only for this Git command.
-git_options=()
-if [[ "${GITHUB_ACTIONS:-}" == "true" && -n "${GITHUB_WORKSPACE:-}" ]]; then
-    if [[ "$(pwd -P)" == "$(cd "$GITHUB_WORKSPACE" && pwd -P)" ]]; then
-        git_options=(-c "safe.directory=$(pwd -P)")
-    fi
-fi
 # Process substitution can hide a failed git exit code from mapfile.
 # Write the manifest first so set -e stops on enumeration failure.
-git "${git_options[@]}" ls-files -z --cached --others --exclude-standard -- '*.gd' >"$work_dir/scripts"
+git ls-files -z --cached --others --exclude-standard -- '*.gd' >"$work_dir/scripts"
 mapfile -d '' script_paths < "$work_dir/scripts"
 if [[ "${#script_paths[@]}" -eq 0 ]]; then
     echo "No GDScript paths found in the checkout." >&2
