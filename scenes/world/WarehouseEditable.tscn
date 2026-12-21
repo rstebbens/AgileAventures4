@@ -1,4 +1,4 @@
-[gd_scene load_steps=66 format=3 uid="uid://cvud2aiq1iamk"]
+[gd_scene load_steps=68 format=3 uid="uid://cvud2aiq1iamk"]
 
 [ext_resource type="PackedScene" path="res://scenes/objects/Workbench.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://csiw6j6eqlpeb" path="res://scenes/objects/Rack.tscn" id="1_ch05g"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 
 [ext_resource type="PackedScene" path="res://scenes/objects/ShelfBrace.tscn" id="99_brace"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.57, 0.58, 0.57, 1)
@@ -221,6 +223,10 @@ size = Vector3(0.28, 0.025, 0.36)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vowgt"]
 albedo_color = Color(0.0295066, 0.0295066, 0.0295066, 1)
+
+[sub_resource type="BoxShape3D" id="WalkableBounds"]
+resource_local_to_scene = true
+size = Vector3(11, 0.1, 9)
 
 [node name="WarehouseEditable" type="Node3D"]
 
@@ -2838,4 +2844,12 @@ material = SubResource("StandardMaterial3D_vowgt")
 
 [node name="SafetyBrace" parent="RoomShell/Rack10" instance=ExtResource("99_brace")]
 
+[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
+position = Vector3(0, 0.12, 0)
+
+[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+shape = SubResource("WalkableBounds")
+
 [editable path="SuzyRigged"]
+
+[editable path="WalkableArea"]

@@ -1,9 +1,11 @@
-[gd_scene load_steps=51 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene load_steps=53 format=3 uid="uid://b08ss3ilh6c4i"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://cixurldmu5w5s" path="res://scenes/characters/Priya.tscn" id="3_okpv8"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 [ext_resource type="Script" path="res://chapters/chapter_03/sales_showroom.gd" id="sales_showroom"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
 albedo_color = Color(0.0422745, 0.0478371, 0.0586493, 1)
@@ -195,6 +197,10 @@ emission_enabled = true
 emission = Color(0.866575, 0.217243, 0.358228, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gbdxw"]
+
+[sub_resource type="BoxShape3D" id="WalkableBounds"]
+resource_local_to_scene = true
+size = Vector3(11, 0.1, 9)
 
 [node name="SalesEditable" type="Node3D"]
 script = ExtResource("sales_showroom")
@@ -1026,3 +1032,11 @@ mesh = SubResource("BoxMesh_gbdxw")
 
 [node name="Priya" parent="." instance=ExtResource("3_okpv8")]
 transform = Transform3D(-0.280767, 0, -0.959776, 0, 1, 0, 0.959776, 0, -0.280767, -1.00119, 0.802833, 2.69312)
+
+[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
+position = Vector3(0, 0.12, 0)
+
+[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+shape = SubResource("WalkableBounds")
+
+[editable path="WalkableArea"]

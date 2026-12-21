@@ -291,13 +291,6 @@ func _restore_boardroom() -> void:
 	game.interaction_settings = boardroom_settings
 	game.enter_room(game.boardroom_root, game.objects["FactoryDoor"])
 
-func _setup_factory_collision() -> void:
-	for child in game.factory_root.get_children():
-		if child is MeshInstance3D and child.mesh is BoxMesh:
-			var size: Vector3 = child.mesh.size
-			if (is_equal_approx(size.x, 1.9) and is_equal_approx(size.z, 1.4)) or (is_equal_approx(size.x, 9.3) and is_equal_approx(size.z, 1.3)):
-				child.create_convex_collision()
-
 func _replay_factory_animation() -> void:
 	if current_factory_animation == &"":
 		return
@@ -335,7 +328,6 @@ func ensure_factory() -> void:
 	game.factory_root = game.world.load_factory(game)
 	# Hidden rooms must not contribute collision to the active room.
 	game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
-	_setup_factory_collision()
 	# The authored door owns its destination label; only access status changes at runtime.
 	var return_door := game.factory_root.get_node_or_null("BoardroomDoor") as Node3D
 	if return_door:

@@ -2,13 +2,22 @@ extends RefCounted
 # Rebuild a flat navigation grid from actual room physics on each click.
 # This automatically includes newly enabled furniture collision.
 const STEP := 0.2
-var bounds := Rect2(-4.5, -2.9, 9, 6)
+const WalkableArea = preload("res://scenes/components/walkable_area.gd")
 
-func _point(id: Vector2i, y: float) -> Vector3:
-	return Vector3(bounds.position.x + id.x * STEP, y, bounds.position.y + id.y * STEP)
+static func bounds_for(player: Node3D) -> Rect2:
+	return WalkableArea.bounds_for(player.get_parent_node_3d())
 
-func route(player: Node3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5, -2.9, 9, 6), ground_y: float = NAN, collider: CollisionShape3D = null) -> PackedVector3Array:
-	bounds = room_bounds
+# Grid coordinates are room-local; physics queries and returned paths are world-space.
+func _point(id: Vector2i, y: float, bounds: Rect2, room: Node3D) -> Vector3:
+	var point := room.to_global(Vector3(bounds.position.x + id.x * STEP, 0, bounds.position.y + id.y * STEP))
+	point.y = y
+	return point
+
+func route(player: Node3D, destination: Vector3, ground_y: float = NAN, collider: CollisionShape3D = null) -> PackedVector3Array:
+	var room := player.get_parent_node_3d()
+	var bounds := bounds_for(player)
+	if not bounds.has_area():
+		return PackedVector3Array()
 	var width := int(floor(bounds.size.x / STEP)) + 1
 	var height := int(floor(bounds.size.y / STEP)) + 1
 	var grid := AStarGrid2D.new()
@@ -34,9 +43,9 @@ func route(player: Node3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5
 		shape.height = capsule.height * scale.y
 		shape.radius = capsule.radius * maxf(scale.x, scale.z) + 0.02
 		offset = collider.global_position - player.global_position
-		# The rooms have flat floors at world y=0. Don't treat the floor
+		# Rooms have flat floors at their local y=0. Don't treat the floor
 		# itself as a blocked tile if the character spawns slightly embedded.
-		offset.y = maxf(offset.y, shape.height * 0.5 + 0.02 - y)
+		offset.y = maxf(offset.y, room.global_position.y + shape.height * 0.5 + 0.02 - y)
 	var space := player.get_world_3d().direct_space_state
 	var start := Vector2i(-1, -1)
 	var best_start := INF
@@ -44,7 +53,7 @@ func route(player: Node3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5
 	for x in range(width):
 		for z in range(height):
 			var id := Vector2i(x, z)
-			var p := _point(id, y)
+			var p := _point(id, y, bounds, room)
 			query.transform = Transform3D(Basis.IDENTITY, p + offset)
 			if not space.intersect_shape(query, 1).is_empty():
 				grid.set_point_solid(id)
@@ -56,13 +65,13 @@ func route(player: Node3D, destination: Vector3, room_bounds: Rect2 = Rect2(-4.5
 				start = id
 	if start.x < 0:
 		return PackedVector3Array()
-	candidates.sort_custom(func(a: Vector2i, b: Vector2i): return _point(a, y).distance_squared_to(destination) < _point(b, y).distance_squared_to(destination))
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i): return _point(a, y, bounds, room).distance_squared_to(destination) < _point(b, y, bounds, room).distance_squared_to(destination))
 	for goal in candidates:
 		var ids := grid.get_id_path(start, goal)
 		if ids.is_empty():
 			continue
 		var result := PackedVector3Array()
 		for id in ids:
-			result.append(_point(id, y))
+			result.append(_point(id, y, bounds, room))
 		return result
 	return PackedVector3Array()

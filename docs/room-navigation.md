@@ -1,0 +1,30 @@
+# Room-owned walkable areas
+
+Every playable 3D room owns one direct child instance of [WalkableArea.tscn](../scenes/components/WalkableArea.tscn). Its native disabled BoxShape3D is the source of truth for the room-local horizontal rectangle. The Area3D has monitoring, monitorability and both collision masks disabled: it defines a boundary but cannot block an actor. Gizmos are editor-only.
+
+## Configure a room in Godot
+
+1. Instance `WalkableArea.tscn` as a direct child of the room root (already done in the five editable rooms).
+2. Right-click the instance and enable **Editable Children** if needed.
+3. Select its `CollisionShape3D`. In the Inspector make the BoxShape3D resource unique if shared, then set **Size X** (width) and **Size Z** (depth). The shallow Y dimension is only for the editor handle. Select the parent Area3D to move the envelope. Keep the box axis-aligned in the room; rotate the whole room rather than the envelope.
+4. Use the physical obstacle's own StaticBody3D and CollisionShape3D children to block movement. The factory's four original platforms and test track now have editable box colliders matching their mesh dimensions. Move a mesh and its collision follows.
+
+The initial rectangles intentionally preserve the previous keyboard-clamp settings:
+
+| Room | Local minimum X/Z | Width × depth |
+|---|---|---|
+| Boardroom | −4.55 / −2.9 | 9.1 × 6 |
+| Factory | −4.55 / −2.9 | 9.1 × 6 |
+| Finance | −4.5 / −3.5 | 9 × 7 |
+| Warehouse | −5.5 / −4.5 | 11 × 9 |
+| Sales | −5.5 / −4.5 | 11 × 9 |
+
+## Runtime
+
+`walkable_area.gd` reads the configured box relative to the room, scoped to its direct children. Missing or duplicate components return an empty rectangle; Dave stops and reports the configuration on room entry. No room-name fallback. `player_navigation.gd` builds the existing 0.2-unit AStarGrid2D in room coordinates, converting sample points to world coordinates for physics queries. Dave clamps keyboard and auto movement in the same room-local rectangle, and Suzy uses the same area for patrol and scripted walks. This resolves the prior world/local mismatch under the Boardroom's scaled root. Existing approach markers, item interactions and collision layers remain intact.
+
+Room access, exit registration and narrative availability remain separate from the walkable envelope; a new room may still need that content wiring. The boundary is a rectangle, not a polygon or an automatically baked navigation mesh; preserve the established flat-floor gameplay and use authored colliders for obstacles.
+
+## Regression
+
+[walkable_area_regression.gd](../tests/walkable_area_regression.gd) verifies all five authored bounds, independent physical factory colliders, Suzy's shared envelope, an unnamed translated/rotated room, pathfinding around a real obstacle, resizing, keyboard clamp, click destination clamp and missing/duplicate configuration. Existing physical NPC approach, Dave heading, warehouse and chapter regression tests remain enabled.

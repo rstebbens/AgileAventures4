@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/components/walkable_area.gd" id="1_area"]
+
+[sub_resource type="BoxShape3D" id="Box_boundary"]
+resource_local_to_scene = true
+size = Vector3(1, 0.1, 1)
+
+[node name="WalkableArea" type="Area3D" node_paths=PackedStringArray("boundary") groups=["room_walkable_area"]]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_area")
+boundary = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Box_boundary")
+disabled = true

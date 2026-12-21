@@ -1,4 +1,4 @@
-[gd_scene load_steps=401 format=3 uid="uid://dietgrg8463a"]
+[gd_scene load_steps=403 format=3 uid="uid://dietgrg8463a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_bapqf"]
 [ext_resource type="PackedScene" uid="uid://0ii307yy4atn" path="res://scenes/characters/martin_3d.tscn" id="2_re03l"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://c213i8dhtxnjq" path="res://scenes/objects/clock.tscn" id="7_vq8v3"]
 [ext_resource type="PackedScene" uid="uid://6v2n880jff1" path="res://scenes/characters/Dave.tscn" id="9_b3td1"]
 [ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8u664"]
 albedo_color = Color(0.329412, 0.282353, 0.243137, 1)
@@ -1370,6 +1372,10 @@ size = Vector3(0.45, 0.025, 0.32)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wit05"]
 size = Vector3(0.65, 1.7, 0.65)
 
+[sub_resource type="BoxShape3D" id="WalkableBounds"]
+resource_local_to_scene = true
+size = Vector3(9.1, 0.1, 6)
+
 [node name="Boardroom" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1.16636, 0, 0, 0, 1.1887, 0, 0, 0)
 
@@ -2477,3 +2483,11 @@ letter = "Sales"
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 3.73306, -0.00825766, 3.40231)
 destination = "Warehouse"
 letter = "Warehouse"
+
+[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
+position = Vector3(0, 0.12, 0.1)
+
+[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+shape = SubResource("WalkableBounds")
+
+[editable path="WalkableArea"]
