@@ -1737,7 +1737,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.61523, 0.94, -0.424848)
 [node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=192782843]
 
 [node name="Helen" parent="." unique_id=12930398 instance=ExtResource("4_gtgqp")]
-transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578, 2.84019, 0.801195, -0.314074)
+transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578, 2.84019, 0.9608594, -0.314074)
 
 [node name="FinanceManagerPosition" type="Marker3D" parent="Helen" unique_id=833991624]
 transform = Transform3D(-0.971578, 0, 0.236719, 0, 1, 0, -0.236719, 0, -0.971578, 0.0385842, -0.868132, 1.76839)

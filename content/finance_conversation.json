@@ -46,7 +46,9 @@
 			],
 			[
 				"DAVE: Helen. How many people can we recruit?",
-				"HELEN: All right, Dave. I can move the money."
+				"@Dave_animate.Thinking",
+				"HELEN: All right, Dave. I can move the money.",
+				"@Helen_animate.Thinking",
 			],
 			[
 				"DAVE: It's your spreadsheet, isn't it?",
@@ -55,6 +57,7 @@
 		],
 		"closing": [
 			"HELEN: I could probably release enough budget for one additional person.",
+			"@helen_animate.thinking",
 			"DAVE: One?",
 			"HELEN: Yes, Dave. One.",
 			"HELEN: Someone with experience will be more expensive and take longer to recruit. Someone without experience would be cheaper and quicker.",
@@ -183,14 +186,14 @@
 	"HELEN: Take the monthly returns report if you like."
   ],
   "commission": {
-    "label": "Ask about sales commission.",
-    "lines": [
-      "DAVE: Priya's already been paid for the Halvefords order, but we haven't delivered the bikes.",
-      "HELEN: Sales secure orders. Production fulfil them.",
-      "DAVE: Even if the customer doesn't get what they asked for?",
-      "HELEN: That's a quality issue. We have a department for that too.",
+	"label": "Ask about sales commission.",
+	"lines": [
+	  "DAVE: Priya's already been paid for the Halvefords order, but we haven't delivered the bikes.",
+	  "HELEN: Sales secure orders. Production fulfil them.",
+	  "DAVE: Even if the customer doesn't get what they asked for?",
+	  "HELEN: That's a quality issue. We have a department for that too.",
       "@dave_camera"
-    ]
+	]
   },
   "commission_followup": {
 	"labels": [
