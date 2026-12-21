@@ -30,8 +30,8 @@ func refresh(room: Node3D, state) -> void:
 			rack.transform = original_transforms[rack_name]
 		else:
 			rack.global_transform = target.global_transform
-		var sign := rack.get_node("OrganisationLabel") as Label3D
-		sign.text = String.chr(65 + index) if key == "A" else str(index + 1)
-		sign.visible = key != "C"
+		var organisation_label := rack.get_node("OrganisationLabel") as Label3D
+		organisation_label.text = String.chr(65 + index) if key == "A" else str(index + 1)
+		organisation_label.visible = key != "C"
 	applied_room = room
 	applied_key = key

@@ -29,13 +29,13 @@ func configure_model() -> Node3D:
 	var root := get_node("DaveArt") as Node3D
 	var model := root.get_node("DaveRigged") as Node3D
 	var bounds := AABB()
-	var found := false
+	var has_mesh_bounds := false
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := child as MeshInstance3D
 		var local_bounds: AABB = (root.global_transform.affine_inverse() * mesh_node.global_transform) * mesh_node.get_aabb()
-		bounds = bounds.merge(local_bounds) if found else local_bounds
-		found = true
-	if found and bounds.size.y > 0.001:
+		bounds = bounds.merge(local_bounds) if has_mesh_bounds else local_bounds
+		has_mesh_bounds = true
+	if has_mesh_bounds and bounds.size.y > 0.001:
 		var factor := DAVE_HEIGHT / bounds.size.y
 		model.scale *= factor
 		model.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor

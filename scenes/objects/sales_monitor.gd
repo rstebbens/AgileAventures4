@@ -28,7 +28,7 @@ func _process(_delta: float) -> void:
 	elif f.days >= 0 and f.days <= f.days_left:
 		status = "On track"
 
-	var lines := [
+	var metric_lines := [
 		"Produced: %d | Accepted: %d | Rejected: %d" % [state.bikes_produced, state.bikes_accepted, state.bikes_waste],
 		"Historical acceptance: %s | Fulfilled: %.1f%%" % [acceptance, 100.0 * state.bikes_accepted / state.order_target],
 		"Production capacity: %s vs start" % capacity,
@@ -37,6 +37,6 @@ func _process(_delta: float) -> void:
 		"Remaining: %d | Days left: %d" % [f.remaining, f.days_left],
 		"Forecast: %s | %s" % [days, status],
 	]
-	$Metrics.text = "\n".join(lines)
+	$Metrics.text = "\n".join(metric_lines)
 	$Footer.text = "Target: %d bicycles | 23 December" % state.order_target
 	$CloseHint.visible = $InspectionCamera.current

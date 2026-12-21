@@ -1,7 +1,7 @@
 """Negative and positive examples for the declaration-order gate."""
 import unittest
 
-from lint_gdscript import architecture, reuse_prompts, violations
+from lint_gdscript import architecture, naming_violations, reuse_prompts, violations
 
 
 class DeclarationOrderTests(unittest.TestCase):
@@ -59,6 +59,20 @@ class DeclarationOrderTests(unittest.TestCase):
 
     def test_lambda_is_not_a_class_method(self):
         self.check('var callback = func():\n\tpass\nvar count = 0\nfunc run():\n\tpass\n', [])
+
+
+class NamingTests(unittest.TestCase):
+    def test_ambiguous_locals(self):
+        source = "var lines = []\nfunc run():\n\tvar found = false\n\tif true:\n\t\tvar lines = []\n\tvar matched_actor = null\n"
+        self.assertEqual([n for n, _ in naming_violations(source)], [3, 5])
+
+    def test_nested_classes_and_comments(self):
+        source = 'class Inner:\n\tvar lines = []\n\tfunc run():\n\t\tvar found = null\n\t\tvar spoken_lines = ["var lines"] # var found\n'
+        self.assertEqual([n for n, _ in naming_violations(source)], [4])
+
+    def test_suppression_is_not_a_fix(self):
+        source = '@warning_ignore("shadowed_variable")\nfunc run():\n\tpass\n'
+        self.assertEqual([n for n, _ in naming_violations(source)], [1])
 
 
 class ArchitectureTests(unittest.TestCase):

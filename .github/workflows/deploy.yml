@@ -16,7 +16,9 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Lint GDScript architecture and declaration order
+      - name: Test GDScript lint rules
+        run: python3 -B -m unittest discover -s tools -p 'test_lint_gdscript.py'
+      - name: Lint GDScript architecture, declarations and names
         run: python3 -B tools/lint_gdscript.py
       - uses: chickensoft-games/setup-godot@v2
         with:
@@ -34,6 +36,8 @@ jobs:
       - name: Import assets
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
+      - name: Compile every GDScript with strict warnings
+        run: bash tools/check_gdscript.sh
       - name: Required chapter regression tests
         timeout-minutes: 3
         run: |

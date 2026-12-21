@@ -94,18 +94,18 @@ func _render_chapter() -> void:
 		var tab := $ChapterScroll/Tabs.get_child(index) as Button
 		tab.disabled = page > player_state_ref.unlocked_chapter()
 		tab.set_pressed_no_signal(page == chapter_page)
-	var lines: Array[String] = []
+	var objective_lines: Array[String] = []
 	var completed := 0
 	for objective in player_state_ref.objectives.values():
 		if int(objective.get("chapter", 1)) != chapter_page:
 			continue
 		var done: bool = objective.get("completed", false)
 		completed += int(done)
-		lines.append(("✓ " if done else "○ ") + str(objective.get("label", "")))
-	$ObjectiveHeading.text = "Objectives (%d/%d)" % [completed, lines.size()]
+		objective_lines.append(("✓ " if done else "○ ") + str(objective.get("label", "")))
+	$ObjectiveHeading.text = "Objectives (%d/%d)" % [completed, objective_lines.size()]
 	if chapter_page == 4 and player_state_ref.chapter_four_complete():
 		$ObjectiveHeading.text += " — Complete"
-	$Objectives.text = "\n".join(lines)
+	$Objectives.text = "\n".join(objective_lines)
 
 func inspect_item(index: int) -> void:
 	if index >= 0 and index < item_ids.size():

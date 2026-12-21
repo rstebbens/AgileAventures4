@@ -45,13 +45,13 @@ static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 	check.call(game.chapter_03.finance.earned_groups() == restored.chapter_03.finance.earned_groups(), "Restored Finance colours")
 	check.call(data == Snapshot.capture(restored.state), "State round trip")
 	if restored.state.can_handover_returns_report() and restored.state.equipped_item == "returns_report":
-		var reference := Adapter.new()
-		reference.state = Snapshot.decode(data).state
-		tree.root.add_child(reference)
-		reference.actions().handover.call()
+		var reference_game := Adapter.new()
+		reference_game.state = Snapshot.decode(data).state
+		tree.root.add_child(reference_game)
+		reference_game.actions().handover.call()
 		restored.actions().handover.call()
-		check.call(restored.state.returns_report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
-		reference.free()
+		check.call(restored.state.returns_report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference_game.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
+		reference_game.free()
 		restored.free()
 		return
 	if game.state.chapter_03_unlocked:

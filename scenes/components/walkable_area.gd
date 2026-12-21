@@ -14,10 +14,10 @@ func room_bounds() -> Rect2:
 static func bounds_for(room: Node3D) -> Rect2:
 	if not is_instance_valid(room):
 		return Rect2()
-	var area: Area3D
+	var walkable_area: Area3D = null
 	for child in room.get_children():
 		if child is Area3D and child.is_in_group("room_walkable_area") and child.has_method("room_bounds"):
-			if is_instance_valid(area):
+			if is_instance_valid(walkable_area):
 				return Rect2()
-			area = child
-	return area.call("room_bounds") if is_instance_valid(area) else Rect2()
+			walkable_area = child
+	return walkable_area.call("room_bounds") if is_instance_valid(walkable_area) else Rect2()

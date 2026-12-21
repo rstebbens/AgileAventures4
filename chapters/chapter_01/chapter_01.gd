@@ -117,10 +117,10 @@ func committed_conversation() -> void:
 
 # 4. Experience the consequences.
 func visit_factory() -> void:
-	var lines: Array[String] = []
-	lines.assign(game.content.data["factory"][game.state.choice])
+	var factory_dialogue_lines: Array[String] = []
+	factory_dialogue_lines.assign(game.content.data["factory"][game.state.choice])
 	# One representative failure is enough for Chapter 1; later chapters can name other clips.
-	_start_factory(lines, factory_failure_completed, &"BikeCrash")
+	_start_factory(factory_dialogue_lines, factory_failure_completed, &"BikeCrash")
 
 # 5. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:

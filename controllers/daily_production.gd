@@ -23,6 +23,6 @@ func present(game, result: Dictionary, status: String = "Check back in the board
 	room.show()
 	game.phase = "explore"
 	running = false
-	var lines: Array[String] = []
-	lines.assign(status.split("\n"))
-	game.dialogue.start(lines)
+	var status_lines: Array[String] = []
+	status_lines.assign(status.split("\n"))
+	game.dialogue.start(status_lines)

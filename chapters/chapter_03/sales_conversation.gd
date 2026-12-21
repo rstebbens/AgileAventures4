@@ -39,21 +39,21 @@ func interact(id: String) -> bool:
 		else:
 			show_topics(false)
 	else:
-		var lines: Array = [data["revisit"][game.state.sales_commitment]]
+		var revisit_dialogue: Array = [data["revisit"][game.state.sales_commitment]]
 		if game.state.commission_policy != "":
-			lines.append(policy_ack())
+			revisit_dialogue.append(policy_ack())
 		if game.state.production_history.size() > 1:
-			lines.append(data.further_sales)
-		say(lines)
+			revisit_dialogue.append(data.further_sales)
+		say(revisit_dialogue)
 	return true
 
 func policy_ack() -> String:
 	return game.chapter_03.finance.data.commission_followup.ack[game.state.commission_policy]
 
 func say(raw: Array, next: Callable = Callable(), question := false) -> void:
-	var lines: Array[String] = []
-	lines.assign(raw)
-	game.dialogue.start(lines, "explore", "bottom", next if question else Callable(), Callable(), Callable() if question else next)
+	var spoken_lines: Array[String] = []
+	spoken_lines.assign(raw)
+	game.dialogue.start(spoken_lines, "explore", "bottom", next if question else Callable(), Callable(), Callable() if question else next)
 
 func requirements_revealed() -> void:
 	game.state.trace.discovery(game.state.elapsed_days, "sales_requirements_discovered", game.state.sales_requirements_discovered)
