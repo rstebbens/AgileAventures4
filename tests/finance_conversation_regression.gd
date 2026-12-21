@@ -87,6 +87,7 @@ func play(game, case: int) -> void:
 	# Return to exploration twice without committing a hire.
 	for repeat in range(2):
 		await select_response(game, data["freeze_choices"][0])
+		await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + repeat) % 3)
 		await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 		await select_response(game, data["choices"][2])
 		expect_exploration(game, start_day)
@@ -95,6 +96,8 @@ func play(game, case: int) -> void:
 		await select_response(game, data["initial"][0])
 		await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
 	await select_response(game, data["freeze_choices"][0])
+	await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + 2) % 3)
+	await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 	await select_response(game, data["choices"][(case + 1) % 2], true)
 	await production_complete(game, room, start_day + 1)
 	check.call(game.state.hires.size() == 1, "Finance commits exactly one hire")
@@ -119,8 +122,9 @@ func play(game, case: int) -> void:
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"].slice(1))
 	await select_response(game, data["freeze_choices"][1])
+	await choose_intervention(game, "C3_FINANCE_RETENTION_INTERRUPT", data.retention.intervention, case)
 	await expect_question(game, "C3_FINANCE_RETENTION", data["retention"]["choices"])
-	check.call(game.dialogue.question_prompt == data["retention"]["lines"][-2], "Retention question uses last spoken line")
+	check.call(game.dialogue.question_prompt == data.retention.intervention.closing[-2], "Retention question uses last spoken line")
 	check_facing_camera(game)
 	await select_response(game, data["retention"]["choices"][case], true)
 	await production_complete(game, room, start_day + 2)
@@ -238,6 +242,20 @@ func play(game, case: int) -> void:
 		await read_lines(game)
 		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 4, "Worker retention discovery costs no day")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
+
+func choose_intervention(game, id: String, intervention: Dictionary, index: int) -> void:
+	await expect_question(game, id, intervention.choices)
+	var day: int = game.state.elapsed_days
+	var outcomes: Dictionary = game.state.finance_outcomes.duplicate(true)
+	var hires: Array = game.state.hires.duplicate(true)
+	var retained: String = game.state.retention_route
+	var capacity: float = game.state.daily_capacity()
+	var counters := Vector3i(game.state.bikes_produced, game.state.bikes_accepted, game.state.bikes_waste)
+	check_facing_camera(game)
+	await select_response(game, intervention.choices[index], index == 0)
+	check.call(game.state.elapsed_days == day and not game.production.running, "Helen interruption advances no time")
+	check.call(game.state.finance_outcomes == outcomes and game.state.hires == hires and game.state.retention_route == retained, "Helen interruption does not commit business decisions")
+	check.call(is_equal_approx(game.state.daily_capacity(), capacity) and Vector3i(game.state.bikes_produced, game.state.bikes_accepted, game.state.bikes_waste) == counters, "Helen interruption does not change production")
 
 func walk_to(game, id: String) -> float:
 	var room: Node3D = game.active_room

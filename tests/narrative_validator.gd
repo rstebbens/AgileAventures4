@@ -126,11 +126,24 @@ func validate_warehouse(data: Dictionary) -> void:
 	lines(reconsider.get("objection"), "Warehouse/reconsideration objection")
 	lines(reconsider.get("acceptance"), "Warehouse/reconsideration acceptance")
 
+func validate_finance_intervention(data: Variant, location: String) -> void:
+	require(data is Dictionary, location + ": missing interruption")
+	if not data is Dictionary:
+		return
+	choices(data.get("choices"), location + "/choices", 3)
+	var responses: Variant = data.get("responses")
+	require(responses is Array and responses.size() == 3, location + ": missing responses")
+	if responses is Array:
+		for response in responses:
+			lines(response, location + "/response")
+	lines(data.get("closing"), location + "/closing")
+
 func validate_finance(data: Dictionary) -> void:
 	for key in ["opening", "freeze", "recruitment", "training", "costs"]:
 		lines(data.get(key), "Finance/" + key)
 	for key in ["initial", "freeze_choices", "choices"]:
 		choices(data.get(key), "Finance/" + key, 3)
+	validate_finance_intervention(data.get("recruitment_intervention"), "Finance recruitment interruption")
 	var endings: Variant = data.get("endings")
 	require(endings is Array and endings.size() == 3, "Finance: missing recruitment ending")
 	if endings is Array:
@@ -138,6 +151,7 @@ func validate_finance(data: Dictionary) -> void:
 			lines(ending, "Finance recruitment ending")
 	var retention: Dictionary = data.get("retention", {})
 	lines(retention.get("lines"), "Finance retention")
+	validate_finance_intervention(retention.get("intervention"), "Finance retention interruption")
 	choices(retention.get("choices"), "Finance retention choices", 3)
 	lines(retention.get("pay"), "Finance retention pay")
 	for key in ["B", "C"]:
