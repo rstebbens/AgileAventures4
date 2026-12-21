@@ -104,7 +104,7 @@ func say(raw: Array, next: Callable = Callable(), terminal: bool = false) -> voi
 	lines.assign(raw)
 	game.dialogue.start(lines, "explore", "bottom", Callable() if terminal else next, Callable(), next if terminal else Callable())
 
-# PHASE: ABOUT TO ASK. All four menus use this one route. A continuation
+# PHASE: ABOUT TO ASK. All Finance menus use this one route. A continuation
 # explicitly requests the current authored line; a revisit uses its topic label.
 # The option mapping is captured once, so removing a completed topic cannot
 # shift the meaning of a button that the player has already been shown.
@@ -226,9 +226,17 @@ func freeze_choices(from_line: bool) -> void:
 
 func freeze_choice(i: int) -> void:
 	match i:
-		0: say(data["recruitment"], recruitment_choices)
-		1: say(data["retention"]["lines"], retention_choices)
+		0: say(data["recruitment"], intervention_choices.bind("C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, recruitment_choices))
+		1: say(data["retention"]["lines"], intervention_choices.bind("C3_FINANCE_RETENTION_INTERRUPT", data.retention.intervention, retention_choices))
 		2: say(data["contractors"]["lines"], finish.bind("contractors"), true)
+
+# Conversational interventions only change the spoken response. Rejoin the
+# original decision without committing an outcome or touching GameState.
+func intervention_choices(id: String, intervention: Dictionary, next: Callable) -> void:
+	show_question(id, intervention.choices, [0, 1, 2], intervention_response.bind(intervention, next), "", true)
+
+func intervention_response(i: int, intervention: Dictionary, next: Callable) -> void:
+	say(intervention.responses[i] + intervention.closing, next)
 
 func recruitment_choices() -> void:
 	show_question("C3_FINANCE_RECRUITMENT", data["choices"], [0, 1, 2], recruitment_choice, "", true)
