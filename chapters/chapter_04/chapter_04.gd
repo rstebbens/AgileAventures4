@@ -102,6 +102,9 @@ func refresh_factory() -> void:
 	var board = room.get_node_or_null("SafetyDashboard")
 	var box = room.get_node_or_null("SuggestionBox")
 	var goggles = room.get_node_or_null("FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment/SafetyGoggles")
+	var bandage = room.find_child("Bandage", true, false)
+	if bandage:
+		bandage.visible = game.state.unlocked_chapter() >= 4
 	if board:
 		board.visible = game.state.unlocked_chapter() >= 4
 		var reported = board.get_node("Reported")

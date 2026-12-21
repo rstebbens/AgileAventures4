@@ -66,6 +66,8 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		await tree.process_frame
 		preload("res://debug/test_scenarios.gd").apply(game, {"chapter": 3, "priority": "Speed", "checkpoint": 0, "accepted": i})
 		settings.set_dialogue_mode("classic" if i == 1 else "cinematic")
+		var bandage: Node3D = game.factory_root.find_child("Bandage", true, false)
+		check.call(is_instance_valid(bandage) and not bandage.visible, "Kevin bandage hidden before Chapter 4")
 		game.state.returns_report_discovered = true
 		game.state.returns_report_handed_over = true
 		game.state.refresh_chapter_four_objectives()
@@ -85,6 +87,10 @@ func play(game, route: int) -> void:
 	var box: Node3D = room.get_node("SuggestionBox")
 	var board: Label3D = room.get_node("SafetyDashboard/Reported")
 	var goggles: Node3D = room.get_node("FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment/SafetyGoggles")
+	var bandage: Node3D = room.find_child("Bandage", true, false)
+	check.call(is_instance_valid(bandage) and bandage.visible, "Chapter 4 reveals Kevin's bandaged hand before the injury dialogue")
+	if route == 0 and is_instance_valid(bandage):
+		await verify_bandage_attachment(room, bandage)
 	check.call(board.text.begins_with("0") and not box.visible and not goggles.visible, "Initial safety dashboard and locked suggestions")
 	game.interactions.interact("Kevin")
 	await ui.read_lines(game)
@@ -117,8 +123,34 @@ func play(game, route: int) -> void:
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("FactoryDoor")
 	check.call(box.visible and goggles.visible and board.text.begins_with("7" if route == 1 else "0"), "Factory visual state persists on revisit")
+	check.call(is_instance_valid(bandage) and bandage.visible, "Kevin bandage persists after safety reporting and room revisit")
 	game.interactions.interact("Kevin")
 	await ui.read_lines(game)
 	await ui.expect_question(game, "C3_FACTORY_TRAINING", [game.chapter_03.training.data.training.label, game.chapter_03.training.data.experience.label])
 	game.dialogue.close()
 	print("Worker improvements regression route ", route)
+
+func verify_bandage_attachment(room: Node3D, bandage: Node3D) -> void:
+	var attachment := bandage.get_parent() as BoneAttachment3D
+	check.call(is_instance_valid(attachment) and attachment.bone_name == "RightHandSocket", "Bandage uses Kevin's authored hand socket")
+	if not is_instance_valid(attachment):
+		return
+	var skeleton := attachment.get_parent() as Skeleton3D
+	check.call(is_instance_valid(skeleton) and skeleton.find_bone("RightHandSocket") == attachment.bone_idx and attachment.bone_idx >= 0, "Native attachment resolves the imported socket bone")
+	if not is_instance_valid(skeleton) or attachment.bone_idx < 0:
+		return
+	var animation: AnimationPlayer = room.get_node("Kevin").animation_player
+	var initial_position := bandage.global_position
+	var fitted_transform := bandage.transform
+	for clip in ["Point", "Thinking", "Wave"]:
+		check.call(animation.has_animation(clip), "Kevin has " + clip)
+		if not animation.has_animation(clip):
+			continue
+		animation.play(clip)
+		animation.seek(0.3, true)
+		await ui.tree.process_frame
+		var socket_position := skeleton.to_global(skeleton.get_bone_global_pose(attachment.bone_idx).origin)
+		check.call(attachment.global_position.is_equal_approx(socket_position), "Bandage attachment follows " + clip)
+		check.call(bandage.transform.is_equal_approx(fitted_transform), "Bandage retains fitted local transform")
+	check.call(not initial_position.is_equal_approx(bandage.global_position), "Bandage moves with Kevin's animated hand")
+	room.get_node("Kevin").idle()
