@@ -94,6 +94,14 @@ GitHub is authoritative for implementation, defects, development tasks and code 
 - Do not sanitise dialogue into corporate training language.
 - Write dialogue people would enjoy hearing, not dialogue a coaching assessor would approve of.
 
+### Character personas and conversational agency
+- Read [Character Personas](docs/character-personas.md) before writing, reviewing or changing character dialogue, behaviour or narrative interactions. Maintain this GitHub reference as the shared guide to character voice and conversational behaviour; retain AA4_Narrative as the authoritative source for story, relationships, objectives and consequences.
+- Every new recurring or speaking character must have an agreed persona before their dialogue or interactions are implemented. Record their motivation, blind spot, conversational style, response to challenge, useful player approaches, signature reactions and potential development. Minor incidental speakers may have concise profiles; do not invent names or personality traits without agreement.
+- Existing personas must remain consistent across chapters while allowing believable development in response to player actions. Avoid making all NPCs sound alike: a deliberately talkative character or a guarded, terse character can be funny and educational.
+- Helen is the talkative character. Give the player opportunities to let her finish, interrupt/redirect her or ask for evidence instead of forcing unnecessary exposition. Kevin is the terse character; let the player adapt their questions to draw out useful information. Dave should recognise both styles through dialogue and existing expressions, camera looks or gestures.
+- Character-specific friction must have a meaningful, recoverable player response. Distinguish investigation, explicit decisions and deferral from mere Continue clicks. Do not turn every interaction into a menu or add a universal word limit, artificial rewards, personality stats or mandatory extra steps.
+- Review dialogue for recognisable voice even without speaker labels, variation in conversational rhythm, meaningful player agency and natural humour. Agree new dialogue, intervention effects and changes to character development with the owner; reconcile the narrative spreadsheet before implementing them.
+
 ## GitHub and change management
 - Use the existing AgileAventures4 repository; inspect latest repository version and relevant branch before changes.
 - Preserve user-created assets, scene configurations and Inspector adjustments.
