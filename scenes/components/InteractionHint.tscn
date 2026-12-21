@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dhoqj6tbw8duw"]
 
-[ext_resource type="Script" path="res://controllers/interaction_hint.gd" id="1"]
+[ext_resource type="Script" uid="uid://8my5480w3sld" path="res://controllers/interaction_hint.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Material"]
 shading_mode = 0
@@ -10,19 +10,19 @@ albedo_color = Color(1, 1, 0.129, 1)
 inner_radius = 0.36
 outer_radius = 0.43
 
-[node name="InteractionHint" type="Node3D"]
+[node name="InteractionHint" type="Node3D" unique_id=1517631738]
 script = ExtResource("1")
 
-[node name="Prompt" type="Label3D" parent="."]
+[node name="Prompt" type="Label3D" parent="." unique_id=142778482]
 visible = false
+pixel_size = 0.006
 billboard = 1
 no_depth_test = true
-pixel_size = 0.006
 modulate = Color(1, 0.886, 0.604, 1)
 font_size = 36
 outline_size = 10
 
-[node name="Highlight" type="MeshInstance3D" parent="."]
+[node name="Highlight" type="MeshInstance3D" parent="." unique_id=1784910244]
 visible = false
 material_override = SubResource("Material")
 mesh = SubResource("Ring")

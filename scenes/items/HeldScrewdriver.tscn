@@ -1,9 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bkl01i5f5qiah"]
 
 [ext_resource type="PackedScene" path="res://scenes/items/Screwdriver.tscn" id="1"]
 
-[node name="HeldScrewdriver" type="Node3D"]
-rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
-scale = Vector3(60, 60, 60)
+[node name="HeldScrewdriver" type="Node3D" unique_id=217229355]
+transform = Transform3D(-60, 5.2453665e-06, 7.1549283e-07, 7.1549283e-07, -3.1275184e-14, 60, 5.2453665e-06, 60, -3.1275184e-14, 0, 0, 0)
 
-[node name="ScrewDriver" parent="." instance=ExtResource("1")]
+[node name="ScrewDriver" parent="." unique_id=1766360780 instance=ExtResource("1")]

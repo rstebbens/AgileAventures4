@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://csf4qjrasktwp"]
 
-[node name="ResponseChoices" type="BoxContainer"]
-vertical = true
+[node name="ResponseChoices" type="BoxContainer" unique_id=1359547754]
 custom_minimum_size = Vector2(300, 100)
 size_flags_horizontal = 4
 theme_override_constants/separation = 6
 alignment = 1
+vertical = true

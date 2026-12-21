@@ -1,7 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://etd2a5b4ovts"]
+[gd_scene format=3 uid="uid://etd2a5b4ovts"]
 
 [ext_resource type="Script" uid="uid://bhsrtulsodf7l" path="res://scenes/diorama.gd" id="1"]
 
-[node name="BakeEnvironments" type="Node3D"]
+[node name="BakeEnvironments" type="Node3D" unique_id=757258868]
 script = ExtResource("1")
-bake_environments = true

@@ -1,39 +1,42 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://b5bka5w3pgo51"]
 
-[ext_resource type="Script" path="res://scenes/components/interaction_point.gd" id="1_approach"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1_approach"]
 
 [sub_resource type="StandardMaterial3D" id="M"]
 albedo_color = Color(0.28, 0.36, 0.47, 1)
+
 [sub_resource type="BoxMesh" id="B"]
 material = SubResource("M")
 size = Vector3(0.64, 0.45, 0.37)
+
 [sub_resource type="StandardMaterial3D" id="Dark"]
 albedo_color = Color(0.04, 0.04, 0.04, 1)
+
 [sub_resource type="BoxMesh" id="Slot"]
 material = SubResource("Dark")
 size = Vector3(0.38, 0.008, 0.045)
 
-[node name="SuggestionBox" type="Node3D"]
+[node name="SuggestionBox" type="Node3D" unique_id=608492346]
 visible = false
 
-[node name="Box" type="MeshInstance3D" parent="."]
+[node name="Box" type="MeshInstance3D" parent="." unique_id=505420113]
 mesh = SubResource("B")
 
-[node name="Slot" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.228, 0)
+[node name="Slot" type="MeshInstance3D" parent="." unique_id=177202215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.228, 0)
 mesh = SubResource("Slot")
 
-[node name="Label" type="Label3D" parent="."]
-position = Vector3(0, 0, 0.19)
+[node name="Label" type="Label3D" parent="." unique_id=2134008337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.19)
+pixel_size = 0.003
 text = "SUGGESTIONS"
 font_size = 37
-pixel_size = 0.003
 
-[node name="Approach" type="Marker3D" parent="."]
-position = Vector3(0, -1.2, 1.15)
+[node name="Approach" type="Marker3D" parent="." unique_id=1483451465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 1.15)
 script = ExtResource("1_approach")
 interaction_id = "SuggestionBox"
 prompt_text = "Read suggestions"
+highlight_mesh = NodePath("../Box")
 activation_distance = 1.5
 interaction_target = NodePath("../Box")
-highlight_mesh = NodePath("../Box")

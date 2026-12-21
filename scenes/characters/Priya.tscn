@@ -1,33 +1,33 @@
-[gd_scene load_steps=6 format=3 uid="uid://cixurldmu5w5s"]
+[gd_scene format=3 uid="uid://cixurldmu5w5s"]
 
 [ext_resource type="PackedScene" uid="uid://dbelpnbcx2j31" path="res://scenes/characters/Priya.glb" id="1_4tawa"]
-[ext_resource type="Script" path="res://controllers/stage_actor.gd" id="2_stage"]
+[ext_resource type="Script" uid="uid://ch73luntiag1x" path="res://controllers/stage_actor.gd" id="2_stage"]
 [ext_resource type="Script" uid="uid://bsx1il1pqh7jg" path="res://controllers/character_face.gd" id="3_face"]
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="4_interaction"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2gtyt"]
 
-[node name="CharacterBody3D" type="CharacterBody3D" groups=["stage_actor_priya"]]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=173845332 groups=["stage_actor_priya"]]
 script = ExtResource("2_stage")
 art_path = NodePath("Node3D")
 
-[node name="Node3D" type="Node3D" parent="."]
+[node name="Node3D" type="Node3D" parent="." unique_id=1803343389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0400198, 0, 0)
 
-[node name="Priya2" parent="Node3D" instance=ExtResource("1_4tawa")]
+[node name="Priya2" parent="Node3D" unique_id=2072634287 instance=ExtResource("1_4tawa")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2107783895]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_2gtyt")
 
-[node name="StageFace" type="Node" parent="."]
+[node name="StageFace" type="Node" parent="." unique_id=977731508]
 script = ExtResource("3_face")
 
-[node name="StageBodyTimer" type="Timer" parent="."]
+[node name="StageBodyTimer" type="Timer" parent="." unique_id=428955066]
 one_shot = true
 
-[node name="Approach" type="Marker3D" parent="."]
+[node name="Approach" type="Marker3D" parent="." unique_id=826764560]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.802833, 1.2)
 script = ExtResource("4_interaction")
 interaction_id = "Priya"
@@ -35,5 +35,5 @@ prompt_text = "Talk to Priya"
 activation_distance = 1.35
 interaction_target = NodePath("../InteractionTarget")
 
-[node name="InteractionTarget" type="Marker3D" parent="."]
+[node name="InteractionTarget" type="Marker3D" parent="." unique_id=80866736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)

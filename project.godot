@@ -10,9 +10,9 @@ config_version=5
 
 [application]
 
-config/name="Agile Adventures 4 - Boardroom Prototype"
+config/name="Agile Adventures 4"
 run/main_scene="res://scenes/diorama.tscn"
-config/features=PackedStringArray("4.4")
+config/features=PackedStringArray("4.8")
 
 [autoload]
 

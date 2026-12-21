@@ -1,9 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://bfx4xm63oxnmv"]
+[gd_scene format=3 uid="uid://bfx4xm63oxnmv"]
 
 [ext_resource type="Script" uid="uid://tjq4hyhl2jxu" path="res://controllers/dialogue_presentation.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/CharacterPrompt.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://c021jeykor52s" path="res://scenes/ui/CharacterPrompt.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://csf4qjrasktwp" path="res://scenes/ui/ResponseChoices.tscn" id="3"]
-[ext_resource type="Theme" path="res://scenes/ui/DialogueTheme.tres" id="4"]
+[ext_resource type="Theme" uid="uid://dhm01bu5aidfj" path="res://scenes/ui/DialogueTheme.tres" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="Classic"]
 content_margin_left = 18.0
@@ -18,7 +18,7 @@ corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxEmpty" id="Cinematic"]
 
-[node name="DialoguePresentation" type="PanelContainer"]
+[node name="DialoguePresentation" type="PanelContainer" unique_id=393854497]
 anchors_preset = -1
 anchor_left = 0.18
 anchor_top = 1.0
@@ -34,49 +34,49 @@ cinematic_style = SubResource("Cinematic")
 choice_theme = ExtResource("4")
 default_layout = 3
 
-[node name="Stack" type="VBoxContainer" parent="."]
+[node name="Stack" type="VBoxContainer" parent="." unique_id=1206831896]
 layout_mode = 2
 
-[node name="Header" type="HBoxContainer" parent="Stack"]
+[node name="Header" type="HBoxContainer" parent="Stack" unique_id=85277499]
 layout_mode = 2
 
-[node name="Grip" type="Control" parent="Stack/Header"]
+[node name="Grip" type="Control" parent="Stack/Header" unique_id=775090656]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 13
 
-[node name="Label" type="Label" parent="Stack/Header/Grip"]
+[node name="Label" type="Label" parent="Stack/Header/Grip" unique_id=1255673576]
 layout_mode = 0
 text = "⋮⋮ "
 
-[node name="Close" type="Button" parent="Stack/Header"]
+[node name="Close" type="Button" parent="Stack/Header" unique_id=2076212070]
 custom_minimum_size = Vector2(38, 32)
 layout_mode = 2
 tooltip_text = "Close dialogue"
 theme_override_font_sizes/font_size = 24
 text = "×"
 
-[node name="Speaker" type="Label" parent="Stack/Header"]
+[node name="Speaker" type="Label" parent="Stack/Header" unique_id=509995561]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.8, 0.58, 1, 1)
 
-[node name="Scroll" parent="Stack" instance=ExtResource("2")]
+[node name="Scroll" parent="Stack" unique_id=1053570991 instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Actions" parent="Stack" instance=ExtResource("3")]
+[node name="Actions" parent="Stack" unique_id=1299272293 instance=ExtResource("3")]
 layout_mode = 2
 
-[node name="ContinueHint" type="Button" parent="Stack"]
+[node name="ContinueHint" type="Button" parent="Stack" unique_id=1601470440]
 visible = false
 layout_mode = 2
 text = "Tap to continue ›"
 flat = true
 alignment = 2
 
-[node name="DetailRow" type="HBoxContainer" parent="Stack"]
+[node name="DetailRow" type="HBoxContainer" parent="Stack" unique_id=1582396689]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 16

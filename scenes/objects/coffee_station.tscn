@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://v2oqy71koiyu"]
+[gd_scene format=3 uid="uid://v2oqy71koiyu"]
 
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1_7m3yq"]
 
@@ -32,44 +32,44 @@ size = Vector3(0.32, 0.19, 0.09)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7m3yq"]
 
-[node name="CoffeeStation" type="Node3D"]
+[node name="CoffeeStation" type="Node3D" unique_id=1326088143]
 metadata/_edit_group_ = true
 
-[node name="_MeshInstance3D_275" type="MeshInstance3D" parent="."]
+[node name="_MeshInstance3D_275" type="MeshInstance3D" parent="." unique_id=1959226028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 material_override = SubResource("StandardMaterial3D_pc5ja")
 mesh = SubResource("BoxMesh_f6ng8")
 
-[node name="_StaticBody3D_276" type="StaticBody3D" parent="."]
+[node name="_StaticBody3D_276" type="StaticBody3D" parent="." unique_id=2066313205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
-[node name="_CollisionShape3D_277" type="CollisionShape3D" parent="_StaticBody3D_276"]
+[node name="_CollisionShape3D_277" type="CollisionShape3D" parent="_StaticBody3D_276" unique_id=2057640945]
 shape = SubResource("BoxShape3D_52ruc")
 
-[node name="CoffeeHighlight" type="MeshInstance3D" parent="."]
+[node name="CoffeeHighlight" type="MeshInstance3D" parent="." unique_id=186828525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.23, 0)
 material_override = SubResource("StandardMaterial3D_w16jp")
 mesh = SubResource("BoxMesh_iam0a")
 
-[node name="_MeshInstance3D_279" type="MeshInstance3D" parent="."]
+[node name="_MeshInstance3D_279" type="MeshInstance3D" parent="." unique_id=1345702810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.19, 0.28)
 material_override = SubResource("StandardMaterial3D_evg4g")
 mesh = SubResource("BoxMesh_2ii68")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="_MeshInstance3D_279"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="_MeshInstance3D_279" unique_id=154391135]
 transform = Transform3D(0.0720686, 0, 0, 0, 0.308766, 0, 0, 0, -0.0673456, 0.310822, -0.122749, 0.0198441)
 mesh = SubResource("TorusMesh_7m3yq")
 surface_material_override/0 = SubResource("ORMMaterial3D_abum3")
 
-[node name="MeshInstance3D2" type="MeshInstance3D" parent="_MeshInstance3D_279/MeshInstance3D"]
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="_MeshInstance3D_279/MeshInstance3D" unique_id=310466573]
 transform = Transform3D(0.735282, 0, 0, 0, 0.321712, 0, 0, 0, -0.385593, 0.928132, 0.0129371, -0.0203376)
 mesh = SubResource("BoxMesh_7m3yq")
 skeleton = NodePath("../../..")
 
-[node name="Coffee" type="Marker3D" parent="."]
+[node name="Coffee" type="Marker3D" parent="." unique_id=1952727674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 script = ExtResource("1_7m3yq")
 interaction_id = "Coffee"
-dialogue_cycle = Array[String](["At least this is useful.", "Great way to start the day.", "Ah, refreshing.", "Perhaps one more won't hurt."])
 prompt_text = "Inspect coffee machine"
 highlight_mesh = NodePath("../CoffeeHighlight")
+dialogue_cycle = Array[String](["At least this is useful.", "Great way to start the day.", "Ah, refreshing.", "Perhaps one more won't hurt."])

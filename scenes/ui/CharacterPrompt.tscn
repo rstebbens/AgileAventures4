@@ -1,23 +1,24 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c021jeykor52s"]
 
-[node name="CharacterPrompt" type="ScrollContainer"]
+[node name="CharacterPrompt" type="ScrollContainer" unique_id=1671675205]
 custom_minimum_size = Vector2(0, 96)
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 scroll_deadzone = 12
 
-[node name="Feed" type="VBoxContainer" parent="."]
+[node name="Feed" type="VBoxContainer" parent="." unique_id=21367443]
+layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="History" type="Label" parent="Feed"]
+[node name="History" type="Label" parent="Feed" unique_id=1536888370]
 visible = false
 modulate = Color(1, 1, 1, 0.65)
+layout_mode = 2
 autowrap_mode = 3
 
-[node name="Message" type="Label" parent="Feed"]
+[node name="Message" type="Label" parent="Feed" unique_id=2023693676]
 custom_minimum_size = Vector2(0, 40)
-mouse_filter = 2
+layout_mode = 2
 theme_override_font_sizes/font_size = 19
 autowrap_mode = 3
-

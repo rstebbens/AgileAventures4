@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://d4di1q2lune27"]
 
 [sub_resource type="StandardMaterial3D" id="M"]
 albedo_color = Color(0.08, 0.1, 0.12, 1)
@@ -7,21 +7,19 @@ albedo_color = Color(0.08, 0.1, 0.12, 1)
 material = SubResource("M")
 size = Vector3(1.85, 0.85, 0.08)
 
-[node name="SafetyDashboard" type="Node3D"]
+[node name="SafetyDashboard" type="Node3D" unique_id=1042041172]
 visible = false
 
-[node name="Board" type="MeshInstance3D" parent="."]
+[node name="Board" type="MeshInstance3D" parent="." unique_id=164748534]
 mesh = SubResource("B")
 
-[node name="Title" type="Label3D" parent="."]
-position = Vector3(0, 0.22, 0.05)
+[node name="Title" type="Label3D" parent="." unique_id=848959118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.05)
 text = "SAFETY"
 font_size = 65
-pixel_size = 0.005
 
-[node name="Reported" type="Label3D" parent="."]
-position = Vector3(0, -0.12, 0.05)
-text = "0 REPORTED INCIDENTS"
+[node name="Reported" type="Label3D" parent="." unique_id=745736576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0.05)
 modulate = Color(0.45, 1, 0.4, 1)
+text = "0 REPORTED INCIDENTS"
 font_size = 38
-pixel_size = 0.005

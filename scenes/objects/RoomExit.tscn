@@ -1,15 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b407wydj6tker"]
 
-[ext_resource type="Script" path="res://controllers/room_exit.gd" id="1"]
+[ext_resource type="Script" uid="uid://bql8da1g0v082" path="res://controllers/room_exit.gd" id="1"]
 
-[node name="RoomExit" type="Marker3D"]
+[node name="RoomExit" type="Marker3D" unique_id=503333262]
 script = ExtResource("1")
 
-[node name="Letter" type="Label3D" parent="."]
-position = Vector3(0, 0.085, 0)
-rotation = Vector3(-1.5707963, 0, 0)
+[node name="Letter" type="Label3D" parent="." unique_id=2050297287]
+transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0.085, 0)
 pixel_size = 0.012
+modulate = Color(1, 0.9, 0.55, 1)
+text = "B"
 font_size = 48
 outline_size = 5
-text = "B"
-modulate = Color(1, 0.9, 0.55, 1)

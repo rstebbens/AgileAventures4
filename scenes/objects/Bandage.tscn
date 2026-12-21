@@ -1,16 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://kp2dp2lq5y7v"]
 
 [sub_resource type="StandardMaterial3D" id="Gauze"]
 albedo_color = Color(0.97, 0.955, 0.9, 1)
 roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Wrap"]
-albedo_color = Color(1, 0.995, 0.975, 1)
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="Stain"]
-albedo_color = Color(0.76, 0.025, 0.045, 1)
-roughness = 0.94
 
 [sub_resource type="SphereMesh" id="PaddedHand"]
 material = SubResource("Gauze")
@@ -19,12 +11,20 @@ height = 0.28
 radial_segments = 32
 rings = 16
 
+[sub_resource type="StandardMaterial3D" id="Wrap"]
+albedo_color = Color(1, 0.995, 0.975, 1)
+roughness = 0.92
+
 [sub_resource type="SphereMesh" id="OuterWrap"]
 material = SubResource("Wrap")
 radius = 0.12
 height = 0.12
 radial_segments = 32
 rings = 16
+
+[sub_resource type="StandardMaterial3D" id="Stain"]
+albedo_color = Color(0.76, 0.025, 0.045, 1)
+roughness = 0.94
 
 [sub_resource type="SphereMesh" id="ClothStain"]
 material = SubResource("Stain")
@@ -33,79 +33,56 @@ height = 0.24
 radial_segments = 24
 rings = 12
 
-[node name="Bandage" type="Node3D"]
+[node name="Bandage" type="Node3D" unique_id=392675714]
 visible = false
 
-[node name="Padding" type="MeshInstance3D" parent="."]
+[node name="Padding" type="MeshInstance3D" parent="." unique_id=37605500]
 mesh = SubResource("PaddedHand")
 
-[node name="WristWrap" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.076, 0)
-rotation = Vector3(0, 0, -0.12)
-scale = Vector3(0.88, 0.94, 0.88)
+[node name="WristWrap" type="MeshInstance3D" parent="." unique_id=134924135]
+transform = Transform3D(0.8736716, 0.11252947, 0, -0.10534674, 0.9332401, 0, 0, 0, 0.88, 0, -0.076, 0)
 mesh = SubResource("OuterWrap")
 
-[node name="MiddleWrap" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.016, 0)
-rotation = Vector3(0, 0, 0.09)
+[node name="MiddleWrap" type="MeshInstance3D" parent="." unique_id=467292802]
+transform = Transform3D(0.9959527, -0.08987855, 0, 0.08987855, 0.9959527, 0, 0, 0, 1, 0, -0.016, 0)
 mesh = SubResource("OuterWrap")
 
-[node name="KnuckleWrap" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.049, 0)
-rotation = Vector3(0, 0, -0.08)
-scale = Vector3(0.95, 1, 0.96)
+[node name="KnuckleWrap" type="MeshInstance3D" parent="." unique_id=565301899]
+transform = Transform3D(0.94696164, 0.07991469, 0, -0.07591895, 0.99680173, 0, 0, 0, 0.96, 0, 0.049, 0)
 mesh = SubResource("OuterWrap")
 
-[node name="FingerWrap" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.095, 0)
-rotation = Vector3(0, 0, 0.1)
-scale = Vector3(0.74, 0.75, 0.75)
+[node name="FingerWrap" type="MeshInstance3D" parent="." unique_id=486451391]
+transform = Transform3D(0.7363031, -0.074875064, 0, 0.07387673, 0.74625313, 0, 0, 0, 0.75, 0, 0.095, 0)
 mesh = SubResource("OuterWrap")
 
-[node name="StainFront" type="MeshInstance3D" parent="."]
-position = Vector3(0.012, 0.003, 0.117)
-rotation = Vector3(0, 0, -0.4)
-scale = Vector3(0.64, 0.50, 0.11)
+[node name="StainFront" type="MeshInstance3D" parent="." unique_id=2035774891]
+transform = Transform3D(0.589479, 0.19470917, 0, -0.24922773, 0.4605305, 0, 0, 0, 0.11, 0.012, 0.003, 0.117)
 mesh = SubResource("ClothStain")
 
-[node name="StainFrontEdge" type="MeshInstance3D" parent="."]
-position = Vector3(-0.043, -0.026, 0.109)
-rotation = Vector3(0, -0.33, 0.58)
-scale = Vector3(0.38, 0.32, 0.10)
+[node name="StainFrontEdge" type="MeshInstance3D" parent="." unique_id=220167231]
+transform = Transform3D(0.30070508, -0.16590522, -0.032404304, 0.20824909, 0.26766804, 0, 0.102998964, -0.056826666, 0.09460424, -0.043, -0.026, 0.109)
 mesh = SubResource("ClothStain")
 
-[node name="StainSide" type="MeshInstance3D" parent="."]
-position = Vector3(0.115, 0.015, 0.025)
-rotation = Vector3(0, 1.25, 0.18)
-scale = Vector3(0.50, 0.41, 0.11)
+[node name="StainSide" type="MeshInstance3D" parent="." unique_id=1132495872]
+transform = Transform3D(0.15511397, -0.023145333, 0.10438831, 0.08951479, 0.4033759, 0, -0.46682626, 0.06965749, 0.03468546, 0.115, 0.015, 0.025)
 mesh = SubResource("ClothStain")
 
-[node name="StainBack" type="MeshInstance3D" parent="."]
-position = Vector3(0.015, 0.011, -0.118)
-rotation = Vector3(0, 3.141593, -0.3)
-scale = Vector3(0.60, 0.45, 0.11)
+[node name="StainBack" type="MeshInstance3D" parent="." unique_id=655929691]
+transform = Transform3D(-0.57320195, -0.13298409, -3.584255e-08, -0.17731214, 0.42990142, 0, 1.867729e-07, 4.3331717e-08, -0.11, 0.015, 0.011, -0.118)
 mesh = SubResource("ClothStain")
 
-[node name="StainSideSpread" type="MeshInstance3D" parent="."]
-position = Vector3(0.096, -0.035, 0.062)
-rotation = Vector3(0, 0.98, -0.48)
-scale = Vector3(0.44, 0.32, 0.09)
+[node name="StainSideSpread" type="MeshInstance3D" parent="." unique_id=1860184825]
+transform = Transform3D(0.2173935, 0.08231085, 0.07474477, -0.20318283, 0.28383836, 0, -0.32412466, -0.122722045, 0.05013203, 0.096, -0.035, 0.062)
 mesh = SubResource("ClothStain")
 
-[node name="StainSideUpper" type="MeshInstance3D" parent="."]
-position = Vector3(0.091, 0.058, 0.045)
-rotation = Vector3(0, 1.12, 0.22)
-scale = Vector3(0.30, 0.34, 0.09)
+[node name="StainSideUpper" type="MeshInstance3D" parent="." unique_id=186208662]
+transform = Transform3D(0.12755442, -0.0323268, 0.081009045, 0.06546889, 0.33180514, 0, -0.26352173, 0.066785716, 0.039211422, 0.091, 0.058, 0.045)
 mesh = SubResource("ClothStain")
 
-[node name="StainOuter" type="MeshInstance3D" parent="."]
-position = Vector3(-0.108, -0.009, 0.025)
-rotation = Vector3(0, -1.35, 0.26)
-scale = Vector3(0.56, 0.45, 0.10)
+[node name="StainOuter" type="MeshInstance3D" parent="." unique_id=1640794090]
+transform = Transform3D(0.11852166, -0.025336059, -0.09757234, 0.14396511, 0.43487546, 0, 0.5280404, -0.11287777, 0.021900667, -0.108, -0.009, 0.025)
 mesh = SubResource("ClothStain")
 
-[node name="StainOuterSpread" type="MeshInstance3D" parent="."]
-position = Vector3(-0.095, 0.035, 0.059)
-rotation = Vector3(0, -0.99, -0.35)
-scale = Vector3(0.34, 0.37, 0.10)
+[node name="StainOuterSpread" type="MeshInstance3D" parent="." unique_id=1103368954]
+transform = Transform3D(0.17524424, 0.06961348, -0.0836026, -0.116585255, 0.34756792, 0, 0.2670156, 0.106068455, 0.054868985, -0.095, 0.035, 0.059)
 mesh = SubResource("ClothStain")

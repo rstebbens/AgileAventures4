@@ -1,17 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bi403kmalfd2p"]
+
 [sub_resource type="StandardMaterial3D" id="M"]
 albedo_color = Color(0.95, 0.68, 0.15, 1)
+
 [sub_resource type="BoxMesh" id="B"]
 material = SubResource("M")
 size = Vector3(0.06, 3.48, 0.06)
 
-[node name="SafetyBrace" type="Node3D"]
+[node name="SafetyBrace" type="Node3D" unique_id=671177795]
 visible = false
-[node name="DiagonalA" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.38, -0.46)
-rotation = Vector3(0, 0, 0.72)
+
+[node name="DiagonalA" type="MeshInstance3D" parent="." unique_id=908869449]
+transform = Transform3D(0.7518057, -0.65938467, 0, 0.65938467, 0.7518057, 0, 0, 0, 1, 0, 1.38, -0.46)
 mesh = SubResource("B")
-[node name="DiagonalB" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.38, -0.45)
-rotation = Vector3(0, 0, -0.72)
+
+[node name="DiagonalB" type="MeshInstance3D" parent="." unique_id=1297537743]
+transform = Transform3D(0.7518057, 0.65938467, 0, -0.65938467, 0.7518057, 0, 0, 0, 1, 0, 1.38, -0.45)
 mesh = SubResource("B")

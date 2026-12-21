@@ -1,9 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://y6slsiomvny4"]
 
-[ext_resource type="PackedScene" path="res://Models/ScrewDriver.glb" id="1"]
+[ext_resource type="PackedScene" uid="uid://csaypj41oa63x" path="res://Models/ScrewDriver.glb" id="1"]
 
-[node name="Screwdriver" type="Node3D"]
+[node name="Screwdriver" type="Node3D" unique_id=395782919]
 
-[node name="Model" parent="." instance=ExtResource("1")]
-position = Vector3(-0.5094789, -0.2201397, -0.4016847)
-scale = Vector3(0.3, 0.3, 0.3)
+[node name="Model" parent="." unique_id=536998800 instance=ExtResource("1")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -0.5094789, -0.2201397, -0.4016847)

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=5 format=3 uid="uid://dhm01bu5aidfj"]
+[gd_resource type="Theme" format=3 uid="uid://dhm01bu5aidfj"]
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
 content_margin_left = 12.0

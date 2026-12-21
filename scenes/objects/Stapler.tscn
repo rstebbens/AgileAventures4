@@ -1,17 +1,17 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://cgg1dfd6hkd4e"]
 
-[ext_resource type="Script" path="res://scenes/components/interaction_point.gd" id="1"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Dark"]
 albedo_color = Color(0.12, 0.13, 0.17, 1)
 
-[sub_resource type="StandardMaterial3D" id="Metal"]
-albedo_color = Color(0.65, 0.68, 0.72, 1)
-metallic = 0.7
-
 [sub_resource type="BoxMesh" id="Base"]
 material = SubResource("Dark")
 size = Vector3(0.09, 0.025, 0.23)
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.65, 0.68, 0.72, 1)
+metallic = 0.7
 
 [sub_resource type="BoxMesh" id="Rail"]
 material = SubResource("Metal")
@@ -21,25 +21,23 @@ size = Vector3(0.055, 0.025, 0.19)
 material = SubResource("Dark")
 size = Vector3(0.085, 0.045, 0.22)
 
-[node name="Stapler" type="Node3D"]
+[node name="Stapler" type="Node3D" unique_id=513151620]
 metadata/_edit_group_ = true
 
-[node name="Base" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.0125, 0)
+[node name="Base" type="MeshInstance3D" parent="." unique_id=1316556739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0)
 mesh = SubResource("Base")
 
-[node name="Rail" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.045, 0)
-rotation = Vector3(-0.12, 0, 0)
+[node name="Rail" type="MeshInstance3D" parent="." unique_id=180378245]
+transform = Transform3D(1, 0, 0, 0, 0.99280864, 0.119712204, 0, -0.119712204, 0.99280864, 0, 0.045, 0)
 mesh = SubResource("Rail")
 
-[node name="Handle" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.075, 0)
-rotation = Vector3(-0.12, 0, 0)
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=1227040639]
+transform = Transform3D(1, 0, 0, 0, 0.99280864, 0.119712204, 0, -0.119712204, 0.99280864, 0, 0.075, 0)
 mesh = SubResource("Handle")
 
-[node name="Approach" type="Marker3D" parent="."]
-position = Vector3(0, -0.94, 0.75)
+[node name="Approach" type="Marker3D" parent="." unique_id=1641223649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.94, 0.75)
 script = ExtResource("1")
 interaction_id = "Stapler"
 prompt_text = "Pick up stapler"

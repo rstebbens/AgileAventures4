@@ -1,103 +1,104 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://bt3750yb2i1jm"]
 
-[ext_resource type="Script" path="res://scenes/components/interaction_point.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/objects/sales_monitor.gd" id="2"]
+[ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="1"]
+[ext_resource type="Script" uid="uid://3j3tfa0fcpam" path="res://scenes/objects/sales_monitor.gd" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="Frame"]
 albedo_color = Color(0.125, 0.149, 0.173, 1)
 roughness = 0.85
 
+[sub_resource type="BoxMesh" id="FrameMesh"]
+size = Vector3(2.2, 1.35, 0.14)
+
 [sub_resource type="StandardMaterial3D" id="Screen"]
 shading_mode = 0
 albedo_color = Color(0.045, 0.075, 0.11, 1)
 
-[sub_resource type="StandardMaterial3D" id="Purple"]
-shading_mode = 0
-albedo_color = Color(0.65, 0.25, 1, 1)
-emission_enabled = true
-emission = Color(0.65, 0.25, 1, 1)
-emission_energy_multiplier = 2.0
-
-[sub_resource type="BoxMesh" id="FrameMesh"]
-size = Vector3(2.2, 1.35, 0.14)
-
 [sub_resource type="BoxMesh" id="ScreenMesh"]
 size = Vector3(2.04, 1.19, 0.025)
 
-[node name="SalesMonitor" type="Node3D"]
+[sub_resource type="StandardMaterial3D" id="Purple"]
+shading_mode = 0
+albedo_color = Color(0.65, 0.25, 1, 1)
+
+[node name="SalesMonitor" type="Node3D" unique_id=1671331890]
 script = ExtResource("2")
 metadata/_edit_group_ = true
 
-[node name="Frame" type="MeshInstance3D" parent="."]
-mesh = SubResource("FrameMesh")
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=197749921]
 material_override = SubResource("Frame")
+mesh = SubResource("FrameMesh")
 
-[node name="Screen" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0, 0.09)
-mesh = SubResource("ScreenMesh")
+[node name="Screen" type="MeshInstance3D" parent="." unique_id=2061280885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
 material_override = SubResource("Screen")
+mesh = SubResource("ScreenMesh")
 
-[node name="Title" type="Label3D" parent="."]
-position = Vector3(0, 0.44, 0.112)
+[node name="Title" type="Label3D" parent="." unique_id=1692029120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0.112)
 pixel_size = 0.001
+modulate = Color(0.65, 0.8, 0.92, 1)
+text = "HALVEFORDS | CHRISTMAS ORDER"
 font_size = 38
 outline_size = 0
-text = "HALVEFORDS | CHRISTMAS ORDER"
-modulate = Color(0.65, 0.8, 0.92, 1)
 
-[node name="Metrics" type="Label3D" parent="."]
-position = Vector3(0, -0.015, 0.112)
+[node name="Metrics" type="Label3D" parent="." unique_id=966900432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0.112)
 pixel_size = 0.0018
-font_size = 32
+text = "Produced: 0 | Accepted: 0 | Rejected: 0
+Historical acceptance: N/A | Fulfilled: 0.0%
+Production capacity: +0% vs start
+Expected good bikes/day: 0.00
+Required good bikes/day: 10.62
+Remaining: 1200 | Days left: 113
+Forecast: No finite estimate | Behind schedule"
 outline_size = 0
-text = "Produced: 0 | Accepted: 0 | Rejected: 0\nHistorical acceptance: N/A | Fulfilled: 0.0%\nProduction capacity: +0% vs start\nExpected good bikes/day: 0.00\nRequired good bikes/day: 10.62\nRemaining: 1200 | Days left: 113\nForecast: No finite estimate | Behind schedule"
 
-[node name="Footer" type="Label3D" parent="."]
-position = Vector3(0, -0.43, 0.112)
+[node name="Footer" type="Label3D" parent="." unique_id=859621014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.43, 0.112)
 pixel_size = 0.0014
-font_size = 32
-outline_size = 0
 text = "Target: 1,200 bicycles | Christmas"
+outline_size = 0
 
-[node name="Outline" type="CSGCombiner3D" parent="."]
+[node name="Outline" type="CSGCombiner3D" parent="." unique_id=199812844]
 visible = false
 
-[node name="Top" type="CSGBox3D" parent="Outline"]
-position = Vector3(0, 0.675, 0.075)
+[node name="Top" type="CSGBox3D" parent="Outline" unique_id=118412197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0.075)
 size = Vector3(2.22, 0.025, 0.025)
 material = SubResource("Purple")
 
-[node name="Bottom" type="CSGBox3D" parent="Outline"]
-position = Vector3(0, -0.675, 0.075)
+[node name="Bottom" type="CSGBox3D" parent="Outline" unique_id=850251344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.675, 0.075)
 size = Vector3(2.22, 0.025, 0.025)
 material = SubResource("Purple")
 
-[node name="Left" type="CSGBox3D" parent="Outline"]
-position = Vector3(-1.1, 0, 0.075)
+[node name="Left" type="CSGBox3D" parent="Outline" unique_id=416994228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0.075)
 size = Vector3(0.025, 1.35, 0.025)
 material = SubResource("Purple")
 
-[node name="Right" type="CSGBox3D" parent="Outline"]
-position = Vector3(1.1, 0, 0.075)
+[node name="Right" type="CSGBox3D" parent="Outline" unique_id=1762669215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 0.075)
 size = Vector3(0.025, 1.35, 0.025)
 material = SubResource("Purple")
 
-[node name="Dashboard" type="Marker3D" parent="."]
-position = Vector3(0, -2.05, 1.38)
+[node name="Dashboard" type="Marker3D" parent="." unique_id=1917961176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.05, 1.38)
 script = ExtResource("1")
 interaction_id = "Dashboard"
 prompt_text = "Inspect sales monitor"
 inspection_camera = NodePath("../InspectionCamera")
 proximity_outline = NodePath("../Outline")
 
-[node name="InspectionCamera" type="Camera3D" parent="."]
-position = Vector3(0, 0, 2.65)
+[node name="InspectionCamera" type="Camera3D" parent="." unique_id=2083402751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.65)
 fov = 42.0
 
-[node name="CloseHint" type="Label3D" parent="."]
-position = Vector3(0, -0.78, 0.12)
+[node name="CloseHint" type="Label3D" parent="." unique_id=1917590264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.78, 0.12)
+visible = false
 pixel_size = 0.0014
+text = "Click or Esc to close"
 font_size = 28
 outline_size = 3
-text = "Click or Esc to close"
-visible = false

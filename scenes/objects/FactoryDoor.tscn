@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://b2e4ev4l2p8j2"]
+[gd_scene format=3 uid="uid://b2e4ev4l2p8j2"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_metal"]
 albedo_color = Color(0.19, 0.24, 0.26, 1)
@@ -82,78 +82,78 @@ size = Vector3(0.09, 0.008, 0.28)
 material = SubResource("Mat_metal")
 size = Vector3(0.09, 0.008, 0.28)
 
-[node name="FactoryDoor" type="Node3D"]
+[node name="FactoryDoor" type="Node3D" unique_id=1237253615]
 
-[node name="Frame" type="MeshInstance3D" parent="."]
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=930463119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, 0)
 mesh = SubResource("Mesh_Frame")
 
-[node name="Door" type="MeshInstance3D" parent="."]
+[node name="Door" type="MeshInstance3D" parent="." unique_id=1426317264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0.1)
 mesh = SubResource("Mesh_Door")
 
-[node name="WindowFrame" type="MeshInstance3D" parent="."]
+[node name="WindowFrame" type="MeshInstance3D" parent="." unique_id=1175761338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.18)
 mesh = SubResource("Mesh_WindowFrame")
 
-[node name="Window" type="MeshInstance3D" parent="."]
+[node name="Window" type="MeshInstance3D" parent="." unique_id=894746531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.21)
 mesh = SubResource("Mesh_Window")
 
-[node name="Handle" type="MeshInstance3D" parent="."]
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=2032858564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.02, 0.23)
 mesh = SubResource("Mesh_Handle")
 
-[node name="Kickplate" type="MeshInstance3D" parent="."]
+[node name="Kickplate" type="MeshInstance3D" parent="." unique_id=307725448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.18)
 mesh = SubResource("Mesh_Kickplate")
 
-[node name="Sign" type="MeshInstance3D" parent="."]
+[node name="Sign" type="MeshInstance3D" parent="." unique_id=527808861]
 transform = Transform3D(1.35488, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.12)
 mesh = SubResource("Mesh_Sign")
 
-[node name="AccessPanel" type="MeshInstance3D" parent="."]
+[node name="AccessPanel" type="MeshInstance3D" parent="." unique_id=1142912345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.25, 0.1)
 mesh = SubResource("Mesh_AccessPanel")
 
-[node name="Status" type="MeshInstance3D" parent="."]
+[node name="Status" type="MeshInstance3D" parent="." unique_id=788728017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.29, 0.16)
 mesh = SubResource("Mesh_Status")
 
-[node name="Threshold" type="MeshInstance3D" parent="."]
+[node name="Threshold" type="MeshInstance3D" parent="." unique_id=1281519498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.22)
 mesh = SubResource("Mesh_Threshold")
 
-[node name="Stripe0" type="MeshInstance3D" parent="."]
+[node name="Stripe0" type="MeshInstance3D" parent="." unique_id=282338244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe0")
 
-[node name="Stripe1" type="MeshInstance3D" parent="."]
+[node name="Stripe1" type="MeshInstance3D" parent="." unique_id=546040761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe1")
 
-[node name="Stripe2" type="MeshInstance3D" parent="."]
+[node name="Stripe2" type="MeshInstance3D" parent="." unique_id=1604639339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe2")
 
-[node name="Stripe3" type="MeshInstance3D" parent="."]
+[node name="Stripe3" type="MeshInstance3D" parent="." unique_id=134313970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe3")
 
-[node name="Stripe4" type="MeshInstance3D" parent="."]
+[node name="Stripe4" type="MeshInstance3D" parent="." unique_id=1436462121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe4")
 
-[node name="Stripe5" type="MeshInstance3D" parent="."]
+[node name="Stripe5" type="MeshInstance3D" parent="." unique_id=1914609500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.047, 0.22)
 mesh = SubResource("Mesh_Stripe5")
 
-[node name="SignText" type="Label3D" parent="."]
+[node name="SignText" type="Label3D" parent="." unique_id=1731793747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.16)
 pixel_size = 0.004
 text = "FACTORY"
 font_size = 48
 outline_size = 0
 
-[node name="Approach" type="Marker3D" parent="."]
+[node name="Approach" type="Marker3D" parent="." unique_id=999966279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)

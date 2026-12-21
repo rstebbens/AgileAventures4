@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://cc4eqwcda304b"]
+[gd_scene format=3 uid="uid://cc4eqwcda304b"]
 
 [ext_resource type="Script" uid="uid://dx3icxy3d8pkb" path="res://scenes/world/boardroom.gd" id="1"]
 
-[node name="Boardroom" type="Node2D"]
+[node name="Boardroom" type="Node2D" unique_id=1241660443]
 script = ExtResource("1")

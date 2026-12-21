@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://6v2n880jff1"]
+[gd_scene format=3 uid="uid://6v2n880jff1"]
 
 [ext_resource type="PackedScene" uid="uid://ck88c03v0wdip" path="res://scenes/characters/DaveRigged.glb" id="1_cikce"]
 [ext_resource type="Script" uid="uid://c1l01pkq3jhlu" path="res://scenes/characters/Dave.gd" id="2_dave"]
@@ -8,22 +8,22 @@
 radius = 0.28
 height = 1.65
 
-[node name="Dave" type="CharacterBody3D" groups=["stage_actor_dave"]]
+[node name="Dave" type="CharacterBody3D" unique_id=505602968 groups=["stage_actor_dave"]]
 motion_mode = 1
 script = ExtResource("2_dave")
 
-[node name="DaveArt" type="Node3D" parent="."]
+[node name="DaveArt" type="Node3D" parent="." unique_id=628927131]
 transform = Transform3D(0.710914, 0, 0.703279, 0, 1, 0, -0.703279, 0, 0.710914, 0, 0, 0)
 
-[node name="DaveRigged" parent="DaveArt" instance=ExtResource("1_cikce")]
+[node name="DaveRigged" parent="DaveArt" unique_id=548790645 instance=ExtResource("1_cikce")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -0.0142561, 0.784581, 0.0375446)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1038984114]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.0240881, 0.876396, -0.0543635)
 shape = SubResource("Capsule_dave")
 
-[node name="StageFace" type="Node" parent="."]
+[node name="StageFace" type="Node" parent="." unique_id=1275877975]
 script = ExtResource("3_face")
 
-[node name="StageBodyTimer" type="Timer" parent="."]
+[node name="StageBodyTimer" type="Timer" parent="." unique_id=1681991402]
 one_shot = true

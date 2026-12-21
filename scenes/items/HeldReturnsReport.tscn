@@ -1,10 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bsjr31rso1q3f"]
 
 [ext_resource type="PackedScene" path="res://scenes/items/ReturnsReportPaper.tscn" id="1"]
 
-[node name="HeldReturnsReport" type="Node3D"]
-rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
-scale = Vector3(70, 70, 70)
+[node name="HeldReturnsReport" type="Node3D" unique_id=1359091825]
+transform = Transform3D(-70, 6.119594e-06, 8.347416e-07, 8.347416e-07, -3.6487713e-14, 70, 6.119594e-06, 70, -3.6487713e-14, 0, 0, 0)
 
-[node name="Paper" parent="." instance=ExtResource("1")]
-position = Vector3(0.065, 0, 0.12)
+[node name="Paper" parent="." unique_id=1865120857 instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.065, 0, 0.12)

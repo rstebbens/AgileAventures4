@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://djbfefmxoav3o"]
+[gd_scene format=3 uid="uid://djbfefmxoav3o"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.58, 0.39, 0.2, 1)
@@ -43,206 +43,206 @@ size = Vector3(0.65, 0.37, 0.52)
 [sub_resource type="BoxShape3D" id="S61"]
 size = Vector3(1.5, 1.3, 1.2)
 
-[node name="PalletStock" type="Node3D"]
+[node name="PalletStock" type="Node3D" unique_id=2036946026]
 
-[node name="Slat0" type="MeshInstance3D" parent="."]
+[node name="Slat0" type="MeshInstance3D" parent="." unique_id=1019549553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.45)
 mesh = SubResource("M56")
 
-[node name="Slat1" type="MeshInstance3D" parent="."]
+[node name="Slat1" type="MeshInstance3D" parent="." unique_id=400565230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.15)
 mesh = SubResource("M56")
 
-[node name="Slat2" type="MeshInstance3D" parent="."]
+[node name="Slat2" type="MeshInstance3D" parent="." unique_id=2117944061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.15)
 mesh = SubResource("M56")
 
-[node name="Slat3" type="MeshInstance3D" parent="."]
+[node name="Slat3" type="MeshInstance3D" parent="." unique_id=939731634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.45)
 mesh = SubResource("M56")
 
-[node name="Carton000" type="Node3D" parent="."]
+[node name="Carton000" type="Node3D" parent="." unique_id=1249221468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.15, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton000"]
+[node name="Box" type="MeshInstance3D" parent="Carton000" unique_id=153674263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton000"]
+[node name="Label" type="MeshInstance3D" parent="Carton000" unique_id=1414419167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton000"]
+[node name="Tape" type="MeshInstance3D" parent="Carton000" unique_id=578596390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton001" type="Node3D" parent="."]
+[node name="Carton001" type="Node3D" parent="." unique_id=478336414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.15, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton001"]
+[node name="Box" type="MeshInstance3D" parent="Carton001" unique_id=572655080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton001"]
+[node name="Label" type="MeshInstance3D" parent="Carton001" unique_id=1441772122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton001"]
+[node name="Tape" type="MeshInstance3D" parent="Carton001" unique_id=902423417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton010" type="Node3D" parent="."]
+[node name="Carton010" type="Node3D" parent="." unique_id=295835989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.15, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton010"]
+[node name="Box" type="MeshInstance3D" parent="Carton010" unique_id=1722137901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton010"]
+[node name="Label" type="MeshInstance3D" parent="Carton010" unique_id=1235213199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton010"]
+[node name="Tape" type="MeshInstance3D" parent="Carton010" unique_id=868959199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton011" type="Node3D" parent="."]
+[node name="Carton011" type="Node3D" parent="." unique_id=415943486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.15, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton011"]
+[node name="Box" type="MeshInstance3D" parent="Carton011" unique_id=1820259234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton011"]
+[node name="Label" type="MeshInstance3D" parent="Carton011" unique_id=936211448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton011"]
+[node name="Tape" type="MeshInstance3D" parent="Carton011" unique_id=114788324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton100" type="Node3D" parent="."]
+[node name="Carton100" type="Node3D" parent="." unique_id=281800505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.52, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton100"]
+[node name="Box" type="MeshInstance3D" parent="Carton100" unique_id=1230440663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton100"]
+[node name="Label" type="MeshInstance3D" parent="Carton100" unique_id=1563801518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton100"]
+[node name="Tape" type="MeshInstance3D" parent="Carton100" unique_id=1724589428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton101" type="Node3D" parent="."]
+[node name="Carton101" type="Node3D" parent="." unique_id=220427122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.52, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton101"]
+[node name="Box" type="MeshInstance3D" parent="Carton101" unique_id=192660319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton101"]
+[node name="Label" type="MeshInstance3D" parent="Carton101" unique_id=2079414746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton101"]
+[node name="Tape" type="MeshInstance3D" parent="Carton101" unique_id=513118670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton110" type="Node3D" parent="."]
+[node name="Carton110" type="Node3D" parent="." unique_id=830990755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.52, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton110"]
+[node name="Box" type="MeshInstance3D" parent="Carton110" unique_id=56580229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton110"]
+[node name="Label" type="MeshInstance3D" parent="Carton110" unique_id=1487543852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton110"]
+[node name="Tape" type="MeshInstance3D" parent="Carton110" unique_id=1134647788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton111" type="Node3D" parent="."]
+[node name="Carton111" type="Node3D" parent="." unique_id=1554991424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.52, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton111"]
+[node name="Box" type="MeshInstance3D" parent="Carton111" unique_id=755429973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M57")
 
-[node name="Label" type="MeshInstance3D" parent="Carton111"]
+[node name="Label" type="MeshInstance3D" parent="Carton111" unique_id=260428223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton111"]
+[node name="Tape" type="MeshInstance3D" parent="Carton111" unique_id=770771604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton200" type="Node3D" parent="."]
+[node name="Carton200" type="Node3D" parent="." unique_id=1084383609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.89, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton200"]
+[node name="Box" type="MeshInstance3D" parent="Carton200" unique_id=1368454338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M60")
 
-[node name="Label" type="MeshInstance3D" parent="Carton200"]
+[node name="Label" type="MeshInstance3D" parent="Carton200" unique_id=470692399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton200"]
+[node name="Tape" type="MeshInstance3D" parent="Carton200" unique_id=1823090382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton201" type="Node3D" parent="."]
+[node name="Carton201" type="Node3D" parent="." unique_id=795986003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.89, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton201"]
+[node name="Box" type="MeshInstance3D" parent="Carton201" unique_id=1374872221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M60")
 
-[node name="Label" type="MeshInstance3D" parent="Carton201"]
+[node name="Label" type="MeshInstance3D" parent="Carton201" unique_id=1961730919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton201"]
+[node name="Tape" type="MeshInstance3D" parent="Carton201" unique_id=466352640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton210" type="Node3D" parent="."]
+[node name="Carton210" type="Node3D" parent="." unique_id=14546768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.89, -0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton210"]
+[node name="Box" type="MeshInstance3D" parent="Carton210" unique_id=529698563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M60")
 
-[node name="Label" type="MeshInstance3D" parent="Carton210"]
+[node name="Label" type="MeshInstance3D" parent="Carton210" unique_id=1525138233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton210"]
+[node name="Tape" type="MeshInstance3D" parent="Carton210" unique_id=123151992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Carton211" type="Node3D" parent="."]
+[node name="Carton211" type="Node3D" parent="." unique_id=460637347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.89, 0.28)
 
-[node name="Box" type="MeshInstance3D" parent="Carton211"]
+[node name="Box" type="MeshInstance3D" parent="Carton211" unique_id=2008475487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
 mesh = SubResource("M60")
 
-[node name="Label" type="MeshInstance3D" parent="Carton211"]
+[node name="Label" type="MeshInstance3D" parent="Carton211" unique_id=423233690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2405, 0.265)
 mesh = SubResource("M58")
 
-[node name="Tape" type="MeshInstance3D" parent="Carton211"]
+[node name="Tape" type="MeshInstance3D" parent="Carton211" unique_id=449834521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.374, 0)
 mesh = SubResource("M59")
 
-[node name="Body" type="StaticBody3D" parent="."]
+[node name="Body" type="StaticBody3D" parent="." unique_id=202513357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 
-[node name="Collision" type="CollisionShape3D" parent="Body"]
+[node name="Collision" type="CollisionShape3D" parent="Body" unique_id=953235683]
 shape = SubResource("S61")

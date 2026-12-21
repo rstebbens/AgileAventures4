@@ -1,9 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cevvnl4m5wb25"]
 
-[ext_resource type="PackedScene" path="res://Models/Checklist.glb" id="1"]
+[ext_resource type="PackedScene" uid="uid://cknup13vniag0" path="res://Models/Checklist.glb" id="1"]
 
-[node name="HeldChecklist" type="Node3D"]
-rotation = Vector3(4.71238898, 1.57079633, 1.57079633)
-scale = Vector3(30, 30, 30)
+[node name="HeldChecklist" type="Node3D" unique_id=1429001411]
+transform = Transform3D(-30, 2.6226833e-06, 3.5774642e-07, 3.5774642e-07, -1.5637592e-14, 30, 2.6226833e-06, 30, -1.5637592e-14, 0, 0, 0)
 
-[node name="Checklist" parent="." instance=ExtResource("1")]
+[node name="Checklist" parent="." unique_id=921848640 instance=ExtResource("1")]

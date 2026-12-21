@@ -1,11 +1,10 @@
-[gd_scene load_steps=53 format=3 uid="uid://b08ss3ilh6c4i"]
+[gd_scene format=3 uid="uid://b08ss3ilh6c4i"]
 
 [ext_resource type="PackedScene" uid="uid://ccbu84o5jy57" path="res://scenes/objects/bike.tscn" id="1"]
 [ext_resource type="PackedScene" uid="uid://cixurldmu5w5s" path="res://scenes/characters/Priya.tscn" id="3_okpv8"]
-[ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
-[ext_resource type="Script" path="res://chapters/chapter_03/sales_showroom.gd" id="sales_showroom"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
+[ext_resource type="PackedScene" uid="uid://b407wydj6tker" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+[ext_resource type="Script" uid="uid://bl1ritwbqk3ta" path="res://chapters/chapter_03/sales_showroom.gd" id="sales_showroom"]
+[ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="black"]
 albedo_color = Color(0.0422745, 0.0478371, 0.0586493, 1)
@@ -202,532 +201,532 @@ emission = Color(0.866575, 0.217243, 0.358228, 1)
 resource_local_to_scene = true
 size = Vector3(11, 0.1, 9)
 
-[node name="SalesEditable" type="Node3D"]
+[node name="SalesEditable" type="Node3D" unique_id=1041658964]
 script = ExtResource("sales_showroom")
 display_bikes = Array[NodePath]([NodePath("Display05/DisplayBike"), NodePath("Display06/DisplayBike"), NodePath("Display02/DisplayBike"), NodePath("Display03/DisplayBike"), NodePath("Display04/DisplayBike"), NodePath("HeroBike/DisplayBike")])
 
-[node name="RoomShell" type="Node3D" parent="."]
+[node name="RoomShell" type="Node3D" parent="." unique_id=1789648968]
 
-[node name="Floor" type="MeshInstance3D" parent="RoomShell"]
+[node name="Floor" type="MeshInstance3D" parent="RoomShell" unique_id=206372477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
 mesh = SubResource("M8")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/Floor"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/Floor" unique_id=709919876]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body" unique_id=456897626]
 shape = SubResource("S9")
 
-[node name="Tile0_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_0" type="MeshInstance3D" parent="RoomShell" unique_id=705240647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_1" type="MeshInstance3D" parent="RoomShell" unique_id=1777114285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_2" type="MeshInstance3D" parent="RoomShell" unique_id=85266381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_3" type="MeshInstance3D" parent="RoomShell" unique_id=1789579456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_4" type="MeshInstance3D" parent="RoomShell" unique_id=615166143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_5" type="MeshInstance3D" parent="RoomShell" unique_id=1897861703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_6" type="MeshInstance3D" parent="RoomShell" unique_id=1245004541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_7" type="MeshInstance3D" parent="RoomShell" unique_id=137277272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_8" type="MeshInstance3D" parent="RoomShell" unique_id=100448277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile0_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile0_9" type="MeshInstance3D" parent="RoomShell" unique_id=1917009500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_0" type="MeshInstance3D" parent="RoomShell" unique_id=332582915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_1" type="MeshInstance3D" parent="RoomShell" unique_id=716822885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_2" type="MeshInstance3D" parent="RoomShell" unique_id=1149230617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_3" type="MeshInstance3D" parent="RoomShell" unique_id=379223078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_4" type="MeshInstance3D" parent="RoomShell" unique_id=603702722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_5" type="MeshInstance3D" parent="RoomShell" unique_id=231729797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_6" type="MeshInstance3D" parent="RoomShell" unique_id=1046372508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_7" type="MeshInstance3D" parent="RoomShell" unique_id=578281940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_8" type="MeshInstance3D" parent="RoomShell" unique_id=1461967079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile1_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile1_9" type="MeshInstance3D" parent="RoomShell" unique_id=841480641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_0" type="MeshInstance3D" parent="RoomShell" unique_id=2135639526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_1" type="MeshInstance3D" parent="RoomShell" unique_id=862073878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_2" type="MeshInstance3D" parent="RoomShell" unique_id=1765413955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_3" type="MeshInstance3D" parent="RoomShell" unique_id=1894605565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_4" type="MeshInstance3D" parent="RoomShell" unique_id=1424792318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_5" type="MeshInstance3D" parent="RoomShell" unique_id=1052972588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_6" type="MeshInstance3D" parent="RoomShell" unique_id=2122222864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_7" type="MeshInstance3D" parent="RoomShell" unique_id=672369719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_8" type="MeshInstance3D" parent="RoomShell" unique_id=430359007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile2_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile2_9" type="MeshInstance3D" parent="RoomShell" unique_id=856948130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_0" type="MeshInstance3D" parent="RoomShell" unique_id=965707775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_1" type="MeshInstance3D" parent="RoomShell" unique_id=1026235904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_2" type="MeshInstance3D" parent="RoomShell" unique_id=2071246631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_3" type="MeshInstance3D" parent="RoomShell" unique_id=267134287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_4" type="MeshInstance3D" parent="RoomShell" unique_id=1685705728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_5" type="MeshInstance3D" parent="RoomShell" unique_id=1794558847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_6" type="MeshInstance3D" parent="RoomShell" unique_id=267499378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_7" type="MeshInstance3D" parent="RoomShell" unique_id=810096747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_8" type="MeshInstance3D" parent="RoomShell" unique_id=2012986681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile3_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile3_9" type="MeshInstance3D" parent="RoomShell" unique_id=1957925973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_0" type="MeshInstance3D" parent="RoomShell" unique_id=907713416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_1" type="MeshInstance3D" parent="RoomShell" unique_id=989451555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_2" type="MeshInstance3D" parent="RoomShell" unique_id=1977620742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_3" type="MeshInstance3D" parent="RoomShell" unique_id=578017810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_4" type="MeshInstance3D" parent="RoomShell" unique_id=771906720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_5" type="MeshInstance3D" parent="RoomShell" unique_id=1157684756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_6" type="MeshInstance3D" parent="RoomShell" unique_id=217029558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_7" type="MeshInstance3D" parent="RoomShell" unique_id=1014213642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_8" type="MeshInstance3D" parent="RoomShell" unique_id=1642342269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile4_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile4_9" type="MeshInstance3D" parent="RoomShell" unique_id=96403069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_0" type="MeshInstance3D" parent="RoomShell" unique_id=728601981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_1" type="MeshInstance3D" parent="RoomShell" unique_id=378417271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_2" type="MeshInstance3D" parent="RoomShell" unique_id=2118457200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_3" type="MeshInstance3D" parent="RoomShell" unique_id=830835763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_4" type="MeshInstance3D" parent="RoomShell" unique_id=738524335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_5" type="MeshInstance3D" parent="RoomShell" unique_id=1931095693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_6" type="MeshInstance3D" parent="RoomShell" unique_id=1877083925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_7" type="MeshInstance3D" parent="RoomShell" unique_id=712260863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_8" type="MeshInstance3D" parent="RoomShell" unique_id=1315304627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile5_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile5_9" type="MeshInstance3D" parent="RoomShell" unique_id=311972114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_0" type="MeshInstance3D" parent="RoomShell" unique_id=701243243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_1" type="MeshInstance3D" parent="RoomShell" unique_id=1184205426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_2" type="MeshInstance3D" parent="RoomShell" unique_id=698602581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_3" type="MeshInstance3D" parent="RoomShell" unique_id=1152219038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_4" type="MeshInstance3D" parent="RoomShell" unique_id=1464622230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_5" type="MeshInstance3D" parent="RoomShell" unique_id=1511097209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_6" type="MeshInstance3D" parent="RoomShell" unique_id=1261991631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_7" type="MeshInstance3D" parent="RoomShell" unique_id=1379898004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_8" type="MeshInstance3D" parent="RoomShell" unique_id=1420321966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile6_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile6_9" type="MeshInstance3D" parent="RoomShell" unique_id=2146410912]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_0" type="MeshInstance3D" parent="RoomShell" unique_id=1304500847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_1" type="MeshInstance3D" parent="RoomShell" unique_id=568522851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_2" type="MeshInstance3D" parent="RoomShell" unique_id=225665992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_3" type="MeshInstance3D" parent="RoomShell" unique_id=1742085437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_4" type="MeshInstance3D" parent="RoomShell" unique_id=481433652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_5" type="MeshInstance3D" parent="RoomShell" unique_id=81411177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_6" type="MeshInstance3D" parent="RoomShell" unique_id=813993104]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_7" type="MeshInstance3D" parent="RoomShell" unique_id=1178234221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_8" type="MeshInstance3D" parent="RoomShell" unique_id=955081396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile7_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile7_9" type="MeshInstance3D" parent="RoomShell" unique_id=278759298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_0" type="MeshInstance3D" parent="RoomShell" unique_id=31247462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_1" type="MeshInstance3D" parent="RoomShell" unique_id=1674499469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_2" type="MeshInstance3D" parent="RoomShell" unique_id=1518701563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_3" type="MeshInstance3D" parent="RoomShell" unique_id=289128272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_4" type="MeshInstance3D" parent="RoomShell" unique_id=1476636466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_5" type="MeshInstance3D" parent="RoomShell" unique_id=1307520443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_6" type="MeshInstance3D" parent="RoomShell" unique_id=230213901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_7" type="MeshInstance3D" parent="RoomShell" unique_id=1859049532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_8" type="MeshInstance3D" parent="RoomShell" unique_id=1466623791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile8_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile8_9" type="MeshInstance3D" parent="RoomShell" unique_id=1396995898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_0" type="MeshInstance3D" parent="RoomShell" unique_id=750813825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_1" type="MeshInstance3D" parent="RoomShell" unique_id=114341282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_2" type="MeshInstance3D" parent="RoomShell" unique_id=842095861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_3" type="MeshInstance3D" parent="RoomShell" unique_id=1166335214]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_4" type="MeshInstance3D" parent="RoomShell" unique_id=141363106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_5" type="MeshInstance3D" parent="RoomShell" unique_id=1659408082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_6" type="MeshInstance3D" parent="RoomShell" unique_id=193867831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_7" type="MeshInstance3D" parent="RoomShell" unique_id=1136889177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_8" type="MeshInstance3D" parent="RoomShell" unique_id=1612015323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile9_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile9_9" type="MeshInstance3D" parent="RoomShell" unique_id=1151373141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_0" type="MeshInstance3D" parent="RoomShell" unique_id=629980201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_1" type="MeshInstance3D" parent="RoomShell" unique_id=717852948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_2" type="MeshInstance3D" parent="RoomShell" unique_id=1108992097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_3" type="MeshInstance3D" parent="RoomShell" unique_id=850215287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_4" type="MeshInstance3D" parent="RoomShell" unique_id=1571429282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_5" type="MeshInstance3D" parent="RoomShell" unique_id=1276624618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_6" type="MeshInstance3D" parent="RoomShell" unique_id=1932246862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_7" type="MeshInstance3D" parent="RoomShell" unique_id=969585502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_8" type="MeshInstance3D" parent="RoomShell" unique_id=57488398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile10_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile10_9" type="MeshInstance3D" parent="RoomShell" unique_id=559228854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_0" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_0" type="MeshInstance3D" parent="RoomShell" unique_id=82690090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, -4.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_1" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_1" type="MeshInstance3D" parent="RoomShell" unique_id=996897552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, -3.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_2" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_2" type="MeshInstance3D" parent="RoomShell" unique_id=1897015649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, -2.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_3" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_3" type="MeshInstance3D" parent="RoomShell" unique_id=247727909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, -1.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_4" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_4" type="MeshInstance3D" parent="RoomShell" unique_id=395200522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, -0.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_5" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_5" type="MeshInstance3D" parent="RoomShell" unique_id=1618734667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, 0.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_6" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_6" type="MeshInstance3D" parent="RoomShell" unique_id=1410069554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, 1.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_7" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_7" type="MeshInstance3D" parent="RoomShell" unique_id=714982720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, 2.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_8" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_8" type="MeshInstance3D" parent="RoomShell" unique_id=1712427219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, 3.5)
 mesh = SubResource("M10")
 
-[node name="Tile11_9" type="MeshInstance3D" parent="RoomShell"]
+[node name="Tile11_9" type="MeshInstance3D" parent="RoomShell" unique_id=1861765570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.005, 4.5)
 mesh = SubResource("M10")
 
-[node name="BackWall" type="MeshInstance3D" parent="RoomShell"]
+[node name="BackWall" type="MeshInstance3D" parent="RoomShell" unique_id=264702176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -4.9)
 mesh = SubResource("M11")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall" unique_id=1344709631]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body" unique_id=566550058]
 shape = SubResource("S12")
 
-[node name="LeftWall" type="MeshInstance3D" parent="RoomShell"]
+[node name="LeftWall" type="MeshInstance3D" parent="RoomShell" unique_id=1596890139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1.65, 0)
 mesh = SubResource("M13")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall" unique_id=515531221]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body" unique_id=35596704]
 shape = SubResource("S14")
 
-[node name="BackLightStrip" type="MeshInstance3D" parent="RoomShell"]
+[node name="BackLightStrip" type="MeshInstance3D" parent="RoomShell" unique_id=612981478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -4.76)
 mesh = SubResource("M15")
 
-[node name="SideLightStrip" type="MeshInstance3D" parent="RoomShell"]
+[node name="SideLightStrip" type="MeshInstance3D" parent="RoomShell" unique_id=666419066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.76, 0.12, 0)
 mesh = SubResource("M16")
 
-[node name="SideLightStrip2" type="MeshInstance3D" parent="RoomShell"]
+[node name="SideLightStrip2" type="MeshInstance3D" parent="RoomShell" unique_id=854188626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.78575, 0.12, 0.105995)
 mesh = SubResource("M16")
 
-[node name="Brand" type="Label3D" parent="RoomShell"]
+[node name="Brand" type="Label3D" parent="RoomShell" unique_id=1340678571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, -4.76)
 pixel_size = 0.008
 modulate = Color(0.95, 0.76, 0.35, 1)
@@ -735,236 +734,236 @@ text = "VeloCity"
 font_size = 110
 outline_size = 0
 
-[node name="Tagline" type="Label3D" parent="RoomShell"]
+[node name="Tagline" type="Label3D" parent="RoomShell" unique_id=1377727398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, -4.76)
 pixel_size = 0.008
 outline_size = 0
 
-[node name="HeroBike" type="Node3D" parent="."]
+[node name="HeroBike" type="Node3D" parent="." unique_id=2022406631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, -3.55)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="HeroBike"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="HeroBike" unique_id=1806562419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="HeroBike/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="HeroBike/IlluminatedBase" unique_id=117334529]
 
-[node name="Collision" type="CollisionShape3D" parent="HeroBike/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="HeroBike/IlluminatedBase/Body" unique_id=1775179266]
 shape = SubResource("S18")
 
-[node name="BlackTop" type="MeshInstance3D" parent="HeroBike"]
+[node name="BlackTop" type="MeshInstance3D" parent="HeroBike" unique_id=469071947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="HeroBike" instance=ExtResource("1")]
+[node name="DisplayBike" parent="HeroBike" unique_id=1953212813 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="HeroBike"]
+[node name="Underlight" type="OmniLight3D" parent="HeroBike" unique_id=524080269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="Display02" type="Node3D" parent="."]
+[node name="Display02" type="Node3D" parent="." unique_id=1780295203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -3.55)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="Display02"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="Display02" unique_id=1909264210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="Display02/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="Display02/IlluminatedBase" unique_id=1104150912]
 
-[node name="Collision" type="CollisionShape3D" parent="Display02/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="Display02/IlluminatedBase/Body" unique_id=1798761070]
 shape = SubResource("S20")
 
-[node name="BlackTop" type="MeshInstance3D" parent="Display02"]
+[node name="BlackTop" type="MeshInstance3D" parent="Display02" unique_id=1901421093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="Display02" instance=ExtResource("1")]
+[node name="DisplayBike" parent="Display02" unique_id=1073634619 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="Display02"]
+[node name="Underlight" type="OmniLight3D" parent="Display02" unique_id=423646474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="Display03" type="Node3D" parent="."]
+[node name="Display03" type="Node3D" parent="." unique_id=1178110742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -3.55)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="Display03"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="Display03" unique_id=1509305507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="Display03/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="Display03/IlluminatedBase" unique_id=86104225]
 
-[node name="Collision" type="CollisionShape3D" parent="Display03/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="Display03/IlluminatedBase/Body" unique_id=345665512]
 shape = SubResource("S21")
 
-[node name="BlackTop" type="MeshInstance3D" parent="Display03"]
+[node name="BlackTop" type="MeshInstance3D" parent="Display03" unique_id=78221063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="Display03" instance=ExtResource("1")]
+[node name="DisplayBike" parent="Display03" unique_id=1142546136 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="Display03"]
+[node name="Underlight" type="OmniLight3D" parent="Display03" unique_id=1360530037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="Display04" type="Node3D" parent="."]
+[node name="Display04" type="Node3D" parent="." unique_id=1336133902]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -4.5, 0, -0.8)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="Display04"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="Display04" unique_id=1697351754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="Display04/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="Display04/IlluminatedBase" unique_id=2060944823]
 
-[node name="Collision" type="CollisionShape3D" parent="Display04/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="Display04/IlluminatedBase/Body" unique_id=1046042996]
 shape = SubResource("S22")
 
-[node name="BlackTop" type="MeshInstance3D" parent="Display04"]
+[node name="BlackTop" type="MeshInstance3D" parent="Display04" unique_id=1957707244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="Display04" instance=ExtResource("1")]
+[node name="DisplayBike" parent="Display04" unique_id=2132646016 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="Display04"]
+[node name="Underlight" type="OmniLight3D" parent="Display04" unique_id=1137131432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="Display05" type="Node3D" parent="."]
+[node name="Display05" type="Node3D" parent="." unique_id=1605725320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.1)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="Display05"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="Display05" unique_id=1867324507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="Display05/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="Display05/IlluminatedBase" unique_id=922282618]
 
-[node name="Collision" type="CollisionShape3D" parent="Display05/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="Display05/IlluminatedBase/Body" unique_id=837492597]
 shape = SubResource("S23")
 
-[node name="BlackTop" type="MeshInstance3D" parent="Display05"]
+[node name="BlackTop" type="MeshInstance3D" parent="Display05" unique_id=2051893553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="Display05" instance=ExtResource("1")]
+[node name="DisplayBike" parent="Display05" unique_id=1742319282 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="Display05"]
+[node name="Underlight" type="OmniLight3D" parent="Display05" unique_id=1210325105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="Display06" type="Node3D" parent="."]
+[node name="Display06" type="Node3D" parent="." unique_id=641970781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, 0.1)
 
-[node name="IlluminatedBase" type="MeshInstance3D" parent="Display06"]
+[node name="IlluminatedBase" type="MeshInstance3D" parent="Display06" unique_id=620591136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 mesh = SubResource("M17")
 
-[node name="Body" type="StaticBody3D" parent="Display06/IlluminatedBase"]
+[node name="Body" type="StaticBody3D" parent="Display06/IlluminatedBase" unique_id=1017395558]
 
-[node name="Collision" type="CollisionShape3D" parent="Display06/IlluminatedBase/Body"]
+[node name="Collision" type="CollisionShape3D" parent="Display06/IlluminatedBase/Body" unique_id=1728796185]
 shape = SubResource("S24")
 
-[node name="BlackTop" type="MeshInstance3D" parent="Display06"]
+[node name="BlackTop" type="MeshInstance3D" parent="Display06" unique_id=12003875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("M19")
 
-[node name="DisplayBike" parent="Display06" instance=ExtResource("1")]
+[node name="DisplayBike" parent="Display06" unique_id=1645185176 instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
 
-[node name="Underlight" type="OmniLight3D" parent="Display06"]
+[node name="Underlight" type="OmniLight3D" parent="Display06" unique_id=2144047966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.7)
 light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 0.45
 omni_range = 1.8
 
-[node name="ExecutiveLounge" type="Node3D" parent="."]
+[node name="ExecutiveLounge" type="Node3D" parent="." unique_id=1341381896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, 3)
 
-[node name="SofaSeat" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="SofaSeat" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=165787636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 mesh = SubResource("M25")
 
-[node name="Body" type="StaticBody3D" parent="ExecutiveLounge/SofaSeat"]
+[node name="Body" type="StaticBody3D" parent="ExecutiveLounge/SofaSeat" unique_id=905252871]
 
-[node name="Collision" type="CollisionShape3D" parent="ExecutiveLounge/SofaSeat/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ExecutiveLounge/SofaSeat/Body" unique_id=1759790485]
 shape = SubResource("S26")
 
-[node name="SofaBack" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="SofaBack" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=1909194612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.38)
 mesh = SubResource("M27")
 
-[node name="LeftArm" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="LeftArm" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=1322395130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 0.68, 0)
 mesh = SubResource("M28")
 
-[node name="RightArm" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="RightArm" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=866524855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 0.68, 0)
 mesh = SubResource("M28")
 
-[node name="CoffeeTable" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="CoffeeTable" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=1326369626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -1.05)
 mesh = SubResource("M29")
 
-[node name="Body" type="StaticBody3D" parent="ExecutiveLounge/CoffeeTable"]
+[node name="Body" type="StaticBody3D" parent="ExecutiveLounge/CoffeeTable" unique_id=1394995951]
 
-[node name="Collision" type="CollisionShape3D" parent="ExecutiveLounge/CoffeeTable/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ExecutiveLounge/CoffeeTable/Body" unique_id=1618702211]
 shape = SubResource("S30")
 
-[node name="TableBase" type="MeshInstance3D" parent="ExecutiveLounge"]
+[node name="TableBase" type="MeshInstance3D" parent="ExecutiveLounge" unique_id=995188565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -1.05)
 mesh = SubResource("M31")
 
-[node name="SalesDesk" type="Node3D" parent="."]
+[node name="SalesDesk" type="Node3D" parent="." unique_id=1537381389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 2.8)
 
-[node name="Desk" type="MeshInstance3D" parent="SalesDesk"]
+[node name="Desk" type="MeshInstance3D" parent="SalesDesk" unique_id=775689900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 mesh = SubResource("M32")
 
-[node name="Body" type="StaticBody3D" parent="SalesDesk/Desk"]
+[node name="Body" type="StaticBody3D" parent="SalesDesk/Desk" unique_id=1612129630]
 
-[node name="Collision" type="CollisionShape3D" parent="SalesDesk/Desk/Body"]
+[node name="Collision" type="CollisionShape3D" parent="SalesDesk/Desk/Body" unique_id=2123599587]
 shape = SubResource("S33")
 
-[node name="GoldTrim" type="MeshInstance3D" parent="SalesDesk"]
+[node name="GoldTrim" type="MeshInstance3D" parent="SalesDesk" unique_id=766663923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.44)
 gi_lightmap_texel_scale = 1.8442
 mesh = SubResource("M34")
 
-[node name="Monitor" type="MeshInstance3D" parent="SalesDesk"]
+[node name="Monitor" type="MeshInstance3D" parent="SalesDesk" unique_id=211596522]
 transform = Transform3D(-0.99988, 0, -0.0155153, 0, 1, 0, 0.0155153, 0, -0.99988, 0, 1.35, -0.181312)
 mesh = SubResource("M35")
 
-[node name="Stand" type="MeshInstance3D" parent="SalesDesk/Monitor"]
+[node name="Stand" type="MeshInstance3D" parent="SalesDesk/Monitor" unique_id=848501252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 mesh = SubResource("M37")
 skeleton = NodePath("../..")
 
-[node name="CSGBox3D" type="CSGBox3D" parent="SalesDesk/Monitor"]
+[node name="CSGBox3D" type="CSGBox3D" parent="SalesDesk/Monitor" unique_id=1170664016]
 transform = Transform3D(0.782476, 0, -2.91038e-11, 0, 0.43693, 0, 0, 0, -0.0066849, -0.00347137, 0.021644, -0.0430355)
 material_override = SubResource("ORMMaterial3D_gbdxw")
 gi_lightmap_texel_scale = 2.8995
 size = Vector3(0.920837, 0.844727, 1)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="SalesDesk/Monitor"]
+[node name="CSGBox3D2" type="CSGBox3D" parent="SalesDesk/Monitor" unique_id=1225840535]
 transform = Transform3D(0.0201349, -0.000546, -1.44346e-05, 0.00020342, 0.0540437, -0.000614205, 8.20815e-07, 6.55898e-05, 0.505971, -0.366895, -0.206416, -0.034008)
 size = Vector3(1, 1, 0.0622559)
 material = SubResource("StandardMaterial3D_dsy8t")
 
-[node name="OmniLight3D" type="OmniLight3D" parent="SalesDesk/Monitor"]
+[node name="OmniLight3D" type="OmniLight3D" parent="SalesDesk/Monitor" unique_id=2023245946]
 transform = Transform3D(0.77015, 0.07496, -0.633442, -0.0981947, 0.995166, -0.00162135, 0.630259, 0.0634494, 0.773788, 0.0105371, 0.0368569, -0.0714872)
 light_color = Color(0.151439, 0.447649, 0.879264, 1)
 light_energy = 0.15
@@ -977,29 +976,29 @@ distance_fade_length = 1.2
 omni_range = 0.415
 omni_attenuation = 1.409
 
-[node name="OrderDocument" type="MeshInstance3D" parent="SalesDesk"]
+[node name="OrderDocument" type="MeshInstance3D" parent="SalesDesk" unique_id=128512199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.98, 0.2)
 mesh = SubResource("M38")
 
-[node name="SalesDashboard" type="Node3D" parent="."]
+[node name="SalesDashboard" type="Node3D" parent="." unique_id=492797318]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -5.74, 2.1, 2)
 
-[node name="Frame" type="MeshInstance3D" parent="SalesDashboard"]
+[node name="Frame" type="MeshInstance3D" parent="SalesDashboard" unique_id=357164660]
 transform = Transform3D(1.18482, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("M39")
 
-[node name="Display" type="MeshInstance3D" parent="SalesDashboard"]
+[node name="Display" type="MeshInstance3D" parent="SalesDashboard" unique_id=1837773756]
 transform = Transform3D(1.21373, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0700002)
 mesh = SubResource("M40")
 
-[node name="Heading" type="Label3D" parent="SalesDashboard"]
+[node name="Heading" type="Label3D" parent="SalesDashboard" unique_id=1065827116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.1)
 pixel_size = 0.008
 text = "SALES PERFORMANCE"
 font_size = 34
 outline_size = 0
 
-[node name="Target" type="Label3D" parent="SalesDashboard"]
+[node name="Target" type="Label3D" parent="SalesDashboard" unique_id=1592126668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.1)
 pixel_size = 0.008
 modulate = Color(0.2, 1, 0.4, 1)
@@ -1007,36 +1006,36 @@ text = "120%"
 font_size = 78
 outline_size = 0
 
-[node name="Entry" type="Marker3D" parent="."]
+[node name="Entry" type="Marker3D" parent="." unique_id=2143713054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56297, -0.0942967, 4.20924)
 
-[node name="BoardroomExit" parent="Entry" instance=ExtResource("room_exit")]
+[node name="BoardroomExit" parent="Entry" unique_id=307899682 instance=ExtResource("room_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39328, 0.240014, 0.223686)
 
-[node name="PriyaPosition" type="Marker3D" parent="."]
+[node name="PriyaPosition" type="Marker3D" parent="." unique_id=1774292185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1.7)
 
-[node name="PreviewCamera" type="Camera3D" parent="."]
+[node name="PreviewCamera" type="Camera3D" parent="." unique_id=1811707729]
 transform = Transform3D(0.707107, -0.364187, 0.606109, 0, 0.857167, 0.515038, -0.707107, -0.364187, 0.606109, 15, 13, 15)
 projection = 1
 size = 17.5
 
-[node name="PreviewLight" type="DirectionalLight3D" parent="."]
+[node name="PreviewLight" type="DirectionalLight3D" parent="." unique_id=1657256786]
 transform = Transform3D(0.819152, 0.469846, -0.32899, 0, 0.573576, 0.819152, 0.573576, -0.67101, 0.469846, 0, 0, 0)
 shadow_enabled = true
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1149231177]
 transform = Transform3D(0.0209363, 0, 0, 0, 0.0658299, 0, 0, 0, 9.14762, -5.77074, 0.277289, 0.130928)
 material_override = SubResource("StandardMaterial3D_hqe6l")
 mesh = SubResource("BoxMesh_gbdxw")
 
-[node name="Priya" parent="." instance=ExtResource("3_okpv8")]
+[node name="Priya" parent="." unique_id=1412269668 instance=ExtResource("3_okpv8")]
 transform = Transform3D(-0.280767, 0, -0.959776, 0, 1, 0, 0.959776, 0, -0.280767, -1.00119, 0.802833, 2.69312)
 
-[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
-position = Vector3(0, 0.12, 0)
+[node name="WalkableArea" parent="." unique_id=1269361856 instance=ExtResource("walkable_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
-[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+[node name="CollisionShape3D" parent="WalkableArea" index="0" unique_id=104259481]
 shape = SubResource("WalkableBounds")
 
 [editable path="WalkableArea"]

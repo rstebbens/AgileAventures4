@@ -1,13 +1,12 @@
-[gd_scene load_steps=217 format=3 uid="uid://bj6kqd1mt0d8a"]
+[gd_scene format=3 uid="uid://bj6kqd1mt0d8a"]
 
 [ext_resource type="PackedScene" uid="uid://bafdsfh23pj6u" path="res://scenes/objects/window_1.tscn" id="1_20yss"]
-[ext_resource type="PackedScene" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
+[ext_resource type="PackedScene" uid="uid://cgg1dfd6hkd4e" path="res://scenes/objects/Stapler.tscn" id="2_rtb1w"]
 [ext_resource type="PackedScene" uid="uid://yutwxpqki44n" path="res://scenes/characters/helen.tscn" id="4_gtgqp"]
-[ext_resource type="PackedScene" path="res://scenes/items/ReturnsReportPaper.tscn" id="returns_paper"]
+[ext_resource type="PackedScene" uid="uid://ciykgqkrnemoh" path="res://scenes/items/ReturnsReportPaper.tscn" id="returns_paper"]
 [ext_resource type="Script" uid="uid://c5aerw7jyst1f" path="res://controllers/room_colour.gd" id="room_colour"]
-[ext_resource type="PackedScene" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
+[ext_resource type="PackedScene" uid="uid://b407wydj6tker" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
+[ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.42, 0.4, 0.37, 1)
@@ -828,936 +827,936 @@ size = Vector3(0.025, 0.88, 0.15)
 resource_local_to_scene = true
 size = Vector3(9, 0.1, 7)
 
-[node name="FinanceEditable" type="Node3D"]
+[node name="FinanceEditable" type="Node3D" unique_id=967157109]
 script = ExtResource("room_colour")
 colour_groups = Array[NodePath]([NodePath("ManagerDesk/DeskPlant"), NodePath("AnalystDesk/DeskPlant"), NodePath("FloorPlant"), NodePath("EntrancePlant"), NodePath("ManagerDesk"), NodePath("AnalystDesk"), NodePath("BudgetBoard"), NodePath("RoomShell")])
 
-[node name="RoomShell" type="Node3D" parent="."]
+[node name="RoomShell" type="Node3D" parent="." unique_id=218757567]
 
-[node name="Floor" type="MeshInstance3D" parent="RoomShell"]
+[node name="Floor" type="MeshInstance3D" parent="RoomShell" unique_id=1007806639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
 mesh = SubResource("mesh11")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/Floor"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/Floor" unique_id=1690484550]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/Floor/Body" unique_id=180448892]
 shape = SubResource("shape12")
 
-[node name="BackWall" type="MeshInstance3D" parent="RoomShell"]
+[node name="BackWall" type="MeshInstance3D" parent="RoomShell" unique_id=706975519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.65)
 mesh = SubResource("mesh13")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/BackWall" unique_id=1301847031]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/BackWall/Body" unique_id=953774566]
 shape = SubResource("shape14")
 
-[node name="LeftWall" type="MeshInstance3D" parent="RoomShell"]
+[node name="LeftWall" type="MeshInstance3D" parent="RoomShell" unique_id=1089247823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.6, 0)
 mesh = SubResource("mesh15")
 
-[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall"]
+[node name="Body" type="StaticBody3D" parent="RoomShell/LeftWall" unique_id=2075589480]
 
-[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body"]
+[node name="Collision" type="CollisionShape3D" parent="RoomShell/LeftWall/Body" unique_id=2043367279]
 shape = SubResource("shape16")
 
-[node name="ManagerDesk" type="Node3D" parent="."]
+[node name="ManagerDesk" type="Node3D" parent="." unique_id=1159225475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -0.8)
 
-[node name="Worktop" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Worktop" type="MeshInstance3D" parent="ManagerDesk" unique_id=1026200922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 mesh = SubResource("mesh17")
 
-[node name="Body" type="StaticBody3D" parent="ManagerDesk/Worktop"]
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/Worktop" unique_id=1250136185]
 
-[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/Worktop/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/Worktop/Body" unique_id=578792608]
 shape = SubResource("shape18")
 
-[node name="LeftPedestal" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="LeftPedestal" type="MeshInstance3D" parent="ManagerDesk" unique_id=1787502902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.4, 0)
 mesh = SubResource("mesh19")
 
-[node name="Body" type="StaticBody3D" parent="ManagerDesk/LeftPedestal"]
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/LeftPedestal" unique_id=518369859]
 
-[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/LeftPedestal/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/LeftPedestal/Body" unique_id=198445582]
 shape = SubResource("shape20")
 
-[node name="RightPedestal" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="RightPedestal" type="MeshInstance3D" parent="ManagerDesk" unique_id=1210862354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.4, 0)
 mesh = SubResource("mesh21")
 
-[node name="Body" type="StaticBody3D" parent="ManagerDesk/RightPedestal"]
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/RightPedestal" unique_id=360956730]
 
-[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/RightPedestal/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/RightPedestal/Body" unique_id=406817784]
 shape = SubResource("shape22")
 
-[node name="Drawer0" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Drawer0" type="MeshInstance3D" parent="ManagerDesk" unique_id=1425051396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.18, 0.43)
 mesh = SubResource("mesh23")
 
-[node name="Drawer1" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Drawer1" type="MeshInstance3D" parent="ManagerDesk" unique_id=365626546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.4, 0.43)
 mesh = SubResource("mesh24")
 
-[node name="Drawer2" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Drawer2" type="MeshInstance3D" parent="ManagerDesk" unique_id=1222331840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.62, 0.43)
 mesh = SubResource("mesh25")
 
-[node name="Monitor0" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Monitor0" type="MeshInstance3D" parent="ManagerDesk" unique_id=1338209169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.29, -0.23)
 mesh = SubResource("mesh26")
 
-[node name="Display0" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Display0" type="MeshInstance3D" parent="ManagerDesk" unique_id=1258974536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.29, -0.185)
 mesh = SubResource("mesh27")
 
-[node name="Stand0" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Stand0" type="MeshInstance3D" parent="ManagerDesk" unique_id=1321110737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.02, -0.23)
 mesh = SubResource("mesh28")
 
-[node name="Base0" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Base0" type="MeshInstance3D" parent="ManagerDesk" unique_id=127938818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.94, -0.23)
 mesh = SubResource("mesh29")
 
-[node name="Monitor1" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Monitor1" type="MeshInstance3D" parent="ManagerDesk" unique_id=1969468394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.29, -0.23)
 mesh = SubResource("mesh30")
 
-[node name="Display1" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Display1" type="MeshInstance3D" parent="ManagerDesk" unique_id=83762808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.29, -0.185)
 mesh = SubResource("mesh31")
 
-[node name="Stand1" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Stand1" type="MeshInstance3D" parent="ManagerDesk" unique_id=80297667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.02, -0.23)
 mesh = SubResource("mesh32")
 
-[node name="Base1" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Base1" type="MeshInstance3D" parent="ManagerDesk" unique_id=1106691515]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.94, -0.23)
 mesh = SubResource("mesh33")
 
-[node name="Keyboard" type="MeshInstance3D" parent="ManagerDesk"]
+[node name="Keyboard" type="MeshInstance3D" parent="ManagerDesk" unique_id=1394082663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0.17)
 mesh = SubResource("mesh34")
 
-[node name="Paperwork" type="Node3D" parent="ManagerDesk"]
+[node name="Paperwork" type="Node3D" parent="ManagerDesk" unique_id=1398158300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.92, 0.22)
 
-[node name="Bundle0" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+[node name="Bundle0" type="MeshInstance3D" parent="ManagerDesk/Paperwork" unique_id=230751393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh35")
 
-[node name="Bundle1" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+[node name="Bundle1" type="MeshInstance3D" parent="ManagerDesk/Paperwork" unique_id=1049855244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh36")
 
-[node name="Bundle2" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+[node name="Bundle2" type="MeshInstance3D" parent="ManagerDesk/Paperwork" unique_id=1728156327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh37")
 
-[node name="Bundle3" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+[node name="Bundle3" type="MeshInstance3D" parent="ManagerDesk/Paperwork" unique_id=1985546011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh38")
 
-[node name="Bundle4" type="MeshInstance3D" parent="ManagerDesk/Paperwork"]
+[node name="Bundle4" type="MeshInstance3D" parent="ManagerDesk/Paperwork" unique_id=2142053472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh39")
 
-[node name="DeskPlant" type="Node3D" parent="ManagerDesk"]
+[node name="DeskPlant" type="Node3D" parent="ManagerDesk" unique_id=1263666195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.92, -0.25)
 
-[node name="Pot" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Pot" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1132663533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("mesh40")
 
-[node name="Leaf0" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf0" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=454281389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.38, 0)
 mesh = SubResource("mesh41")
 
-[node name="Leaf1" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf1" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=776165676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.140105, 0.425, 0.128338)
 mesh = SubResource("mesh42")
 
-[node name="Leaf2" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf2" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1536129970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0166248, 0.47, -0.189271)
 mesh = SubResource("mesh43")
 
-[node name="Leaf3" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf3" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1082450937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115587, 0.515, 0.150797)
 mesh = SubResource("mesh44")
 
-[node name="Leaf4" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf4" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1846314463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.187091, 0.56, -0.0331221)
 mesh = SubResource("mesh45")
 
-[node name="Leaf5" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf5" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1350460825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.160332, 0.605, -0.101949)
 mesh = SubResource("mesh46")
 
-[node name="Leaf6" type="MeshInstance3D" parent="ManagerDesk/DeskPlant"]
+[node name="Leaf6" type="MeshInstance3D" parent="ManagerDesk/DeskPlant" unique_id=1070855339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh47")
 
-[node name="ExecutiveChair" type="Node3D" parent="ManagerDesk"]
+[node name="ExecutiveChair" type="Node3D" parent="ManagerDesk" unique_id=1565948217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.97)
 
-[node name="Seat" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="Seat" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1684096149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 mesh = SubResource("mesh48")
 
-[node name="Body" type="StaticBody3D" parent="ManagerDesk/ExecutiveChair/Seat"]
+[node name="Body" type="StaticBody3D" parent="ManagerDesk/ExecutiveChair/Seat" unique_id=1435667493]
 
-[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/ExecutiveChair/Seat/Body"]
+[node name="Collision" type="CollisionShape3D" parent="ManagerDesk/ExecutiveChair/Seat/Body" unique_id=1989568009]
 shape = SubResource("shape49")
 
-[node name="Backrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="Backrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1432748290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99, 0.28)
 mesh = SubResource("mesh50")
 
-[node name="Headrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="Headrest" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1831242106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0.28)
 mesh = SubResource("mesh51")
 
-[node name="LeftArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="LeftArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1121450905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.75, 0)
 mesh = SubResource("mesh52")
 
-[node name="RightArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="RightArm" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=2140521112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.75, 0)
 mesh = SubResource("mesh53")
 
-[node name="Pedestal" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="Pedestal" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1481634049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 mesh = SubResource("mesh54")
 
-[node name="BaseX" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="BaseX" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1277913640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("mesh55")
 
-[node name="BaseZ" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair"]
+[node name="BaseZ" type="MeshInstance3D" parent="ManagerDesk/ExecutiveChair" unique_id=1897968150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("mesh56")
 
-[node name="AnalystDesk" type="Node3D" parent="."]
+[node name="AnalystDesk" type="Node3D" parent="." unique_id=1719030385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -0.8)
 
-[node name="Worktop" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Worktop" type="MeshInstance3D" parent="AnalystDesk" unique_id=1777172926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 mesh = SubResource("mesh57")
 
-[node name="Body" type="StaticBody3D" parent="AnalystDesk/Worktop"]
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/Worktop" unique_id=1205343403]
 
-[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/Worktop/Body"]
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/Worktop/Body" unique_id=761304827]
 shape = SubResource("shape58")
 
-[node name="LeftPedestal" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="LeftPedestal" type="MeshInstance3D" parent="AnalystDesk" unique_id=1165427156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.4, 0)
 mesh = SubResource("mesh59")
 
-[node name="Body" type="StaticBody3D" parent="AnalystDesk/LeftPedestal"]
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/LeftPedestal" unique_id=1022666357]
 
-[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/LeftPedestal/Body"]
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/LeftPedestal/Body" unique_id=1631824793]
 shape = SubResource("shape60")
 
-[node name="RightPedestal" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="RightPedestal" type="MeshInstance3D" parent="AnalystDesk" unique_id=756437267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.4, 0)
 mesh = SubResource("mesh61")
 
-[node name="Body" type="StaticBody3D" parent="AnalystDesk/RightPedestal"]
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/RightPedestal" unique_id=906978430]
 
-[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/RightPedestal/Body"]
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/RightPedestal/Body" unique_id=602960148]
 shape = SubResource("shape62")
 
-[node name="Drawer0" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Drawer0" type="MeshInstance3D" parent="AnalystDesk" unique_id=823459137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.18, 0.43)
 mesh = SubResource("mesh63")
 
-[node name="Drawer1" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Drawer1" type="MeshInstance3D" parent="AnalystDesk" unique_id=473635966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.4, 0.43)
 mesh = SubResource("mesh64")
 
-[node name="Drawer2" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Drawer2" type="MeshInstance3D" parent="AnalystDesk" unique_id=1496981357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83, 0.62, 0.43)
 mesh = SubResource("mesh65")
 
-[node name="Monitor0" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Monitor0" type="MeshInstance3D" parent="AnalystDesk" unique_id=770046410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.29, -0.23)
 mesh = SubResource("mesh66")
 
-[node name="Display0" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Display0" type="MeshInstance3D" parent="AnalystDesk" unique_id=643550995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.29, -0.185)
 mesh = SubResource("mesh67")
 
-[node name="Stand0" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Stand0" type="MeshInstance3D" parent="AnalystDesk" unique_id=395910885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.02, -0.23)
 mesh = SubResource("mesh68")
 
-[node name="Base0" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Base0" type="MeshInstance3D" parent="AnalystDesk" unique_id=214035301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.94, -0.23)
 mesh = SubResource("mesh69")
 
-[node name="Monitor1" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Monitor1" type="MeshInstance3D" parent="AnalystDesk" unique_id=1109446644]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.29, -0.23)
 mesh = SubResource("mesh70")
 
-[node name="Display1" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Display1" type="MeshInstance3D" parent="AnalystDesk" unique_id=208282799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.29, -0.185)
 mesh = SubResource("mesh71")
 
-[node name="Stand1" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Stand1" type="MeshInstance3D" parent="AnalystDesk" unique_id=37950983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.02, -0.23)
 mesh = SubResource("mesh72")
 
-[node name="Base1" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Base1" type="MeshInstance3D" parent="AnalystDesk" unique_id=2022092521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.94, -0.23)
 mesh = SubResource("mesh73")
 
-[node name="Keyboard" type="MeshInstance3D" parent="AnalystDesk"]
+[node name="Keyboard" type="MeshInstance3D" parent="AnalystDesk" unique_id=1592857248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0.17)
 mesh = SubResource("mesh74")
 
-[node name="Paperwork" type="Node3D" parent="AnalystDesk"]
+[node name="Paperwork" type="Node3D" parent="AnalystDesk" unique_id=2044442755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.92, 0.22)
 
-[node name="Bundle0" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+[node name="Bundle0" type="MeshInstance3D" parent="AnalystDesk/Paperwork" unique_id=32990463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh75")
 
-[node name="Bundle1" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+[node name="Bundle1" type="MeshInstance3D" parent="AnalystDesk/Paperwork" unique_id=1801996749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh76")
 
-[node name="Bundle2" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+[node name="Bundle2" type="MeshInstance3D" parent="AnalystDesk/Paperwork" unique_id=40892593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh77")
 
-[node name="Bundle3" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+[node name="Bundle3" type="MeshInstance3D" parent="AnalystDesk/Paperwork" unique_id=2008697880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh78")
 
-[node name="Bundle4" type="MeshInstance3D" parent="AnalystDesk/Paperwork"]
+[node name="Bundle4" type="MeshInstance3D" parent="AnalystDesk/Paperwork" unique_id=1399546805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh79")
 
-[node name="DeskPlant" type="Node3D" parent="AnalystDesk"]
+[node name="DeskPlant" type="Node3D" parent="AnalystDesk" unique_id=323437253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.92, -0.25)
 
-[node name="Pot" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Pot" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=2100474736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("mesh80")
 
-[node name="Leaf0" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf0" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=1394282573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.38, 0)
 mesh = SubResource("mesh81")
 
-[node name="Leaf1" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf1" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=515951507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.140105, 0.425, 0.128338)
 mesh = SubResource("mesh82")
 
-[node name="Leaf2" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf2" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=102766294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0166248, 0.47, -0.189271)
 mesh = SubResource("mesh83")
 
-[node name="Leaf3" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf3" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=1924746966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115587, 0.515, 0.150797)
 mesh = SubResource("mesh84")
 
-[node name="Leaf4" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf4" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=1108757641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.187091, 0.56, -0.0331221)
 mesh = SubResource("mesh85")
 
-[node name="Leaf5" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf5" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=1215505301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.160332, 0.605, -0.101949)
 mesh = SubResource("mesh86")
 
-[node name="Leaf6" type="MeshInstance3D" parent="AnalystDesk/DeskPlant"]
+[node name="Leaf6" type="MeshInstance3D" parent="AnalystDesk/DeskPlant" unique_id=777463870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh87")
 
-[node name="ExecutiveChair" type="Node3D" parent="AnalystDesk"]
+[node name="ExecutiveChair" type="Node3D" parent="AnalystDesk" unique_id=611501413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.97)
 
-[node name="Seat" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="Seat" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1571917203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 mesh = SubResource("mesh88")
 
-[node name="Body" type="StaticBody3D" parent="AnalystDesk/ExecutiveChair/Seat"]
+[node name="Body" type="StaticBody3D" parent="AnalystDesk/ExecutiveChair/Seat" unique_id=405749133]
 
-[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/ExecutiveChair/Seat/Body"]
+[node name="Collision" type="CollisionShape3D" parent="AnalystDesk/ExecutiveChair/Seat/Body" unique_id=1897805177]
 shape = SubResource("shape89")
 
-[node name="Backrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="Backrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1620395380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99, 0.28)
 mesh = SubResource("mesh90")
 
-[node name="Headrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="Headrest" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1855588523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0.28)
 mesh = SubResource("mesh91")
 
-[node name="LeftArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="LeftArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1572492114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.75, 0)
 mesh = SubResource("mesh92")
 
-[node name="RightArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="RightArm" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=764635477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.75, 0)
 mesh = SubResource("mesh93")
 
-[node name="Pedestal" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="Pedestal" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1507040326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 mesh = SubResource("mesh94")
 
-[node name="BaseX" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="BaseX" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1594992986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("mesh95")
 
-[node name="BaseZ" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair"]
+[node name="BaseZ" type="MeshInstance3D" parent="AnalystDesk/ExecutiveChair" unique_id=1971898259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("mesh96")
 
-[node name="FilingCabinet1" type="Node3D" parent="."]
+[node name="FilingCabinet1" type="Node3D" parent="." unique_id=1248052974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -3.05)
 
-[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1711773168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 mesh = SubResource("mesh97")
 
-[node name="Body" type="StaticBody3D" parent="FilingCabinet1/Cabinet"]
+[node name="Body" type="StaticBody3D" parent="FilingCabinet1/Cabinet" unique_id=1909851400]
 
-[node name="Collision" type="CollisionShape3D" parent="FilingCabinet1/Cabinet/Body"]
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet1/Cabinet/Body" unique_id=1986551357]
 shape = SubResource("shape98")
 
-[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1733623496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.34)
 mesh = SubResource("mesh99")
 
-[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1595653889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.38)
 mesh = SubResource("mesh100")
 
-[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1367541049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.34)
 mesh = SubResource("mesh101")
 
-[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet1" unique_id=230147806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.38)
 mesh = SubResource("mesh102")
 
-[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1672471157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.34)
 mesh = SubResource("mesh103")
 
-[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet1"]
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet1" unique_id=1361303224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.38)
 mesh = SubResource("mesh104")
 
-[node name="Reports" type="Node3D" parent="FilingCabinet1"]
+[node name="Reports" type="Node3D" parent="FilingCabinet1" unique_id=1315096836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, 0)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=1992980378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh105")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=184385842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh106")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=766595772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh107")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=1298866633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh108")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=322655286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh109")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet1/Reports"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet1/Reports" unique_id=1770002874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh110")
 
-[node name="Invoices" type="Node3D" parent="FilingCabinet1"]
+[node name="Invoices" type="Node3D" parent="FilingCabinet1" unique_id=227251742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.3, 0.03)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet1/Invoices" unique_id=1027319064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh111")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet1/Invoices" unique_id=511101164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh112")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet1/Invoices" unique_id=319070672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh113")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Invoices"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet1/Invoices" unique_id=421550083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh114")
 
-[node name="FilingCabinet2" type="Node3D" parent="."]
+[node name="FilingCabinet2" type="Node3D" parent="." unique_id=602422915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -3.05)
 
-[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet2" unique_id=1559712287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 mesh = SubResource("mesh115")
 
-[node name="Body" type="StaticBody3D" parent="FilingCabinet2/Cabinet"]
+[node name="Body" type="StaticBody3D" parent="FilingCabinet2/Cabinet" unique_id=1379576727]
 
-[node name="Collision" type="CollisionShape3D" parent="FilingCabinet2/Cabinet/Body"]
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet2/Cabinet/Body" unique_id=1778337570]
 shape = SubResource("shape116")
 
-[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet2" unique_id=1225499903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.34)
 mesh = SubResource("mesh117")
 
-[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet2" unique_id=1819324770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.38)
 mesh = SubResource("mesh118")
 
-[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet2" unique_id=207861794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.34)
 mesh = SubResource("mesh119")
 
-[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet2" unique_id=1610650390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.38)
 mesh = SubResource("mesh120")
 
-[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet2" unique_id=930708361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.34)
 mesh = SubResource("mesh121")
 
-[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet2"]
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet2" unique_id=1103643533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.38)
 mesh = SubResource("mesh122")
 
-[node name="Reports" type="Node3D" parent="FilingCabinet2"]
+[node name="Reports" type="Node3D" parent="FilingCabinet2" unique_id=1048833287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, 0)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=2006083528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh123")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=2064017750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh124")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=1106050963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh125")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=1957748386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh126")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=1065564020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh127")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=637495768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh128")
 
-[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet2/Reports"]
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet2/Reports" unique_id=1061949760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.295, 0)
 mesh = SubResource("mesh129")
 
-[node name="Invoices" type="Node3D" parent="FilingCabinet2"]
+[node name="Invoices" type="Node3D" parent="FilingCabinet2" unique_id=1852671440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.3, 0.03)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet2/Invoices" unique_id=375451350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh130")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet2/Invoices" unique_id=542046053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh131")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet2/Invoices" unique_id=560039410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh132")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet2/Invoices" unique_id=999323542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh133")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Invoices"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet2/Invoices" unique_id=906970925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh134")
 
-[node name="FilingCabinet3" type="Node3D" parent="."]
+[node name="FilingCabinet3" type="Node3D" parent="." unique_id=878310188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, -3.05)
 
-[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet3" unique_id=1166715084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 mesh = SubResource("mesh135")
 
-[node name="Body" type="StaticBody3D" parent="FilingCabinet3/Cabinet"]
+[node name="Body" type="StaticBody3D" parent="FilingCabinet3/Cabinet" unique_id=1209394955]
 
-[node name="Collision" type="CollisionShape3D" parent="FilingCabinet3/Cabinet/Body"]
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet3/Cabinet/Body" unique_id=2031856294]
 shape = SubResource("shape136")
 
-[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet3" unique_id=368132750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.34)
 mesh = SubResource("mesh137")
 
-[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet3" unique_id=1795384366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.38)
 mesh = SubResource("mesh138")
 
-[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet3" unique_id=1512634162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.34)
 mesh = SubResource("mesh139")
 
-[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet3" unique_id=2046226768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.38)
 mesh = SubResource("mesh140")
 
-[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet3" unique_id=1355693806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.34)
 mesh = SubResource("mesh141")
 
-[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet3"]
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet3" unique_id=594427245]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.38)
 mesh = SubResource("mesh142")
 
-[node name="Reports" type="Node3D" parent="FilingCabinet3"]
+[node name="Reports" type="Node3D" parent="FilingCabinet3" unique_id=354393113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, 0)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=1461932300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh143")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=349411175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh144")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=529448294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh145")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=660126723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh146")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=1393031609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh147")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=1822317621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh148")
 
-[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=419668554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.295, 0)
 mesh = SubResource("mesh149")
 
-[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet3/Reports"]
+[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet3/Reports" unique_id=1350280983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.035)
 mesh = SubResource("mesh150")
 
-[node name="Invoices" type="Node3D" parent="FilingCabinet3"]
+[node name="Invoices" type="Node3D" parent="FilingCabinet3" unique_id=829860616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.3, 0.03)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=2049597088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh151")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=472309475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh152")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=1066475118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh153")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=1025831430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh154")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=1597815412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh155")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Invoices"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet3/Invoices" unique_id=369512555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh156")
 
-[node name="FilingCabinet4" type="Node3D" parent="."]
+[node name="FilingCabinet4" type="Node3D" parent="." unique_id=964838794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -3.05)
 
-[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Cabinet" type="MeshInstance3D" parent="FilingCabinet4" unique_id=140376392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 mesh = SubResource("mesh157")
 
-[node name="Body" type="StaticBody3D" parent="FilingCabinet4/Cabinet"]
+[node name="Body" type="StaticBody3D" parent="FilingCabinet4/Cabinet" unique_id=1037661238]
 
-[node name="Collision" type="CollisionShape3D" parent="FilingCabinet4/Cabinet/Body"]
+[node name="Collision" type="CollisionShape3D" parent="FilingCabinet4/Cabinet/Body" unique_id=510746013]
 shape = SubResource("shape158")
 
-[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Drawer0" type="MeshInstance3D" parent="FilingCabinet4" unique_id=1593006753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.34)
 mesh = SubResource("mesh159")
 
-[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Handle0" type="MeshInstance3D" parent="FilingCabinet4" unique_id=994833389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.38)
 mesh = SubResource("mesh160")
 
-[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Drawer1" type="MeshInstance3D" parent="FilingCabinet4" unique_id=1616736584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.34)
 mesh = SubResource("mesh161")
 
-[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Handle1" type="MeshInstance3D" parent="FilingCabinet4" unique_id=94263704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.38)
 mesh = SubResource("mesh162")
 
-[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Drawer2" type="MeshInstance3D" parent="FilingCabinet4" unique_id=295421126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.34)
 mesh = SubResource("mesh163")
 
-[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet4"]
+[node name="Handle2" type="MeshInstance3D" parent="FilingCabinet4" unique_id=1534280695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.38)
 mesh = SubResource("mesh164")
 
-[node name="Reports" type="Node3D" parent="FilingCabinet4"]
+[node name="Reports" type="Node3D" parent="FilingCabinet4" unique_id=1666352455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.3, 0)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=1323723895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh165")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=539063442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh166")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=711072123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh167")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=2103037629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh168")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=1496470229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh169")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=2140242296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh170")
 
-[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=1848077080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.295, 0)
 mesh = SubResource("mesh171")
 
-[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle7" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=27553289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.035)
 mesh = SubResource("mesh172")
 
-[node name="Bundle8" type="MeshInstance3D" parent="FilingCabinet4/Reports"]
+[node name="Bundle8" type="MeshInstance3D" parent="FilingCabinet4/Reports" unique_id=1708635788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.385, 0)
 mesh = SubResource("mesh173")
 
-[node name="Invoices" type="Node3D" parent="FilingCabinet4"]
+[node name="Invoices" type="Node3D" parent="FilingCabinet4" unique_id=2020313415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.3, 0.03)
 
-[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle0" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=421957149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.025, 0)
 mesh = SubResource("mesh174")
 
-[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle1" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=715666467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.035)
 mesh = SubResource("mesh175")
 
-[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle2" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=1810831989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.115, 0)
 mesh = SubResource("mesh176")
 
-[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle3" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=69566821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.16, 0.035)
 mesh = SubResource("mesh177")
 
-[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle4" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=306690283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0)
 mesh = SubResource("mesh178")
 
-[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle5" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=1262354433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.25, 0.035)
 mesh = SubResource("mesh179")
 
-[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Invoices"]
+[node name="Bundle6" type="MeshInstance3D" parent="FilingCabinet4/Invoices" unique_id=2028117574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 0.295, 0)
 mesh = SubResource("mesh180")
 
-[node name="FloorPlant" type="Node3D" parent="."]
+[node name="FloorPlant" type="Node3D" parent="." unique_id=1406377285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0, -2.6)
 
-[node name="Pot" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Pot" type="MeshInstance3D" parent="FloorPlant" unique_id=1874473237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("mesh181")
 
-[node name="Leaf0" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf0" type="MeshInstance3D" parent="FloorPlant" unique_id=1687399561]
 transform = Transform3D(1, 0, 0, 0, 3.16734, 0, 0, 0, 1, 0.0388575, 0.796495, -0.118805)
 mesh = SubResource("mesh182")
 
-[node name="Leaf1" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf1" type="MeshInstance3D" parent="FloorPlant" unique_id=205247418]
 transform = Transform3D(1, 0, 0, 0, 5.2984, 0, 0, 0, 1, 0.000225544, 0.889937, 0.0401099)
 mesh = SubResource("mesh183")
 
-[node name="Leaf2" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf2" type="MeshInstance3D" parent="FloorPlant" unique_id=1448470633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0166248, 0.47, -0.189271)
 mesh = SubResource("mesh184")
 
-[node name="Leaf3" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf3" type="MeshInstance3D" parent="FloorPlant" unique_id=1106817825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115587, 0.515, 0.150797)
 mesh = SubResource("mesh185")
 
-[node name="Leaf4" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf4" type="MeshInstance3D" parent="FloorPlant" unique_id=54270157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.187091, 0.56, -0.0331221)
 mesh = SubResource("mesh186")
 
-[node name="Leaf5" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf5" type="MeshInstance3D" parent="FloorPlant" unique_id=632659563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.160332, 0.605, -0.101949)
 mesh = SubResource("mesh187")
 
-[node name="Leaf6" type="MeshInstance3D" parent="FloorPlant"]
+[node name="Leaf6" type="MeshInstance3D" parent="FloorPlant" unique_id=1144155844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh188")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="FloorPlant"]
+[node name="StaticBody3D" type="StaticBody3D" parent="FloorPlant" unique_id=1097998408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.223623, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorPlant/StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorPlant/StaticBody3D" unique_id=1059744189]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.324968, 0)
 shape = SubResource("CapsuleShape3D_xl1qe")
 
-[node name="EntrancePlant" type="Node3D" parent="."]
+[node name="EntrancePlant" type="Node3D" parent="." unique_id=766342401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, 2.6)
 
-[node name="Pot" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Pot" type="MeshInstance3D" parent="EntrancePlant" unique_id=305996940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("mesh189")
 
-[node name="Leaf0" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf0" type="MeshInstance3D" parent="EntrancePlant" unique_id=1721707281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.38, 0)
 mesh = SubResource("mesh190")
 
-[node name="Leaf1" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf1" type="MeshInstance3D" parent="EntrancePlant" unique_id=1915673832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.140105, 0.425, 0.128338)
 mesh = SubResource("mesh191")
 
-[node name="Leaf2" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf2" type="MeshInstance3D" parent="EntrancePlant" unique_id=2062473670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0166248, 0.47, -0.189271)
 mesh = SubResource("mesh192")
 
-[node name="Leaf3" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf3" type="MeshInstance3D" parent="EntrancePlant" unique_id=649252864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115587, 0.515, 0.150797)
 mesh = SubResource("mesh193")
 
-[node name="Leaf4" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf4" type="MeshInstance3D" parent="EntrancePlant" unique_id=1150650405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.187091, 0.56, -0.0331221)
 mesh = SubResource("mesh194")
 
-[node name="Leaf5" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf5" type="MeshInstance3D" parent="EntrancePlant" unique_id=754121098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.160332, 0.605, -0.101949)
 mesh = SubResource("mesh195")
 
-[node name="Leaf6" type="MeshInstance3D" parent="EntrancePlant"]
+[node name="Leaf6" type="MeshInstance3D" parent="EntrancePlant" unique_id=18578506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0493653, 0.65, 0.183475)
 mesh = SubResource("mesh196")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="EntrancePlant"]
+[node name="StaticBody3D" type="StaticBody3D" parent="EntrancePlant" unique_id=556136996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.223623, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EntrancePlant/StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntrancePlant/StaticBody3D" unique_id=1844726707]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.324968, 0)
 shape = SubResource("CapsuleShape3D_xl1qe")
 
-[node name="BudgetBoard" type="Node3D" parent="."]
+[node name="BudgetBoard" type="Node3D" parent="." unique_id=2022292619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 1.9, -0.8)
 
-[node name="Frame" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Frame" type="MeshInstance3D" parent="BudgetBoard" unique_id=227420809]
 mesh = SubResource("mesh197")
 
-[node name="Surface" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Surface" type="MeshInstance3D" parent="BudgetBoard" unique_id=1708301456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0, 0)
 mesh = SubResource("mesh198")
 
-[node name="Bar0" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar0" type="MeshInstance3D" parent="BudgetBoard" unique_id=152562004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.355, -0.94)
 mesh = SubResource("mesh199")
 
-[node name="Bar1" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar1" type="MeshInstance3D" parent="BudgetBoard" unique_id=173380516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.31, -0.68)
 mesh = SubResource("mesh200")
 
-[node name="Bar2" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar2" type="MeshInstance3D" parent="BudgetBoard" unique_id=1020430053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.265, -0.42)
 mesh = SubResource("mesh201")
 
-[node name="Bar3" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar3" type="MeshInstance3D" parent="BudgetBoard" unique_id=427617944]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.22, -0.16)
 mesh = SubResource("mesh202")
 
-[node name="Bar4" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar4" type="MeshInstance3D" parent="BudgetBoard" unique_id=1923653967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.175, 0.1)
 mesh = SubResource("mesh203")
 
-[node name="Bar5" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar5" type="MeshInstance3D" parent="BudgetBoard" unique_id=2024129180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.13, 0.36)
 mesh = SubResource("mesh204")
 
-[node name="Bar6" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar6" type="MeshInstance3D" parent="BudgetBoard" unique_id=1004433600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.085, 0.62)
 mesh = SubResource("mesh205")
 
-[node name="Bar7" type="MeshInstance3D" parent="BudgetBoard"]
+[node name="Bar7" type="MeshInstance3D" parent="BudgetBoard" unique_id=966092179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.04, 0.88)
 mesh = SubResource("mesh206")
 
-[node name="Entry" type="Marker3D" parent="."]
+[node name="Entry" type="Marker3D" parent="." unique_id=1197583968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.6)
 
-[node name="PreviewCamera" type="Camera3D" parent="."]
+[node name="PreviewCamera" type="Camera3D" parent="." unique_id=1120991772]
 transform = Transform3D(0.707107, -0.374709, 0.599661, 0, 0.848048, 0.529919, -0.707107, -0.374709, 0.599661, 12, 11, 12)
 projection = 1
 size = 13.5
 
-[node name="PreviewLight" type="DirectionalLight3D" parent="."]
+[node name="PreviewLight" type="DirectionalLight3D" parent="." unique_id=634471157]
 transform = Transform3D(0.914971, 0.345267, -0.208853, -0.0785374, 0.660053, 0.747103, 0.395804, -0.667174, 0.631045, 0, 5.50463, 6.34051)
 shadow_enabled = true
 
-[node name="Window1" parent="." instance=ExtResource("1_20yss")]
+[node name="Window1" parent="." unique_id=547244248 instance=ExtResource("1_20yss")]
 transform = Transform3D(0.0293173, 0, 0.99957, 0, 1, 0, -0.99957, 0, 0.0293173, -4.61898, -0.138948, 1.44508)
 
-[node name="Stapler" parent="." instance=ExtResource("2_rtb1w")]
+[node name="Stapler" parent="." unique_id=1995563570 instance=ExtResource("2_rtb1w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.61523, 0.94, -0.424848)
 
-[node name="BoardroomExit" parent="." instance=ExtResource("room_exit")]
+[node name="BoardroomExit" parent="." unique_id=1170867124 instance=ExtResource("room_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.6)
 
-[node name="CharacterBody3D" type="CharacterBody3D" parent="."]
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=192782843]
 
-[node name="Helen" parent="." instance=ExtResource("4_gtgqp")]
+[node name="Helen" parent="." unique_id=12930398 instance=ExtResource("4_gtgqp")]
 transform = Transform3D(-0.971578, 0, -0.236719, 0, 1, 0, 0.236719, 0, -0.971578, 2.84019, 0.801195, -0.314074)
 
-[node name="FinanceManagerPosition" type="Marker3D" parent="Helen"]
+[node name="FinanceManagerPosition" type="Marker3D" parent="Helen" unique_id=833991624]
 transform = Transform3D(-0.971578, 0, 0.236719, 0, 1, 0, -0.236719, 0, -0.971578, 0.0385842, -0.868132, 1.76839)
 
-[node name="ReturnsReport" type="Node3D" parent="."]
+[node name="ReturnsReport" type="Node3D" parent="." unique_id=51413279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0837154, 0.893812, -0.525937)
 visible = false
 
-[node name="Paper" parent="ReturnsReport" instance=ExtResource("returns_paper")]
+[node name="Paper" parent="ReturnsReport" unique_id=315849229 instance=ExtResource("returns_paper")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.368366, 0.286914, 0)
 
-[node name="Approach" type="Marker3D" parent="ReturnsReport"]
+[node name="Approach" type="Marker3D" parent="ReturnsReport" unique_id=1119830321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0.75)
 
-[node name="WalkableArea" parent="." instance=ExtResource("walkable_area")]
-position = Vector3(0, 0.12, 0)
+[node name="WalkableArea" parent="." unique_id=1462008994 instance=ExtResource("walkable_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
-[node name="CollisionShape3D" parent="WalkableArea" index="0"]
+[node name="CollisionShape3D" parent="WalkableArea" index="0" unique_id=104259481]
 shape = SubResource("WalkableBounds")
 
 [editable path="WalkableArea"]
