@@ -17,9 +17,9 @@ material = SubResource("Dark")
 size = Vector3(0.38, 0.008, 0.045)
 
 [node name="SuggestionBox" type="Node3D" unique_id=608492346]
-visible = false
 
 [node name="Box" type="MeshInstance3D" parent="." unique_id=505420113]
+transform = Transform3D(1.27957, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("B")
 
 [node name="Slot" type="MeshInstance3D" parent="." unique_id=177202215]
