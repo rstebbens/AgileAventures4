@@ -95,8 +95,16 @@ static func current() -> Array[String]:
 		step("C3.collect", ["pickup_available"], ["report"], ["pickup_available"]),
 		step("C3.equip", ["report"], ["equipped"]),
 		step("C3.unequip", ["equipped"], [], ["equipped"]),
-		step("C4.Martin", ["equipped", "report"], ["returns_report_handed_over"], ["report", "equipped"])
+		step("C4.Martin", ["equipped", "report"], ["returns_report_handed_over"], ["report", "equipped"]),
+		step("C3.PriyaCommission", ["sales"], ["commission_discovered"]),
+		step("C3.HelenCommission", ["commission_discovered", "opening"], ["commission_discussed"]),
+		step("C4.CommissionPolicy", ["commission_discussed", "returns_report_handed_over"], ["commission_incentives"]),
+		step("C4.SafetyPolicy", ["returns_report_handed_over"], ["safety_reporting"]),
+		step("C4.SafetyActions", ["safety_reporting"], ["health_safety"]),
+		step("C4.SuzyReturns", ["returns_report_handed_over"], ["returns_active"]),
+		step("C4.KevinReturns", ["returns_active"], ["returns_consulted"]),
+		step("C4.SuzyResolution", ["returns_consulted"], ["returns_losses"])
 	]
 	for action in actions:
 		action["once"] = action.id == "C3.costs"
-	return audit(actions, ["warehouse", "sales", "freeze", "training", "finance_costs_observed", "returns_report_handed_over"])
+	return audit(actions, ["warehouse", "sales", "freeze", "training", "finance_costs_observed", "returns_report_handed_over", "commission_incentives", "health_safety", "returns_losses"])

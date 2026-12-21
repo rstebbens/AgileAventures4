@@ -13,6 +13,7 @@ func pure(assertion: Callable) -> void:
 				assertion.call(not s.commit_safety_reporting(route), "No safety before Chapter 4")
 				s.returns_report_discovered = true
 				s.returns_report_handed_over = true
+				s.refresh_chapter_four_objectives()
 				assertion.call(not s.commit_worker_suggestion(0, "approve"), "No suggestions before safety")
 				assertion.call(s.commit_safety_reporting(route) and s.reported_incidents() == (7 if route == "simplify" else 0), "Reporting reveals historical incidents only")
 				assertion.call(s.elapsed_days == 0 and not s.commit_safety_reporting("simplify"), "Reporting neutral and one-time")
@@ -41,6 +42,7 @@ func stacking(assertion: Callable) -> void:
 		s.commit_learning("training", learning.training)
 		s.returns_report_discovered = true
 		s.returns_report_handed_over = true
+		s.refresh_chapter_four_objectives()
 		s.commit_safety_reporting("simplify")
 		for stage in range(5):
 			s.commit_worker_suggestion(stage, "worker" if stage == 3 else "approve")
@@ -66,6 +68,7 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		settings.set_dialogue_mode("classic" if i == 1 else "cinematic")
 		game.state.returns_report_discovered = true
 		game.state.returns_report_handed_over = true
+		game.state.refresh_chapter_four_objectives()
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("FactoryDoor")
 		await play(game, i)
@@ -105,6 +108,7 @@ func play(game, route: int) -> void:
 			await ui.production_complete(game, room, day, "Worker suggestion implemented.")
 		check.call(state.suggestion_stage == stage + 1 and state.elapsed_days == day, "Suggestion advances once")
 		check.call(goggles.visible, "Worker goggles visible after approval")
+		check.call(state.objectives.health_safety.completed == (stage >= 2), "Safety objective completes after physical fixes")
 	game.interactions.interact("BoardroomDoor")
 	game.interactions.interact("WarehouseExit")
 	var warehouse: Node3D = game.active_room

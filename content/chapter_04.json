@@ -135,5 +135,48 @@
 	}
   ],
   "suggestions_complete": "SUGGESTION BOX: Nothing new today. Just an empty crisp packet.",
-  "suggestion_screwdriver": "DAVE: I've already found one of those left-handed screwdrivers."
+  "suggestion_screwdriver": "DAVE: I've already found one of those left-handed screwdrivers.",
+  "commission": {
+    "outcomes": {
+      "orders": "HELEN: Fine. We will leave things as they are. No change in capacity.",
+      "delivery": "HELEN: Right. Commission on accepted deliveries. We expect 5% more capacity from fewer handoffs.",
+      "shared": "HELEN: One delivery target for both departments. We expect 10% more capacity from working together."
+    }
+  },
+  "returns": {
+    "opening_improved": "DAVE: I thought we'd sorted out the warehouse?\nSUZY: We had. Then you showed Martin that bloody report.",
+    "opening_original": "DAVE: How are you getting on with the returns?\nSUZY: Well, Martin's given me another job.",
+    "opening": [
+      "SUZY: I log every returned bike, find somewhere to put it, inspect it and fill out a form.",
+      "SUZY: Every Friday we argue about fair wear and tear. The same bikes turn up on next week's agenda.",
+      "DAVE: Who actually fixes them?",
+      "SUZY: Kevin. He's not invited to the meeting, though.",
+      "@dave_camera",
+      "SUZY: All this paperwork is taking about a quarter of our capacity. Could you speak to Kevin?"
+    ],
+    "active": [
+      "SUZY: We still have that pile of returns. Have you spoken to Kevin?"
+    ],
+    "kevin": [
+      "DAVE: Suzy's sending all the returns to you. Why aren't the people building the bikes getting that feedback?",
+      "KEVIN: Nobody tells us why they come back. I could show the team what I'm finding, and Suzy could tell us straight away.",
+      "DAVE: Sounds better than arguing about it every Friday. I'll speak to Suzy."
+    ],
+    "resolution": [
+      "DAVE: Kevin can share the defects with the people making the bikes. Could you record the fault and get the feedback straight to them?",
+      "SUZY: Instead of waiting for the Friday meeting? I'd get half my bloody warehouse back."
+    ],
+    "choices": [
+      "Agree the simpler returns process.",
+      "Not now."
+    ],
+    "resolved": [
+      "SUZY: Brilliant. We'll log the fault, send the feedback straight to the factory and get the bike repaired. No more waiting for the weekly debate.",
+      "SUZY: We can get back to getting parts to the factory."
+    ],
+    "topic": "Discuss the returns process",
+    "warehouse_topic": "Discuss warehouse layout",
+    "kevin_topic": "Discuss returns with Kevin",
+    "safety_topic": "Discuss health and safety"
+  }
 }

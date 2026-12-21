@@ -50,6 +50,6 @@ A.1/A.2/C use a single `sales_commitment` and a single `sales_throughput` modifi
 
 Each shared production day increments history exactly once. `production_day_advanced` refreshes the cached Sales room; first entry after earlier days uses the same history count. The editable `display_bikes` list sells one illustrative model after the first day, preserving stands and lighting. The remaining five models stay visible. Priya acknowledges later sales. No showroom sale changes Halvefords produced/accepted/waste, delivery target, quality or the capacity calculation. No sale occurs merely because of visits or information-only dialogue.
 
-**Chapter 5 or 6 (deferred):** showroom/retail demand alongside Halvefords, stock replenishment and allocation of manufactured bicycles. No economic or demand mechanics introduced in V1. C3-F02–04 deeper Finance commission conversations, scanning Priya and collectible requirements art remain deferred.
+**Chapter 5 or 6 (deferred):** showroom/retail demand alongside Halvefords, stock replenishment and allocation of manufactured bicycles. No economic or demand mechanics introduced in V1. Chapter 4 now implements the Finance commission decision; scanning Priya and collectible requirements art remain deferred.
 
 Regression: [Priya stage and interaction](../../tests/priya_stage_regression.gd), [Sales routes](../../tests/sales_conversation_regression.gd), [narrative validator](../../tests/narrative_validator.gd). Full visual/touch playtest remains outstanding.

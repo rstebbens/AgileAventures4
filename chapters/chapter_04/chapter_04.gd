@@ -71,8 +71,19 @@ func register_factory() -> void:
 		game.interact_meshes["RetentionWorker"] = meshes[0]
 
 func interact_topic(id: String) -> bool:
-	if game.active_room != game.factory_root or game.state.unlocked_chapter() < 4 or game.production.running:
+	if game.state.unlocked_chapter() < 4 or game.production.running:
 		return false
+	if id == "Suzy" and game.active_room == game.departments.rooms.get("Warehouse") and game.state.returns_stage != "resolved":
+		show_suzy_topics()
+		return true
+	if game.active_room != game.factory_root:
+		return false
+	if id == "Kevin" and game.state.returns_stage == "active":
+		if game.state.safety_reporting_policy == "":
+			show_kevin_topics()
+		else:
+			show_returns_kevin()
+		return true
 	if id == "Kevin" and game.state.safety_reporting_policy == "":
 		show_safety()
 		return true
@@ -176,10 +187,65 @@ func finish_suggestion(stage: int, decision: String) -> void:
 	if decision != "existing":
 		await game.production.present(game, game.state.last_production, "Worker suggestion implemented.")
 
+func commission_outcome(policy: String) -> void:
+	var spoken: Array[String] = [data.commission.outcomes[policy]]
+	game.dialogue.start(spoken)
+
+func show_suzy_topics() -> void:
+	var choices: Array[String] = [data.returns.topic, data.returns.warehouse_topic]
+	game.dialogue.ask("C4_SUZY_TOPICS", "What should we discuss with Suzy?", choices, choose_suzy_topic, "warehouse_choice")
+
+func choose_suzy_topic(label: String) -> void:
+	if label == data.returns.warehouse_topic:
+		game.chapter_03.warehouse.interact("Suzy")
+	elif label == data.returns.topic:
+		show_returns_suzy()
+
+func show_returns_suzy() -> void:
+	var spoken: Array[String] = []
+	match game.state.returns_stage:
+		"":
+			var key := "opening_improved" if not game.state.warehouse_commitment.is_empty() and not game.state.warehouse_busy() else "opening_original"
+			spoken.assign(str(data.returns[key]).split("\n"))
+			spoken.append_array(data.returns.opening)
+			game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_returns.bind("active"))
+		"active":
+			spoken.assign(data.returns.active)
+			game.dialogue.start(spoken)
+		"consulted":
+			spoken.assign(data.returns.resolution)
+			game.dialogue.start(spoken, "explore", "bottom", ask_returns_resolution)
+
+func show_kevin_topics() -> void:
+	var choices: Array[String] = [data.returns.kevin_topic, data.returns.safety_topic]
+	game.dialogue.ask("C4_KEVIN_TOPICS", "What should we discuss with Kevin?", choices, choose_kevin_topic, "warehouse_choice")
+
+func choose_kevin_topic(label: String) -> void:
+	if label == data.returns.kevin_topic:
+		show_returns_kevin()
+	elif label == data.returns.safety_topic:
+		show_safety()
+
+func show_returns_kevin() -> void:
+	var spoken: Array[String] = []
+	spoken.assign(data.returns.kevin)
+	game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_returns.bind("consulted"))
+
+func ask_returns_resolution() -> void:
+	var choices: Array[String] = []
+	choices.assign(data.returns.choices)
+	game.dialogue.ask("C4_RETURNS_RESOLUTION", data.returns.resolution.back(), choices, choose_returns_resolution, "warehouse_choice")
+
+func choose_returns_resolution(label: String) -> void:
+	if label == data.returns.choices[0] and game.state.returns_stage == "consulted":
+		var spoken: Array[String] = []
+		spoken.assign(data.returns.resolved)
+		game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_returns.bind("resolved"))
+	else:
+		game.dialogue.close()
+
+func finish_returns(stage: String) -> void:
+	game.state.advance_returns_stage(stage)
+
 func refresh_objectives(target = null) -> void:
-	if target == null:
-		target = game.state
-	if game.state.unlocked_chapter() < 4:
-		return
-	# Resolution is a future Chapter 4 interaction, not the opening handover.
-	target.set_objective("returns_losses", "Resolve the returns losses", false, 4)
+	game.state.refresh_chapter_four_objectives(target)

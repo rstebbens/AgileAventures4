@@ -1,8 +1,8 @@
 extends RefCounted
-# Version 1 is a Godot Variant data contract, never a live object graph.
+# Versioned Godot Variant data contract, never a live object graph.
 const State = preload("res://scenes/game_state.gd")
 const Checks = preload("res://scenes/state_checks.gd")
-const VERSION := 1
+const VERSION := 2
 const FIELDS := [
 	"choice", "factory_seen", "recovery_discussed", "chapter_02_decided", "chapter_02_complete",
 	"chapter_03_unlocked", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
@@ -12,7 +12,7 @@ const FIELDS := [
 	"hire_limit", "hires", "warehouse_commitment", "warehouse_commitment_count", "warehouse_reconsideration_closed",
 	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route", "retention_worker_discussed", "retention_cost_discovered", "retention_cost_discussed",
 	"finance_costs_observed", "finance_commission_discussed", "commission_policy", "commission_repeat_discussed", "commission_returns_discussed", "sales_requirements_discovered",
-	"sales_commission_discovered", "sales_commitment", "returns_report_discovered", "returns_report_handed_over",
+	"sales_commission_discovered", "sales_commitment", "returns_report_discovered", "returns_report_handed_over", "returns_stage",
 	"safety_reporting_policy", "suggestion_stage", "worker_assembly_choice"
 ]
 const ITEMS := ["scanner", "screwdriver", "checklist", "stapler_01", "returns_report"]
@@ -71,12 +71,14 @@ static func invalid_field(data: Dictionary, s: State) -> String:
 	return "" if data.size() == FIELDS.size() else "unknown field"
 
 static func decode(snapshot) -> Dictionary:
-	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version != VERSION:
-		return {"error": "Unsupported snapshot version. Expected v1."}
+	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, VERSION]:
+		return {"error": "Unsupported snapshot version. Expected v1 or v2."}
 	if snapshot.size() != 2 or not snapshot.get("fields") is Dictionary:
 		return {"error": "Expected version and fields"}
 	var s := State.new()
 	var data: Dictionary = snapshot.fields.duplicate(true)
+	if snapshot.version == 1 and not data.has("returns_stage"):
+		data.returns_stage = ""
 	var bad := invalid_field(data, s)
 	if not bad.is_empty():
 		return {"error": "Missing or invalid snapshot field: " + bad}
@@ -85,6 +87,9 @@ static func decode(snapshot) -> Dictionary:
 			s.get(key).assign(data[key])
 		else:
 			s.set(key, data[key])
+	if snapshot.version == 1:
+		s.apply_commission_modifier()
+		s.refresh_chapter_four_objectives()
 	var errors := Checks.errors(s, "snapshot")
 	if not errors.is_empty():
 		return {"error": errors[0]}
@@ -124,6 +129,8 @@ static func consistency(s: State) -> String:
 		return "Invalid order target"
 	if s.commission_policy not in ["", "orders", "delivery", "shared"] or (not s.finance_commission_discussed and (s.commission_policy != "" or s.commission_repeat_discussed or s.commission_returns_discussed)):
 		return "Invalid commission policy or discovery"
+	if s.returns_stage not in ["", "active", "consulted", "resolved"] or (s.returns_stage != "" and not s.returns_report_handed_over):
+		return "Invalid returns progress"
 	if s.safety_reporting_policy not in ["", "forms", "simplify", "production"] or s.suggestion_stage not in range(6):
 		return "Invalid safety or suggestion progress"
 	if (s.safety_reporting_policy != "" and s.unlocked_chapter() < 4) or (s.suggestion_stage > 0 and s.safety_reporting_policy == ""):
@@ -167,6 +174,16 @@ static func production_error(s: State) -> String:
 		if s.production_modifiers.has(id) != (worker_sources[id] != ""):
 			return "Missing or extra modifier " + id
 	sources.merge(worker_sources)
+	var chapter_sources := {"commission_capacity": s.commission_policy if s.returns_report_handed_over and s.commission_policy in ["delivery", "shared"] else "", "returns_overhead": "bureaucracy" if s.returns_stage in ["active", "consulted"] else ""}
+	for id in chapter_sources:
+		if s.production_modifiers.has(id) != (chapter_sources[id] != ""):
+			return "Missing or extra modifier " + id
+		if s.production_modifiers.has(id):
+			var effect: Dictionary = s.production_modifiers[id]
+			var multiplier: float = 0.75 if id == "returns_overhead" else s.COMMISSION_CAPACITY[s.commission_policy]
+			if effect.multiplier != multiplier or effect.start != effect.committed or effect.end != -1:
+				return "Invalid Chapter 4 modifier " + id
+	sources.merge(chapter_sources)
 	var learning: Dictionary = s.production_modifiers.get("factory_learning", {})
 	var release: Dictionary = s.production_modifiers.get("factory_release", {})
 	if not learning.is_empty():

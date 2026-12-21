@@ -58,7 +58,7 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 			else:
 				slot.icon = preload("res://assets/inventory/item.svg")
 	$InventoryHeading.text = "Inventory (%d/%d)" % [item_ids.size(), $Items.get_child_count()]
-	$Description.text = "Nothing collected yet." if item_ids.is_empty() else "Select an item to inspect it."
+	_show_chapter_hint()
 	show()
 	_scroll_to_chapter.call_deferred()
 	reposition()
@@ -81,6 +81,12 @@ func _scroll_to_chapter() -> void:
 func _select_chapter(page: int) -> void:
 	chapter_page = clampi(page, 1, player_state_ref.unlocked_chapter())
 	_render_chapter()
+	if selected_item == "":
+		_show_chapter_hint()
+
+func _show_chapter_hint() -> void:
+	var hint: String = player_state_ref.chapter_four_hint() if chapter_page == 4 else ""
+	$Description.text = hint if not hint.is_empty() else ("Nothing collected yet." if item_ids.is_empty() else "Select an item to inspect it.")
 
 func _render_chapter() -> void:
 	for index in range($ChapterScroll/Tabs.get_child_count()):
@@ -97,6 +103,8 @@ func _render_chapter() -> void:
 		completed += int(done)
 		lines.append(("✓ " if done else "○ ") + str(objective.get("label", "")))
 	$ObjectiveHeading.text = "Objectives (%d/%d)" % [completed, lines.size()]
+	if chapter_page == 4 and player_state_ref.chapter_four_complete():
+		$ObjectiveHeading.text += " — Complete"
 	$Objectives.text = "\n".join(lines)
 
 func inspect_item(index: int) -> void:

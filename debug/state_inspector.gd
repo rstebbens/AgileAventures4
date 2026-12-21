@@ -35,6 +35,8 @@ static func conversations(game) -> Array[String]:
 		lines.append("Reported historical incidents: %d" % s.reported_incidents())
 		lines.append("Suggestion box — %d/5 phases considered" % s.suggestion_stage)
 		lines.append("Retention / %s — worker %s, cost %s" % [s.retention_route, s.retention_worker_discussed, s.retention_cost_discovered])
+		lines.append("Returns process: " + (s.returns_stage if s.returns_stage != "" else "Speak to Suzy"))
+		lines.append("Chapter 4 complete: " + str(s.chapter_four_complete()))
 		lines.append("Commission policy: " + (s.commission_policy if s.commission_policy != "" else "orders (default)"))
 	var gate := "" if s.chapter_03_unlocked else "Chapter 3 locked"
 	var finance = game.chapter_03.finance
