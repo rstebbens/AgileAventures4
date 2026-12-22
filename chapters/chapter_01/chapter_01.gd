@@ -324,8 +324,10 @@ func setup() -> void:
 
 func ensure_factory() -> void:
 	if is_instance_valid(game.factory_root):
+		game.chapter_03.refresh_factory_recruitment()
 		return
 	game.factory_root = game.world.load_factory(game)
+	game.chapter_03.refresh_factory_recruitment()
 	# Hidden rooms must not contribute collision to the active room.
 	game.factory_root.process_mode = Node.PROCESS_MODE_DISABLED
 	# The authored door owns its destination label; only access status changes at runtime.

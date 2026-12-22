@@ -764,8 +764,44 @@ func run() -> void:
 	await preload("res://tests/chapter_four_outcomes_regression.gd").run(self, scene, check)
 	await preload("res://tests/training_regression.gd").run(self, scene, check)
 	await preload("res://tests/review_regression.gd").run(self, scene, check)
+	await check_recruited_worker(scene)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
+
+func check_recruited_worker(scene: PackedScene) -> void:
+	for recruitment_route in ["unskilled", "skilled"]:
+		var recruitment_game = scene.instantiate()
+		root.add_child(recruitment_game)
+		await process_frame
+		preload("res://debug/test_scenarios.gd").apply(recruitment_game, {"chapter": 3, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
+		var recruited_worker: CharacterBody3D = recruitment_game.factory_root.get_node("Paul")
+		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul initially hidden and disabled: " + recruitment_route)
+		check(recruitment_game.state.commit_finance(recruitment_route), "Commit recruitment: " + recruitment_route)
+		var arrival_day: int = recruitment_game.state.hires[0].arrival
+		while recruitment_game.state.elapsed_days < arrival_day - 1:
+			recruitment_game.state.advance_production_day()
+		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul absent before arrival: " + recruitment_route)
+		recruitment_game.state.advance_production_day()
+		check(recruitment_game.state.elapsed_days == arrival_day and recruited_worker.visible, "Paul appears on arrival while away: " + recruitment_route)
+		check(recruited_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul enabled after arrival: " + recruitment_route)
+		recruitment_game.departments.interact("BoardroomExit")
+		recruitment_game.chapter._visit_factory_independently()
+		check(recruited_worker.is_visible_in_tree(), "Paul present on factory entry: " + recruitment_route)
+		await recruitment_game.chapter._return_from_factory()
+		recruitment_game.chapter._visit_factory_independently()
+		check(recruited_worker.is_visible_in_tree(), "Paul remains present on factory revisit: " + recruitment_route)
+		await recruitment_game.chapter._return_from_factory()
+		var late_recruitment_game = scene.instantiate()
+		root.add_child(late_recruitment_game)
+		await process_frame
+		late_recruitment_game.state.hires.assign(recruitment_game.state.hires)
+		late_recruitment_game.state.elapsed_days = arrival_day
+		late_recruitment_game.chapter.ensure_factory()
+		var late_worker: CharacterBody3D = late_recruitment_game.factory_root.get_node("Paul")
+		check(late_worker.visible and late_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul visible on late factory instantiation: " + recruitment_route)
+		late_recruitment_game.queue_free()
+		recruitment_game.queue_free()
+		await process_frame
 
 func validate_branch(branch: Dictionary) -> void:
 	check(branch.has("lines"), "Dialogue lines exist")
