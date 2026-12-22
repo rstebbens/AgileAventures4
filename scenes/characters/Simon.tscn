@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://c16ooiptae488"]
+
+[ext_resource type="PackedScene" uid="uid://dw15sbucl6ioy" path="res://scenes/characters/Simon.glb" id="1_ri52a"]
+[ext_resource type="Script" uid="uid://c2gf08bgct3jt" path="res://scenes/characters/simon.gd" id="2_0w8qy"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
+height = 2.3857422
+
+[node name="3dFrame" type="CharacterBody3D" unique_id=1598623827]
+
+[node name="Simon" parent="." unique_id=1966772966 instance=ExtResource("1_ri52a")]
+script = ExtResource("2_0w8qy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=370263883]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.1952582, 0.5119854, 0)
+shape = SubResource("CylinderShape3D_142kb")
+
+[node name="Marker3D" type="Marker3D" parent="." unique_id=287070905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15931797, 0, -0.29184437)
