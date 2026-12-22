@@ -86,14 +86,14 @@ func execute(line: String, room: Node3D) -> bool:
 func _find_actor(id: String, room: Node3D) -> Node3D:
 	if not is_instance_valid(room) or not room.is_inside_tree():
 		return null
-	var found: Node3D
+	var matched_actor: Node3D = null
 	for candidate in room.get_tree().get_nodes_in_group(ACTOR_GROUP_PREFIX + id):
 		if candidate is Node3D and room.is_ancestor_of(candidate):
 			# Cached rooms and duplicate instances must not target the wrong actor.
-			if is_instance_valid(found):
+			if is_instance_valid(matched_actor):
 				return null
-			found = candidate
-	return found
+			matched_actor = candidate
+	return matched_actor
 
 func _face_camera(actor: Node3D) -> bool:
 	var camera := actor.get_viewport().get_camera_3d()
@@ -136,10 +136,10 @@ func _animate(actor: Node3D, wanted: String, duration: float = 0.0) -> bool:
 	return true
 
 func _find_clip(player: AnimationPlayer, wanted: String) -> StringName:
-	var found: StringName = &""
+	var matched_clip: StringName = &""
 	for clip in player.get_animation_list():
 		if String(clip).get_file().nocasecmp_to(wanted) == 0:
-			if found != &"":
+			if matched_clip != &"":
 				return &""
-			found = clip
-	return found
+			matched_clip = clip
+	return matched_clip

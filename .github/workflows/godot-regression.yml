@@ -12,9 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test declaration-order rule
+      - name: Test GDScript lint rules
         run: python3 -B -m unittest discover -s tools -p 'test_lint_gdscript.py'
-      - name: Lint GDScript architecture and declaration order
+      - name: Lint GDScript architecture, declarations and names
         run: python3 -B tools/lint_gdscript.py
   regression:
     needs: lint
@@ -34,11 +34,12 @@ jobs:
       - name: Import assets
         timeout-minutes: 5
         run: godot --headless --editor --import --path . --quit --verbose
-      - name: Check script compilation
+      - name: Compile every GDScript with strict warnings
         run: |
-          godot --headless --path . --script res://scenes/diorama.gd --check-only > /tmp/godot-check.log 2>&1 || { cat /tmp/godot-check.log; exit 1; }
-          cat /tmp/godot-check.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' /tmp/godot-check.log; then exit 1; fi
+          # The checkout is mounted into this disposable container under a different UID.
+          # Git 2.34.1 requires exact-directory trust in global/system config.
+          git config --global --add safe.directory "$(pwd -P)"
+          bash tools/check_gdscript.sh
       - name: Headless playthroughs
         env:
           EVENT: ${{ github.event_name }}

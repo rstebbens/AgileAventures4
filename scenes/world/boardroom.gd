@@ -44,18 +44,18 @@ func _unhandled_input(event):
 		if mode == "explore" and (event.keycode == KEY_E or event.keycode == KEY_ENTER):
 			var nearest = ""
 			var distance = 95.0
-			for name in locations:
-				var d = dave.distance_to(locations[name])
+			for location_name in locations:
+				var d = dave.distance_to(locations[location_name])
 				if d < distance:
-					nearest = name
+					nearest = location_name
 					distance = d
 			if nearest != "": _interact(nearest)
 		elif mode == "dialogue" and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER): _advance()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode == "explore":
 		var p = get_global_mouse_position()
-		for name in locations:
-			if p.distance_to(locations[name]) < 55:
-				_interact(name)
+		for location_name in locations:
+			if p.distance_to(locations[location_name]) < 55:
+				_interact(location_name)
 				return
 		target = p
 		walking = true
@@ -104,22 +104,22 @@ func _advance():
 		mode = "explore"
 		panel.visible = false
 
-func _interact(name):
+func _interact(location_name):
 	panel.visible = true
-	if name == "Martin" and outcome != "":
+	if location_name == "Martin" and outcome != "":
 		_say(["MARTIN: We already committed to " + outcome.to_lower() + ". The factory is implementing it.", "DAVE (to camera): Apparently a decision becomes a strategy if you say it confidently enough."])
-	elif name == "Martin":
+	elif location_name == "Martin":
 		_say(["MARTIN: Halvefords want 1,200 bicycles by Christmas. We need to move quickly.", "DAVE: Why 27 gears and not 18?", "MARTIN: A survey of twelve-year-olds suggests more gears are better.", "DAVE: What's the target demographic?", "MARTIN: Middle-aged divorcees. Essentially the same thing.", "DAVE (to camera): You're hearing this too, right?"])
 		# Present the decision after the dialogue sequence.
 		mode = "martin"
 		_martin_dialogue(0)
-	elif name == "Research":
+	elif location_name == "Research":
 		_say(["RESEARCH: Twelve children surveyed. Preferred gear count: 27.", "DAVE (to camera): That's a sample size, not a strategy."])
-	elif name == "Order":
+	elif location_name == "Order":
 		_say(["ORDER: Halvefords. 1,200 bicycles. Delivery by Christmas.", "DAVE: A deadline is not a product vision."])
-	elif name == "Coffee":
+	elif location_name == "Coffee":
 		_say(["DAVE: At least the coffee machine has a clear purpose."])
-	elif name == "Dashboard":
+	elif location_name == "Dashboard":
 		if outcome != "" and not factory_seen:
 			_say(["DAVE: First we need to see what is actually happening on the factory floor."])
 		elif outcome == "":
@@ -199,9 +199,9 @@ func _draw():
 	_person(Vector2(755, 370), Color("#3b8665"), "MARTIN")
 	_person(dave, Color("#8954b5"), "DAVE")
 	if mode == "explore":
-		for name in locations:
-			if dave.distance_to(locations[name]) < 95:
-				draw_arc(locations[name], 38, 0, TAU, 40, Color.YELLOW, 3)
+		for location_name in locations:
+			if dave.distance_to(locations[location_name]) < 95:
+				draw_arc(locations[location_name], 38, 0, TAU, 40, Color.YELLOW, 3)
 
 func _object(p, label, color):
 	draw_rect(Rect2(p.x - 47, p.y - 30, 94, 58), color)

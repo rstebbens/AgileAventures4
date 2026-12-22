@@ -102,6 +102,14 @@ GitHub is authoritative for implementation, defects, development tasks and code 
 - Character-specific friction must have a meaningful, recoverable player response. Distinguish investigation, explicit decisions and deferral from mere Continue clicks. Do not turn every interaction into a menu or add a universal word limit, artificial rewards, personality stats or mandatory extra steps.
 - Review dialogue for recognisable voice even without speaker labels, variation in conversational rhythm, meaningful player agency and natural humour. Agree new dialogue, intervention effects and changes to character development with the owner; reconcile the narrative spreadsheet before implementing them.
 
+## Mandatory GDScript quality rules (including all delegated agents)
+- Every agent, including any sub-agent, must read and apply these rules and [GDScript readability](docs/gdscript-style.md) before editing any script. Pass the same rules to delegated agents; the integrating agent owns validation of their changes.
+- Keep all script/class-level declarations (signals, constants, enums, inner classes and variables, including exported, static and onready state) together at the top, before methods. Do not create shared state simply to hoist local variables.
+- Keep function-local variables at the narrowest appropriate scope, explicitly initialise them before reading, and declare shared locals once at the start of their owning block. Never redeclare or shadow a variable from a parent block, parameter, class, native base class or Godot global/built-in (e.g. `sign`).
+- Use meaningful purpose-specific names, e.g. `organisation_label`, `matched_actor`, `recruitment_dialogue`; do not use vague local names such as `found` or `lines`. Do not hide compiler warnings or weaken quality gates.
+- Godot's native shadowing and use-before-assignment diagnostics are errors in project settings. Both regression and deployment YAML must run the repository linter and compile every GDScript, including inactive scripts and tests. Run these checks before reporting work complete, then the full regression suite. A successful launch or isolated script check is not sufficient.
+- Preserve existing behaviour and public interfaces during naming or declaration refactors. Report any remaining warnings or validation limitations rather than claiming unverified success.
+
 ## GitHub and change management
 - Use the existing AgileAventures4 repository; inspect latest repository version and relevant branch before changes.
 - Preserve user-created assets, scene configurations and Inspector adjustments.

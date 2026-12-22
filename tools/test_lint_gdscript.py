@@ -1,7 +1,12 @@
 """Negative and positive examples for the declaration-order gate."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 
-from lint_gdscript import architecture, reuse_prompts, violations
+from lint_gdscript import architecture, naming_violations, reuse_prompts, violations
 
 
 class DeclarationOrderTests(unittest.TestCase):
@@ -59,6 +64,67 @@ class DeclarationOrderTests(unittest.TestCase):
 
     def test_lambda_is_not_a_class_method(self):
         self.check('var callback = func():\n\tpass\nvar count = 0\nfunc run():\n\tpass\n', [])
+
+
+class NamingTests(unittest.TestCase):
+    def test_ambiguous_locals(self):
+        source = "var lines = []\nfunc run():\n\tvar found = false\n\tif true:\n\t\tvar lines = []\n\tvar matched_actor = null\n"
+        self.assertEqual([n for n, _ in naming_violations(source)], [3, 5])
+
+    def test_nested_classes_and_comments(self):
+        source = 'class Inner:\n\tvar lines = []\n\tfunc run():\n\t\tvar found = null\n\t\tvar spoken_lines = ["var lines"] # var found\n'
+        self.assertEqual([n for n, _ in naming_violations(source)], [4])
+
+    def test_suppression_is_not_a_fix(self):
+        source = '@warning_ignore("shadowed_variable")\nfunc run():\n\tpass\n'
+        self.assertEqual([n for n, _ in naming_violations(source)], [1])
+
+
+class CompilationGateTests(unittest.TestCase):
+    def run_gate(self, git_script, *, actions=False, workspace_matches=True):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "tools").mkdir()
+            (root / "bin").mkdir()
+            shutil.copyfile(Path(__file__).with_name("check_gdscript.sh"),
+                            root / "tools/check_gdscript.sh")
+            for name, body in {
+                "git": git_script,
+                "godot": 'echo "GDScript compilation: 1 scripts, 0 failures."',
+            }.items():
+                executable = root / "bin" / name
+                executable.write_text("#!/usr/bin/env bash\nset -eu\n" + body + "\n")
+                executable.chmod(0o755)
+            env = os.environ.copy()
+            env.update(PATH=str(root / "bin") + os.pathsep + env["PATH"],
+                       GITHUB_ACTIONS="true" if actions else "false",
+                       GITHUB_WORKSPACE=str(root if workspace_matches else root / "tools"))
+            return subprocess.run(["bash", str(root / "tools/check_gdscript.sh")],
+                                  env=env, capture_output=True, text=True)
+
+    def test_valid_manifest_compiles_without_trust_override(self):
+        for actions in (False, True):
+            with self.subTest(actions=actions):
+                result = self.run_gate(
+                    '[[ "$1" == "ls-files" ]]\nprintf "example.gd\\0"',
+                    actions=actions)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_manifest_failure_is_not_retried_with_trust_override(self):
+        result = self.run_gate('[[ "$1" == "ls-files" ]]\nexit 128',
+                               actions=True)
+        self.assertEqual(result.returncode, 128)
+        self.assertNotIn("GDScript compilation:", result.stdout)
+
+    def test_partial_manifest_with_git_failure_cannot_pass(self):
+        result = self.run_gate('printf "example.gd\\0"\nexit 128')
+        self.assertEqual(result.returncode, 128)
+        self.assertNotIn("GDScript compilation:", result.stdout)
+
+    def test_empty_manifest_cannot_pass(self):
+        result = self.run_gate("exit 0")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No GDScript paths found", result.stderr)
 
 
 class ArchitectureTests(unittest.TestCase):

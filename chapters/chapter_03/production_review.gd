@@ -5,27 +5,27 @@ var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://co
 func review_lines() -> Array[String]:
 	var s = game.state
 	var f: Dictionary = s.delivery_forecast()
-	var lines: Array[String] = [data.metrics % [f.expected_good, f.remaining]]
+	var forecast_lines: Array[String] = [data.metrics % [f.expected_good, f.remaining]]
 	if f.remaining == 0:
-		lines.append(data.complete)
+		forecast_lines.append(data.complete)
 	elif f.days < 0:
-		lines.append(data.zero + " %d days left." % f.days_left)
+		forecast_lines.append(data.zero + " %d days left." % f.days_left)
 	else:
-		lines.append(data.forecast % [f.days, f.days_left])
-		lines.append(data.on_track if f.days <= f.days_left else data.late)
+		forecast_lines.append(data.forecast % [f.days, f.days_left])
+		forecast_lines.append(data.on_track if f.days <= f.days_left else data.late)
 	if f.days_left == 0 and f.remaining > 0:
-		lines.append(data.deadline)
+		forecast_lines.append(data.deadline)
 	if s.effective_acceptance() < 1.0:
-		lines.append(data.quality % (100.0 * (1.0 - s.effective_acceptance())))
-	return lines
+		forecast_lines.append(data.quality % (100.0 * (1.0 - s.effective_acceptance())))
+	return forecast_lines
 
 func interact() -> void:
-	var lines := review_lines()
+	var review_dialogue := review_lines()
 	if game.state.can_advance_review():
-		lines.append(data.prompt)
-		game.dialogue.start(lines, "explore", "bottom", ask)
+		review_dialogue.append(data.prompt)
+		game.dialogue.start(review_dialogue, "explore", "bottom", ask)
 	else:
-		game.dialogue.start(lines)
+		game.dialogue.start(review_dialogue)
 
 func ask() -> void:
 	var labels: Array[String] = []
@@ -44,8 +44,8 @@ func choose(label: String) -> void:
 	var result: Dictionary = game.state.advance_review(1 if index == 0 else 7)
 	if result.days == 0:
 		return
-	var lines: Array[String] = [data.recap % [result.days, result.produced, result.accepted, result.rejected]]
+	var production_recap_lines: Array[String] = [data.recap % [result.days, result.produced, result.accepted, result.rejected]]
 	for event in result.events:
-		lines.append(data.events.get(event, event))
-	lines.append_array(review_lines())
-	await game.production.present(game, result, "\n".join(lines), 2.0)
+		production_recap_lines.append(data.events.get(event, event))
+	production_recap_lines.append_array(review_lines())
+	await game.production.present(game, result, "\n".join(production_recap_lines), 2.0)

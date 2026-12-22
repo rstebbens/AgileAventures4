@@ -29,13 +29,13 @@ static func audit(actions: Array, goals: Array, endings: Array = [], limit := LI
 	var seen := {"[]": 0}
 	var paths := ["start"]
 	var parents := [[]]
-	var found := {}
+	var reached_milestones := {}
 	var safe := {}
 	var cursor := 0
 	while cursor < states.size():
 		var facts: Array = states[cursor]
 		for fact in facts:
-			found[fact] = true
+			reached_milestones[fact] = true
 		if goals.all(func(goal): return facts.has(goal)) or endings.any(func(end): return facts.has(end)):
 			safe[cursor] = true
 			cursor += 1
@@ -70,7 +70,7 @@ static func audit(actions: Array, goals: Array, endings: Array = [], limit := LI
 				safe[parent] = true
 				queue.append(parent)
 	for goal in goals:
-		if not found.has(goal):
+		if not reached_milestones.has(goal):
 			errors.append("unreachable required fact " + goal)
 	for i in states.size():
 		if not safe.has(i):

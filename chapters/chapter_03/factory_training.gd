@@ -11,38 +11,38 @@ func interact() -> void:
 	if kevin and kevin.has_method("think"):
 		kevin.think()
 	var progress: Dictionary = game.state.intervention_status().get("factory_learning", {})
-	var lines: Array[String] = []
+	var training_dialogue: Array[String] = []
 	if progress.is_empty():
-		lines.assign(review_lines())
-		lines.append_array(data.opening)
-		game.dialogue.start(lines, "explore", "bottom", ask)
+		training_dialogue.assign(review_lines())
+		training_dialogue.append_array(data.opening)
+		game.dialogue.start(training_dialogue, "explore", "bottom", ask)
 	else:
 		var route: Dictionary = data[progress.source]
-		lines.append(route.pending % progress.remaining if progress.remaining else route.complete)
-		lines.append_array(review_lines())
-		game.dialogue.start(lines)
+		training_dialogue.append(route.pending % progress.remaining if progress.remaining else route.complete)
+		training_dialogue.append_array(review_lines())
+		game.dialogue.start(training_dialogue)
 
 func review_lines() -> Array[String]:
 	var s = game.state
 	var review: Dictionary = data.review
-	var lines: Array[String] = []
+	var quality_review_lines: Array[String] = []
 	var rate: float = s.effective_acceptance()
 	if is_equal_approx(rate, 1.0):
-		lines.append(review.good)
-		return lines
-	lines.append(review.poor[0])
-	lines.append(review.poor[1] % (100.0 * (1.0 - rate)))
+		quality_review_lines.append(review.good)
+		return quality_review_lines
+	quality_review_lines.append(review.poor[0])
+	quality_review_lines.append(review.poor[1] % (100.0 * (1.0 - rate)))
 	var learning: Dictionary = s.intervention_status().get("factory_learning", {})
 	var sales: Dictionary = s.intervention_status().get("sales_throughput", {})
 	if s.sales_commitment.is_empty():
-		lines.append(review.sales)
+		quality_review_lines.append(review.sales)
 	if learning.is_empty():
-		lines.append(review.training)
+		quality_review_lines.append(review.training)
 	elif learning.remaining > 0:
-		lines.append(review.pending)
+		quality_review_lines.append(review.pending)
 	elif not sales.is_empty() and sales.status == "active":
-		lines.append(review.source)
-	return lines
+		quality_review_lines.append(review.source)
+	return quality_review_lines
 
 func ask() -> void:
 	var labels: Array[String] = []

@@ -57,30 +57,30 @@ func interact(id: String) -> bool:
 	if id == "ScrewDriver" and game.active_room == game.departments.rooms.get("Warehouse"):
 		if game.state.inventory.has("screwdriver"):
 			return true
-		var lines: Array[String] = []
+		var screwdriver_messages: Array[String] = []
 		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "res://assets/inventory/screwdriver.svg", preload("res://controllers/item_usage.gd").new().inspection_lines("scanner", "ScrewDriver")):
 			game.active_room.get_node("ScrewDriver").hide()
 			game.objects.erase(id)
 			game.interact_meshes.erase(id)
 			game.interaction_settings.erase(id)
-			lines.append("Collected: Left-handed screwdriver.")
+			screwdriver_messages.append("Collected: Left-handed screwdriver.")
 		else:
-			lines.append("Inventory is full.")
-		game.dialogue.start(lines)
+			screwdriver_messages.append("Inventory is full.")
+		game.dialogue.start(screwdriver_messages)
 		return true
 	if id == "Checklist" and game.active_room == game.departments.rooms.get("Warehouse"):
 		if game.state.inventory.has("checklist"):
 			return true
-		var lines: Array[String] = []
+		var checklist_messages: Array[String] = []
 		if game.state.collect_item("checklist", "Bike assembly checklist", "A checklist showing the bike assembly sequence.", "res://assets/inventory/checklist.svg"):
 			game.active_room.get_node("Checklist").hide()
 			game.objects.erase("Checklist")
 			game.interact_meshes.erase("Checklist")
 			game.interaction_settings.erase("Checklist")
-			lines.append("Collected: Bike assembly checklist.")
+			checklist_messages.append("Collected: Bike assembly checklist.")
 		else:
-			lines.append("Inventory is full.")
-		game.dialogue.start(lines)
+			checklist_messages.append("Inventory is full.")
+		game.dialogue.start(checklist_messages)
 		return true
 	if id != "Suzy" or game.active_room != game.departments.rooms.get("Warehouse"):
 		return false
@@ -102,12 +102,12 @@ func interact(id: String) -> bool:
 			game.dialogue.start(revisit, "explore", "bottom", reconsideration_choices)
 		return true
 	discussion = ""
-	var lines: Array[String] = []
-	lines.assign(data["opening"])
+	var opening_dialogue: Array[String] = []
+	opening_dialogue.assign(data["opening"])
 	var suzy = game.active_room.get_node("SuzyRigged")
 	suzy.set_engaged(true)
 	search_home = suzy.global_position
-	game.dialogue.start(lines, "explore", "bottom", show_choices, opening_action)
+	game.dialogue.start(opening_dialogue, "explore", "bottom", show_choices, opening_action)
 	return true
 
 func show_choices() -> void:
@@ -127,9 +127,9 @@ func choose(key: String) -> void:
 			game.dialogue.start(ending, "explore", "bottom", Callable(), Callable(), func(): commit(key))
 		return
 	discussion = key
-	var lines: Array[String] = []
-	lines.assign(data["branches"][key]["lines"])
-	game.dialogue.start(lines, "explore", "bottom", show_choices)
+	var branch_dialogue: Array[String] = []
+	branch_dialogue.assign(data["branches"][key]["lines"])
+	game.dialogue.start(branch_dialogue, "explore", "bottom", show_choices)
 
 func commit(key: String) -> void:
 	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
@@ -202,9 +202,9 @@ func reconsideration_selected(key: String) -> void:
 		keep_arrangement()
 		return
 	proposed_reorganisation = key
-	var lines: Array[String] = []
-	lines.assign(data["reconsideration"]["objection"])
-	game.dialogue.start(lines, "explore", "bottom", confirm_reorganisation)
+	var objection_dialogue: Array[String] = []
+	objection_dialogue.assign(data["reconsideration"]["objection"])
+	game.dialogue.start(objection_dialogue, "explore", "bottom", confirm_reorganisation)
 
 func keep_arrangement() -> void:
 	game.state.warehouse_reconsideration_closed = true
@@ -219,9 +219,9 @@ func confirm_selected(index: int) -> void:
 	if index == 0:
 		keep_arrangement()
 	elif index == 1:
-		var lines: Array[String] = []
-		lines.assign(data["reconsideration"]["acceptance"])
-		game.dialogue.start(lines, "explore", "bottom", Callable(), Callable(), commit_reorganisation)
+		var acceptance_dialogue: Array[String] = []
+		acceptance_dialogue.assign(data["reconsideration"]["acceptance"])
+		game.dialogue.start(acceptance_dialogue, "explore", "bottom", Callable(), Callable(), commit_reorganisation)
 
 func commit_reorganisation() -> void:
 	var key := proposed_reorganisation

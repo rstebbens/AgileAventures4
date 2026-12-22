@@ -100,9 +100,9 @@ func complete_topic(topic: String, next: Callable = Callable()) -> void:
 # Question callbacks attach to the last spoken line; terminal callbacks wait for
 # Continue, close the panel and return control before another Helen interaction.
 func say(raw: Array, next: Callable = Callable(), terminal: bool = false) -> void:
-	var lines: Array[String] = []
-	lines.assign(raw)
-	game.dialogue.start(lines, "explore", "bottom", Callable() if terminal else next, Callable(), next if terminal else Callable())
+	var spoken_lines: Array[String] = []
+	spoken_lines.assign(raw)
+	game.dialogue.start(spoken_lines, "explore", "bottom", Callable() if terminal else next, Callable(), next if terminal else Callable())
 
 # PHASE: ABOUT TO ASK. All Finance menus use this one route. A continuation
 # explicitly requests the current authored line; a revisit uses its topic label.

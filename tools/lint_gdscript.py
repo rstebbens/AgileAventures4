@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep GDScript class declarations above methods (AA4-D001)."""
+"""Enforce GDScript declaration order, naming and architectural rules."""
 
 import argparse
 import re
@@ -62,6 +62,28 @@ def violations(source):
                 yield number
             if re.match(r"^class\s+", code):
                 scopes.append({"header": indent, "member": None, "method": False})
+
+
+
+def naming_violations(source):
+    """Reject recurring ambiguous local names and warning suppression.
+
+    Native Godot handles identifier collisions and assignment analysis.
+    Existing class-level dialogue APIs named lines remain unchanged.
+    """
+    methods = []
+    for number, indent, code in statements(source):
+        while methods and indent <= methods[-1]:
+            methods.pop()
+        if re.match(r"^@warning_ignore(?:_start|_restore)?\b", code):
+            yield number, "AA4-D005 do not suppress compiler warnings; fix the cause"
+        while (annotation := ANNOTATION.match(code)):
+            code = code[annotation.end():]
+        if METHOD.match(code):
+            methods.append(indent)
+        match = re.match(r"^(?:static\s+)?var\s+(found|lines)\b", code)
+        if match and (match[1] == "found" or methods):
+            yield number, f"AA4-D004 use a purpose-specific name instead of {match[1]}"
 
 
 CLOCK = re.compile(r"\belapsed_days\s*(?:[-+*/%&|^]|<<|>>|\*\*)?=(?!=)")
@@ -146,6 +168,9 @@ def main():
             errors += severity == "error"
         for line in violations(source):
             print(f"{path}:{line}: AA4-D001 class declaration must appear before methods")
+            errors += 1
+        for line, advice in naming_violations(source):
+            print(f"{path}:{line}: {advice}")
             errors += 1
     for message in reuse_prompts(sources):
         print(message)
