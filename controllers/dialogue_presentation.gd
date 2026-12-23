@@ -21,11 +21,13 @@ var reveal_line := ""
 var reveal_progress := 0.0
 var classic_style: StyleBox
 var history_requested := false
+var prompt_scroll_unlocked := false
 @onready var speaker: Label = $Stack/Header/Speaker
 @onready var continue_hint: Button = $Stack/ContinueHint
 @export var cinematic_style: StyleBox
 @export var choice_theme: Theme
 @export_range(0.1, 0.8) var prompt_height_fraction := 0.35
+@export_range(0.0, 1.0, 0.05) var scroll_unlock_fraction := 0.8
 
 # Native containers own placement. Only the responsive preset selection is scripted.
 @export_enum("Auto", "Subtitle", "Compact", "Detailed") var default_layout := 0
@@ -125,12 +127,12 @@ func fit_dialogue() -> void:
 	if not cinematic and size.y <= logical.y:
 		position = position.clamp(Vector2.ZERO, (logical - size).max(Vector2.ZERO))
 
-# Shared Inspector-editable theme; classic mode retains its normal style.
+# Shared Inspector-editable theme for both response layouts.
 func style_choice(button: Button) -> void:
-	for state in ["hover", "pressed", "focus"]:
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		button.add_theme_stylebox_override(state, choice_theme.get_stylebox(state, "Button"))
-	if cinematic:
-		button.add_theme_stylebox_override("normal", choice_theme.get_stylebox("normal", "Button"))
+	for colour_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(colour_name, choice_theme.get_color(colour_name, "Button"))
 
 func set_choices(options: Array[String], callback: Callable, layout: int = 0) -> void:
 	choice_generation += 1
@@ -143,6 +145,8 @@ func set_choices(options: Array[String], callback: Callable, layout: int = 0) ->
 	# Defensive compatibility with an externally changed label; chapters should
 	# use DialogueSession rather than assigning to this visual control.
 	if message.text != reveal_line:
+		dialogue_scroll.scroll_vertical = 0
+		prompt_scroll_unlocked = false
 		finish_reveal()
 	if options.size() > 1:
 		finish_reveal()
@@ -227,8 +231,6 @@ func apply_mode(mode: String) -> void:
 	apply_layout()
 	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
 	for child in actions.get_children():
-		if not cinematic:
-			child.remove_theme_stylebox_override("normal")
 		style_choice(child)
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
@@ -249,11 +251,12 @@ func prompt_has_visible_area() -> bool:
 
 func prompt_overflows() -> bool:
 	var bar := dialogue_scroll.get_v_scroll_bar()
-	return bar.max_value - bar.page > 1.0
+	return bar.max_value - bar.page - bar.min_value > 1.0
 
 func prompt_unread() -> bool:
 	var bar := dialogue_scroll.get_v_scroll_bar()
-	return prompt_overflows() and bar.value < bar.max_value - bar.page - 1.0
+	var scroll_range := maxf(0.0, bar.max_value - bar.page - bar.min_value)
+	return not prompt_scroll_unlocked and scroll_range > 1.0 and bar.value < bar.min_value + floorf(scroll_range * scroll_unlock_fraction)
 
 func update_mobile_caption() -> void:
 	if not is_instance_valid(speaker):
@@ -265,12 +268,15 @@ func update_mobile_caption() -> void:
 	# Keep the original message intact for chapter controllers and reveal logic.
 	var can_continue: bool = actions.get_child_count() == 1 and actions.get_child(0).text == "Continue"
 	var more := prompt_unread()
+	# Only latch a genuinely scrolled overflowing prompt; a transient zero range
+	# during native container reflow must not permanently unlock a new line.
+	if cinematic and prompt_overflows() and not more:
+		prompt_scroll_unlocked = true
 	continue_hint.visible = mobile_cinematic and (more or can_continue)
 	continue_hint.disabled = more or not can_continue
 	continue_hint.text = "Swipe to read more" if more and touch_mode else ("Scroll to read more" if more else ("Next ›" if prompt_overflows() else "Tap to continue ›"))
 	for child in actions.get_children():
-		if actions.get_child_count() > 1:
-			child.disabled = cinematic and more
+		child.disabled = cinematic and more
 
 func present_line(history: String, line: String) -> void:
 	history_requested = not history.is_empty()
@@ -278,6 +284,7 @@ func present_line(history: String, line: String) -> void:
 	dialogue_history.visible = history_requested and not cinematic
 	message.text = line
 	dialogue_scroll.scroll_vertical = 0
+	prompt_scroll_unlocked = false
 	reveal_line = line
 	update_mobile_caption()
 	reveal_progress = 0.0
