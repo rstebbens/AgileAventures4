@@ -45,7 +45,8 @@ func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		var left: MeshInstance3D = priya.stage_face.meshes["left"]
 		var right: MeshInstance3D = priya.stage_face.meshes["right"]
 		check.call(is_equal_approx(mouth.get_blend_shape_value(mouth.find_blend_shape_by_name("Smile")), 1.0), "Priya smile activates real imported shape")
-		check.call(is_equal_approx(left.get_blend_shape_value(left.find_blend_shape_by_name("SetHigh")), 1.0) and is_equal_approx(right.get_blend_shape_value(right.find_blend_shape_by_name("SetHigh")), 1.0), "Priya both brows act together")
+		await tree.create_timer(0.35).timeout
+		check.call(is_equal_approx(left.get_blend_shape_value(left.find_blend_shape_by_name("SetHigh")), 1.0) and is_equal_approx(right.get_blend_shape_value(right.find_blend_shape_by_name("SetHigh")), 1.0), "Priya both brows tween together")
 	var original_approach: Vector3 = approach.global_position
 	check.call(stage.execute("@priya_camera", room) and approach.global_position.is_equal_approx(original_approach), "Camera-facing rotates art without moving authored approach")
 	await tree.create_timer(0.25).timeout

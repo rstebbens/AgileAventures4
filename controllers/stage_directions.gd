@@ -7,7 +7,7 @@ static func is_command(line: String) -> bool:
 	return line.strip_edges().begins_with("@")
 
 # @actor_camera, @actor_animate.clip, @actor_expression.pose,
-# @actor_brow.left|right|both.pose. Optional :seconds applies to the pose/clip.
+# @actor_brow.left|right|both.pose. Optional :seconds applies to the pose/clip; brows also accept :seconds:tween.
 # Return an empty dictionary for anything outside the supported grammar.
 static func parse(line: String) -> Dictionary:
 	var text := line.strip_edges()
@@ -27,14 +27,21 @@ static func parse(line: String) -> Dictionary:
 	if parts.size() != 2:
 		return {}
 	var argument := parts[1].split(":", true)
-	if argument.size() > 2 or argument[0].is_empty() or argument[0] != argument[0].strip_edges():
+	if argument.size() > (3 if action == "brow" else 2) or argument[0].is_empty() or argument[0] != argument[0].strip_edges():
 		return {}
 	var seconds := 0.0 # No suffix means persistent facial pose / natural body clip.
-	if argument.size() == 2:
+	var tween_duration := -1.0 # Omitted: use the actor facial controller default.
+	if argument.size() >= 2:
 		if not argument[1].is_valid_float():
 			return {}
 		seconds = argument[1].to_float()
-		if not is_finite(seconds) or seconds <= 0.0:
+		if not is_finite(seconds) or seconds < 0.0 or (seconds == 0.0 and argument.size() != 3):
+			return {}
+	if argument.size() == 3:
+		if not argument[2].is_valid_float():
+			return {}
+		tween_duration = argument[2].to_float()
+		if not is_finite(tween_duration) or tween_duration < 0.0:
 			return {}
 	var pose := argument[0].to_lower()
 	match action:
@@ -46,7 +53,7 @@ static func parse(line: String) -> Dictionary:
 		"brow":
 			var brow := pose.split(".")
 			if brow.size() == 2 and brow[0] in ["left", "right", "both"] and brow[1] in ["high", "med", "medium", "low"]:
-				return {"actor": actor, "action": action, "channel": brow[0], "pose": "med" if brow[1] == "medium" else brow[1], "duration": seconds}
+				return {"actor": actor, "action": action, "channel": brow[0], "pose": "med" if brow[1] == "medium" else brow[1], "duration": seconds, "tween_duration": tween_duration}
 	return {}
 
 static func next_spoken_index(lines: Array[String], index: int) -> int:
@@ -77,7 +84,7 @@ func execute(line: String, room: Node3D) -> bool:
 		"animate":
 			return _animate(actor, command["clip"], command["duration"])
 		"expression", "brow":
-			if actor.has_method("set_stage_expression") and actor.set_stage_expression(command["channel"], command["pose"], command["duration"]):
+			if actor.has_method("set_stage_expression") and actor.set_stage_expression(command["channel"], command["pose"], command["duration"], command.get("tween_duration", -1.0)):
 				return true
 			push_warning("Stage expression not supported by actor: " + line)
 			return false

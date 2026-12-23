@@ -323,9 +323,9 @@ func _initialize() -> void:
 	var valid_syntax := errors.is_empty()
 	errors.assign(baseline)
 	require(valid_syntax, "Self-test: valid stage command rejected")
-	for cue in ["@dave_expression.smile", "@dave_expression.sad:2.5", "@dave_expression.neutral", "@dave_brow.left.high", "@dave_brow.right.low:2", "@dave_brow.both.medium", "@dave_animate.thinking:3"]:
+	for cue in ["@dave_expression.smile", "@dave_expression.sad:2.5", "@dave_expression.neutral", "@dave_brow.left.high", "@dave_brow.right.low:2", "@dave_brow.left.high:6:0.5", "@dave_brow.both.low:0:0.75", "@dave_brow.both.medium:2:0", "@dave_brow.both.medium", "@dave_animate.thinking:3"]:
 		require(not StageDirections.parse(cue).is_empty(), "Self-test: valid emote rejected: " + cue)
-	for cue in ["@dave_expression.happy", "@dave_expression.smile:-1", "@dave_expression.sad:0", "@dave_expression.sad:no", "@dave_expression.sad:1:2", "@dave_brow.middle.low", "@dave_brow.left.sad", "@dave_animate.thinking:", "@dave_camera:3"]:
+	for cue in ["@dave_expression.happy", "@dave_expression.smile:-1", "@dave_expression.sad:0", "@dave_expression.sad:no", "@dave_expression.sad:1:2", "@dave_brow.left.high:0", "@dave_brow.left.high:1:-0.2", "@dave_brow.left.high:1:no", "@dave_brow.left.high:1:0.2:1", "@dave_brow.left.high::0.2", "@dave_animate.thinking:3:0.2", "@dave_brow.middle.low", "@dave_brow.left.sad", "@dave_animate.thinking:", "@dave_camera:3"]:
 		require(StageDirections.parse(cue).is_empty(), "Self-test: invalid emote accepted: " + cue)
 	for error in errors:
 		printerr("NARRATIVE ERROR: " + error)

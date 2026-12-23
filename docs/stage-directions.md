@@ -48,6 +48,8 @@ The current DaveRigged GLB also exports variant clip names `Walk.001`, `Walk.002
 
 `med` is an accepted shorthand for `medium`. Each eyebrow has its own timer. `both` is a convenient way to set the two channels together.
 
+Eyebrows use a native eased blend-shape tween. The optional second suffix is `:duration:tween` (seconds). For example `@dave_brow.left.high:6:0.8` raises the brow over 0.8 seconds, holds it for six seconds, then relaxes to medium. Omit the tween suffix for the actor’s StageFace Inspector `eyebrow_tween_duration` (default 0.25 s). The automatic reset uses `eyebrow_relax_duration` (default 0.40 s). `@dave_brow.left.high:0:0.8` is an untimed pose with a custom tween; `:6:0` is an instant entry followed by a timed hold. Mouth and body cues retain their existing syntax and timing. An interrupted tween continues from the current blend weights; a newer cue cancels the earlier timer and tween.
+
 ## Duration and reset rules
 
 | Situation | Result |
@@ -58,7 +60,7 @@ The current DaveRigged GLB also exports variant clip names `Walk.001`, `Walk.002
 | No duration on a finite body clip | Play once and return to Idle. Idle and Walk loop naturally. |
 | Timed body clip | Play/repeat for the specified period, then return to Idle. Walking or scanning takes priority. |
 
-Durations must be positive finite numbers (decimals allowed); omit the suffix for no timer. A timed command does **not** wait or pause the conversation, and timers continue during exploration. The default pose is restored, not the previous expression. Camera, body, mouth, left eyebrow and right eyebrow are independent; changing one does not reset another. Consecutive commands execute in order immediately, not sequentially after each duration.
+Durations must be positive finite numbers (decimals allowed); omit the suffix for no timer. With an explicit eyebrow tween suffix, zero hold means persistent, and zero tween means instant. A positive eyebrow duration is the full hold after the entry tween finishes. A timed command does **not** wait or pause the conversation, and timers continue during exploration. The default pose is restored, not the previous expression. Camera, body, mouth, left eyebrow and right eyebrow are independent; changing one does not reset another. Consecutive commands execute in order immediately, not sequentially after each duration.
 
 ## Copy-and-paste JSON examples
 
@@ -110,7 +112,7 @@ The smile persists until the neutral command on the later spoken line. Thinking 
 | `@actor_camera` | Turn a registered actor towards the active camera. |
 | `@actor_animate.clip` | Play a real AnimationPlayer clip. Example: `@helen_animate.thinking`. |
 | `@actor_expression.pose` | Facial expression (currently implemented for Dave only). |
-| `@actor_brow.side.pose` | Independent eyebrow command (currently implemented for Dave only). |
+| `@actor_brow.side.pose` | Independent eyebrow command (Dave and Priya support this). |
 
 Replace `actor` with a registered lower-case actor ID: `dave`, `helen`, `martin`, `kevin`, or `suzy`. Facial cues and timed body clips require the actor's controller to support them. Register/configure new characters using [the lifecycle and rig instructions](dialogue-lifecycle.md#register-another-character-in-godot).
 
