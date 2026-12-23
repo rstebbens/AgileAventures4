@@ -20,7 +20,7 @@ A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbe
 
 ### Cinematic dialogue controls
 
-Long prompts unlock choices and Next at 80% of the available vertical scroll range; short prompts require no scrolling. In the Godot Inspector, select **DialoguePresentation → Scroll Unlock Fraction** to adjust the threshold (default 0.80). Response buttons use opaque purple when available, 90%-opaque charcoal when locked, and Swipe/Next hints use 85%-opaque purple. All action text remains fully opaque white. Edit the shared `scenes/ui/DialogueTheme.tres` resource to change these styles.
+Long prompts unlock choices and Next at 80% of the available vertical scroll range; short prompts require no scrolling. In the Godot Inspector, select **DialoguePresentation → Scroll Unlock Fraction** to adjust the threshold (default 0.80). Response buttons use opaque dark charcoal when available but unselected, purple only for hover/press (with a purple focus outline), 90%-opaque lighter charcoal when locked, and Swipe/Next hints use 85%-opaque purple. All action text remains fully opaque white. Edit the shared `scenes/ui/DialogueTheme.tres` resource to change these styles.
 
 ### Eyebrow tweening (Dave and Priya)
 

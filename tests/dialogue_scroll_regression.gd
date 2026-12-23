@@ -17,7 +17,8 @@ func run(tree: SceneTree, panel, assertion: Callable) -> void:
 	assertion.call(panel.actions.get_child(0).disabled and panel.actions.get_child(1).disabled, "Choices are locked before the threshold")
 	assertion.call(panel.continue_hint.visible and panel.continue_hint.disabled and panel.continue_hint.text == "Swipe to read more", "Locked choices show readable swipe guidance")
 	var choice_button: Button = panel.actions.get_child(0)
-	assertion.call(choice_button.get_theme_stylebox("normal").bg_color.is_equal_approx(Color("#6339a2")), "Choices use opaque purple")
+	assertion.call(choice_button.get_theme_stylebox("normal").bg_color.is_equal_approx(Color("#302b36")), "Unselected choices use opaque neutral charcoal")
+	assertion.call(choice_button.get_theme_stylebox("hover").bg_color.is_equal_approx(Color("#63329a")) and choice_button.get_theme_stylebox("pressed").bg_color.is_equal_approx(Color("#6339a2")) and choice_button.get_theme_stylebox("hover_pressed").bg_color.is_equal_approx(Color("#6339a2")), "Purple is reserved for hover and selection feedback")
 	assertion.call(choice_button.get_theme_stylebox("disabled").bg_color.is_equal_approx(Color(0.270588, 0.25098, 0.298039, 0.9)), "Disabled choices use readable charcoal")
 	assertion.call(choice_button.get_theme_color("font_color") == Color.WHITE and choice_button.get_theme_color("font_disabled_color") == Color.WHITE, "Available and disabled choice text remain white")
 	assertion.call(panel.continue_hint.get_theme_stylebox("disabled").bg_color.is_equal_approx(Color(0.388235, 0.223529, 0.635294, 0.85)), "Swipe hint has 85 percent purple background")
@@ -30,7 +31,21 @@ func run(tree: SceneTree, panel, assertion: Callable) -> void:
 	assertion.call(scrollbar.value < scrollbar.max_value - scrollbar.page and not panel.prompt_unread(), "80 percent unlocks before the bottom")
 	assertion.call(not choice_button.disabled and not panel.actions.get_child(1).disabled and not panel.continue_hint.visible, "Choices unlock without requiring the last scroll pixels")
 	assertion.call(submitted_responses[0] == 0, "Scrolling does not select a response")
-	choice_button.pressed.emit()
+	# Native pointer press/release: only the chosen button enters its purple
+	# pressed draw mode, and the choice still commits once on release.
+	var other_choice: Button = panel.actions.get_child(1)
+	var pointer_position := choice_button.get_global_rect().get_center()
+	var pointer_event := InputEventMouseButton.new()
+	pointer_event.position = pointer_position
+	pointer_event.global_position = pointer_position
+	pointer_event.button_index = MOUSE_BUTTON_LEFT
+	pointer_event.pressed = true
+	tree.root.push_input(pointer_event, true)
+	var selected_mode := choice_button.get_draw_mode()
+	assertion.call(selected_mode == BaseButton.DRAW_PRESSED or selected_mode == BaseButton.DRAW_HOVER_PRESSED, "Native press selects the intended purple button")
+	assertion.call(other_choice.get_draw_mode() == BaseButton.DRAW_NORMAL, "Unselected choice stays neutral while another is pressed")
+	pointer_event.pressed = false
+	tree.root.push_input(pointer_event, true)
 	await settle(tree)
 	assertion.call(submitted_responses[0] == 1, "An explicit enabled choice still dispatches once")
 	panel.dialogue_scroll.scroll_vertical = 0
