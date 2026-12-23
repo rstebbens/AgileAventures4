@@ -422,6 +422,26 @@ func run() -> void:
 	# Observe the stamp synchronously when it enters the tree. Frame polling
 	# can miss the whole 1.45-second clip on a slow runner at high time scale.
 	Engine.time_scale = 1.0
+	# Normal playback must also sample the full authored clip, not merely
+	# unblock dialogue. Keep the stamp visible until its native finish signal.
+	var normal_stamp = preload("res://scenes/ui/RejectionStamp.tscn").instantiate()
+	game.camera.add_child(normal_stamp)
+	var impact_clip: Animation = normal_stamp.animation.get_animation("impact")
+	var initial_impact: Vector3 = impact_clip.track_get_key_value(0, 0)
+	var final_impact: Vector3 = impact_clip.track_get_key_value(0, impact_clip.track_get_key_count(0) - 1)
+	var normal_lettering: Node3D = normal_stamp.get_node("Lettering")
+	var normal_finished := [false]
+	normal_stamp.animation.animation_finished.connect(func(clip_name: StringName): normal_finished[0] = clip_name == &"impact", CONNECT_ONE_SHOT)
+	normal_stamp.play_stamp(game.camera)
+	check(normal_lettering.scale.is_equal_approx(initial_impact), "Normal rejection stamp applies its first authored key immediately")
+	for attempt in range(100):
+		if normal_stamp.playback_complete:
+			break
+		await create_timer(0.05).timeout
+	check(normal_finished[0] and normal_stamp.playback_complete, "Normal rejection stamp finishes through its native animation signal")
+	check(normal_lettering.scale.is_equal_approx(final_impact), "Normal rejection stamp reaches its final authored scale")
+	normal_stamp.queue_free()
+	await process_frame
 	var stamp_observation := {"instance_id": 0, "animation_disabled": false}
 	var capture_stamp := func(child: Node):
 		if child.scene_file_path != "res://scenes/ui/RejectionStamp.tscn":
