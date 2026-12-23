@@ -57,6 +57,8 @@ func face_camera(): pass
 func set_orientation(_strategy, _autonomy): pass
 func set_colour_groups(_groups): pass
 func sync_equipment(_item): pass
+# Presentation-only recruitment synchronisation has no scene in this adapter.
+func refresh_recruitment(_game_state): pass
 func present(_game, _result, _message = "", _speed = 1.0): pass
 
 func actions() -> Dictionary:
@@ -110,6 +112,8 @@ func department_actions(result: Dictionary) -> void:
 					result["policy." + str(i)] = f.choose_commission_policy.bind(i)
 			elif topic in [5, 6]:
 				result[["commission.repeat", "commission.returns"][topic - 5]] = f.followup_complete.bind(topic)
+			elif topic == 2:
+				result["costs"] = f.costs_complete
 			elif topic != 0:
 				result[["", "training", "costs", "commission"][topic]] = f.initial_choice.bind(topic)
 			elif not state.finance_topics.has("freeze"):

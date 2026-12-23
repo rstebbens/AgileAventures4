@@ -58,7 +58,9 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	var finance: Dictionary = game.chapter_03.finance.data
 	game.interactions.interact("Helen")
 	await ui.read_lines(game)
+	await ui.choose_intervention(game, "C3_FINANCE_OPENING_INTERRUPT", finance.opening_intervention, 0)
 	await ui.select_response(game, finance.initial[2])
+	await ui.choose_intervention(game, "C3_FINANCE_COSTS_INTERRUPT", finance.costs_intervention, 0)
 	game.interactions.interact("ReturnsReport")
 	await ui.read_lines(game)
 	game.state.equip_item("returns_report")

@@ -86,11 +86,20 @@ func play(game, route: int) -> void:
 	var room: Node3D = game.factory_root
 	var box: Node3D = room.get_node("SuggestionBox")
 	var board: Label3D = room.get_node("SafetyDashboard/Reported")
-	var goggles: Node3D = room.get_node("FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment/SafetyGoggles")
+	var retention_actor: Node3D = game.chapter_04.retention_worker()
+	var goggles: Node3D = retention_actor.find_child("SafetyGoggles", true, false) if retention_actor else null
 	var bandage: Node3D = room.find_child("Bandage", true, false)
 	check.call(is_instance_valid(bandage) and bandage.visible, "Chapter 4 reveals Kevin's bandaged hand before the injury dialogue")
 	if route == 0 and is_instance_valid(bandage):
 		await verify_bandage_attachment(room, bandage)
+	check.call(is_instance_valid(goggles), "Andrew has safety goggles")
+	if not is_instance_valid(goggles):
+		return
+	var goggles_attachment := goggles.get_parent() as BoneAttachment3D
+	check.call(is_instance_valid(goggles_attachment) and goggles_attachment.bone_name == "Head-obj", "Goggles attach to Andrew's head")
+	if is_instance_valid(goggles_attachment):
+		var goggles_skeleton := goggles_attachment.get_parent() as Skeleton3D
+		check.call(is_instance_valid(goggles_skeleton) and goggles_skeleton.find_bone("Head-obj") == goggles_attachment.bone_idx and goggles_attachment.bone_idx >= 0, "Andrew's native head attachment resolves")
 	check.call(board.text.begins_with("0") and not box.visible and not goggles.visible, "Initial safety dashboard and locked suggestions")
 	game.interactions.interact("Kevin")
 	await ui.read_lines(game)

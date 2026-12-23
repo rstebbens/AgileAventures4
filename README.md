@@ -18,6 +18,24 @@ A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbe
 - [Dialogue lifecycle](docs/dialogue-lifecycle.md) — how the game presents dialogue, questions and stage directions.
 - [GDScript readability and lint rule](docs/gdscript-style.md) — class-level declarations and local validation.
 
+### Eyebrow tweening (Dave and Priya)
+
+Use `@actor_brow.side.pose:duration:tween` in a dialogue JSON line. Both suffixes are optional and measured in seconds; the second controls the transition **into** the pose.
+
+| Command | Behaviour |
+| --- | --- |
+| `@dave_brow.left.high` | Default transition; persistent pose |
+| `@dave_brow.left.high:6` | Default transition, then hold for 6 seconds |
+| `@dave_brow.left.high:6:0.8` | Raise over 0.8 seconds, then hold for 6 seconds |
+| `@dave_brow.left.high:0:1.5` | Raise over 1.5 seconds; persistent pose |
+| `@dave_brow.both.medium:0:0` | Reset both eyebrows instantly |
+
+Supported sides: `left`, `right`, `both`. Supported poses: `high`, `medium` (or `med`), `low`.
+
+Select the character's **StageFace** node in the Godot Inspector to configure **Eyebrow Tween Duration** (default 0.25 s) and **Eyebrow Relax Duration** (default 0.40 s). A timed pose holds after the entry tween, then relaxes to medium using the relaxation setting. New cues cancel previous tweens and timers on the same channel without snapping. Existing mouth and body commands are unchanged.
+
+See the [full stage directions reference](docs/stage-directions.md) for further examples.
+
 ## Run locally
 Install Godot 4.4.1, import `project.godot`, press F5.
 

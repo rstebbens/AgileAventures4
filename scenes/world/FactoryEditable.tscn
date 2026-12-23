@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" uid="uid://cgxfvdyny1m2r" path="res://scenes/characters/Andrew.tscn" id="15_tdhd4"]
 [ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
+[ext_resource type="Script" path="res://scenes/components/factory_recruitment.gd" id="factory_recruitment"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
 roughness = 0.85
@@ -91,7 +93,9 @@ size = Vector3(9.3, 0.5, 1.3)
 resource_local_to_scene = true
 size = Vector3(9.1, 0.1, 6)
 
-[node name="Factory" type="Node3D" unique_id=1409496709]
+[node name="Factory" type="Node3D" unique_id=1409496709 node_paths=PackedStringArray("recruited_worker")]
+script = ExtResource("factory_recruitment")
+recruited_worker = NodePath("Paul")
 
 [node name="@MeshInstance3D@326" type="MeshInstance3D" parent="." unique_id=1429135658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -222,10 +226,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6985, 2.83787, -3.13668)
 transform = Transform3D(0.999007, 0, 0.044561, 0, 1, 0, -0.044561, 0, 0.999007, -2.60648, -0.252195, -3.42577)
 
 [node name="WorkerApproach" type="Marker3D" parent="." unique_id=985249275]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, -1.65)
 script = ExtResource("14_approach")
 interaction_id = "RetentionWorker"
 prompt_text = "Talk to factory worker"
+interaction_target = NodePath("../Andrew")
+highlight_mesh = NodePath("../Andrew/Andrew/HeadBone/Skeleton3D/Hi_vis_jacket")
 
 [node name="Workbench" parent="." unique_id=1665021585 instance=ExtResource("10_bench")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, -3.22)
@@ -247,8 +253,9 @@ shape = SubResource("WalkableBounds")
 [node name="Paul" parent="." unique_id=1598623827 instance=ExtResource("14_ap867")]
 transform = Transform3D(-0.8997607, 0, -0.020750655, 0, 0.9, 0, 0.020750655, 0, -0.8997607, -3.0962467, 0.44124222, -2.102742)
 visible = false
+process_mode = 4
 
-[node name="3dFrame" parent="." unique_id=6355764 instance=ExtResource("15_tdhd4")]
+[node name="Andrew" parent="." unique_id=6355764 instance=ExtResource("15_tdhd4")]
 transform = Transform3D(-0.84967494, 0, 0.023507027, 0, 0.85, 0, -0.023507027, 0, -0.84967494, 0.6658392, 0.46082473, -3.125704)
 
 [editable path="BoardroomDoor"]

@@ -44,6 +44,7 @@ func play(game, i: int) -> void:
 	# Prior to Sales discovery, Helen has only the existing budget options.
 	game.interactions.interact("Helen")
 	await ui.read_lines(game)
+	await ui.choose_intervention(game, "C3_FINANCE_OPENING_INTERRUPT", finance.opening_intervention, 0)
 	await ui.expect_question(game, "C3_FINANCE_TOPICS", finance["initial"])
 	game.dialogue.close()
 	game.interactions.interact("BoardroomExit")
@@ -131,6 +132,7 @@ func play(game, i: int) -> void:
 	# Collect the report through Finance, transfer it and return for Chapter 4 policy.
 	game.interactions.interact("Helen")
 	await ui.select_response(game, finance["initial"][2])
+	await ui.choose_intervention(game, "C3_FINANCE_COSTS_INTERRUPT", finance.costs_intervention, 0)
 	game.interactions.interact("ReturnsReport")
 	await ui.read_lines(game)
 	state.equip_item("returns_report")

@@ -59,16 +59,22 @@ func register_factory() -> void:
 	refresh_factory()
 	if not worker_eligible():
 		return
-	var worker = game.factory_root.get_node_or_null("FactoryWorker1")
 	var marker = game.factory_root.get_node_or_null("WorkerApproach")
+	var worker = retention_worker()
 	if not worker or not marker:
 		return
 	game.objects["RetentionWorker"] = game.factory_root.to_local(marker.global_position)
 	game.interaction_points["RetentionWorker"] = marker
 	game.interaction_settings["RetentionWorker"] = {"prompt": marker.prompt_text, "distance": marker.activation_distance}
-	var meshes: Array = worker.find_children("*", "MeshInstance3D", true, false)
-	if not meshes.is_empty():
-		game.interact_meshes["RetentionWorker"] = meshes[0]
+	var highlight = marker.get_node_or_null(marker.highlight_mesh) if not marker.highlight_mesh.is_empty() else null
+	if highlight is MeshInstance3D:
+		game.interact_meshes["RetentionWorker"] = highlight
+
+func retention_worker() -> Node3D:
+	var marker = game.factory_root.get_node_or_null("WorkerApproach")
+	if not marker or marker.interaction_target.is_empty():
+		return null
+	return marker.get_node_or_null(marker.interaction_target) as Node3D
 
 func interact_topic(id: String) -> bool:
 	if game.state.unlocked_chapter() < 4 or game.production.running:
@@ -101,7 +107,8 @@ func refresh_factory() -> void:
 	var room = game.factory_root
 	var board = room.get_node_or_null("SafetyDashboard")
 	var box = room.get_node_or_null("SuggestionBox")
-	var goggles = room.get_node_or_null("FactoryWorker1/HeadBone/Skeleton3D/GogglesAttachment/SafetyGoggles")
+	var worker = retention_worker()
+	var goggles = worker.find_child("SafetyGoggles", true, false) if worker else null
 	var bandage = room.find_child("Bandage", true, false)
 	if bandage:
 		bandage.visible = game.state.unlocked_chapter() >= 4
