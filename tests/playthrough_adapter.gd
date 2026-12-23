@@ -58,7 +58,7 @@ func set_orientation(_strategy, _autonomy): pass
 func set_colour_groups(_groups): pass
 func sync_equipment(_item): pass
 # Presentation-only recruitment synchronisation has no scene in this adapter.
-func refresh_recruitment(): pass
+func refresh_recruitment(_game_state): pass
 func present(_game, _result, _message = "", _speed = 1.0): pass
 
 func actions() -> Dictionary:
