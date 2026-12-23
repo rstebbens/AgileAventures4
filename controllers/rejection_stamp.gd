@@ -1,5 +1,9 @@
 extends Node3D
 
+signal playback_finished
+
+var playback_complete := false
+
 @export var screen_width_fraction := 0.68
 @onready var animation: AnimationPlayer = $AnimationPlayer
 
@@ -10,11 +14,31 @@ func play_stamp(camera: Camera3D) -> void:
 	var width := camera.size * aspect if camera.keep_aspect == Camera3D.KEEP_HEIGHT else camera.size
 	var factor := width * screen_width_fraction / 5.5
 	scale = Vector3.ONE * factor
-	if not animation.has_animation("impact") or animation.speed_scale <= 0.0:
+	if not animation.has_animation("impact"):
+		push_warning("Rejection stamp: authored impact animation missing.")
 		return
-	# The visual effect must never own the chapter progression. Use the authored
-	# clip duration, even if playback is interrupted and emits no finish signal.
+	if animation.speed_scale <= 0.0:
+		return
+	# Let the authored clip finish normally; the timer is only a safety net.
+	playback_complete = false
 	var stamp_duration := animation.get_animation("impact").length / animation.speed_scale
+	animation.animation_finished.connect(_on_impact_finished, CONNECT_ONE_SHOT)
 	animation.play("impact")
-	await get_tree().create_timer(stamp_duration, false).timeout
-	animation.stop()
+	animation.advance(0.0)
+	# Start the watchdog on the next frame, not the bike timer's current frame.
+	await get_tree().process_frame
+	if not playback_complete:
+		get_tree().create_timer(stamp_duration + 0.5, false).timeout.connect(_finish_playback, CONNECT_ONE_SHOT)
+		await playback_finished
+
+func _on_impact_finished(_clip_name: StringName) -> void:
+	_finish_playback()
+
+func _finish_playback() -> void:
+	if playback_complete:
+		return
+	playback_complete = true
+	# Preserve the final sampled pose instead of resetting the lettering.
+	if animation.is_playing():
+		animation.stop(true)
+	playback_finished.emit()
