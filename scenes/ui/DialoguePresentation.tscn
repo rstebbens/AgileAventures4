@@ -72,8 +72,10 @@ layout_mode = 2
 [node name="ContinueHint" type="Button" parent="Stack" unique_id=1601470440]
 visible = false
 layout_mode = 2
+size_flags_horizontal = 8
+theme = ExtResource("4")
+theme_type_variation = &"DialogueHint"
 text = "Tap to continue ›"
-flat = true
 alignment = 2
 
 [node name="DetailRow" type="HBoxContainer" parent="Stack" unique_id=1582396689]

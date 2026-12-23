@@ -297,6 +297,7 @@ func run() -> void:
 	for choice_button in game.actions.get_children():
 		check(choice_button.has_theme_stylebox_override("hover") and choice_button.has_theme_stylebox_override("pressed") and choice_button.has_theme_stylebox_override("focus"), "Choice interaction styles applied consistently")
 		check(choice_button.get_theme_stylebox("hover").bg_color.is_equal_approx(Color("#63329a")), "Purple choice hover")
+	await preload("res://tests/dialogue_scroll_regression.gd").new().run(self, game.panel, check)
 	game.panel.set_choices(["Continue"] as Array[String], func(_option): pass)
 	game.panel.present_line("", "First test line")
 	game.dialogue.advance()

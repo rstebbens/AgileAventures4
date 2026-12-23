@@ -18,6 +18,10 @@ A Godot 4 prototype of Dave's organizational coaching adventure. https://rstebbe
 - [Dialogue lifecycle](docs/dialogue-lifecycle.md) — how the game presents dialogue, questions and stage directions.
 - [GDScript readability and lint rule](docs/gdscript-style.md) — class-level declarations and local validation.
 
+### Cinematic dialogue controls
+
+Long prompts unlock choices and Next at 80% of the available vertical scroll range; short prompts require no scrolling. In the Godot Inspector, select **DialoguePresentation → Scroll Unlock Fraction** to adjust the threshold (default 0.80). Response buttons use opaque purple when available, 90%-opaque charcoal when locked, and Swipe/Next hints use 85%-opaque purple. All action text remains fully opaque white. Edit the shared `scenes/ui/DialogueTheme.tres` resource to change these styles.
+
 ### Eyebrow tweening (Dave and Priya)
 
 Use `@actor_brow.side.pose:duration:tween` in a dialogue JSON line. Both suffixes are optional and measured in seconds; the second controls the transition **into** the pose.
