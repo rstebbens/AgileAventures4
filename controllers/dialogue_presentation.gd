@@ -129,7 +129,7 @@ func fit_dialogue() -> void:
 
 # Shared Inspector-editable theme for both response layouts.
 func style_choice(button: Button) -> void:
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		button.add_theme_stylebox_override(state, choice_theme.get_stylebox(state, "Button"))
 	for colour_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(colour_name, choice_theme.get_color(colour_name, "Button"))
