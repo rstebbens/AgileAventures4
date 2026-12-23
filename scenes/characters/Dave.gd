@@ -184,12 +184,12 @@ func _finish_stage_animation() -> void:
 	_pose_dave("neutral", 0.0)
 
 # The shared stage controller handles command syntax; the rig owns the pose.
-func set_stage_expression(channel: String, pose: String, duration: float = 0.0) -> bool:
+func set_stage_expression(channel: String, pose: String, duration: float = 0.0, tween_duration: float = -1.0) -> bool:
 	if channel == "both":
-		var left: bool = stage_face.set_pose("left", pose, duration)
-		var right: bool = stage_face.set_pose("right", pose, duration)
+		var left: bool = stage_face.set_pose("left", pose, duration, tween_duration)
+		var right: bool = stage_face.set_pose("right", pose, duration, tween_duration)
 		return left and right
-	return stage_face.set_pose(channel, pose, duration)
+	return stage_face.set_pose(channel, pose, duration, tween_duration)
 
 func face_camera() -> void:
 	# Face the active camera, including after room/camera rotation. Orthographic

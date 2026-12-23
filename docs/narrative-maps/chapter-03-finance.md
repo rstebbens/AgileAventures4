@@ -15,15 +15,18 @@ flowchart TD
     ENTER --> HELEN["Talk to Helen; scanner unequipped"]:::talk
     HELEN --> OPENED["discussed.opening?"]:::guard
     OPENED -->|"No"| OPEN["C3-F06: budget opening; training -80%, recruitment freeze"]:::talk
-    OPEN --> MARK["Record discussed.opening; no progress yet"]:::guard
+    OPEN --> OI{"Interrupt / let her carry on"}:::choice
+    OI --> MARK["Record discussed.opening; no progress yet"]:::guard
     MARK --> MENU{"Initial choices filtered by remaining topics/outcomes"}:::choice
     OPENED -->|"Yes"| MENU
     MENU -->|"How much is the recruitment freeze saving us?"| FREEZE["C3-F07: freeze £12k/month vs overtime £18k; existing separate budgets"]:::talk
-    FREEZE --> F1["Count freeze once; open freeze submenu (below)"]:::objective
+    FREEZE --> FI{"Interrupt / let her carry on"}:::choice
+    FI --> F1["Count freeze once; open freeze submenu (below)"]:::objective
     MENU -->|"Why have we reduced training expenditure?"| TRAIN["C3-F08: training cut, more output but difficulty selling"]:::talk
     TRAIN --> T1["Acknowledge last line; count training once; no day or capacity change"]:::objective
     MENU -->|"Do we know why manufacturing costs have increased?"| COST["C3-F09: costs/returns; offers report"]:::talk
-    COST --> C1["Acknowledge last line; finance_costs_observed = true; reveal report; no day"]:::objective
+    COST --> CI{"Interrupt / let her carry on"}:::choice
+    CI --> C1["Acknowledge last line; finance_costs_observed = true; reveal report; no day"]:::objective
     MENU -->|"Commission discovered and undiscussed"| COMM["C3-F01: Ask about sales commission; acknowledge; no day or effect"]:::talk
     COMM --> EXPLORE
     T1 --> EXPLORE["Return to exploration"]:::guard
@@ -54,14 +57,14 @@ flowchart TD
 
 ## Freeze submenu: all implemented choices
 
-Helen persona update (#130): two additional short player-directed interruptions, C3_FINANCE_RECRUITMENT_INTERRUPT and C3_FINANCE_RETENTION_INTERRUPT, rejoin the original decisions. All response routes preserve clues, time and effects. Neither is a commitment. Recruitment deferral and abandoned conversations remain eligible.
+Helen persona update (#130): five short player-directed interruptions (opening, freeze, recruitment, retention and costs), with two options each: purposeful question or let Helen carry on, rejoin the original decisions. All response routes preserve clues, time and effects. None is a commitment. Recruitment deferral and abandoned conversations remain eligible.
 
 
 ```mermaid
 flowchart TD
     MENU{"C3-F12: available_freeze() filters these options"}:::choice
     MENU -->|"Could we use some of the overtime budget to recruit more people?"| REC["C3-F13: move overtime budget; one FTE available"]:::talk
-    REC --> RI{"Recruitment interruption: listen / redirect / challenge"}:::choice
+    REC --> RI{"Recruitment interruption: ask headcount / let her carry on"}:::choice
     RI --> RJOIN["Different response; same one-FTE and hiring trade-off information; no effect"]:::talk
     RJOIN --> RD{"Recruitment choice"}:::choice
     RD -->|"Let's find someone with experience."| SK["C3-F14: experienced person; about a month"]:::talk
@@ -72,7 +75,7 @@ flowchart TD
     SKE --> DAY["One shared production day; close dialogue and present result"]:::day
     UNE --> DAY
     MENU -->|"Why are people leaving after we've spent three months training them?"| RET["C3-F17: retention opening; exit questionnaires after resignation"]:::talk
-    RET --> TI{"Retention interruption: ask about results / current staff / completion rate"}:::choice
+    RET --> TI{"Retention interruption: ask questionnaire response rate / let her carry on"}:::choice
     TI --> TJOIN["Different response; same exit-questionnaire insight; no effect"]:::talk
     TJOIN --> RT{"Choose one retention investigation"}:::choice
     RT -->|"Are we paying people enough?"| PAY["C3-F18: bonus for Sales not factory workers"]:::talk

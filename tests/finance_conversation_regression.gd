@@ -57,8 +57,9 @@ func play(game, case: int) -> void:
 		expect_exploration(game, start_day)
 	game.interactions.interact("Helen")
 	await read_lines(game)
+	await choose_intervention(game, "C3_FINANCE_OPENING_INTERRUPT", data.opening_intervention, case % 2)
 	await expect_question(game, "C3_FINANCE_TOPICS", data["initial"])
-	check.call(game.dialogue.question_prompt == data["opening"][-2], "Headcount statement, not camera direction, is the question prompt")
+	check.call(game.dialogue.question_prompt == data.opening_intervention.closing[-2], "Headcount statement, not camera direction, is the question prompt")
 	check_facing_camera(game)
 	# Reproduce the reported switch while the first menu is active. Importantly,
 	# assert geometry BEFORE the switch: toggling CIN previously masked the bug.
@@ -77,17 +78,19 @@ func play(game, case: int) -> void:
 	# in the others. Neither investigation topic advances simulation time.
 	if case == 1:
 		await select_response(game, data["initial"][2])
+		await choose_intervention(game, "C3_FINANCE_COSTS_INTERRUPT", data.costs_intervention, case % 2)
 		check.call(game.objects.has("ReturnsReport"), "Finance report revealed")
 		expect_exploration(game, start_day)
 		game.interactions.interact("Helen")
 	await select_response(game, data["initial"][0])
+	await choose_intervention(game, "C3_FINANCE_FREEZE_INTERRUPT", data.freeze_intervention, case % 2)
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
-	check.call(game.dialogue.question_prompt == data["freeze"][-2], "Freeze question retains headcount statement")
+	check.call(game.dialogue.question_prompt == data.freeze_intervention.closing[-2], "Freeze question retains headcount statement")
 	check_facing_camera(game)
 	# Return to exploration twice without committing a hire.
 	for repeat in range(2):
 		await select_response(game, data["freeze_choices"][0])
-		await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + repeat) % 3)
+		await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + repeat) % 2)
 		await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 		await select_response(game, data["choices"][2])
 		expect_exploration(game, start_day)
@@ -96,7 +99,7 @@ func play(game, case: int) -> void:
 		await select_response(game, data["initial"][0])
 		await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
 	await select_response(game, data["freeze_choices"][0])
-	await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + 2) % 3)
+	await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + 2) % 2)
 	await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 	await select_response(game, data["choices"][(case + 1) % 2], true)
 	await production_complete(game, room, start_day + 1)
@@ -115,6 +118,7 @@ func play(game, case: int) -> void:
 	if case != 1:
 		game.interactions.interact("Helen")
 		await select_response(game, data["initial"][2])
+		await choose_intervention(game, "C3_FINANCE_COSTS_INTERRUPT", data.costs_intervention, case % 2)
 		expect_exploration(game, start_day + 1)
 	check.call(game.objects.has("ReturnsReport") and game.state.finance_costs_observed, "Finance cost report is available")
 	check.call(f.investigation_progress() == 3 and game.state.elapsed_days == start_day + 1, "All Finance investigation topics complete without extra days")
@@ -122,7 +126,7 @@ func play(game, case: int) -> void:
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"].slice(1))
 	await select_response(game, data["freeze_choices"][1])
-	await choose_intervention(game, "C3_FINANCE_RETENTION_INTERRUPT", data.retention.intervention, case)
+	await choose_intervention(game, "C3_FINANCE_RETENTION_INTERRUPT", data.retention.intervention, case % 2)
 	await expect_question(game, "C3_FINANCE_RETENTION", data["retention"]["choices"])
 	check.call(game.dialogue.question_prompt == data.retention.intervention.closing[-2], "Retention question uses last spoken line")
 	check_facing_camera(game)

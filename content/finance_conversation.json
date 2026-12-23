@@ -1,241 +1,288 @@
 {
-  "opening": [
-	"HELEN: Martin said you were looking at productivity. Before you ask, there's no additional budget.",
-	"DAVE: Why's that?",
-	"HELEN: We're already over budget on manufacturing. Material costs are up, overtime is up and we've spent considerably more than forecast on product development.",
-	"HELEN: The good news is we've managed to reduce our training expenditure by 80% and we've frozen recruitment.",
-	"DAVE: And how's production going?",
-	"HELEN: Terribly, apparently. But we're comfortably within our headcount budget.",
-	"@dave_camera"
-  ],
-  "initial": [
-	"How much is the recruitment freeze saving us?",
-	"Why have we reduced training expenditure?",
-	"Do we know why manufacturing costs have increased?"
-  ],
-  "freeze": [
-	"HELEN: About £12,000 a month.",
-	"DAVE: And how much are we spending on overtime?",
-	"HELEN: About £18,000 a month. But that's a different budget.",
-	"HELEN: Retention is bloody awful, actually. We recruit people, spend three months getting them up to speed and then they leave.",
-	"DAVE: So who's doing the work?",
-	"HELEN: The remaining staff. We're relying heavily on overtime. Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
-	"HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
-	"@dave_camera"
-  ],
-  "freeze_choices": [
-	"Could we use some of the overtime budget to recruit more people?",
-	"Why are people leaving after we've spent three months training them?",
-	"Could we reduce the cost of the contractors?"
-  ],
-  "recruitment": [
-		"HELEN: You want me to increase the headcount budget?",
-		"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
-		"HELEN: I'd have to move money between budgets. Now, ordinarily, that would require a budget reconciliation, although last year we introduced a slightly different approach to...",
+	"opening": [
+		"HELEN: Martin said you were looking at productivity. Before you ask, there's no additional budget.",
+		"DAVE: Why's that?",
+		"HELEN: We're already over budget on manufacturing. Material costs are up, overtime is up and we've spent considerably more than forecast on product development.",
+		"HELEN: The good news is we've managed to reduce our training expenditure by 80% and we've frozen recruitment.",
+		"DAVE: But surely...",
+		"HELEN: ...which, from a budget perspective, is actually very encouraging...",
 		"@dave_camera"
 	],
-  "recruitment_intervention": {
+	"initial": [
+		"How much is the recruitment freeze saving us?",
+		"Why have we reduced training expenditure?",
+		"Do we know why manufacturing costs have increased?"
+	],
+	"freeze": [
+		"HELEN: About £12,000 a month.",
+		"DAVE: And how much are we spending on overtime?",
+		"HELEN: About £18,000 a month. But that's a different budget.",
+		"HELEN: Retention is bloody awful, actually. We recruit people, spend three months getting them up to speed and then they leave.",
+		"DAVE: So...",
+		"HELEN: ...and every time someone leaves, we're back to square one with the next recruit.",
+		"@dave_camera"
+	],
+	"freeze_choices": [
+		"Could we use some of the overtime budget to recruit more people?",
+		"Why are people leaving after we've spent three months training them?",
+		"Could we reduce the cost of the contractors?"
+	],
+	"recruitment": [
+		"HELEN: You want me to increase the headcount budget?",
+		"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
+		"HELEN: I'd have to move money between budgets. Ordinarily that would require a budget reconciliation...",
+		"DAVE: Right, so...",
+		"HELEN: ...although last year we introduced a slightly different approach to moving money between cost centres...",
+		"@dave_camera"
+	],
+	"recruitment_intervention": {
 		"choices": [
-			"Let Helen finish.",
-			"Helen. How many people can we recruit?",
-			"It's your spreadsheet, isn't it?"
+			"How many people do we have budget for?",
+			"Let her carry on."
 		],
 		"responses": [
 			[
-				"HELEN: ...moving money between cost centres. Anyway, can I do it? Of course I can. It's my spreadsheet."
+				"DAVE: How many people do we have budget for?",
+				"HELEN: One.",
+				"DAVE: Brilliant."
 			],
 			[
-				"DAVE: Helen. How many people can we recruit?",
-				"@dave_animate.Thinking",
-				"HELEN: All right, Dave. I can move the money.",
-				"@helen_animate.Thinking"
-			],
-			[
-				"DAVE: It's your spreadsheet, isn't it?",
-				"HELEN: Of course I can. It's my spreadsheet."
+				"HELEN: ...anyway, can I move the money? Of course I can. It's my spreadsheet. I could probably release enough budget for one additional person.",
+				"@dave_camera",
+				"DAVE: One. Right."
 			]
 		],
 		"closing": [
-			"HELEN: I could probably release enough budget for one additional person.",
-			"@helen_animate.thinking",
-			"DAVE: One?",
-			"HELEN: Yes, Dave. One.",
 			"HELEN: Someone with experience will be more expensive and take longer to recruit. Someone without experience would be cheaper and quicker.",
 			"DAVE: But they'd need training.",
 			"HELEN: We've got three people who know how to build bicycles. Whether they all do it the same way, how would I know?"
 		]
 	},
-  "choices": [
-	"Let's find someone with experience.",
-	"Let's get someone in as quickly as possible.",
-	"Leave it with me for now."
-  ],
-  "endings": [
-	[
-	  "DAVE: Let's find someone with experience.",
-	  "HELEN: Fine. I'll get recruitment started. Don't expect anyone to turn up tomorrow, though.",
-	  "DAVE: How long?",
-	  "HELEN: About a month, assuming nobody decides we need another interview.",
-	  "DAVE: How many interviews do we normally do?",
-	  "HELEN: Four.",
-	  "@dave_camera"
+	"choices": [
+		"Let's find someone with experience.",
+		"Let's get someone in as quickly as possible.",
+		"Leave it with me for now."
 	],
-	[
-	  "DAVE: Let's get someone in as quickly as possible.",
-	   "@dave_animate.thinking",
-	   "@dave_expression.smile:6",
-	  "HELEN: Excellent. That leaves us a little more room in the budget. I'll get recruitment started.",
-	  "DAVE: We'll need to make sure they know what they're doing.",
-	  "HELEN: I'm sure the factory will sort something out.",
-	  "DAVE: Have we got a training programme?",
-	  "HELEN: We used to.",
-	  "@dave_camera"
+	"endings": [
+		[
+			"DAVE: Let's find someone with experience.",
+			"HELEN: Fine. I'll get recruitment started. Don't expect anyone to turn up tomorrow, though.",
+			"DAVE: How long?",
+			"HELEN: About a month, assuming nobody decides we need another interview.",
+			"DAVE: How many interviews do we normally do?",
+			"HELEN: Four.",
+			"@dave_camera"
+		],
+		[
+			"DAVE: Let's get someone in as quickly as possible.",
+			"@dave_animate.thinking",
+			"@dave_expression.smile:6",
+			"HELEN: Excellent. That leaves us a little more room in the budget. I'll get recruitment started.",
+			"DAVE: We'll need to make sure they know what they're doing.",
+			"HELEN: I'm sure the factory will sort something out.",
+			"DAVE: Have we got a training programme?",
+			"HELEN: We used to.",
+			"@dave_camera"
+		],
+		[
+			"DAVE: Leave it with me for now.",
+			"HELEN: Fine. I'll leave the money where it is.",
+			"DAVE: I'll come back to you."
+		]
 	],
-	[
-	  "DAVE: Leave it with me for now.",
-	  "HELEN: Fine. I'll leave the money where it is.",
-	  "DAVE: I'll come back to you."
-	]
-  ],
-  "retention": {
-	"lines": [
+	"retention": {
+		"lines": [
 			"DAVE: Why are people leaving after we've spent three months training them?",
 			"HELEN: Better opportunities elsewhere, presumably. Better pay, better working conditions. We send them an exit questionnaire.",
-			"HELEN: We've recently redesigned it, actually. We've added a section on workplace satisfaction and changed the rating scale from five points to seven...",
+			"DAVE: And did...",
+			"HELEN: ...we've recently redesigned it, actually. We've added a section on workplace satisfaction and changed the rating scale from five points to seven...",
 			"@dave_brow.left.low:6",
 			"@dave_camera"
 		],
-	"intervention": {
+		"intervention": {
 			"choices": [
-				"What have the questionnaires actually told us?",
-				"Have we tried asking the people who haven't left?",
-				"Does anybody actually fill the bloody thing in?"
+				"Does anybody actually fill it in?",
+				"Let her carry on."
 			],
 			"responses": [
 				[
-					"DAVE: What have the questionnaires actually told us?",
-					"HELEN: Not a great deal. Most people don't fill them in.",
-					"DAVE: Have we asked the people who haven't left yet?"
+					"DAVE: Does anybody actually fill it in?",
+					"HELEN: Not many, no."
 				],
 				[
-					"DAVE: Have we tried asking the people who haven't left?",
-					"HELEN: We hardly get any questionnaires back. Do you mean ask the people still here?"
-				],
-				[
-					"DAVE: Does anybody actually fill the bloody thing in?",
-					"HELEN: Not many, no.",
-					"DAVE: Have we asked the people who haven't left yet?"
+					"HELEN: ...which gives us a much more nuanced understanding of employee satisfaction. Well, it would if more people filled it in.",
+					"DAVE: Right."
 				]
 			],
 			"closing": [
+				"DAVE: Have we asked the people who haven't left yet?",
 				"HELEN: No. We normally wait until they've resigned.",
 				"@dave_camera"
 			]
 		},
-	"choices": [
-	  "Are we paying people enough?",
-	  "Perhaps we should speak to the people who actually work here.",
-	  "How much does it cost us every time someone leaves?"
-	],
-	"pay": [
-	  "DAVE: Are we paying people enough?",
-	  "HELEN: We're broadly in line with the market.",
-	  "DAVE: Do the factory workers get a bonus if we have a successful year?",
-	  "HELEN: No.",
-	  "DAVE: But Sales do?",
-	  "HELEN: Of course. We need to incentivise people to sell bicycles.",
-	  "DAVE: But not to build them?",
-	  "HELEN: That's what we pay them a salary for.",
-	  "@dave_camera"
-	],
-	"deferred": {
-	  "B": "C4-09",
-	  "C": "C4-10"
+		"choices": [
+			"Are we paying people enough?",
+			"Perhaps we should speak to the people who actually work here.",
+			"How much does it cost us every time someone leaves?"
+		],
+		"pay": [
+			"DAVE: Are we paying people enough?",
+			"HELEN: We're broadly in line with the market.",
+			"DAVE: Do the factory workers get a bonus if we have a successful year?",
+			"HELEN: No.",
+			"DAVE: But Sales do?",
+			"HELEN: Of course. We need to incentivise people to sell bicycles.",
+			"DAVE: But not to build them?",
+			"HELEN: That's what we pay them a salary for.",
+			"@dave_camera"
+		],
+		"deferred": {
+			"B": "C4-09",
+			"C": "C4-10"
+		},
+		"days": 1
 	},
-	"days": 1
-  },
-  "contractors": {
-	"lines": [
-	  "DAVE: How many contractors have we actually got?",
-	  "HELEN: One.",
-	  "DAVE: One? Who?",
-	  "HELEN: Suzy. In the warehouse.",
-	  "DAVE: Who else knows where everything is?",
-	  "HELEN: Nobody, as far as I'm aware.",
-	  "DAVE: What happens if Suzy goes on holiday?",
-	  "HELEN: We try not to order anything.",
-	  "@dave_camera",
-	  "DAVE: Perhaps we should keep Suzy.",
-	  "HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
-	  "@dave_camera"
+	"contractors": {
+		"lines": [
+			"DAVE: How many contractors have we actually got?",
+			"HELEN: One.",
+			"DAVE: One? Who?",
+			"HELEN: Suzy. In the warehouse.",
+			"DAVE: Who else knows where everything is?",
+			"HELEN: Nobody, as far as I'm aware.",
+			"DAVE: What happens if Suzy goes on holiday?",
+			"HELEN: We try not to order anything.",
+			"@dave_camera",
+			"DAVE: Perhaps we should keep Suzy.",
+			"HELEN: Probably sensible. Although technically we'd save quite a lot of money by not having a warehouse.",
+			"@dave_camera"
+		],
+		"days": 1,
+		"terminal": true
+	},
+	"training": [
+		"HELEN: Well, when Martin told us we needed to increase production, it seemed counterproductive to take people off the production line to train them.",
+		"DAVE: And are they producing more bicycles?",
+		"HELEN: Oh, considerably more. Unfortunately, we're having some difficulty selling them."
 	],
-	"days": 1,
-	"terminal": true
-  },
-  "training": [
-	"HELEN: Well, when Martin told us we needed to increase production, it seemed counterproductive to take people off the production line to train them.",
-	"DAVE: And are they producing more bicycles?",
-	"HELEN: Oh, considerably more. Unfortunately, we're having some difficulty selling them."
-  ],
-  "costs": [
-	"HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
-	"HELEN: Everything that's costing us more than it should is highlighted in red.",
-	"HELEN: We've asked every department to reduce expenditure by 10%.",
-	"DAVE: What about the bicycles that come back?",
-	"HELEN: We track the cost of returns, not what happens to them in the warehouse.",
-	"HELEN: Take the monthly returns report if you like."
-  ],
-  "commission": {
-	"label": "Ask about sales commission.",
-	"lines": [
-	  "DAVE: Priya's already been paid for the Halvefords order, but we haven't delivered the bikes.",
-	  "HELEN: Sales secure orders. Production fulfil them.",
-	  "DAVE: Even if the customer doesn't get what they asked for?",
-	  "HELEN: That's a quality issue. We have a department for that too.",
-      "@dave_camera"
-	]
-  },
-  "commission_followup": {
-	"labels": [
-	  "Should we change sales commission?",
-	  "How many repeat orders do we get?",
-	  "How many returns do we get?"
+	"costs": [
+		"HELEN: Absolutely. I've got a spreadsheet that breaks it down by department, supplier and material.",
+		"DAVE: Does it...",
+		"HELEN: ...and everything that's costing us more than it should is highlighted in red...",
+		"@dave_camera"
 	],
-	"lines": [
-	  [
-		"DAVE: So if sales miss out some information about the order, whose fault is it when we build the wrong thing?",
-		"HELEN: Well, production should have checked the requirements before they started. We can't expect sales to understand every detail of manufacturing. That's why we employ people who do.",
-		"DAVE: But they know what a bike should look like. And they have the order.",
-		"HELEN: Well, yes. I suppose there's a difference between securing an order and making sure everyone understands what's been ordered.",
-		"DAVE: What if we rewarded delivering the right bikes, rather than just selling them?",
-		"HELEN: What exactly would you change?"
-	  ],
-	  [
-		"DAVE: How many repeat orders do we get?",
-		"HELEN: I couldn't tell you off the top of my head. We track new orders and revenue.",
-		"HELEN: Although, come to think of it, we're spending considerably more on acquiring new customers than we were last year.",
-		"DAVE: That's probably worth looking into.",
-		"HELEN: Absolutely. That's something marketing should investigate. I can tell you how much we're spending on acquiring customers, but it's not my job to work out why they aren't coming back."
-	  ],
-	  [
-		"DAVE: How many returns do we get?",
-		"HELEN: Far too many. It's costing us a fortune.",
-		"DAVE: Do we know why they're being returned?",
-		"HELEN: No. We track the cost of returns, not the reasons. You'd have to speak to someone in quality about that.",
-		"DAVE: Hmmm.",
-		"HELEN: Look, I've highlighted the cost of returns in every monthly financial report since February. What people choose to do about it is entirely up to them.",
-		"HELEN: I count the money, Dave. I don't build the bloody bicycles."
-	  ]
-	],
-	"choices": [
-	  "Leave commission as it is.",
-	  "Pay commission when customers receive acceptable bikes.",
-	  "Reward Sales and Manufacturing against a shared delivery target."
-	],
-	"ack": {
-	  "orders": "PRIYA: Commission still depends on securing orders.",
-	  "delivery": "PRIYA: Now I get paid commission when the customer receives acceptable bikes.",
-	  "shared": "PRIYA: Sales and Manufacturing are now rewarded against the same delivery target."
+	"commission": {
+		"label": "Ask about sales commission.",
+		"lines": [
+			"DAVE: Priya's already been paid for the Halvefords order, but we haven't delivered the bikes.",
+			"HELEN: Sales secure orders. Production fulfil them.",
+			"DAVE: Even if the customer doesn't get what they asked for?",
+			"HELEN: That's a quality issue. We have a department for that too.",
+			"@dave_camera"
+		]
+	},
+	"commission_followup": {
+		"labels": [
+			"Should we change sales commission?",
+			"How many repeat orders do we get?",
+			"How many returns do we get?"
+		],
+		"lines": [
+			[
+				"DAVE: So if sales miss out some information about the order, whose fault is it when we build the wrong thing?",
+				"HELEN: Well, production should have checked the requirements before they started. We can't expect sales to understand every detail of manufacturing. That's why we employ people who do.",
+				"DAVE: But they know what a bike should look like. And they have the order.",
+				"HELEN: Well, yes. I suppose there's a difference between securing an order and making sure everyone understands what's been ordered.",
+				"DAVE: What if we rewarded delivering the right bikes, rather than just selling them?",
+				"HELEN: What exactly would you change?"
+			],
+			[
+				"DAVE: How many repeat orders do we get?",
+				"HELEN: I couldn't tell you off the top of my head. We track new orders and revenue.",
+				"HELEN: Although, come to think of it, we're spending considerably more on acquiring new customers than we were last year.",
+				"DAVE: That's probably worth looking into.",
+				"HELEN: Absolutely. That's something marketing should investigate. I can tell you how much we're spending on acquiring customers, but it's not my job to work out why they aren't coming back."
+			],
+			[
+				"DAVE: How many returns do we get?",
+				"HELEN: Far too many. It's costing us a fortune.",
+				"DAVE: Do we know why they're being returned?",
+				"HELEN: No. We track the cost of returns, not the reasons. You'd have to speak to someone in quality about that.",
+				"DAVE: Hmmm.",
+				"HELEN: Look, I've highlighted the cost of returns in every monthly financial report since February. What people choose to do about it is entirely up to them.",
+				"HELEN: I count the money, Dave. I don't build the bloody bicycles."
+			]
+		],
+		"choices": [
+			"Leave commission as it is.",
+			"Pay commission when customers receive acceptable bikes.",
+			"Reward Sales and Manufacturing against a shared delivery target."
+		],
+		"ack": {
+			"orders": "PRIYA: Commission still depends on securing orders.",
+			"delivery": "PRIYA: Now I get paid commission when the customer receives acceptable bikes.",
+			"shared": "PRIYA: Sales and Manufacturing are now rewarded against the same delivery target."
+		}
+	},
+	"opening_intervention": {
+		"choices": [
+			"And how's production going?",
+			"Let her carry on."
+		],
+		"responses": [
+			[
+				"DAVE: And how's production going?"
+			],
+			[
+				"HELEN: We're making excellent progress against the headcount budget.",
+				"DAVE: And how's production going?"
+			]
+		],
+		"closing": [
+			"HELEN: Terribly, apparently. But we're comfortably within our headcount budget.",
+			"@dave_camera"
+		]
+	},
+	"freeze_intervention": {
+		"choices": [
+			"So who's actually doing the work?",
+			"Let her carry on."
+		],
+		"responses": [
+			[
+				"DAVE: So who's actually doing the work?",
+				"HELEN: The remaining staff. We're relying heavily on overtime."
+			],
+			[
+				"HELEN: Then, of course, we have to start the recruitment process all over again.",
+				"DAVE: So who's actually doing the work?",
+				"HELEN: The remaining staff. We're relying heavily on overtime."
+			]
+		],
+		"closing": [
+			"HELEN: Contractors are considerably more expensive, but fortunately contracting costs come out of a different budget.",
+			"HELEN: We've actually managed to reduce permanent headcount by 15% this year.",
+			"@dave_camera"
+		]
+	},
+	"costs_intervention": {
+		"choices": [
+			"What about the bicycles that come back?",
+			"Let her carry on."
+		],
+		"responses": [
+			[
+				"DAVE: What about the bicycles that come back?",
+				"HELEN: We track the cost of returns, not what happens to them in the warehouse. We've asked every department to reduce expenditure by 10%."
+			],
+			[
+				"HELEN: We've asked every department to reduce expenditure by 10%.",
+				"DAVE: What about the bicycles that come back?",
+				"HELEN: We track the cost of returns, not what happens to them in the warehouse."
+			]
+		],
+		"closing": [
+			"HELEN: Take the monthly returns report if you like."
+		]
 	}
-  }
 }

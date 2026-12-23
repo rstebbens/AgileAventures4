@@ -85,6 +85,22 @@ Characters should feel like different people, not the same voice delivering diff
 
   Possible player responses: “Let Helen finish.” / “Sorry, Helen. How much?” / “Could you show me the figures instead?” Preserve necessary discovery, prerequisites and existing consequences across these routes. No punishment just for listening or automatic productivity reward for interruption.
 
+### Paul — The enthusiastic questioning newcomer (NPC007)
+- **Role:** Recruited factory worker; appears only when the existing hire arrives (10 elapsed days after unskilled commitment, 30 after skilled commitment). Same person on either route.
+- **Motivation:** Make a good impression, prove his worth and understand the work.
+- **Blind spot:** Assumes there must be a sensible reason for everything the company does.
+- **Voice:** Optimistic, curious, agreeable and increasingly bewildered; short, innocent questions expose organisational absurdity. Experienced Paul questions from prior practice; inexperienced Paul questions to learn.
+- **Under pressure:** Tries harder rather than questioning whether the work makes sense.
+- **Useful approaches:** Ask what surprised him, invite comparisons with previous experience or what he has been taught, make it safe to question established methods, and listen to his fresh perspective.
+- **Signature reaction:** Enthusiastic nod, followed by increasing confusion; Dave can recognise the absurdity with a camera look.
+- **Potential development:** From eager newcomer to confident contributor or disengaged worker depending on the culture. Future themes: onboarding, psychological safety, standardisation versus autonomy, engagement and retention. No automatic personality or productivity effects.
+- **Illustrative dialogue (not implemented):**
+  > **PAUL:** Everyone's been really helpful. I've been shown three different ways to build the same bike.  
+  > **DAVE:** Which one's correct?  
+  > **PAUL:** Depends who I ask.  
+  > *Dave looks towards the camera.*
+- **Agreement:** Persona agreed with Rob, 22 December 2026; AA4_Narrative Characters NPC007 and C3-F14/F15. Gameplay dialogue remains a future narrative decision.
+
 ## Future and incidental characters
 
 A persona is mandatory before a new speaking character's dialogue is implemented. Record a compact entry in this reference, confirm it with Rob and reconcile the narrative workbook. Existing unnamed factory workers should have concise, distinct voice notes before expanding their dialogue; do not assign unapproved names, personalities or narrative roles. An incidental speaker does not need a lengthy biography.

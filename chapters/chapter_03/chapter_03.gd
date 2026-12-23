@@ -17,6 +17,11 @@ func setup(controller) -> void:
 	finance.setup(controller)
 	sales.setup(controller)
 	game.dialogue.closing.connect(_on_dialogue_closing)
+	game.state.production_day_advanced.connect(refresh_factory_recruitment)
+
+func refresh_factory_recruitment() -> void:
+	if is_instance_valid(game.factory_root):
+		game.factory_root.refresh_recruitment(game.state)
 
 func _on_dialogue_closing(previous_phase: String) -> void:
 	if previous_phase == "character_action":

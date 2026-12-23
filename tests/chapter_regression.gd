@@ -199,16 +199,17 @@ func run() -> void:
 		var room: Node3D = game.dave.get_parent()
 		check(face_has_pose(mouth, "Neutral"), "Dave starts neutral")
 		check(face_has_pose(left, "SetMed") and face_has_pose(right, "SetMed"), "Dave starts with medium brows")
-		game.dialogue.start(["@dave_expression.smile", "@dave_brow.left.high", "@dave_brow.right.low:0.12", "@dave_animate.thinking:0.12", "DAVE: Testing facial cues."] as Array[String])
+		game.dialogue.start(["@dave_expression.smile", "@dave_brow.left.high", "@dave_brow.right.low:0.12:0.1", "@dave_animate.thinking:0.12", "DAVE: Testing facial cues."] as Array[String])
 		check(game.message.text == "DAVE: Testing facial cues.", "Facial commands stay silent")
-		check(face_has_pose(mouth, "Smile") and face_has_pose(left, "SetHigh") and face_has_pose(right, "SetLow"), "Independent facial channels apply")
+		check(face_has_pose(mouth, "Smile") and face_has_pose(left, "SetMed") and face_has_pose(right, "SetMed"), "Mouth applies immediately; brows start from current weights")
+		check(face.pose_tweens.has("left") and face.pose_tweens.has("right"), "Independent brow tween channels start")
 		check(dave_player.current_animation.get_file().to_lower() == "thinking", "Thinking plays alongside facial poses")
 		settings.set_dialogue_mode("cinematic")
 		settings.set_dialogue_mode("classic")
 		check(face_has_pose(mouth, "Smile"), "Presentation switches preserve facial pose")
 		game.panel.finish_reveal()
 		game.dialogue.advance()
-		await create_timer(0.20).timeout
+		await create_timer(0.85).timeout
 		check(face_has_pose(right, "SetMed") and face_has_pose(left, "SetHigh") and face_has_pose(mouth, "Smile"), "Timed right brow resets; persistent mouth and left brow remain after conversation")
 		check(dave_player.current_animation.get_file().to_lower() == "idle", "Timed thinking returns to Idle")
 		check(directions.execute("@dave_expression.sad:0.07", room), "Timed sad cue supported")
@@ -219,10 +220,27 @@ func run() -> void:
 		directions.execute("@dave_expression.smile", room)
 		await create_timer(0.12).timeout
 		check(face_has_pose(mouth, "Smile"), "New persistent smile cancels old sad timer")
-		directions.execute("@dave_brow.both.low:0.07", room)
-		check(face_has_pose(left, "SetLow") and face_has_pose(right, "SetLow"), "Both brows can be commanded together")
-		await create_timer(0.12).timeout
+		directions.execute("@dave_brow.both.low:0.25:0.1", room)
+		await create_timer(0.18).timeout
+		check(face_has_pose(left, "SetLow") and face_has_pose(right, "SetLow"), "Both brows reach the explicit target and hold")
+		await create_timer(0.75).timeout
 		check(face_has_pose(left, "SetMed") and face_has_pose(right, "SetMed"), "Both timed brows return to medium")
+		# Deterministically step the real imported blend shapes mid-transition.
+		check(directions.execute("@dave_brow.left.high:0:1", room), "Persistent custom tween accepted")
+		var first_tween: Tween = face.pose_tweens["left"]
+		first_tween.custom_step(0.5)
+		var high_index := left.find_blend_shape_by_name("SetHigh")
+		var med_index := left.find_blend_shape_by_name("SetMed")
+		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.5) and is_equal_approx(left.get_blend_shape_value(med_index), 0.5), "Explicit one-second tween interpolates weights at midpoint")
+		check(directions.execute("@dave_brow.left.low:0:1", room), "Retarget while mid-tween")
+		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.5), "New cue starts without a snap")
+		var replacement_tween: Tween = face.pose_tweens["left"]
+		replacement_tween.custom_step(0.5)
+		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.25) and is_equal_approx(left.get_blend_shape_value(med_index), 0.25) and is_equal_approx(left.get_blend_shape_value(left.find_blend_shape_by_name("SetLow")), 0.5), "Retarget interpolates current weights, not the old target")
+		await create_timer(1.1).timeout
+		check(not first_tween.is_valid() and face_has_pose(left, "SetLow"), "Cancelled cue cannot overwrite replacement after engine processes tweens")
+		check(face_has_pose(right, "SetMed") and face_has_pose(mouth, "Smile"), "Retarget leaves other channels untouched")
+		check(directions.execute("@dave_brow.left.medium:0:0", room) and face_has_pose(left, "SetMed"), "Explicit zero tween resets immediately")
 		directions.execute("@dave_expression.neutral", room)
 		directions.execute("@dave_animate.thinking", room)
 		dave_player.advance(2.1)
@@ -424,7 +442,15 @@ func run() -> void:
 	check(game.state.autonomy == autonomy, "Investigation effect applied once")
 	game.chapter._visit_factory_independently()
 	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
-	check(game.factory_root.has_node("FactoryWorker1"), "Factory worker exists")
+	var retention_actor: Node3D = game.chapter_04.retention_worker()
+	check(is_instance_valid(retention_actor) and retention_actor.scene_file_path == "res://scenes/characters/Andrew.tscn", "Andrew is the configured factory worker")
+	if is_instance_valid(retention_actor):
+		for imported_skeleton in retention_actor.find_children("*", "Skeleton3D", true, false):
+			print("ANDREW_RIG ", retention_actor.get_path_to(imported_skeleton), " ", imported_skeleton.transform)
+			for bone_index in range(imported_skeleton.get_bone_count()):
+				print("ANDREW_BONE ", bone_index, " ", imported_skeleton.get_bone_name(bone_index), " ", imported_skeleton.get_bone_global_rest(bone_index))
+		for imported_mesh in retention_actor.find_children("*", "MeshInstance3D", true, false):
+			print("ANDREW_MESH ", retention_actor.get_path_to(imported_mesh), " ", imported_mesh.get_aabb(), " ", imported_mesh.transform)
 	var cached_factory: Node3D = game.factory_root
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Room transition preserves zoom")
 	check(is_equal_approx(zoom.orientation, -45.0), "Room transition preserves rotation")
@@ -764,8 +790,44 @@ func run() -> void:
 	await preload("res://tests/chapter_four_outcomes_regression.gd").run(self, scene, check)
 	await preload("res://tests/training_regression.gd").run(self, scene, check)
 	await preload("res://tests/review_regression.gd").run(self, scene, check)
+	await check_recruited_worker(scene)
 	print("Regression failures: ", failures)
 	quit(1 if failures else 0)
+
+func check_recruited_worker(scene: PackedScene) -> void:
+	for recruitment_route in ["unskilled", "skilled"]:
+		var recruitment_game = scene.instantiate()
+		root.add_child(recruitment_game)
+		await process_frame
+		preload("res://debug/test_scenarios.gd").apply(recruitment_game, {"chapter": 3, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
+		var recruited_worker: CharacterBody3D = recruitment_game.factory_root.get_node("Paul")
+		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul initially hidden and disabled: " + recruitment_route)
+		check(recruitment_game.state.commit_finance(recruitment_route), "Commit recruitment: " + recruitment_route)
+		var arrival_day: int = recruitment_game.state.hires[0].arrival
+		while recruitment_game.state.elapsed_days < arrival_day - 1:
+			recruitment_game.state.advance_production_day()
+		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul absent before arrival: " + recruitment_route)
+		recruitment_game.state.advance_production_day()
+		check(recruitment_game.state.elapsed_days == arrival_day and recruited_worker.visible, "Paul appears on arrival while away: " + recruitment_route)
+		check(recruited_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul enabled after arrival: " + recruitment_route)
+		recruitment_game.departments.interact("BoardroomExit")
+		recruitment_game.chapter._visit_factory_independently()
+		check(recruited_worker.is_visible_in_tree(), "Paul present on factory entry: " + recruitment_route)
+		await recruitment_game.chapter._return_from_factory()
+		recruitment_game.chapter._visit_factory_independently()
+		check(recruited_worker.is_visible_in_tree(), "Paul remains present on factory revisit: " + recruitment_route)
+		await recruitment_game.chapter._return_from_factory()
+		var late_recruitment_game = scene.instantiate()
+		root.add_child(late_recruitment_game)
+		await process_frame
+		late_recruitment_game.state.hires.assign(recruitment_game.state.hires)
+		late_recruitment_game.state.elapsed_days = arrival_day
+		late_recruitment_game.chapter.ensure_factory()
+		var late_worker: CharacterBody3D = late_recruitment_game.factory_root.get_node("Paul")
+		check(late_worker.visible and late_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul visible on late factory instantiation: " + recruitment_route)
+		late_recruitment_game.queue_free()
+		recruitment_game.queue_free()
+		await process_frame
 
 func validate_branch(branch: Dictionary) -> void:
 	check(branch.has("lines"), "Dialogue lines exist")
