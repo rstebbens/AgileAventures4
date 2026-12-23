@@ -85,7 +85,7 @@ func interact(id: String) -> bool:
 		if discussed.has("opening"):
 			initial(false)
 		else:
-			say(data["opening"], complete_topic.bind("opening", initial.bind(true)))
+			say(data["opening"], intervention_choices.bind("C3_FINANCE_OPENING_INTERRUPT", data.opening_intervention, complete_topic.bind("opening", initial.bind(true))))
 	return true
 
 func complete_topic(topic: String, next: Callable = Callable()) -> void:
@@ -176,9 +176,9 @@ func initial_choice(i: int) -> void:
 			if discussed.has("freeze"):
 				freeze_choices(false)
 			else:
-				say(data["freeze"], complete_topic.bind("freeze", freeze_choices.bind(true)))
+				say(data["freeze"], intervention_choices.bind("C3_FINANCE_FREEZE_INTERRUPT", data.freeze_intervention, complete_topic.bind("freeze", freeze_choices.bind(true))))
 		1: say(data["training"], complete_topic.bind("training"), true)
-		2: say(data["costs"], costs_complete, true)
+		2: say(data["costs"], intervention_choices.bind("C3_FINANCE_COSTS_INTERRUPT", data.costs_intervention, costs_complete, true))
 		3:
 			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
 				say(data["commission"]["lines"], commission_complete, true)
@@ -232,11 +232,11 @@ func freeze_choice(i: int) -> void:
 
 # Conversational interventions only change the spoken response. Rejoin the
 # original decision without committing an outcome or touching GameState.
-func intervention_choices(id: String, intervention: Dictionary, next: Callable) -> void:
-	show_question(id, intervention.choices, [0, 1, 2], intervention_response.bind(intervention, next), "", true)
+func intervention_choices(id: String, intervention: Dictionary, next: Callable, terminal: bool = false) -> void:
+	show_question(id, intervention.choices, range(intervention.choices.size()), intervention_response.bind(intervention, next, terminal), "", true)
 
-func intervention_response(i: int, intervention: Dictionary, next: Callable) -> void:
-	say(intervention.responses[i] + intervention.closing, next)
+func intervention_response(i: int, intervention: Dictionary, next: Callable, terminal: bool) -> void:
+	say(intervention.responses[i] + intervention.closing, next, terminal)
 
 func recruitment_choices() -> void:
 	show_question("C3_FINANCE_RECRUITMENT", data["choices"], [0, 1, 2], recruitment_choice, "", true)

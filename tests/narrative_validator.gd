@@ -130,9 +130,9 @@ func validate_finance_intervention(data: Variant, location: String) -> void:
 	require(data is Dictionary, location + ": missing interruption")
 	if not data is Dictionary:
 		return
-	choices(data.get("choices"), location + "/choices", 3)
+	choices(data.get("choices"), location + "/choices", 2)
 	var responses: Variant = data.get("responses")
-	require(responses is Array and responses.size() == 3, location + ": missing responses")
+	require(responses is Array and responses.size() == 2, location + ": missing responses")
 	if responses is Array:
 		for response in responses:
 			lines(response, location + "/response")
@@ -143,7 +143,8 @@ func validate_finance(data: Dictionary) -> void:
 		lines(data.get(key), "Finance/" + key)
 	for key in ["initial", "freeze_choices", "choices"]:
 		choices(data.get(key), "Finance/" + key, 3)
-	validate_finance_intervention(data.get("recruitment_intervention"), "Finance recruitment interruption")
+	for topic in ["opening", "freeze", "recruitment", "costs"]:
+		validate_finance_intervention(data.get(topic + "_intervention"), "Finance " + topic + " interruption")
 	var endings: Variant = data.get("endings")
 	require(endings is Array and endings.size() == 3, "Finance: missing recruitment ending")
 	if endings is Array:
