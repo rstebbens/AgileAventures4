@@ -10,5 +10,11 @@ func play_stamp(camera: Camera3D) -> void:
 	var width := camera.size * aspect if camera.keep_aspect == Camera3D.KEEP_HEIGHT else camera.size
 	var factor := width * screen_width_fraction / 5.5
 	scale = Vector3.ONE * factor
+	if not animation.has_animation("impact") or animation.speed_scale <= 0.0:
+		return
+	# The visual effect must never own the chapter progression. Use the authored
+	# clip duration, even if playback is interrupted and emits no finish signal.
+	var stamp_duration := animation.get_animation("impact").length / animation.speed_scale
 	animation.play("impact")
-	await animation.animation_finished
+	await get_tree().create_timer(stamp_duration, false).timeout
+	animation.stop()

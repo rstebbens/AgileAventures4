@@ -414,8 +414,53 @@ func run() -> void:
 	settings.set_dialogue_mode("classic")
 	game.chapter.decide("Cost")
 	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
-	game.chapter.factory_failure_completed()
+	# Exercise the real cutaway rather than directly completing the first QA.
+	var factory_viewport := root.size
+	root.size = Vector2i(700, 1100)
+	settings.set_dialogue_mode("cinematic")
+	var previous_time_scale := Engine.time_scale
+	Engine.time_scale = 4.0
+	game.chapter.visit_factory()
+	check(game.phase == "factory_test" and not game.panel.visible, "Factory cutaway locks exploration during playback")
+	var rejection_stamp: Node3D = null
+	for attempt in range(800):
+		rejection_stamp = game.camera.get_node_or_null("RejectionStamp") as Node3D
+		if is_instance_valid(rejection_stamp):
+			break
+		await create_timer(0.05).timeout
+	check(is_instance_valid(rejection_stamp), "Real factory cutaway reaches rejection stamp")
+	if is_instance_valid(rejection_stamp):
+		# Pausing only this player prevents animation_finished while the game runs.
+		# Mobile interruption must not leave the chapter waiting forever.
+		rejection_stamp.animation.pause()
+		for attempt in range(100):
+			if game.dialogue.question_id == "C1_QA_REJECTED":
+				break
+			await create_timer(0.05).timeout
+	check(game.dialogue.question_id == "C1_QA_REJECTED" and game.panel.visible, "Interrupted rejection stamp still presents Continue")
+	await process_frame
+	check(not is_instance_valid(rejection_stamp), "Rejection stamp is removed after bounded playback")
+	if game.dialogue.question_id != "C1_QA_REJECTED":
+		quit(1)
+		return
+	for attempt in range(25):
+		if game.state.factory_seen:
+			break
+		check(game.actions.get_child_count() == 1, "Factory beat has one explicit progression button")
+		if game.actions.get_child_count() != 1:
+			break
+		game.actions.get_child(0).pressed.emit()
+		await process_frame
+		await process_frame
+	Engine.time_scale = previous_time_scale
+	root.size = factory_viewport
+	settings.set_dialogue_mode("classic")
+	game.panel.refresh_sizing()
+	check(game.state.factory_seen and game.boardroom_root.visible and not game.factory_root.visible, "Completed factory cutaway returns to boardroom")
 	check(game.state.bikes_produced == 3 and game.state.bikes_waste == 3, "Chapter 1 QA")
+	if not game.state.factory_seen:
+		quit(1)
+		return
 	game.dialogue.close()
 	game.chapter.interact("Strategy")
 	check(game.state.strategy_inspected and game.panel.visible, "First strategy visit explains board")
