@@ -419,27 +419,31 @@ func run() -> void:
 	root.size = Vector2i(700, 1100)
 	settings.set_dialogue_mode("cinematic")
 	var previous_time_scale := Engine.time_scale
-	Engine.time_scale = 4.0
+	# Observe the stamp synchronously when it enters the tree. Frame polling
+	# can miss the whole 1.45-second clip on a slow runner at high time scale.
+	Engine.time_scale = 1.0
+	var stamp_observation := {"instance_id": 0, "animation_disabled": false}
+	var capture_stamp := func(child: Node):
+		if child.scene_file_path != "res://scenes/ui/RejectionStamp.tscn":
+			return
+		stamp_observation["instance_id"] = child.get_instance_id()
+		var stamp_player := child.get_node("AnimationPlayer") as AnimationPlayer
+		# Disable processing synchronously before playback. The native player
+		# cannot emit animation_finished, regardless of frame rate.
+		stamp_player.process_mode = Node.PROCESS_MODE_DISABLED
+		stamp_observation["animation_disabled"] = stamp_player.process_mode == Node.PROCESS_MODE_DISABLED
+	game.camera.child_entered_tree.connect(capture_stamp)
 	game.chapter.visit_factory()
 	check(game.phase == "factory_test" and not game.panel.visible, "Factory cutaway locks exploration during playback")
-	var rejection_stamp: Node3D = null
 	for attempt in range(800):
-		rejection_stamp = game.camera.get_node_or_null("RejectionStamp") as Node3D
-		if is_instance_valid(rejection_stamp):
+		if game.dialogue.question_id == "C1_QA_REJECTED":
 			break
 		await create_timer(0.05).timeout
-	check(is_instance_valid(rejection_stamp), "Real factory cutaway reaches rejection stamp")
-	if is_instance_valid(rejection_stamp):
-		# Pausing only this player prevents animation_finished while the game runs.
-		# Mobile interruption must not leave the chapter waiting forever.
-		rejection_stamp.animation.pause()
-		for attempt in range(100):
-			if game.dialogue.question_id == "C1_QA_REJECTED":
-				break
-			await create_timer(0.05).timeout
+	game.camera.child_entered_tree.disconnect(capture_stamp)
+	check(stamp_observation["animation_disabled"], "Real rejection stamp player was disabled before playback")
 	check(game.dialogue.question_id == "C1_QA_REJECTED" and game.panel.visible, "Interrupted rejection stamp still presents Continue")
 	await process_frame
-	check(not is_instance_valid(rejection_stamp), "Rejection stamp is removed after bounded playback")
+	check(stamp_observation["instance_id"] != 0 and not is_instance_id_valid(stamp_observation["instance_id"]), "Rejection stamp is removed after bounded playback")
 	if game.dialogue.question_id != "C1_QA_REJECTED":
 		quit(1)
 		return
