@@ -66,9 +66,9 @@ func register_factory() -> void:
 	game.objects["RetentionWorker"] = game.factory_root.to_local(marker.global_position)
 	game.interaction_points["RetentionWorker"] = marker
 	game.interaction_settings["RetentionWorker"] = {"prompt": marker.prompt_text, "distance": marker.activation_distance}
-	var meshes: Array = worker.find_children("*", "MeshInstance3D", true, false)
-	if not meshes.is_empty():
-		game.interact_meshes["RetentionWorker"] = meshes[0]
+	var highlight = marker.get_node_or_null(marker.highlight_mesh) if not marker.highlight_mesh.is_empty() else null
+	if highlight is MeshInstance3D:
+		game.interact_meshes["RetentionWorker"] = highlight
 
 func retention_worker() -> Node3D:
 	var marker = game.factory_root.get_node_or_null("WorkerApproach")

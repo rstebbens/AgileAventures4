@@ -231,6 +231,7 @@ script = ExtResource("14_approach")
 interaction_id = "RetentionWorker"
 prompt_text = "Talk to factory worker"
 interaction_target = NodePath("../Andrew")
+highlight_mesh = NodePath("../Andrew/Andrew/HeadBone/Skeleton3D/Hi_vis_jacket")
 
 [node name="Workbench" parent="." unique_id=1665021585 instance=ExtResource("10_bench")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, -3.22)

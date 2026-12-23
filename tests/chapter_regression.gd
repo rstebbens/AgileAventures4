@@ -444,13 +444,6 @@ func run() -> void:
 	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
 	var retention_actor: Node3D = game.chapter_04.retention_worker()
 	check(is_instance_valid(retention_actor) and retention_actor.scene_file_path == "res://scenes/characters/Andrew.tscn", "Andrew is the configured factory worker")
-	if is_instance_valid(retention_actor):
-		for imported_skeleton in retention_actor.find_children("*", "Skeleton3D", true, false):
-			print("ANDREW_RIG ", retention_actor.get_path_to(imported_skeleton), " ", imported_skeleton.transform)
-			for bone_index in range(imported_skeleton.get_bone_count()):
-				print("ANDREW_BONE ", bone_index, " ", imported_skeleton.get_bone_name(bone_index), " ", imported_skeleton.get_bone_global_rest(bone_index))
-		for imported_mesh in retention_actor.find_children("*", "MeshInstance3D", true, false):
-			print("ANDREW_MESH ", retention_actor.get_path_to(imported_mesh), " ", imported_mesh.get_aabb(), " ", imported_mesh.transform)
 	var cached_factory: Node3D = game.factory_root
 	check(is_equal_approx(zoom.magnification, saved_zoom), "Room transition preserves zoom")
 	check(is_equal_approx(zoom.orientation, -45.0), "Room transition preserves rotation")

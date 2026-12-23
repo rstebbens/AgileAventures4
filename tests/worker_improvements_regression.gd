@@ -95,6 +95,11 @@ func play(game, route: int) -> void:
 	check.call(is_instance_valid(goggles), "Andrew has safety goggles")
 	if not is_instance_valid(goggles):
 		return
+	var goggles_attachment := goggles.get_parent() as BoneAttachment3D
+	check.call(is_instance_valid(goggles_attachment) and goggles_attachment.bone_name == "Head-obj", "Goggles attach to Andrew's head")
+	if is_instance_valid(goggles_attachment):
+		var goggles_skeleton := goggles_attachment.get_parent() as Skeleton3D
+		check.call(is_instance_valid(goggles_skeleton) and goggles_skeleton.find_bone("Head-obj") == goggles_attachment.bone_idx and goggles_attachment.bone_idx >= 0, "Andrew's native head attachment resolves")
 	check.call(board.text.begins_with("0") and not box.visible and not goggles.visible, "Initial safety dashboard and locked suggestions")
 	game.interactions.interact("Kevin")
 	await ui.read_lines(game)
