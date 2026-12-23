@@ -233,10 +233,12 @@ func run() -> void:
 		var med_index := left.find_blend_shape_by_name("SetMed")
 		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.5) and is_equal_approx(left.get_blend_shape_value(med_index), 0.5), "Explicit one-second tween interpolates weights at midpoint")
 		check(directions.execute("@dave_brow.left.low:0:1", room), "Retarget while mid-tween")
-		check(not first_tween.is_valid() and is_equal_approx(left.get_blend_shape_value(high_index), 0.5), "New cue cancels old tween without a snap")
+		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.5), "New cue starts without a snap")
 		var replacement_tween: Tween = face.pose_tweens["left"]
 		replacement_tween.custom_step(0.5)
 		check(is_equal_approx(left.get_blend_shape_value(high_index), 0.25) and is_equal_approx(left.get_blend_shape_value(med_index), 0.25) and is_equal_approx(left.get_blend_shape_value(left.find_blend_shape_by_name("SetLow")), 0.5), "Retarget interpolates current weights, not the old target")
+		await create_timer(1.1).timeout
+		check(not first_tween.is_valid() and face_has_pose(left, "SetLow"), "Cancelled cue cannot overwrite replacement after engine processes tweens")
 		check(face_has_pose(right, "SetMed") and face_has_pose(mouth, "Smile"), "Retarget leaves other channels untouched")
 		check(directions.execute("@dave_brow.left.medium:0:0", room) and face_has_pose(left, "SetMed"), "Explicit zero tween resets immediately")
 		directions.execute("@dave_expression.neutral", room)
