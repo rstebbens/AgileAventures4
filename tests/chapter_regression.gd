@@ -426,6 +426,10 @@ func run() -> void:
 	# unblock dialogue. Keep the stamp visible until its native finish signal.
 	var normal_stamp = preload("res://scenes/ui/RejectionStamp.tscn").instantiate()
 	game.camera.add_child(normal_stamp)
+	check(normal_stamp.animation.has_animation("impact"), "Godot imports the authored rejection stamp animation library")
+	if not normal_stamp.animation.has_animation("impact"):
+		quit(1)
+		return
 	var impact_clip: Animation = normal_stamp.animation.get_animation("impact")
 	var initial_impact: Vector3 = impact_clip.track_get_key_value(0, 0)
 	var final_impact: Vector3 = impact_clip.track_get_key_value(0, impact_clip.track_get_key_count(0) - 1)

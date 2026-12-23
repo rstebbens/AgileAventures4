@@ -14,7 +14,10 @@ func play_stamp(camera: Camera3D) -> void:
 	var width := camera.size * aspect if camera.keep_aspect == Camera3D.KEEP_HEIGHT else camera.size
 	var factor := width * screen_width_fraction / 5.5
 	scale = Vector3.ONE * factor
-	if not animation.has_animation("impact") or animation.speed_scale <= 0.0:
+	if not animation.has_animation("impact"):
+		push_warning("Rejection stamp: authored impact animation missing.")
+		return
+	if animation.speed_scale <= 0.0:
 		return
 	# Let the authored clip finish normally; the timer is only a safety net.
 	playback_complete = false

@@ -52,4 +52,6 @@ text = "REJECTED"
 font_size = 96
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1798358425]
-libraries/ = SubResource("Library")
+libraries = {
+&"": SubResource("Library")
+}
