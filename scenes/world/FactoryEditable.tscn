@@ -244,7 +244,7 @@ prompt_text = "Talk to factory worker"
 highlight_mesh = NodePath("../Andrew/HeadBone/Skeleton3D/Hi_vis_jacket")
 interaction_target = NodePath("..")
 
-[node name="Kevin2" parent="." unique_id=931570996 instance=ExtResource("14_dpejm")]
+[node name="Kevin" parent="." unique_id=931570996 instance=ExtResource("14_dpejm")]
 transform = Transform3D(-0.89571124, 0, 0.08775753, 0, 0.9, 0, -0.08775753, 0, -0.89571124, 3.4731102, 0.97817767, 1.3909734)
 
 [editable path="BoardroomDoor"]

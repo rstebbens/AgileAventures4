@@ -3,15 +3,17 @@
 [ext_resource type="Script" uid="uid://baijt4ro1p5ro" path="res://scenes/characters/Kevin.gd" id="1_cpgy0"]
 [ext_resource type="PackedScene" uid="uid://brkd33fna8cjo" path="res://scenes/characters/KevinRigged.glb" id="2_cpgy0"]
 
+[ext_resource type="PackedScene" uid="uid://kp2dp2lq5y7v" path="res://scenes/objects/Bandage.tscn" id="15_bandage"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ei3o5"]
 radius = 0.265492
 height = 1.52796
 
-[node name="Kevin" type="CharacterBody3D" unique_id=931570996 groups=["stage_actor_helen"]]
+[node name="Kevin" type="CharacterBody3D" unique_id=931570996 groups=["stage_actor_kevin"]]
 script = ExtResource("1_cpgy0")
+metadata/stage_front_positive_z = true
 
 [node name="Node3D" type="Node3D" parent="." unique_id=964560771]
-script = ExtResource("1_cpgy0")
 
 [node name="KevinRigged" parent="Node3D" unique_id=50443113 instance=ExtResource("2_cpgy0")]
 
@@ -19,4 +21,13 @@ script = ExtResource("1_cpgy0")
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.063, 0, 0.196)
 shape = SubResource("CapsuleShape3D_ei3o5")
 
-[node name="Kevin_approach" type="Marker3D" parent="." unique_id=1284103361]
+[node name="KevinApproach" type="Marker3D" parent="." unique_id=1284103361]
+
+[node name="BandageAttachment" type="BoneAttachment3D" parent="Node3D/KevinRigged/Kevin/Armature/Skeleton3D" unique_id=1008785637]
+bone_name = "RightHandSocket"
+bone_idx = 9
+
+[node name="Bandage" parent="Node3D/KevinRigged/Kevin/Armature/Skeleton3D/BandageAttachment" unique_id=1922669993 instance=ExtResource("15_bandage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00269352, 0.0292577, 0.01292549)
+
+[editable path="Node3D/KevinRigged"]
