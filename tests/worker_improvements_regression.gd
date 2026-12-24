@@ -170,6 +170,13 @@ func play(game, route: int) -> void:
 	check.call(state.suggestion_completed("andrew_gloves") and state.elapsed_days == day, "Next day allows another implementation")
 	var gloves: Array = retention_actor.find_children("ProtectiveGlove", "Node3D", true, false)
 	check.call(gloves.size() == 2 and gloves.all(func(glove): return glove.visible), "Both attached glove props visible")
+	for glove in gloves:
+		var glove_attachment := glove.get_parent() as BoneAttachment3D
+		check.call(is_instance_valid(glove_attachment), "Glove uses a native bone attachment")
+		if is_instance_valid(glove_attachment):
+			var glove_skeleton := glove_attachment.get_parent() as Skeleton3D
+			var expected_bone: String = "Right_hand" if glove_attachment.name == "RightGloveAttachment" else "Bone.005"
+			check.call(is_instance_valid(glove_skeleton) and glove_attachment.bone_name == expected_bone and glove_attachment.bone_idx >= 0 and glove_skeleton.find_bone(expected_bone) == glove_attachment.bone_idx, "Andrew's native glove attachment resolves")
 	for tick in range(3):
 		state.advance_production_day()
 	day += 3
