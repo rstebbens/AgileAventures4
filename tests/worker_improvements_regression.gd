@@ -4,50 +4,73 @@ var ui = preload("res://tests/finance_conversation_regression.gd").new()
 var check: Callable
 
 func pure(assertion: Callable) -> void:
-	for accepted in range(4):
-		for route in ["forms", "simplify", "production"]:
-			for assembly in ["dave", "worker", "existing"]:
-				var s := State.new()
-				s.chapter_03_unlocked = true
-				s.chapter_02_accepted = accepted
-				assertion.call(not s.commit_safety_reporting(route), "No safety before Chapter 4")
-				s.returns_report_discovered = true
-				s.returns_report_handed_over = true
-				s.refresh_chapter_four_objectives()
-				assertion.call(not s.commit_worker_suggestion(0, "approve"), "No suggestions before safety")
-				assertion.call(s.commit_safety_reporting(route) and s.reported_incidents() == (7 if route == "simplify" else 0), "Reporting reveals historical incidents only")
-				assertion.call(s.elapsed_days == 0 and not s.commit_safety_reporting("simplify"), "Reporting neutral and one-time")
-				var autonomy := s.autonomy
-				var capacity := s.daily_capacity()
-				for stage in range(5):
-					var day := s.elapsed_days
-					assertion.call(s.commit_worker_suggestion(stage, assembly if stage == 3 else "approve"), "Sequential suggestion approves")
-					assertion.call(not s.commit_worker_suggestion(stage, "approve"), "Suggestion cannot replay")
-					assertion.call(s.elapsed_days == day + (0 if stage == 3 and assembly == "existing" else 1), "Only approved improvements advance a day")
-				var multiplier := 1.05 * (1.05 if assembly == "dave" else 1.15 if assembly == "worker" else 1.0)
-				assertion.call(is_equal_approx(s.daily_capacity(), capacity * multiplier), "Worker tools and assembly multiply separately")
-				assertion.call(is_equal_approx(s.autonomy, autonomy + (0.1 if assembly == "worker" else -0.05 if assembly == "existing" else 0.0)), "Assembly autonomy decision only")
-				assertion.call(is_equal_approx(s.base_acceptance(), minf(1.0, accepted / 3.0 + 0.25)), "Quality at source adds exactly 25 percentage points")
-				assertion.call(s.bikes_produced == s.bikes_accepted + s.bikes_waste, "Worker production reconciles")
+	for reporting in ["forms", "simplify", "production"]:
+		for assembly in ["dave", "worker", "existing"]:
+			var s := State.new()
+			s.chapter_03_unlocked = true
+			s.chapter_02_accepted = 3
+			assertion.call(not s.commit_safety_reporting(reporting), "No safety before Chapter 4")
+			s.returns_report_discovered = true
+			s.returns_report_handed_over = true
+			s.refresh_chapter_four_objectives()
+			assertion.call(not s.commit_worker_suggestion("goggles", "approve"), "No suggestions before safety")
+			assertion.call(s.commit_safety_reporting(reporting) and s.reported_incidents() == (7 if reporting == "simplify" else 0), "Reporting reveals historical incidents only")
+			assertion.call(s.available_suggestions() == ["goggles", "fire_dave"] and not s.suggestion_available("tools"), "Only initial slips released")
+			assertion.call(not s.commit_worker_suggestion("fire_dave", "approve"), "Joke cannot be implemented")
+			var autonomy := s.autonomy
+			var capacity := s.daily_capacity()
+			var day := s.elapsed_days
+			assertion.call(s.commit_worker_suggestion("goggles", "approve"), "Goggles implement instantly")
+			assertion.call(s.objectives.health_safety.completed and s.elapsed_days == day and is_equal_approx(s.daily_capacity(), capacity * 1.15), "Goggles alone tick safety and add 15% without advancing time")
+			assertion.call(not s.commit_worker_suggestion("goggles", "approve") and s.suggestion_day_locked(), "Duplicate and same day locked")
+			s.advance_production_day()
+			assertion.call(s.suggestion_available("andrew_gloves") and not s.suggestion_available("tools"), "Day one releases gloves, not day two notes")
+			var before_history := s.production_history.duplicate(true)
+			assertion.call(s.commit_worker_suggestion("andrew_gloves", "approve") and is_equal_approx(s.daily_capacity(), capacity * 1.15 * 1.05), "Gloves are optional and active now")
+			assertion.call(s.production_history == before_history and s.elapsed_days == day + 1, "Implementation never rewrites preceding batches")
+			s.advance_production_day()
+			assertion.call(s.suggestion_available("tools") and not s.suggestion_day_locked(), "Advance existing day unlocks implementation")
+			assertion.call(s.commit_worker_suggestion("tools", "approve") and not s.commit_worker_suggestion("tools", "approve"), "Tools apply once")
+			for tick in range(4):
+				s.advance_production_day()
+			assertion.call(s.suggestion_available("shelving") and s.suggestion_available("assembly"), "Unselected and new suggestions coexist")
+			assertion.call(s.commit_worker_suggestion("shelving", "approve") and not s.commit_worker_suggestion("assembly", assembly), "Available action rejected on same day")
+			s.advance_production_day()
+			assertion.call(s.commit_worker_suggestion("assembly", assembly), "Assembly retains three routes")
+			s.advance_production_day()
+			assertion.call(s.commit_worker_suggestion("quality", "approve"), "Quality improvement available independently")
+			var multiplier := 1.15 * 1.05 * 1.05 * (1.05 if assembly == "dave" else 1.15 if assembly == "worker" else 1.0)
+			assertion.call(is_equal_approx(s.daily_capacity(), capacity * multiplier), "Independent worker modifiers multiply")
+			assertion.call(is_equal_approx(s.autonomy, autonomy + (0.1 if assembly == "worker" else -0.05 if assembly == "existing" else 0.0)), "Assembly autonomy decision only")
+			assertion.call(is_equal_approx(s.quality_bonus(), 0.25) and s.base_acceptance() == 1.0, "Quality at source adds 25 points and clamps")
 
 func stacking(assertion: Callable) -> void:
-	var sales: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/sales_conversation.json"))
-	var learning: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))
-	for accepted in range(4):
+	for recruitment in ["skilled", "unskilled", "none"]:
 		var s := State.new()
 		s.chapter_03_unlocked = true
-		s.chapter_02_accepted = accepted
-		s.sales_requirements_discovered = true
-		s.commit_sales_intervention("A2", sales.branches.A2)
-		s.commit_learning("training", learning.training)
+		s.chapter_02_accepted = 2
 		s.returns_report_discovered = true
 		s.returns_report_handed_over = true
 		s.refresh_chapter_four_objectives()
 		s.commit_safety_reporting("simplify")
-		for stage in range(5):
-			s.commit_worker_suggestion(stage, "worker" if stage == 3 else "approve")
-		assertion.call(is_equal_approx(s.quality_bonus(), 0.55) and is_equal_approx(s.base_acceptance(), minf(1.0, accepted / 3.0 + 0.55)), "Training, Sales and quality at source stack and cap")
-		assertion.call(is_equal_approx(s.daily_capacity(), 3.0 * 1.10 * 1.10 * 1.05 * 1.15), "Worker capacity stacks with prior Sales and training")
+		if recruitment != "none":
+			s.recruit(recruitment)
+		for tick in range(7):
+			s.advance_production_day()
+		assertion.call(not s.suggestion_available("paul_tools"), "Paul tools not available before arrival")
+		var capacity := s.daily_capacity()
+		assertion.call(s.commit_worker_suggestion("individual_targets", "approve") and is_equal_approx(s.daily_capacity(), capacity * 1.10) and is_equal_approx(s.quality_bonus(), -0.15), "Misleading individual targets increase gross but reduce QA")
+		assertion.call(not s.objectives.health_safety.completed and not s.commit_worker_suggestion("batch_collection", "approve"), "Optional trap cannot complete safety or bypass daily lock")
+		s.advance_production_day()
+		capacity = s.daily_capacity()
+		assertion.call(s.commit_worker_suggestion("batch_collection", "approve") and is_equal_approx(s.daily_capacity(), capacity * 0.90), "Batch collection lowers capacity")
+		for tick in range(23):
+			s.advance_production_day()
+		assertion.call(s.suggestion_available("paul_tools") == (recruitment != "none"), "Paul note only after either hire arrival")
+		if recruitment != "none":
+			capacity = s.daily_capacity()
+			assertion.call(s.commit_worker_suggestion("paul_tools", "approve") and is_equal_approx(s.daily_capacity(), capacity * 1.15), "Paul tools add 15% once")
+			assertion.call(not s.commit_worker_suggestion("paul_tools", "approve"), "Paul tools cannot replay")
 
 func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	check = assertion
@@ -58,6 +81,9 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	var settings = tree.root.get_node("PresentationSettings")
 	var prior: String = settings.dialogue_mode
 	var speed := Engine.time_scale
+	var prior_viewport := tree.root.size
+	var prior_width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var prior_height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	Engine.time_scale = 4.0
 	for i in range(3):
 		settings.set_dialogue_mode("classic")
@@ -73,11 +99,18 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		game.state.refresh_chapter_four_objectives()
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("FactoryDoor")
+		if i == 1:
+			ui.configure_viewport(game, Vector2i(1100, 2100), Vector2i(411, 784), true)
+		elif i == 2:
+			ui.configure_viewport(game, Vector2i(1996, 700), Vector2i(864, 303), true)
 		await play(game, i)
 		game.queue_free()
 		await tree.process_frame
 	Engine.time_scale = speed
 	settings.set_dialogue_mode(prior)
+	tree.root.size = prior_viewport
+	ProjectSettings.set_setting("display/window/size/viewport_width", prior_width)
+	ProjectSettings.set_setting("display/window/size/viewport_height", prior_height)
 
 func play(game, route: int) -> void:
 	var state = game.state
@@ -107,23 +140,49 @@ func play(game, route: int) -> void:
 	await ui.select_response(game, data.safety.choices[route], true)
 	check.call(state.elapsed_days == day and box.visible and game.objects.has("SuggestionBox"), "Safety policy unlocks box with no time")
 	check.call(board.text.begins_with("7" if route == 1 else "0"), "Dashboard displays selected reporting outcome")
-	for stage in range(5):
-		var suggestion: Dictionary = data.suggestions[stage]
-		game.interactions.interact("SuggestionBox")
-		await ui.read_lines(game)
-		await ui.expect_question(game, "C4_SUGGESTION_" + suggestion.id, suggestion.choices)
-		if stage == 0:
-			await ui.select_response(game, suggestion.choices.back())
-			check.call(state.suggestion_stage == 0 and state.elapsed_days == day, "Deferring leaves suggestion available and no day")
-			game.interactions.interact("SuggestionBox")
-			await ui.read_lines(game)
-		await ui.select_response(game, suggestion.choices[route if stage == 3 else 0], true)
-		if stage != 3 or route != 2:
-			day += 1
-			await ui.production_complete(game, room, day, "Worker suggestion implemented.")
-		check.call(state.suggestion_stage == stage + 1 and state.elapsed_days == day, "Suggestion advances once")
-		check.call(goggles.visible, "Worker goggles visible after approval")
-		check.call(state.objectives.health_safety.completed == (stage >= 2), "Safety objective completes after physical fixes")
+	# Native pointer clicks exercise the menu/confirmation, not just the state method.
+	game.interactions.interact("SuggestionBox")
+	await ui.expect_question(game, "C4_SUGGESTION_MENU", ["Safety goggles", "Fire Dave", "Leave"])
+	await ui.select_response(game, "Fire Dave")
+	check.call(game.panel.note_style and game.message.text == "Fire Dave.", "Comic note is handwritten and readable")
+	await ui.select_response(game, "Back to suggestions")
+	await ui.select_response(game, "Safety goggles")
+	await ui.expect_question(game, "C4_SUGGESTION_goggles", ["Buy the goggles.", "Back to suggestions", "Leave"])
+	check.call(game.panel.note_style, "Goggles note has paper presentation")
+	await ui.select_response(game, "Leave")
+	check.call(not state.suggestion_completed("goggles") and state.elapsed_days == day, "Deferral does not consume day")
+	game.interactions.interact("SuggestionBox")
+	await ui.select_response(game, "Safety goggles")
+	await ui.select_response(game, "Buy the goggles.", true)
+	check.call(state.suggestion_completed("goggles") and goggles.visible and state.elapsed_days == day, "Goggles appear instantly; no day passes")
+	check.call(state.objectives.health_safety.completed, "Goggles alone complete safety")
+	game.interactions.interact("SuggestionBox")
+	await ui.read_lines(game)
+	check.call(state.suggestion_lock_explained and game.message.text.contains("Advance a production day"), "Dave explains lock and menu shows progress")
+	await ui.select_response(game, "Fire Dave")
+	check.call(game.actions.get_child_count() == 2 and game.panel.note_style, "Locked day allows reading")
+	await ui.select_response(game, "Leave")
+	state.advance_production_day()
+	day += 1
+	game.interactions.interact("SuggestionBox")
+	await ui.select_response(game, "Protective gloves")
+	await ui.select_response(game, "Order the gloves.")
+	check.call(state.suggestion_completed("andrew_gloves") and state.elapsed_days == day, "Next day allows another implementation")
+	var gloves: Array = retention_actor.find_children("ProtectiveGlove", "Node3D", true, false)
+	check.call(gloves.size() == 2 and gloves.all(func(glove): return glove.visible), "Both attached glove props visible")
+	for glove in gloves:
+		var glove_attachment := glove.get_parent() as BoneAttachment3D
+		check.call(is_instance_valid(glove_attachment), "Glove uses a native bone attachment")
+		if is_instance_valid(glove_attachment):
+			var glove_skeleton := glove_attachment.get_parent() as Skeleton3D
+			var expected_bone: String = "Right_hand" if glove_attachment.name == "RightGloveAttachment" else "Bone.005"
+			check.call(is_instance_valid(glove_skeleton) and glove_attachment.bone_name == expected_bone and glove_attachment.bone_idx >= 0 and glove_skeleton.find_bone(expected_bone) == glove_attachment.bone_idx, "Andrew's native glove attachment resolves")
+	for tick in range(3):
+		state.advance_production_day()
+	day += 3
+	# Independent shelf fix remains available even when other notes are not resolved.
+	check.call(state.commit_worker_suggestion("shelving", "approve"), "Optional shelving available on day four")
+	game.chapter_04.refresh_factory()
 	game.interactions.interact("BoardroomDoor")
 	game.interactions.interact("WarehouseExit")
 	var warehouse: Node3D = game.active_room
@@ -132,6 +191,23 @@ func play(game, route: int) -> void:
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("FactoryDoor")
 	check.call(box.visible and goggles.visible and board.text.begins_with("7" if route == 1 else "0"), "Factory visual state persists on revisit")
+	if route == 0:
+		var tool_station: Node3D = room.paul_tool_station
+		check.call(is_instance_valid(tool_station) and not tool_station.visible and tool_station.process_mode == Node.PROCESS_MODE_DISABLED, "Paul's existing workbench hidden and collision disabled")
+		check.call(state.recruit("unskilled") and not state.suggestion_available("paul_tools"), "Pending recruit cannot request tools")
+		var arrival: int = state.hires[0].arrival
+		while state.elapsed_days < arrival:
+			state.advance_production_day()
+		check.call(state.suggestion_available("paul_tools") and not tool_station.visible, "Paul arrives but tools remain hidden")
+		check.call(state.commit_worker_suggestion("paul_tools", "approve"), "Paul's available request implements")
+		game.chapter_04.refresh_factory()
+		check.call(tool_station.visible and tool_station.process_mode == Node.PROCESS_MODE_INHERIT, "Paul's independently editable workbench becomes visible and active")
+		var spanner_jaw: Node3D = room.repaired_spanner_jaw
+		check.call(is_instance_valid(spanner_jaw) and not spanner_jaw.visible, "Andrew's broken spanner visibly lacks a jaw")
+		state.advance_production_day()
+		check.call(state.commit_worker_suggestion("tools", "approve"), "Replace the broken spanner")
+		game.chapter_04.refresh_factory()
+		check.call(spanner_jaw.visible, "Replacement restores the authored spanner jaw")
 	check.call(is_instance_valid(bandage) and bandage.visible, "Kevin bandage persists after safety reporting and room revisit")
 	game.interactions.interact("Kevin")
 	await ui.read_lines(game)
@@ -151,7 +227,7 @@ func verify_bandage_attachment(room: Node3D, bandage: Node3D) -> void:
 	var animation: AnimationPlayer = room.get_node("Kevin").animation_player
 	var initial_position := bandage.global_position
 	var fitted_transform := bandage.transform
-	for clip in ["Point", "Thinking", "Wave"]:
+	for clip in ["Point", "Thinking", "Walk"]:
 		check.call(animation.has_animation(clip), "Kevin has " + clip)
 		if not animation.has_animation(clip):
 			continue

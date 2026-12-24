@@ -3,6 +3,7 @@ extends RefCounted
 signal production_day_advanced
 
 const Interventions = preload("res://scenes/interventions.gd")
+const Suggestions = preload("res://scenes/suggestion_catalogue.gd")
 const INVENTORY_CAPACITY := 6
 const BASE_DAILY_CAPACITY := 3.0
 const DELIVERY_DAYS := 113
@@ -88,8 +89,10 @@ var returns_stage := "" # active, consulted, resolved
 
 # Chapter 4 safety and worker-led improvement
 var safety_reporting_policy := ""
-var suggestion_stage := 0
-var worker_assembly_choice := ""
+var suggestion_unlock_day := -1
+var last_suggestion_day := -1
+var suggestion_outcomes: Dictionary = {}
+var suggestion_lock_explained := false
 
 
 # Chapter progression and objectives
@@ -104,7 +107,7 @@ func set_objective(id: String, label: String, completed: bool = false, chapter_i
 
 
 func chapter_four_complete() -> bool:
-	return returns_report_handed_over and commission_policy != "" and safety_reporting_policy != "" and suggestion_stage >= 3 and returns_stage == "resolved"
+	return returns_report_handed_over and commission_policy != "" and safety_reporting_policy != "" and suggestion_completed("goggles") and returns_stage == "resolved"
 
 func chapter_four_hint() -> String:
 	var hints: Array[String] = []
@@ -112,14 +115,14 @@ func chapter_four_hint() -> String:
 		hints.append("Commission: talk to " + ("Helen in Finance." if sales_commission_discovered else "Priya in Sales."))
 	if safety_reporting_policy == "":
 		hints.append("Safety: talk to Kevin in Factory.")
-	elif suggestion_stage < 3:
-		hints.append("Safety: suggestion box (%d/3)." % suggestion_stage)
+	elif not suggestion_completed("goggles"):
+		hints.append("Safety: suggestion box (goggles).")
 	if returns_stage != "resolved":
 		hints.append("Returns: talk to " + ("Kevin in Factory." if returns_stage == "active" else "Suzy in Warehouse."))
 	return "\n".join(hints)
 
 func chapter_four_objective_status() -> Dictionary:
-	return {"commission_incentives": commission_policy != "", "health_safety": safety_reporting_policy != "" and suggestion_stage >= 3, "returns_losses": returns_stage == "resolved"}
+	return {"commission_incentives": commission_policy != "", "health_safety": safety_reporting_policy != "" and suggestion_completed("goggles"), "returns_losses": returns_stage == "resolved"}
 
 func refresh_chapter_four_objectives(target = null) -> void:
 	if not returns_report_handed_over:
@@ -379,36 +382,54 @@ func commit_safety_reporting(policy: String) -> bool:
 	if unlocked_chapter() < 4 or not safety_reporting_policy.is_empty() or policy not in ["forms", "simplify", "production"]:
 		return false
 	safety_reporting_policy = policy
+	suggestion_unlock_day = elapsed_days
 	trace.record(elapsed_days, "safety_reporting_policy", "decision", {"policy": ""}, {"policy": policy})
 	return true
 
 func reported_incidents() -> int:
 	return 7 if safety_reporting_policy == "simplify" else 0
 
-func commit_worker_suggestion(stage: int, decision: String) -> bool:
-	if unlocked_chapter() < 4 or safety_reporting_policy.is_empty() or stage != suggestion_stage or stage not in range(5):
+func suggestion_completed(id: String) -> bool:
+	return suggestion_outcomes.has(id)
+
+func suggestion_available(id: String) -> bool:
+	if unlocked_chapter() < 4 or safety_reporting_policy.is_empty() or suggestion_unlock_day < 0 or suggestion_completed(id):
 		return false
-	if decision not in (["dave", "worker", "existing"] if stage == 3 else ["approve"]):
+	var suggestion := Suggestions.entry(id)
+	if suggestion.is_empty() or elapsed_days < suggestion_unlock_day + int(suggestion.release_day):
+		return false
+	return not suggestion.requires_hire or (not hires.is_empty() and hire_productivity(hires[0]) > 0.0)
+
+func available_suggestions() -> Array[String]:
+	var available: Array[String] = []
+	for suggestion in Suggestions.entries():
+		if suggestion_available(suggestion.id):
+			available.append(suggestion.id)
+	return available
+
+func suggestion_day_locked() -> bool:
+	return last_suggestion_day == elapsed_days
+
+func commit_worker_suggestion(id: String, decision: String) -> bool:
+	if not suggestion_available(id) or suggestion_day_locked():
+		return false
+	var effect := Suggestions.decision(id, decision)
+	if effect.is_empty():
 		return false
 	var before := strategic_snapshot()
 	var prior := intervention_status()
-	match stage:
-		1: Interventions.schedule(self, "worker_tools", "approve", 1.05, 0)
-		3:
-			worker_assembly_choice = decision
-			if decision != "existing":
-				Interventions.schedule(self, "worker_assembly", decision, 1.05 if decision == "dave" else 1.15, 0)
-			autonomy = clampf(autonomy + (0.10 if decision == "worker" else -0.05 if decision == "existing" else 0.0), 0.0, 1.0)
-			record_strategy_change("worker_assembly", "Worker assembly decision", before)
-		4: Interventions.schedule(self, "worker_quality", "approve", 1.0, 0, -1, 0.25)
-	suggestion_stage += 1
+	suggestion_outcomes[id] = decision
+	# All explicit decisions share the daily lock, including the assembly autonomy decision.
+	last_suggestion_day = elapsed_days
+	if float(effect.multiplier) != 1.0 or float(effect.quality) != 0.0:
+		Interventions.schedule(self, Suggestions.modifier_id(id), decision, float(effect.multiplier), 0, -1, float(effect.quality))
+	if id == "assembly":
+		autonomy = clampf(autonomy + float(effect.autonomy), 0.0, 1.0)
+		record_strategy_change("worker_assembly", "Worker assembly decision", before)
 	refresh_chapter_four_objectives()
-	trace.record(elapsed_days, "worker_suggestion_" + str(stage), "decision", {"stage": stage}, {"stage": suggestion_stage, "choice": decision})
+	trace.record(elapsed_days, "worker_suggestion_" + id, "decision", {}, {"choice": decision})
 	trace.transitions(elapsed_days, prior, intervention_status())
-	if decision != "existing":
-		advance_production_day("worker_suggestion_" + str(stage))
-	else:
-		validate_transition("worker_assembly_existing")
+	validate_transition("worker_suggestion_" + id, elapsed_days)
 	return true
 
 # Production and delivery
