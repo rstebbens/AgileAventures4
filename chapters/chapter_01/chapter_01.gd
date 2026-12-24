@@ -162,6 +162,8 @@ func set_coffee_dialogue(lines: Array[String]) -> void:
 func inspection_text(name: String) -> String:
 	var details: Dictionary = game.content.data.get("details", {})
 	var result: String = str(game.interaction_settings.get(name, {}).get("text", details.get(name, "")))
+	if name == "Dashboard":
+		result = result.replace("Product strategy: Not defined", "Product strategy: " + game.state.product_strategy_label())
 	if name == "Dashboard" and game.state.factory_seen:
 		var outcomes: Dictionary = game.content.data.get("results", {})
 		result += "\nOutcome: " + str(outcomes.get(game.state.choice, ""))

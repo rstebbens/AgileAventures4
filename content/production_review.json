@@ -1,12 +1,4 @@
 {
-  "metrics": "MARTIN: At the current rate we expect %.2f good bikes a day. %d bikes still to deliver.",
-  "forecast": "MARTIN: That's another %d production days. We've got %d days left.",
-  "zero": "MARTIN: At our current rate, we'll be delivering the order approximately never.",
-  "quality": "MARTIN: We're expecting to reject %.1f%% of what we build.",
-  "complete": "MARTIN: We've got enough accepted bikes for the order.",
-  "late": "MARTIN: At this rate we're going to miss the deadline.",
-  "on_track": "MARTIN: At this rate we should make the deadline.",
-  "deadline": "MARTIN: We've reached the delivery deadline.",
   "recap": "%d production days passed. Built %d bikes, accepted %d, rejected %d.",
   "events": {
     "warehouse_disruption": "Warehouse disruption ended.",
@@ -19,5 +11,5 @@
     "warehouse_throughput": "Warehouse improvements are effective.",
     "chapter_unlock": "A new chapter is available."
   },
-  "intro": "MARTIN: We've got the delivery figures on the monitor. You can check progress there and see how we get on tomorrow or next week."
+  "intro": "MARTIN: The figures are on the monitor. Have a look."
 }

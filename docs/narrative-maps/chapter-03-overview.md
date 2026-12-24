@@ -10,6 +10,12 @@
 ```mermaid
 flowchart TD
     ENTRY["SC008 completed; chapter_03_unlocked = true"]:::guard --> HUB["SC009: boardroom hub; three exits appear"]:::guard
+    HUB --> MONITOR["Chrome Plated: Boring Stats / Pretty Graph"]:::talk
+    HUB -. "Martin without report" .-> POINTER["The figures are on the monitor. Have a look."]:::talk
+    POINTER --> HUB
+    MONITOR --> ADVANCE{"Advance 1 day / 7 days / Leave"}:::choice
+    ADVANCE -->|"Leave"| HUB
+    ADVANCE -->|"1 / 7; stop at earliest milestone"| PRESENT
     HUB --> WAREHOUSE["WarehouseExit: enter Warehouse, register Suzy, props, WaitTimeBoard"]:::guard
     WAREHOUSE --> SUZY["SC010: initial conversation or eligible reconsideration"]:::talk
     SUZY --> WOBJ["warehouse checkbox: warehouse_commitment not empty"]:::objective
@@ -53,14 +59,14 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. The Chapter 4 opening is the completed report handover; there is no separate Chapter 3 completion gate. Chapter 3 interactions remain available. Sales requirements and independent commission discovery are implemented; the latter unlocks Helen’s extra informational topic. Martin's first Chapter 3 production review introduces the monitor and advances one eligible day on final acknowledgement; later Martin reviews are information-only. After that briefing, the boardroom monitor is the independent interaction for graph, forecast and 1/7-day advancement; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, the regular Martin topic remains available. The report is transferred, Chapter 4 unlocks and one day advances on final acknowledgement; subsequent visits restore the regular information-only review or the one-time briefing if not yet completed. Chapter 5 returns effects remain deferred.
+There is no requirement to finish Warehouse before Finance, or vice versa. Each department is instantiated on first visit and reused. The active interaction dictionary is scoped to the room; returning restores boardroom interactions and position. The Chapter 4 opening is the completed report handover; there is no separate Chapter 3 completion gate. Chapter 3 interactions remain available. Sales requirements and independent commission discovery are implemented; the latter unlocks Helen’s extra informational topic. Martin's Chapter 3 production review points to the monitor without advancing time. The monitor is available from Chapter 1 with Boring Stats (including live flip-chart strategy) and Pretty Graph tabs; 1/7-day advancement unlocks in Chapter 3 without Martin's briefing; after collecting and equipping the monthly returns report, Martin offers Give returns report (one-time C3-F24). If unequipped, the regular Martin topic remains available. The report is transferred, Chapter 4 unlocks and one day advances on final acknowledgement; subsequent visits restore the regular information-only monitor pointer. Chapter 5 returns effects remain deferred.
 
 ## Shared day and production rules
 
 
 ```mermaid
 flowchart TD
-    ACTION["Successful warehouse commit/replacement OR completed finance outcome OR Martin report handover OR Sales C"]:::guard --> SET["Write effects / hire / outcome before simulation"]:::effect
+    ACTION["Successful warehouse commit/replacement OR completed finance outcome OR Martin report handover OR Sales C OR explicit monitor advance"]:::guard --> SET["Write effects / hire / outcome before simulation"]:::effect
     SET --> TIME["Use starting elapsed_days t; choose active modifiers and arrivals"]:::guard
     TIME --> CAP["Capacity = sum effective FTE × active multipliers"]:::effect
     CAP --> GROSS["Carry fractional gross capacity; floor to produced"]:::effect

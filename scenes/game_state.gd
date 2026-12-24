@@ -132,6 +132,22 @@ func refresh_chapter_four_objectives(target = null) -> void:
 	target.set_objective("returns_losses", "Resolve the returns losses", status.returns_losses, 4)
 
 # Strategy and autonomy
+# Same axis order as StrategyBoard: x cost, y quality, z speed.
+# The initial priority decision is historical; subsequent weights are authoritative.
+func product_strategy_label() -> String:
+	if choice.is_empty():
+		return "Not defined"
+	var priorities := ["Cost", "Quality", "Speed"]
+	var dominant := maxf(strategy.x, maxf(strategy.y, strategy.z))
+	var original_priority := "Quality" if choice == "Comfort" else choice
+	var original_axis := priorities.find(original_priority)
+	if original_axis >= 0 and is_equal_approx(strategy[original_axis], dominant):
+		return original_priority
+	for axis in range(priorities.size()):
+		if is_equal_approx(strategy[axis], dominant):
+			return priorities[axis]
+	return original_priority
+
 func strategic_snapshot() -> Dictionary:
 	return {"priorities": strategy, "autonomy": autonomy, "clarity": clarity_discovered}
 
@@ -459,13 +475,12 @@ func delivery_forecast() -> Dictionary:
 func can_advance_review() -> bool:
 	return chapter_03_unlocked and days_remaining() > 0 and bikes_accepted < order_target
 
-# The first completed briefing introduces independent monitor access and one
-# eligible production day. No viewing/reviewing can repeat that commitment.
-func complete_production_briefing() -> Dictionary:
+# Retain the narrative acknowledgement for snapshot compatibility; it is not a time/access gate.
+func complete_production_briefing() -> bool:
 	if not chapter_03_unlocked or production_review_introduced:
-		return {}
+		return false
 	production_review_introduced = true
-	return advance_review(1, "martin_review_intro")
+	return true
 
 func advance_review(limit: int, action: String = "monitor_review") -> Dictionary:
 	var result := {"days": 0, "produced": 0, "accepted": 0, "rejected": 0, "events": []}

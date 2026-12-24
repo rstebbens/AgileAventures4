@@ -17,7 +17,7 @@ const PROFILES := {
 	"completionist": "Comfort11 warehouse.C keep sales sales.A2",
 	"random": ""
 }
-const OPTIONAL := ["unequip", "defer", "advance"]
+const OPTIONAL := ["unequip", "defer", "advance", "review_intro"]
 var args := OS.get_cmdline_user_args()
 var revision := OS.get_environment("GITHUB_SHA")
 var coverage := {}
