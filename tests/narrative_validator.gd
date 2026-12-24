@@ -178,14 +178,28 @@ func validate_worker_improvements(data: Dictionary) -> void:
 	choices(safety.get("choices"), "Chapter 4 safety policy", 3)
 	lines(safety.get("outcomes"), "Chapter 4 safety outcomes")
 	var suggestions: Variant = data.get("suggestions")
-	require(suggestions is Array and suggestions.size() == 5, "Chapter 4 needs five suggestion phases")
-	if suggestions is Array:
-		for stage in suggestions.size():
-			var row: Dictionary = suggestions[stage]
-			lines(row.get("lines"), "Suggestion " + str(stage))
-			lines([row.get("prompt")], "Suggestion prompt " + str(stage), false, false)
-			choices(row.get("choices"), "Suggestion choice " + str(stage), 4 if stage == 3 else 2)
-			lines(row.get("outcomes"), "Suggestion outcome " + str(stage))
+	require(suggestions is Array and not suggestions.is_empty(), "Chapter 4 needs a suggestion catalogue")
+	if not suggestions is Array:
+		return
+	var seen := {}
+	var titles := {}
+	for suggestion in suggestions:
+		var id: String = suggestion.get("id", "")
+		require(not id.is_empty() and not seen.has(id), "Suggestion IDs must be unique")
+		seen[id] = true
+		require(not titles.has(suggestion.title) and not suggestion.title.is_empty(), "Suggestion titles must be unique")
+		titles[suggestion.title] = true
+		lines([suggestion.get("note")], "Suggestion " + id, false, false)
+		require(suggestion.release_day >= 0 and suggestion.release_day == int(suggestion.release_day), "Suggestion release day " + id)
+		require(suggestion.requires_hire is bool and suggestion.actions is Array, "Suggestion availability " + id)
+		var action_ids := {}
+		for action in suggestion.actions:
+			require(not action.id.is_empty() and not action_ids.has(action.id), "Duplicate decision " + id)
+			action_ids[action.id] = true
+			lines([action.label, action.outcome], "Suggestion action " + id, false, false)
+			require(action.multiplier > 0.0 and is_finite(action.multiplier) and absf(action.quality) <= 1.0 and absf(action.autonomy) <= 1.0, "Invalid suggestion effects " + id)
+	require(seen.has("goggles"), "Goggles required for safety objective")
+	lines([data.get("suggestion_lock")], "Suggestion daily lock")
 
 func validate_chapter_four_outcomes(data: Dictionary) -> void:
 	var returns: Dictionary = data.get("returns", {})

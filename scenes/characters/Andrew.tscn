@@ -5,6 +5,8 @@
 
 [ext_resource type="PackedScene" uid="uid://5uowol486ewg" path="res://scenes/objects/SafetyGoggles.tscn" id="3_goggles"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/ProtectiveGlove.tscn" id="4_glove"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
 height = 2.3857422
 
@@ -22,9 +24,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15931797, 0, -0.29184437)
 
 [node name="GogglesAttachment" type="BoneAttachment3D" parent="Andrew/HeadBone/Skeleton3D"]
 bone_name = "Head-obj"
-bone_idx = 18
+bone_idx = 17
 
 [node name="SafetyGoggles" parent="Andrew/HeadBone/Skeleton3D/GogglesAttachment" instance=ExtResource("3_goggles")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.004, 1.064, -0.055)
+
+[node name="RightGloveAttachment" type="BoneAttachment3D" parent="Andrew/HeadBone/Skeleton3D"]
+bone_name = "Right_hand"
+bone_idx = 12
+
+[node name="ProtectiveGlove" parent="Andrew/HeadBone/Skeleton3D/RightGloveAttachment" instance=ExtResource("4_glove")]
+
+[node name="LeftGloveAttachment" type="BoneAttachment3D" parent="Andrew/HeadBone/Skeleton3D"]
+bone_name = "Bone.005"
+bone_idx = 16
+
+[node name="ProtectiveGlove" parent="Andrew/HeadBone/Skeleton3D/LeftGloveAttachment" instance=ExtResource("4_glove")]
 
 [editable path="Andrew"]

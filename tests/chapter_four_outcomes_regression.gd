@@ -3,7 +3,7 @@ const Adapter = preload("res://tests/playthrough_adapter.gd")
 const Snapshot = preload("res://scenes/state_snapshot.gd")
 const OPENING := ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery", "finance", "costs", "report", "equip", "handover"]
 const COMMISSION := ["sales", "sales.B", "commission", "policy.2"]
-const SAFETY := ["safety.simplify", "suggestion.0.approve", "suggestion.1.approve", "suggestion.2.approve"]
+const SAFETY := ["safety.simplify", "suggestion.goggles.approve"]
 const RETURNS := ["returns.active", "returns.consulted", "returns.resolved"]
 
 static func actions(game, ids: Array, check: Callable) -> void:
@@ -28,6 +28,11 @@ static func all_orders(tree: SceneTree, check: Callable) -> void:
 		var legacy := Snapshot.capture(s)
 		legacy.version = 1
 		legacy.fields.erase("returns_stage")
+		legacy.fields.suggestion_stage = 1
+		legacy.fields.worker_assembly_choice = ""
+		for key in ["suggestion_unlock_day", "last_suggestion_day", "suggestion_outcomes", "suggestion_lock_explained"]:
+			legacy.fields.erase(key)
+		legacy.fields.production_modifiers.erase("worker_goggles")
 		legacy.fields.production_modifiers.erase("commission_capacity")
 		legacy.fields.objectives.erase("commission_incentives")
 		legacy.fields.objectives.erase("health_safety")
@@ -37,8 +42,8 @@ static func all_orders(tree: SceneTree, check: Callable) -> void:
 		var invalid := Snapshot.capture(s)
 		invalid.fields.objectives.returns_losses.completed = false
 		check.call(Snapshot.decode(invalid).has("error"), "Reject inconsistent resolved objective")
-		check.call(is_equal_approx(s.daily_capacity(), 3.0 * 1.10 * 1.05), "Only independent commission and tool effects remain")
-		check.call(not s.advance_returns_stage("active") and not s.commit_commission_policy("delivery") and not s.commit_worker_suggestion(2, "approve"), "Completed objectives cannot repeat effects")
+		check.call(is_equal_approx(s.daily_capacity(), 3.0 * 1.10 * 1.15), "Only independent commission and goggles effects remain")
+		check.call(not s.advance_returns_stage("active") and not s.commit_commission_policy("delivery") and not s.commit_worker_suggestion("goggles", "approve"), "Completed objectives cannot repeat effects")
 		game.free()
 
 static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:

@@ -33,7 +33,7 @@ static func conversations(game) -> Array[String]:
 	if s.unlocked_chapter() >= 4:
 		conversation_status_lines.append("Kevin / safety — " + ("Available" if s.safety_reporting_policy == "" else s.safety_reporting_policy))
 		conversation_status_lines.append("Reported historical incidents: %d" % s.reported_incidents())
-		conversation_status_lines.append("Suggestion box — %d/5 phases considered" % s.suggestion_stage)
+		conversation_status_lines.append("Suggestion box — %d implemented; %d available%s" % [s.suggestion_outcomes.size(), s.available_suggestions().size(), " (daily limit)" if s.suggestion_day_locked() else ""])
 		conversation_status_lines.append("Retention / %s — worker %s, cost %s" % [s.retention_route, s.retention_worker_discussed, s.retention_cost_discovered])
 		conversation_status_lines.append("Returns process: " + (s.returns_stage if s.returns_stage != "" else "Speak to Suzy"))
 		conversation_status_lines.append("Chapter 4 complete: " + str(s.chapter_four_complete()))

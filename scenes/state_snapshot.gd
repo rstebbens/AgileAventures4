@@ -2,7 +2,7 @@ extends RefCounted
 # Versioned Godot Variant data contract, never a live object graph.
 const State = preload("res://scenes/game_state.gd")
 const Checks = preload("res://scenes/state_checks.gd")
-const VERSION := 3
+const VERSION := 4
 const FIELDS := [
 	"choice", "factory_seen", "recovery_discussed", "chapter_02_decided", "chapter_02_complete",
 	"chapter_03_unlocked", "production_review_introduced", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
@@ -13,12 +13,13 @@ const FIELDS := [
 	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route", "retention_worker_discussed", "retention_cost_discovered", "retention_cost_discussed",
 	"finance_costs_observed", "finance_commission_discussed", "commission_policy", "commission_repeat_discussed", "commission_returns_discussed", "sales_requirements_discovered",
 	"sales_commission_discovered", "sales_commitment", "returns_report_discovered", "returns_report_handed_over", "returns_stage",
-	"safety_reporting_policy", "suggestion_stage", "worker_assembly_choice"
+	"safety_reporting_policy", "suggestion_unlock_day", "last_suggestion_day", "suggestion_outcomes", "suggestion_lock_explained"
 ]
 const ITEMS := ["scanner", "screwdriver", "checklist", "stapler_01", "returns_report"]
 const OUTCOMES := ["skilled", "unskilled", "retention_workers", "retention_cost", "retention_pay", "contractors"]
 const STRATEGY := {"priorities": TYPE_VECTOR3, "autonomy": TYPE_FLOAT, "clarity": TYPE_BOOL}
 const ROWS := {
+	"suggestion_outcomes": TYPE_STRING,
 	"hires": {"kind": TYPE_STRING, "arrival": TYPE_INT, "committed": TYPE_INT},
 	"production_history": {"day": TYPE_INT, "produced": TYPE_INT, "accepted": TYPE_INT, "rejected": TYPE_INT, "baseline": TYPE_FLOAT},
 	"strategic_changes": {"id": TYPE_STRING, "label": TYPE_STRING, "day": TYPE_INT, "before": STRATEGY, "after": STRATEGY},
@@ -71,8 +72,8 @@ static func invalid_field(data: Dictionary, s: State) -> String:
 	return "" if data.size() == FIELDS.size() else "unknown field"
 
 static func decode(snapshot) -> Dictionary:
-	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, 2, VERSION]:
-		return {"error": "Unsupported snapshot version. Expected v1, v2 or v3."}
+	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, 2, 3, VERSION]:
+		return {"error": "Unsupported snapshot version. Expected v1–v4."}
 	if snapshot.size() != 2 or not snapshot.get("fields") is Dictionary:
 		return {"error": "Expected version and fields"}
 	var s := State.new()
@@ -81,6 +82,9 @@ static func decode(snapshot) -> Dictionary:
 		data.production_review_introduced = false
 	if snapshot.version == 1 and not data.has("returns_stage"):
 		data.returns_stage = ""
+	if snapshot.version < 4 and data.has("suggestion_stage"):
+		if not migrate_suggestions(data):
+			return {"error": "Invalid legacy suggestion progress"}
 	var bad := invalid_field(data, s)
 	if not bad.is_empty():
 		return {"error": "Missing or invalid snapshot field: " + bad}
@@ -91,12 +95,35 @@ static func decode(snapshot) -> Dictionary:
 			s.set(key, data[key])
 	if snapshot.version == 1:
 		s.apply_commission_modifier()
+	if snapshot.version < 4:
 		s.refresh_chapter_four_objectives()
 	var errors := Checks.errors(s, "snapshot")
 	if not errors.is_empty():
 		return {"error": errors[0]}
 	var reason := consistency(s)
 	return {"state": s} if reason.is_empty() else {"error": reason}
+
+# A legacy stage was sequential and implicitly advanced time. Translate it once,
+# without fabricating historical production; goggles' new benefit starts now.
+static func migrate_suggestions(data: Dictionary) -> bool:
+	var stage: Variant = data.get("suggestion_stage")
+	if not stage is int or stage not in range(6) or not data.get("elapsed_days") is int or not data.get("production_modifiers") is Dictionary:
+		return false
+	var assembly: Variant = data.get("worker_assembly_choice")
+	if assembly not in ["", "dave", "worker", "existing"] or (stage >= 4) != (assembly != ""):
+		return false
+	data.suggestion_outcomes = {}
+	for index in range(stage):
+		var id: String = ["goggles", "tools", "shelving", "assembly", "quality"][index]
+		data.suggestion_outcomes[id] = assembly if id == "assembly" else "approve"
+	data.suggestion_unlock_day = data.elapsed_days if data.get("safety_reporting_policy", "") != "" else -1
+	data.last_suggestion_day = -1
+	data.suggestion_lock_explained = false
+	if stage > 0:
+		data.production_modifiers["worker_goggles"] = {"source": "approve", "committed": data.elapsed_days, "quality": 0.0, "multiplier": 1.15, "start": data.elapsed_days, "end": -1}
+	data.erase("suggestion_stage")
+	data.erase("worker_assembly_choice")
+	return true
 
 static func consistency(s: State) -> String:
 	if s.choice not in ["", "Speed", "Comfort", "Cost"] or (s.factory_seen and s.choice == "") or (s.recovery_discussed and not s.factory_seen):
@@ -135,12 +162,20 @@ static func consistency(s: State) -> String:
 		return "Invalid commission policy or discovery"
 	if s.returns_stage not in ["", "active", "consulted", "resolved"] or (s.returns_stage != "" and not s.returns_report_handed_over):
 		return "Invalid returns progress"
-	if s.safety_reporting_policy not in ["", "forms", "simplify", "production"] or s.suggestion_stage not in range(6):
-		return "Invalid safety or suggestion progress"
-	if (s.safety_reporting_policy != "" and s.unlocked_chapter() < 4) or (s.suggestion_stage > 0 and s.safety_reporting_policy == ""):
+	if s.safety_reporting_policy not in ["", "forms", "simplify", "production"]:
+		return "Invalid safety policy"
+	if s.safety_reporting_policy.is_empty():
+		if s.suggestion_unlock_day != -1 or s.last_suggestion_day != -1 or not s.suggestion_outcomes.is_empty() or s.suggestion_lock_explained:
+			return "Suggestions before safety policy"
+	elif s.unlocked_chapter() < 4 or s.suggestion_unlock_day < 0 or s.suggestion_unlock_day > s.elapsed_days:
 		return "Safety progress before prerequisites"
-	if s.worker_assembly_choice not in ["", "dave", "worker", "existing"] or (s.suggestion_stage >= 4) != (s.worker_assembly_choice != ""):
-		return "Invalid assembly decision"
+	if s.last_suggestion_day < -1 or s.last_suggestion_day > s.elapsed_days or (s.last_suggestion_day >= 0 and s.suggestion_outcomes.is_empty()):
+		return "Invalid suggestion day lock"
+	for id in s.suggestion_outcomes:
+		if s.Suggestions.decision(id, s.suggestion_outcomes[id]).is_empty():
+			return "Invalid suggestion choice " + id
+		if id == "paul_tools" and (s.hires.is_empty() or s.hire_productivity(s.hires[0]) <= 0.0):
+			return "Paul tools before recruitment"
 	if s.hire_limit != 1:
 		return "Invalid recruitment limit"
 	for hire in s.hires:
@@ -173,10 +208,17 @@ static func production_error(s: State) -> String:
 	for id in sources:
 		if id != "warehouse_disruption" and s.production_modifiers.has(id) != (sources[id] != ""):
 			return "Missing or extra modifier " + id
-	var worker_sources := {"worker_tools": "approve" if s.suggestion_stage >= 2 else "", "worker_assembly": s.worker_assembly_choice if s.worker_assembly_choice in ["dave", "worker"] else "", "worker_quality": "approve" if s.suggestion_stage == 5 else ""}
-	for id in worker_sources:
-		if s.production_modifiers.has(id) != (worker_sources[id] != ""):
-			return "Missing or extra modifier " + id
+	var worker_sources := {}
+	var worker_effects := {}
+	for id in s.suggestion_outcomes:
+		var decision: String = s.suggestion_outcomes[id]
+		var effect: Dictionary = s.Suggestions.decision(id, decision)
+		if float(effect.multiplier) != 1.0 or float(effect.quality) != 0.0:
+			var modifier_id: String = s.Suggestions.modifier_id(id)
+			worker_sources[modifier_id] = decision
+			worker_effects[modifier_id] = effect
+			if not s.production_modifiers.has(modifier_id):
+				return "Missing worker modifier " + modifier_id
 	sources.merge(worker_sources)
 	var chapter_sources := {"commission_capacity": s.commission_policy if s.returns_report_handed_over and s.commission_policy in ["delivery", "shared"] else "", "returns_overhead": "bureaucracy" if s.returns_stage in ["active", "consulted"] else ""}
 	for id in chapter_sources:
@@ -202,12 +244,12 @@ static func production_error(s: State) -> String:
 	for id in s.production_modifiers:
 		var m: Dictionary = s.production_modifiers[id]
 		var expected := 0.10 if id == "sales_throughput" else 0.0
-		if id == "worker_quality":
-			expected = 0.25
+		if id in worker_effects:
+			expected = float(worker_effects[id].quality)
 		if id == "factory_learning":
 			expected = 0.20 if m.source == "training" else 0.05
 		if id in worker_sources:
-			var multiplier := 1.05 if id == "worker_tools" else 1.0 if id == "worker_quality" else (1.15 if m.source == "worker" else 1.05)
+			var multiplier := float(worker_effects[id].multiplier)
 			if m.multiplier != multiplier or m.start != m.committed or m.end != -1:
 				return "Invalid worker modifier " + id
 		if m.quality != expected:
