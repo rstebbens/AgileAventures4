@@ -101,6 +101,27 @@ Characters should feel like different people, not the same voice delivering diff
   > *Dave looks towards the camera.*
 - **Agreement:** Persona agreed with Rob, 22 December 2026; AA4_Narrative Characters NPC007 and C3-F14/F15. Gameplay dialogue remains a future narrative decision.
 
+### Andrew — The cheerful old hand (NPC008)
+- **Role:** Experienced bicycle technician; existing factory worker, with the company since it started. Proud of his craft and identified by small cuts and scars on his hands from working without protective gloves.
+- **Backstory:** Has watched the company grow, seen colleagues come and go and survived plenty of management initiatives. He knows the business is dysfunctional, but enjoys the work, his colleagues and the banter. “It's not perfect, mate, but it's a laugh, innit?”
+- **Motivation:** Enjoy his work, build decent bikes and have a laugh with his colleagues.
+- **Blind spot:** Normalises dysfunction because it has always been there; treats injuries and poor working conditions as occupational hazards rather than problems worth addressing.
+- **Voice:** Sociable, informal, loyal, mischievous and easy-going. Short anecdotes, banter and good-natured jokes; unlike Kevin, he readily shares information but may not recognise its significance.
+- **Under pressure:** Makes a joke rather than complaining. Frustrated by broken tools, overtime and people borrowing his spanners.
+- **Relationships:** Respects Kevin's technical knowledge but enjoys winding him up; takes Paul under his wing, inadvertently passing on bad habits; takes Martin's announcements with a pinch of salt.
+- **Useful approaches:** Ask him to show how they work, explore why a hazard has become normal, ask what would make his day easier and act on practical worker suggestions.
+- **Signature reaction:** Grins or shrugs off an absurdity; Dave can react with an existing camera look.
+- **Potential development:** Keep his cheerful personality while raising his expectations of working conditions. He learns that liking the job and expecting better aren't mutually exclusive. No new personality stats or automatic rewards.
+- **Illustrative dialogue (not implemented):**
+  > **DAVE:** What happened to your hands?  
+  > **ANDREW:** Occupational hazard, mate.  
+  > **DAVE:** Don't you have protective gloves?  
+  > **ANDREW:** Nah. We've got plasters, though. Well, we had some.  
+  > *Andrew looks towards Kevin's bandaged hand.*  
+  > **ANDREW:** He's used most of them.
+- **Agreed suggestion:** “Any chance of some proper gloves? I'm running out of fingers.” — Andrew. Optional suggestion, one subsequent production day to deliver, +5% capacity on completion and visibly wears protective gloves. See #154 and AA4_Narrative C4-S14; not implemented.
+- **Agreement:** Persona agreed with Rob, 24 December 2026; AA4_Narrative Characters NPC008 and C4-09/C4-S14. New dialogue/feature not yet implemented.
+
 ## Future and incidental characters
 
 A persona is mandatory before a new speaking character's dialogue is implemented. Record a compact entry in this reference, confirm it with Rob and reconcile the narrative workbook. Existing unnamed factory workers should have concise, distinct voice notes before expanding their dialogue; do not assign unapproved names, personalities or narrative roles. An incidental speaker does not need a lengthy biography.
