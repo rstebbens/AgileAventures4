@@ -94,7 +94,9 @@ func actions() -> Dictionary:
 	return result
 
 func department_actions(result: Dictionary) -> void:
-	if state.can_advance_review():
+	if state.chapter_03_unlocked and not state.production_review_introduced:
+		result["review_intro"] = state.complete_production_briefing
+	elif state.can_advance_review():
 		result["advance"] = state.advance_review.bind(7)
 	var training = chapter_03.training
 	if training.eligible() and not state.production_modifiers.has("factory_learning"):

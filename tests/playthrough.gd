@@ -8,7 +8,7 @@ const PROFILES := {
 	"micromanager": "Cost00 sales sales.A1 warehouse.A",
 	"poor": "Speed0 learn.experience finance freeze unskilled retain.2",
 	"explorer": "Speed10 sales sales.B finance commission warehouse.C",
-	"rapid": "Comfort10 finance freeze unskilled learn.training advance",
+	"rapid": "Comfort10 finance freeze unskilled learn.training review_intro advance",
 	"finance-first": "Speed11 finance costs report equip handover",
 	"sales-first": "Cost01 sales sales.A2 sales.B finance commission",
 	"collector": "Cost1 item.scanner item.screwdriver item.checklist item.stapler_01 finance costs report",
@@ -158,7 +158,7 @@ func run():
 			failed = true
 		check(play("micromanager", 106, "loop"), "no-progress loop")
 		check(play("optimiser", 106, "budget"), "budget exhausted")
-		for action in ["learn.training", "learn.experience", "sales.A1", "sales.A2", "sales.C", "sales.B", "skilled", "unskilled", "retain.0", "retain.1", "retain.2", "warehouse.A", "warehouse.B", "warehouse.C", "keep", "defer", "unequip", "handover"]:
+		for action in ["review_intro", "advance", "learn.training", "learn.experience", "sales.A1", "sales.A2", "sales.C", "sales.B", "skilled", "unskilled", "retain.0", "retain.1", "retain.2", "warehouse.A", "warehouse.B", "warehouse.C", "keep", "defer", "unequip", "handover"]:
 			if not coverage.has(action):
 				print("Missing coverage ", action)
 				failed = true

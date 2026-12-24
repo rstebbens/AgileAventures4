@@ -4,7 +4,7 @@ const AreaScene = preload("res://scenes/components/WalkableArea.tscn")
 const Navigator = preload("res://scenes/player_navigation.gd")
 const EXPECTED := {
 	"Boardroom": Rect2(-4.55, -2.9, 9.1, 6.0),
-	"Factory": Rect2(-4.55, -2.9, 9.1, 6.0),
+	"Factory": Rect2(-5.0, -3.3, 10.0, 6.8),
 	"Warehouse": Rect2(-5.5, -4.5, 11, 9),
 	"Sales": Rect2(-5.5, -4.5, 11, 9),
 	"Finance": Rect2(-4.5, -3.5, 9, 7),
@@ -20,6 +20,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		check.call(not area.monitoring and not area.monitorable and area.collision_layer == 0 and area.collision_mask == 0, name + " boundary never blocks physical movement")
 		if name == "Factory":
 			verify_factory_collisions(room, check)
+			await verify_kevin_passage(tree, room, check)
 		if name == "Warehouse":
 			var suzy = room.get_node("SuzyRigged")
 			check.call(suzy.navigator.bounds_for(suzy).is_equal_approx(bounds), "Suzy reads the same Warehouse boundary as Dave")
@@ -37,6 +38,25 @@ static func verify_factory_collisions(room: Node3D, check: Callable) -> void:
 			shapes.append(collider.shape)
 			boxes += 1
 	check.call(boxes == 5, "Factory has five authored platform/test track colliders without runtime setup")
+
+static func verify_kevin_passage(tree: SceneTree, room: Node3D, check: Callable) -> void:
+	var dave = preload("res://scenes/characters/Dave.tscn").instantiate()
+	room.add_child(dave)
+	dave.initialise(Vector3(4.7, 0.06, 1.4))
+	await tree.physics_frame
+	await tree.physics_frame
+	var goal := Vector3(4.7, 0.06, -1.4)
+	var route: PackedVector3Array = dave.navigator.route(dave, room.to_global(goal), NAN, dave.body_collider)
+	check.call(not route.is_empty() and room.to_local(route[-1]).distance_to(goal) < 0.3, "Factory authored boundary permits routing past the last platform by Kevin")
+	dave.move_to(goal, "Passage")
+	var arrived := ""
+	for frame in range(450):
+		await tree.physics_frame
+		arrived = dave.tick_movement(1.0 / 60.0, true, false, false, null, {"Passage": goal}, {"Passage": {"distance": 0.4}})
+		if not dave.auto_walk:
+			break
+	check.call(arrived == "Passage" and dave.position.distance_to(goal) < 0.4, "Dave physically walks past Kevin without clipping the last platform")
+	dave.free()
 
 static func configurable_room(tree: SceneTree, check: Callable) -> void:
 	var room := Node3D.new()

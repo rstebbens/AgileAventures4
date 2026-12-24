@@ -243,8 +243,7 @@ func _initialize() -> void:
 	lines(commission.get("lines"), "Finance/commission")
 	validate_sales(read_content("sales_conversation"))
 	var review := read_content("production_review")
-	choices(review.get("choices"), "Martin production review", 3)
-	for key in ["metrics", "forecast", "zero", "quality", "complete", "late", "on_track", "deadline", "prompt", "recap"]:
+	for key in ["metrics", "forecast", "zero", "quality", "complete", "late", "on_track", "deadline", "intro", "recap"]:
 		lines([review.get(key)], "Martin review/" + key)
 	var learning := read_content("factory_training")
 	lines(learning.get("opening"), "Factory training")
