@@ -85,6 +85,22 @@ static func pure() -> Array[String]:
 		s.advance_production_day()
 	if s.advance_review(7).days != 1 or s.advance_review(1).days != 0:
 		errors.append("Deadline boundary")
+	var briefing_state := State.new()
+	briefing_state.chapter_03_unlocked = true
+	var first_briefing := briefing_state.complete_production_briefing()
+	if first_briefing.days != 1 or not briefing_state.production_review_introduced or not briefing_state.complete_production_briefing().is_empty():
+		errors.append("One-time production briefing")
+	var recruit_state := State.new()
+	recruit_state.chapter_03_unlocked = true
+	recruit_state.chapter_02_accepted = 3
+	recruit_state.recruit("unskilled")
+	for day in range(7):
+		recruit_state.advance_production_day()
+	var recruit_batch := recruit_state.advance_review(7)
+	if recruit_batch.days != 3 or not recruit_batch.events.has("hire_arrival") or recruit_state.elapsed_days != 10:
+		errors.append("Seven-day request stops exactly three days later when Paul arrives")
+	if recruit_state.advance_review(1).days != 1:
+		errors.append("Already recognised arrival does not block another day")
 	return errors
 
 static func check_monitor(tree: SceneTree, check: Callable) -> void:
@@ -121,6 +137,37 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	monitor._process(0.0)
 	check.call("Order complete" in metrics.text and "Required good bikes/day: 0.00" in metrics.text, "Completed order takes precedence over expired deadline")
 	monitor.free()
+	var dashboard = preload("res://scenes/ui/DeliveryDashboard.tscn").instantiate()
+	tree.root.add_child(dashboard)
+	s.production_review_introduced = true
+	dashboard.bind_state(s)
+	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled and not dashboard.leave.disabled, "Completed/deadline monitor locks only advance controls")
+	var requested: Array[int] = []
+	dashboard.days_requested.connect(func(days): requested.append(days))
+	dashboard.request_days(7)
+	dashboard.request_days(1)
+	dashboard.request_days(0)
+	check.call(requested == [0], "Disabled advance cannot bypass order/deadline gate")
+	dashboard.free()
+
+static func wait_for_batch(tree: SceneTree, game, check: Callable, ui, expected_days: int) -> void:
+	check.call(game.production.running, "Single batch animation starts")
+	for frame in range(1800):
+		if not game.production.running:
+			break
+		await tree.process_frame
+	check.call(not game.production.running and game.active_room == game.boardroom_root and game.active_room.visible, "Batch returns to boardroom")
+	check.call("%d production days passed" % expected_days in game.message.text, "Recap actual days")
+	await ui.read_lines(game)
+
+static func check_dashboard_layout(tree: SceneTree, dashboard, check: Callable) -> void:
+	var bounds := tree.root.get_visible_rect().grow(1.0)
+	for button in [dashboard.one_day, dashboard.seven_days, dashboard.leave]:
+		check.call(button.get_global_rect().has_area() and bounds.encloses(button.get_global_rect()), "Monitor action within viewport: " + button.text)
+		var normal_style := button.get_theme_stylebox("normal") as StyleBoxFlat
+		var pressed_style := button.get_theme_stylebox("pressed") as StyleBoxFlat
+		check.call(normal_style != null and pressed_style != null and normal_style.bg_color != pressed_style.bg_color, "Monitor actions preserve neutral-to-purple feedback")
+	check.call(dashboard.chart.size.x > 0 and dashboard.chart.size.y > 0, "Monitor graph is laid out")
 
 static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	check_monitor(tree, check)
@@ -134,7 +181,7 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	var width: int = ProjectSettings.get_setting("display/window/size/viewport_width")
 	var height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
 	Engine.time_scale = 4.0
-	for count in [0, 1, 7]:
+	for count in [0, 1, 7, 3]:
 		settings.set_dialogue_mode("classic")
 		var game = scene.instantiate()
 		tree.root.add_child(game)
@@ -143,31 +190,68 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		game.interactions.interact("BoardroomExit")
 		settings.set_dialogue_mode("cinematic" if count == 7 else "classic")
 		var start: int = game.state.elapsed_days
-		var data: Dictionary = game.chapter_03.review.data
+		var review = game.chapter_03.review
 		var monitor = game.boardroom_root.get_node("SalesMonitor")
 		monitor._process(0.0)
 		check.call("No finite estimate" in monitor.get_node("Metrics").text, "Monitor agrees with zero-rate review")
+		game.interactions.interact("Dashboard")
+		check.call(game.state.elapsed_days == start and not is_instance_valid(review.dashboard), "Pre-briefing monitor remains information-only")
+		game.dialogue.close()
+		game.interactions.interact("Martin")
+		check.call(game.state.elapsed_days == start and not game.state.production_review_introduced, "Briefing only commits on final acknowledgement")
+		await ui.read_lines(game)
+		await wait_for_batch(tree, game, check, ui, 1)
+		check.call(game.state.elapsed_days == start + 1 and game.state.production_review_introduced, "First Martin briefing advances one day and unlocks monitor")
 		game.interactions.interact("Martin")
 		await ui.read_lines(game)
-		await ui.expect_question(game, "C3_PRODUCTION_REVIEW", data.choices)
+		check.call(not game.production.running and game.state.elapsed_days == start + 1 and game.phase == "explore", "Martin review does not repeat time commitment")
+		if count == 3:
+			game.state.recruit("unskilled")
+			for elapsed in range(7):
+				game.state.advance_production_day()
+		var monitor_start: int = game.state.elapsed_days
+		game.interactions.interact("Dashboard")
+		await ui.settle_layout()
+		var dashboard = review.dashboard
+		check.call(is_instance_valid(dashboard) and game.phase == "inspect" and game.state.elapsed_days == monitor_start, "Monitor opens without dialogue or production")
+		if not is_instance_valid(dashboard):
+			game.queue_free()
+			await tree.process_frame
+			continue
+		check.call(dashboard.one_day.text == "Advance 1 day" and dashboard.seven_days.text == "Advance 7 days" and dashboard.leave.text == "Leave monitor", "Monitor has three explicit actions")
+		check.call(dashboard.chart.actual_points[-1] == Vector2(monitor_start, game.state.bikes_accepted), "Graph uses completed accepted history")
+		check.call(dashboard.chart.forecast_points.size() == 2 and dashboard.chart.forecast_points[-1].y == game.state.bikes_accepted, "Zero throughput draws flat forecast")
+		await ui.settle_layout()
+		check_dashboard_layout(tree, dashboard, check)
 		if count == 7:
-			for size in [Vector2i(700, 1400), Vector2i(1996, 700)]:
-				ui.configure_viewport(game, size, size / 2, true)
-				await ui.expect_question(game, "C3_PRODUCTION_REVIEW", data.choices)
+			for dimensions in [Vector2i(700, 1400), Vector2i(1996, 700)]:
+				ui.configure_viewport(game, dimensions, dimensions / 2, true)
+				await ui.settle_layout()
+				dashboard.apply_display_profile(dimensions, dimensions / 2)
+				await ui.settle_layout()
+				check_dashboard_layout(tree, dashboard, check)
 			ui.configure_viewport(game, viewport, Vector2i(width, height), false)
 			await ui.settle_layout()
-		await ui.select_response(game, data.choices[2 if count == 0 else (0 if count == 1 else 1)], true)
-		if count > 0:
-			check.call(game.production.running, "Single batch animation starts")
-			for frame in 1800:
-				if not game.production.running:
-					break
-				await tree.process_frame
-			check.call(not game.production.running and game.active_room == game.boardroom_root and game.active_room.visible, "Batch returns to boardroom")
-			check.call("%d production days passed" % count in game.message.text, "Recap actual days")
-			await ui.read_lines(game)
-		check.call(game.state.elapsed_days == start + count and game.phase == "explore", "Exactly requested days")
+			dashboard.apply_display_profile(viewport, Vector2i(width, height))
+			await ui.settle_layout()
+		if count == 0:
+			ui.native_click(dashboard.leave)
+			await tree.process_frame
+			check.call(game.state.elapsed_days == monitor_start and game.phase == "explore", "Leave advances zero days")
+		else:
+			var selected: Button = dashboard.one_day if count == 1 else dashboard.seven_days
+			ui.native_click(selected)
+			# A duplicate signal during the same frame must not commit again.
+			selected.pressed.emit()
+			await wait_for_batch(tree, game, check, ui, count)
+			check.call(game.state.elapsed_days == monitor_start + count and game.phase == "explore", "Exactly requested or eligible days")
+			if count == 3:
+				check.call(game.factory_root.get_node("Paul").visible, "Paul visible on early-stop arrival")
 		check.call(is_equal_approx(game.factory_root.get_node("BikeRun/Bike").find_child("AnimationPlayer", true, false).speed_scale, 1.0), "Animation speed scale unchanged")
+		game.interactions.interact("Dashboard")
+		await ui.settle_layout()
+		check.call(is_instance_valid(review.dashboard) and game.state.elapsed_days == monitor_start + count, "Reopen refreshed monitor without advancing")
+		game.dialogue.close()
 		game.queue_free()
 		await tree.process_frame
 	settings.set_dialogue_mode(old_mode)

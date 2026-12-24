@@ -18,7 +18,14 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		actions[id].call()
 		if id in ["finance", "equip", "handover", "warehouse.B", "safety.simplify", "suggestion.4.approve"]:
 			round_trip(tree, game, check)
+	game.state.complete_production_briefing()
+	round_trip(tree, game, check)
 	var original := Snapshot.capture(game.state)
+	var legacy := original.duplicate(true)
+	legacy.version = 2
+	legacy.fields.erase("production_review_introduced")
+	var migrated := Snapshot.decode(legacy)
+	check.call(migrated.has("state") and not migrated.state.production_review_introduced, "Migrate v2 without inventing a completed briefing")
 	var malformed := original.duplicate(true)
 	malformed.fields.hires[0].arrival = "tomorrow"
 	for bad in [null, {}, {"version": 2}, malformed]:

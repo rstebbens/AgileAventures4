@@ -16,6 +16,7 @@ var recovery_discussed := false
 var chapter_02_decided := false
 var chapter_02_complete := false
 var chapter_03_unlocked := false
+var production_review_introduced := false
 
 # Strategy and autonomy
 var strategy := Vector3(0.45, 0.10, 0.45)
@@ -458,13 +459,22 @@ func delivery_forecast() -> Dictionary:
 func can_advance_review() -> bool:
 	return chapter_03_unlocked and days_remaining() > 0 and bikes_accepted < order_target
 
-func advance_review(limit: int) -> Dictionary:
+# The first completed briefing introduces independent monitor access and one
+# eligible production day. No viewing/reviewing can repeat that commitment.
+func complete_production_briefing() -> Dictionary:
+	if not chapter_03_unlocked or production_review_introduced:
+		return {}
+	production_review_introduced = true
+	return advance_review(1, "martin_review_intro")
+
+func advance_review(limit: int, action: String = "monitor_review") -> Dictionary:
 	var result := {"days": 0, "produced": 0, "accepted": 0, "rejected": 0, "events": []}
 	for tick in clampi(limit, 0, 7):
 		if not can_advance_review():
 			break
 		var before := intervention_status()
-		advance_production_day("martin_review")
+		var chapter_before := unlocked_chapter()
+		advance_production_day(action)
 		result.days += 1
 		for key in ["produced", "accepted", "rejected"]:
 			result[key] += last_production[key]
@@ -476,6 +486,8 @@ func advance_review(limit: int) -> Dictionary:
 					event = "hire_arrival" if before[id].status == "pending" else "hire_full"
 				if event not in result.events:
 					result.events.append(event)
+		if unlocked_chapter() != chapter_before:
+			result.events.append("chapter_unlock")
 		if bikes_accepted >= order_target:
 			result.events.append("target")
 		if days_remaining() == 0:

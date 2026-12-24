@@ -24,6 +24,7 @@ func refresh_factory_recruitment() -> void:
 		game.factory_root.refresh_recruitment(game.state)
 
 func _on_dialogue_closing(previous_phase: String) -> void:
+	review.close_monitor()
 	if previous_phase == "character_action":
 		warehouse.cancel_search()
 
@@ -43,6 +44,9 @@ func refresh_interactions() -> void:
 		var suzy = game.active_room.get_node("SuzyRigged")
 		suzy.apply_productivity(game.state.warehouse_improvement(), game.state.warehouse_commitment)
 		suzy.set_engaged(game.phase != "explore")
+
+func interact_inspection(id: String) -> bool:
+	return id == "Dashboard" and review.open_monitor()
 
 func interact(id: String) -> bool:
 	if id == "Kevin" and training.eligible():

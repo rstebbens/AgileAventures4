@@ -1,0 +1,103 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/delivery_dashboard.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/delivery_chart.gd" id="2"]
+[ext_resource type="Theme" path="res://scenes/ui/DialogueTheme.tres" id="3"]
+
+[node name="DeliveryDashboard" type="CanvasLayer"]
+layer = 30
+script = ExtResource("1")
+
+[node name="Surface" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.045, 0.075, 0.11, 1)
+theme = ExtResource("3")
+
+[node name="Margin" type="MarginContainer" parent="Surface"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Column" type="VBoxContainer" parent="Surface/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Surface/Margin/Column"]
+layout_mode = 2
+text = "HALVEFORDS | DELIVERY PROGRESS"
+autowrap_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Surface/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Details" type="VBoxContainer" parent="Surface/Margin/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Summary" type="Label" parent="Surface/Margin/Column/Scroll/Details"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Chart" type="Control" parent="Surface/Margin/Column/Scroll/Details"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Legend" type="VBoxContainer" parent="Surface/Margin/Column/Scroll/Details"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Target" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.78, 0.94, 1)
+text = "Required delivery trajectory"
+
+[node name="Actual" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43, 0.9, 0.64, 1)
+text = "Actual accepted bikes"
+
+[node name="Forecast" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.73, 0.36, 1)
+text = "Current-rate forecast (dashed)"
+
+[node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Scroll/Details"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Actions" type="BoxContainer" parent="Surface/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+vertical = false
+
+[node name="OneDay" type="Button" parent="Surface/Margin/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Advance 1 day"
+
+[node name="SevenDays" type="Button" parent="Surface/Margin/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Advance 7 days"
+
+[node name="Leave" type="Button" parent="Surface/Margin/Column/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Leave monitor"

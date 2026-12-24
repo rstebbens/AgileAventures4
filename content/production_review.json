@@ -7,13 +7,7 @@
   "late": "MARTIN: At this rate we're going to miss the deadline.",
   "on_track": "MARTIN: At this rate we should make the deadline.",
   "deadline": "MARTIN: We've reached the delivery deadline.",
-  "prompt": "MARTIN: We've got a few things in motion now. I suppose we ought to give them a chance to work.",
-  "choices": [
-    "Let's see how tomorrow goes.",
-    "Let's review progress in a week.",
-    "There are still things I need to investigate."
-  ],
-  "recap": "MARTIN: %d production days passed. Built %d bikes, accepted %d, rejected %d.",
+  "recap": "%d production days passed. Built %d bikes, accepted %d, rejected %d.",
   "events": {
     "warehouse_disruption": "Warehouse disruption ended.",
     "factory_release": "Training release ended.",
@@ -22,6 +16,8 @@
     "hire_full": "The recruit is fully effective.",
     "target": "Order target reached.",
     "deadline": "Delivery deadline reached.",
-    "warehouse_throughput": "Warehouse improvements are effective."
-  }
+    "warehouse_throughput": "Warehouse improvements are effective.",
+    "chapter_unlock": "A new chapter is available."
+  },
+  "intro": "MARTIN: We've got the delivery figures on the monitor. You can check progress there and see how we get on tomorrow or next week."
 }

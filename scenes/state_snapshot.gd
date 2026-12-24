@@ -2,10 +2,10 @@ extends RefCounted
 # Versioned Godot Variant data contract, never a live object graph.
 const State = preload("res://scenes/game_state.gd")
 const Checks = preload("res://scenes/state_checks.gd")
-const VERSION := 2
+const VERSION := 3
 const FIELDS := [
 	"choice", "factory_seen", "recovery_discussed", "chapter_02_decided", "chapter_02_complete",
-	"chapter_03_unlocked", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
+	"chapter_03_unlocked", "production_review_introduced", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
 	"strategy_help_dismissed", "strategic_changes", "inventory", "equipped_item", "last_equipped_item",
 	"objectives", "chapter_02_accepted", "elapsed_days", "order_target", "bikes_produced", "bikes_accepted", "bikes_waste",
 	"production_modifiers", "production_carry", "acceptance_carry", "last_production", "production_history",
@@ -71,12 +71,14 @@ static func invalid_field(data: Dictionary, s: State) -> String:
 	return "" if data.size() == FIELDS.size() else "unknown field"
 
 static func decode(snapshot) -> Dictionary:
-	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, VERSION]:
-		return {"error": "Unsupported snapshot version. Expected v1 or v2."}
+	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, 2, VERSION]:
+		return {"error": "Unsupported snapshot version. Expected v1, v2 or v3."}
 	if snapshot.size() != 2 or not snapshot.get("fields") is Dictionary:
 		return {"error": "Expected version and fields"}
 	var s := State.new()
 	var data: Dictionary = snapshot.fields.duplicate(true)
+	if snapshot.version < 3 and not data.has("production_review_introduced"):
+		data.production_review_introduced = false
 	if snapshot.version == 1 and not data.has("returns_stage"):
 		data.returns_stage = ""
 	var bad := invalid_field(data, s)
@@ -101,6 +103,8 @@ static func consistency(s: State) -> String:
 		return "Invalid priority or factory progress"
 	if (s.chapter_02_decided and not s.recovery_discussed) or (s.chapter_02_complete and not s.chapter_02_decided) or (s.chapter_03_unlocked and not s.chapter_02_complete):
 		return "Chapter prerequisites missing"
+	if s.production_review_introduced and not s.chapter_03_unlocked:
+		return "Production briefing before Chapter 3"
 	if s.returns_report_discovered != (s.inventory.has("returns_report") or s.returns_report_handed_over) or (s.returns_report_discovered and not s.finance_costs_observed):
 		return "Inconsistent report ownership"
 	for id in s.inventory:
