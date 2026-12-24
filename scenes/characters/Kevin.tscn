@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://c6xqxrypfgqll"]
+
+[ext_resource type="Script" uid="uid://bv6a4oblxgies" path="res://scenes/characters/helen.gd" id="1_cpgy0"]
+[ext_resource type="PackedScene" uid="uid://brkd33fna8cjo" path="res://scenes/characters/KevinRigged.glb" id="2_cpgy0"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ei3o5"]
+radius = 0.265492
+height = 1.52796
+
+[node name="Kevin" type="CharacterBody3D" unique_id=931570996 groups=["stage_actor_helen"]]
+script = ExtResource("1_cpgy0")
+
+[node name="Node3D" type="Node3D" parent="." unique_id=964560771]
+script = ExtResource("1_cpgy0")
+
+[node name="KevinRigged" parent="Node3D" unique_id=50443113 instance=ExtResource("2_cpgy0")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=925797310]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.063, 0, 0.196)
+shape = SubResource("CapsuleShape3D_ei3o5")
