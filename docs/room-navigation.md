@@ -9,12 +9,12 @@ Every playable 3D room owns one direct child instance of [WalkableArea.tscn](../
 3. Select its `CollisionShape3D`. In the Inspector make the BoxShape3D resource unique if shared, then set **Size X** (width) and **Size Z** (depth). The shallow Y dimension is only for the editor handle. Select the parent Area3D to move the envelope. Keep the box axis-aligned in the room; rotate the whole room rather than the envelope.
 4. Use the physical obstacle's own StaticBody3D and CollisionShape3D children to block movement. The factory's four original platforms and test track now have editable box colliders matching their mesh dimensions. Move a mesh and its collision follows.
 
-The initial rectangles intentionally preserve the previous keyboard-clamp settings:
+Current authored room envelopes (Factory widened on 24 December to permit movement past Kevin):
 
 | Room | Local minimum X/Z | Width × depth |
 |---|---|---|
 | Boardroom | −4.55 / −2.9 | 9.1 × 6 |
-| Factory | −4.55 / −2.9 | 9.1 × 6 |
+| Factory | −5.0 / −3.3 | 10 × 6.8 |
 | Finance | −4.5 / −3.5 | 9 × 7 |
 | Warehouse | −5.5 / −4.5 | 11 × 9 |
 | Sales | −5.5 / −4.5 | 11 × 9 |
@@ -27,4 +27,4 @@ Room access, exit registration and narrative availability remain separate from t
 
 ## Regression
 
-[walkable_area_regression.gd](../tests/walkable_area_regression.gd) verifies all five authored bounds, independent physical factory colliders, Suzy's shared envelope, an unnamed translated/rotated room, pathfinding around a real obstacle, resizing, keyboard clamp, click destination clamp and missing/duplicate configuration. Existing physical NPC approach, Dave heading, warehouse and chapter regression tests remain enabled.
+[walkable_area_regression.gd](../tests/walkable_area_regression.gd) verifies all five authored bounds, independent physical factory colliders and a physical walking route past Kevin, Suzy's shared envelope, an unnamed translated/rotated room, pathfinding around a real obstacle, resizing, keyboard clamp, click destination clamp and missing/duplicate configuration. Existing physical NPC approach, Dave heading, warehouse and chapter regression tests remain enabled.
