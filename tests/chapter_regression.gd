@@ -547,7 +547,7 @@ func run() -> void:
 	for id in ["Finance", "Sales", "Warehouse"]:
 		check(game.objects.has(id + "Exit"), "Department exit unlocked: " + id)
 	game.chapter.interact("Martin")
-	check("good bikes a day" in game.message.text and game.message.text != closing_line, "Martin reviews current forecast after Chapter 2")
+	check("The figures are on the monitor" in game.message.text and game.message.text != closing_line, "Martin directs player to monitor after Chapter 2")
 	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
 	game.chapter._visit_factory_independently()
 	check(game.factory_root == cached_factory, "Factory instance retained")
