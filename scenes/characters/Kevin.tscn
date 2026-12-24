@@ -24,8 +24,8 @@ shape = SubResource("CapsuleShape3D_ei3o5")
 [node name="KevinApproach" type="Marker3D" parent="." unique_id=1284103361]
 
 [node name="BandageAttachment" type="BoneAttachment3D" parent="Node3D/KevinRigged/Kevin/Armature/Skeleton3D" unique_id=1008785637]
-bone_name = "Right_R"
-bone_idx = 8
+bone_name = "RightHandSocket"
+bone_idx = 9
 
 [node name="Bandage" parent="Node3D/KevinRigged/Kevin/Armature/Skeleton3D/BandageAttachment" unique_id=1922669993 instance=ExtResource("15_bandage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00269352, 0.0292577, 0.01292549)
