@@ -50,6 +50,7 @@ static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 		restored.chapter_03.finance.register_report(restored)
 	check.call(game.actions().keys() == restored.actions().keys(), "Restored action eligibility")
 	check.call(game.chapter_03.finance.earned_groups() == restored.chapter_03.finance.earned_groups(), "Restored Finance colours")
+	check.call(restored.chapter_03.finance.earned_groups().has(9) == not restored.state.hires.is_empty(), "Snapshot derives recruitment colour from committed hires")
 	check.call(data == Snapshot.capture(restored.state), "State round trip")
 	if restored.state.can_handover_returns_report() and restored.state.equipped_item == "returns_report":
 		var reference_game := Adapter.new()
