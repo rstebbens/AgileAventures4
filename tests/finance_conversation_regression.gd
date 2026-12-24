@@ -166,15 +166,15 @@ func play(game, case: int) -> void:
 	check.call(travelled > 0.1, "Dave physically changes position after Finance")
 	var boardroom: Node3D = game.boardroom_root
 	check.call(game.active_room == boardroom, "Returns report can be taken to Martin")
+	game.interactions.interact("Martin")
+	check.call("good bikes a day" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
+	await read_lines(game)
+	var briefing_status: String = game.chapter_03.review.data.recap % [1, game.state.last_production.produced, game.state.last_production.accepted, game.state.last_production.rejected]
+	await production_complete(game, boardroom, start_day + 4, briefing_status)
 	var before_bikes: int = game.state.bikes_produced
 	var before_history: int = game.state.production_history.size()
 	var before_capacity: float = game.state.daily_capacity()
 	var before_warehouse: String = game.state.warehouse_commitment
-	game.interactions.interact("Martin")
-	check.call("good bikes a day" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
-	await read_lines(game)
-	await select_response(game, game.chapter_03.review.data.choices[2])
-	expect_exploration(game, start_day + 3)
 	# Equip through the existing notebook rather than setting the state flag directly.
 	game.notebook.open_for(game.dave, "Dave", game.state, "")
 	check.call(game.notebook.chapter_page == 3, "Notebook remains on Chapter 3 before report handover")
@@ -199,17 +199,17 @@ func play(game, case: int) -> void:
 		# Leaving an interrupted classic dialogue must not consume the report or time.
 		game.dialogue.dismiss()
 		game.interactions.interact("FinanceExit")
-		check.call(game.active_room == room and game.state.inventory.has("returns_report") and game.state.elapsed_days == start_day + 3, "Interrupted handover leaves evidence and day intact")
+		check.call(game.active_room == room and game.state.inventory.has("returns_report") and game.state.elapsed_days == start_day + 4, "Interrupted handover leaves evidence and day intact")
 		check.call(game.state.unlocked_chapter() == 3 and not game.state.objectives.has("returns_losses"), "Interrupted handover does not unlock Chapter 4")
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("Martin")
 		check.call(game.message.text.begins_with("DAVE: Martin, have you seen"), "Interrupted handover can be retried")
-	check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.elapsed_days == start_day + 3, "Report is not handed over or time advanced on opening")
+	check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.elapsed_days == start_day + 4, "Report is not handed over or time advanced on opening")
 	check.call(game.state.unlocked_chapter() == 3, "Opening handover dialogue does not unlock Chapter 4")
 	await read_lines(game)
 	check.call(game.state.unlocked_chapter() == 4, "Final handover acknowledgement unlocks Chapter 4")
 	check.call(game.state.objectives.get("returns_losses", {}) == {"label": "Resolve the returns losses", "completed": false, "chapter": 4}, "Chapter 4 creates unresolved returns losses objective")
-	await production_complete(game, boardroom, start_day + 4, "Production figures have been updated.")
+	await production_complete(game, boardroom, start_day + 5, "Production figures have been updated.")
 	check.call(game.state.returns_report_handed_over and game.state.returns_report_discovered and not game.state.inventory.has("returns_report"), "Returns report transferred once; discovery retained")
 	check.call(game.state.equipped_item.is_empty() and game.state.last_equipped_item.is_empty() and not is_instance_valid(game.dave.held_item.held), "Handed-over report removed from Dave's hand and quick-equipment")
 	game.state.toggle_equipped()
@@ -228,12 +228,11 @@ func play(game, case: int) -> void:
 		game.interactions.interact("Martin")
 		check.call(not game.state.retention_cost_discovered and "How much does it cost" in game.message.text, "Retention cost accessible after handover; no early discovery")
 		await read_lines(game)
-		check.call(game.state.retention_cost_discovered and game.state.retention_cost_discussed and game.state.elapsed_days == start_day + 4, "Retention cost discovery completes without time")
+		check.call(game.state.retention_cost_discovered and game.state.retention_cost_discussed and game.state.elapsed_days == start_day + 5, "Retention cost discovery completes without time")
 	game.interactions.interact("Martin")
 	check.call("good bikes a day" in game.message.text, "Martin restores live review after report handover")
 	await read_lines(game)
-	await select_response(game, game.chapter_03.review.data.choices[2])
-	expect_exploration(game, start_day + 4)
+	expect_exploration(game, start_day + 5)
 	game.interactions.interact("FinanceExit")
 	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")
 	check.call(room.restored_groups.has(7) == (case == 2), "Only retention cost restores BudgetBoard")
@@ -242,9 +241,19 @@ func play(game, case: int) -> void:
 	if case == 1:
 		game.interactions.interact("FactoryDoor")
 		check.call(game.objects.has("RetentionWorker"), "Worker investigation available after Chapter 4")
+		var worker_marker: Marker3D = game.interaction_points.get("RetentionWorker")
+		check.call(is_instance_valid(worker_marker), "Worker interaction uses the authored marker")
+		if is_instance_valid(worker_marker):
+			var original_marker_name := worker_marker.name
+			worker_marker.name = "RenamedWorkerMarker"
+			game.chapter_04.register_factory()
+			check.call(game.interaction_points.get("RetentionWorker") == worker_marker, "Worker registration survives marker rename")
+			check.call(game.interactions.authored_target("RetentionWorker") == game.chapter_04.retention_worker(), "Worker registration and safety effects resolve the same actor")
+			check.call(is_instance_valid(game.interact_meshes.get("RetentionWorker")), "Worker highlight resolves relative to nested marker")
+			worker_marker.name = original_marker_name
 		game.interactions.interact("RetentionWorker")
 		await read_lines(game)
-		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 4, "Worker retention discovery costs no day")
+		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 5, "Worker retention discovery costs no day")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
 func choose_intervention(game, id: String, intervention: Dictionary, index: int) -> void:

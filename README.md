@@ -55,3 +55,7 @@ This is a **procedural 3D blockout**, not the finished high-fidelity diorama. Th
 3. Model Dave and Martin with expressive rigs and fourth-wall animations.
 4. Add camera transitions and an animated factory conveyor sequence.
 5. Improve mobile controls, navigation around furniture and replay UX.
+
+### Boardroom delivery monitor (#149)
+
+The first completed Chapter 3 production review with Martin introduces the display and advances one eligible production day. Thereafter inspect **SalesMonitor** directly for cumulative accepted output against the required trajectory and a current-rate forecast; choose Advance 1 day, Advance 7 days, or Leave monitor. Inspecting and leaving do not simulate time. Existing intervention milestones, order completion and the deadline interrupt a batch, report actual elapsed days and restore exploration. The editable `scenes/ui/DeliveryDashboard.tscn` uses the shared dialogue theme and device profile; the chart draws only completed accepted history (including the Chapter 2 QA result), target and a distinct forecast. No alternative production clock is introduced.

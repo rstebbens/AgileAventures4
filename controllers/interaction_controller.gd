@@ -65,6 +65,8 @@ func interact(name: String) -> void:
 		var response: String = game.item_usage.use_item(game.state, name, active_marker(name))
 		game.dialogue.inspect(response if not response.is_empty() else "No useful result.")
 		return
+	if game.chapter_03.interact_inspection(name):
+		return
 	var marker = active_marker(name)
 	if marker != null:
 		if not marker.inspection_camera.is_empty():
