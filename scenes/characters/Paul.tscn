@@ -8,7 +8,7 @@ height = 2.3857422
 
 [node name="3dFrame" type="CharacterBody3D" unique_id=1598623827]
 
-[node name="Simon" parent="." unique_id=1966772966 instance=ExtResource("1_am3fa")]
+[node name="Paul" parent="." unique_id=1966772966 instance=ExtResource("1_am3fa")]
 script = ExtResource("2_aui64")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=370263883]
