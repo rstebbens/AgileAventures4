@@ -241,6 +241,16 @@ func play(game, case: int) -> void:
 	if case == 1:
 		game.interactions.interact("FactoryDoor")
 		check.call(game.objects.has("RetentionWorker"), "Worker investigation available after Chapter 4")
+		var worker_marker: Marker3D = game.interaction_points.get("RetentionWorker")
+		check.call(is_instance_valid(worker_marker), "Worker interaction uses the authored marker")
+		if is_instance_valid(worker_marker):
+			var original_marker_name := worker_marker.name
+			worker_marker.name = "RenamedWorkerMarker"
+			game.chapter_04.register_factory()
+			check.call(game.interaction_points.get("RetentionWorker") == worker_marker, "Worker registration survives marker rename")
+			check.call(game.interactions.authored_target("RetentionWorker") == game.chapter_04.retention_worker(), "Worker registration and safety effects resolve the same actor")
+			check.call(is_instance_valid(game.interact_meshes.get("RetentionWorker")), "Worker highlight resolves relative to nested marker")
+			worker_marker.name = original_marker_name
 		game.interactions.interact("RetentionWorker")
 		await read_lines(game)
 		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 5, "Worker retention discovery costs no day")

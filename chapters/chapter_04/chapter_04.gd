@@ -59,7 +59,7 @@ func register_factory() -> void:
 	refresh_factory()
 	if not worker_eligible():
 		return
-	var marker = game.factory_root.get_node_or_null("WorkerApproach")
+	var marker = retention_marker()
 	var worker = retention_worker()
 	if not worker or not marker:
 		return
@@ -70,8 +70,15 @@ func register_factory() -> void:
 	if highlight is MeshInstance3D:
 		game.interact_meshes["RetentionWorker"] = highlight
 
+func retention_marker() -> Marker3D:
+	# Match the authored interaction ID, not a name or scene-tree position.
+	for marker in game.factory_root.find_children("*", "Marker3D", true, false):
+		if marker.get_script() == preload("res://scenes/components/interaction_point.gd") and marker.interaction_id == "RetentionWorker":
+			return marker
+	return null
+
 func retention_worker() -> Node3D:
-	var marker = game.factory_root.get_node_or_null("WorkerApproach")
+	var marker = retention_marker()
 	if not marker or marker.interaction_target.is_empty():
 		return null
 	return marker.get_node_or_null(marker.interaction_target) as Node3D
