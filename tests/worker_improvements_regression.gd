@@ -55,6 +55,7 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	ui.check = check
 	pure(check)
 	stacking(check)
+	verify_worker_idle_scenes(tree)
 	var settings = tree.root.get_node("PresentationSettings")
 	var prior: String = settings.dialogue_mode
 	var speed := Engine.time_scale
@@ -78,6 +79,19 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		await tree.process_frame
 	Engine.time_scale = speed
 	settings.set_dialogue_mode(prior)
+
+# Both factory worker wrappers must resolve the existing shared idle behaviour.
+func verify_worker_idle_scenes(tree: SceneTree) -> void:
+	for worker_name in ["Paul", "Simon"]:
+		var worker_scene := load("res://scenes/characters/%s.tscn" % worker_name) as PackedScene
+		check.call(worker_scene != null, worker_name + " scene resolves")
+		if worker_scene == null:
+			continue
+		var worker := worker_scene.instantiate()
+		tree.root.add_child(worker)
+		var art := worker.get_node_or_null(worker_name)
+		check.call(is_instance_valid(art) and art.get_script() == preload("res://controllers/idle_actor.gd"), worker_name + " uses the shared idle controller")
+		worker.free()
 
 func play(game, route: int) -> void:
 	var state = game.state
@@ -151,7 +165,7 @@ func verify_bandage_attachment(room: Node3D, bandage: Node3D) -> void:
 	var animation: AnimationPlayer = room.get_node("Kevin").animation_player
 	var initial_position := bandage.global_position
 	var fitted_transform := bandage.transform
-	for clip in ["Point", "Thinking", "Wave"]:
+	for clip in ["Point", "Thinking", "Walk"]:
 		check.call(animation.has_animation(clip), "Kevin has " + clip)
 		if not animation.has_animation(clip):
 			continue
