@@ -47,6 +47,10 @@ func play(game, case: int) -> void:
 	var start_day: int = game.state.elapsed_days
 	var room: Node3D = game.active_room
 	check.call(room == game.departments.rooms.get("Finance"), "Finance fixture enters room")
+	var cabinet_handle: MeshInstance3D = room.get_node("FilingCabinet1/Handle0")
+	var original_handle_material: Material = cabinet_handle.mesh.surface_get_material(0)
+	check.call(room.colour_groups[8] == ^"FilingCabinet1" and not room.restored_groups.has(9), "Recruitment has its own Inspector colour group, initially locked")
+	check.call(cabinet_handle.get_active_material(0) != original_handle_material, "Recruitment cabinet starts grey")
 	if case == 0:
 		var helen: Node3D = room.get_node("Helen")
 		var player: AnimationPlayer = helen.find_child("AnimationPlayer", true, false)
@@ -95,6 +99,7 @@ func play(game, case: int) -> void:
 		await select_response(game, data["choices"][2])
 		expect_exploration(game, start_day)
 		check.call(game.state.hires.is_empty(), "Finance deferral has no hiring effects")
+		check.call(not room.restored_groups.has(9) and cabinet_handle.get_active_material(0) != original_handle_material, "Deferring leaves cabinet grey")
 		game.interactions.interact("Helen")
 		await select_response(game, data["initial"][0])
 		await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"])
@@ -102,7 +107,9 @@ func play(game, case: int) -> void:
 	await choose_intervention(game, "C3_FINANCE_RECRUITMENT_INTERRUPT", data.recruitment_intervention, (case + 2) % 2)
 	await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 	await select_response(game, data["choices"][(case + 1) % 2], true)
+	check.call(room.restored_groups == [9], "Hire commitment immediately earns only recruitment colour")
 	await production_complete(game, room, start_day + 1)
+	check.call(cabinet_handle.get_active_material(0) == original_handle_material, "Cabinet original colour restored before hire arrival")
 	check.call(game.state.hires.size() == 1, "Finance commits exactly one hire")
 	check.call(game.state.finance_outcome == ("skilled" if (case + 1) % 2 == 0 else "unskilled"), "Finance commits selected hire type")
 	# Leave and re-enter the department, then use the same Helen interaction.
@@ -110,6 +117,7 @@ func play(game, case: int) -> void:
 	check.call(game.active_room == game.boardroom_root, "Finance exit after production")
 	game.interactions.interact("FinanceExit")
 	check.call(game.active_room == room, "Finance cached room reused")
+	check.call(room.restored_groups == [9] and cabinet_handle.get_active_material(0) == original_handle_material, "Recruitment colour persists on Finance re-entry")
 	game.interactions.interact("Helen")
 	await read_lines(game)
 	check.call(game.dialogue.question_prompt == "Finance discussion", "Finance revisit creates fresh prompt")
@@ -236,6 +244,7 @@ func play(game, case: int) -> void:
 	game.interactions.interact("FinanceExit")
 	check.call(room.restored_groups.has(4) and room.restored_groups.has(2), "Finance entry immediately restores collected and handed-over report colours")
 	check.call(room.restored_groups.has(7) == (case == 2), "Only retention cost restores BudgetBoard")
+	check.call(room.restored_groups.has(9) and cabinet_handle.get_active_material(0) == original_handle_material, "Later independent discoveries preserve recruitment colour")
 	check.call(not game.objects.has("ReturnsReport") and not room.get_node("ReturnsReport").visible, "Finance report cannot be recollected after handover")
 	game.interactions.interact("BoardroomExit")
 	if case == 1:

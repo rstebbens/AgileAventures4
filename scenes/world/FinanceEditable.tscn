@@ -829,7 +829,7 @@ size = Vector3(9, 0.1, 7)
 
 [node name="FinanceEditable" type="Node3D" unique_id=967157109]
 script = ExtResource("room_colour")
-colour_groups = Array[NodePath]([NodePath("ManagerDesk/DeskPlant"), NodePath("AnalystDesk/DeskPlant"), NodePath("FloorPlant"), NodePath("EntrancePlant"), NodePath("ManagerDesk"), NodePath("AnalystDesk"), NodePath("BudgetBoard"), NodePath("RoomShell")])
+colour_groups = Array[NodePath]([NodePath("ManagerDesk/DeskPlant"), NodePath("AnalystDesk/DeskPlant"), NodePath("FloorPlant"), NodePath("EntrancePlant"), NodePath("ManagerDesk"), NodePath("AnalystDesk"), NodePath("BudgetBoard"), NodePath("RoomShell"), NodePath("FilingCabinet1")])
 
 [node name="RoomShell" type="Node3D" parent="." unique_id=218757567]
 

@@ -28,6 +28,8 @@ func earned_groups() -> Array[int]:
 		groups.append(4) # Entrance plant
 	if game.state.retention_cost_discovered:
 		groups.append(7) # BudgetBoard
+	if not game.state.hires.is_empty():
+		groups.append(9) # FilingCabinet1: recruitment commitment, not arrival
 	return groups
 
 func refresh_colour() -> void:
@@ -264,8 +266,7 @@ func finish(outcome: String) -> void:
 	if not game.state.commit_finance(outcome):
 		return
 	refresh_prompt()
-	if outcome.begins_with("retention_"):
-		refresh_colour()
+	refresh_colour()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
 	await game.production.present(game, game.state.last_production)
