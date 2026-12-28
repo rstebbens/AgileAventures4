@@ -96,7 +96,7 @@ func actions() -> Dictionary:
 func department_actions(result: Dictionary) -> void:
 	if state.chapter_03_unlocked and not state.production_review_introduced:
 		result["review_intro"] = state.complete_production_briefing
-	elif state.can_advance_review():
+	if state.can_advance_review():
 		result["advance"] = state.advance_review.bind(7)
 		if state.suggestion_day_locked() and not state.suggestion_completed("goggles"):
 			result["suggestion_wait"] = state.advance_review.bind(1)

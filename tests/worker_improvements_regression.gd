@@ -78,6 +78,7 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	ui.check = check
 	pure(check)
 	stacking(check)
+	verify_worker_idle_scenes(tree)
 	var settings = tree.root.get_node("PresentationSettings")
 	var prior: String = settings.dialogue_mode
 	var speed := Engine.time_scale
@@ -111,6 +112,19 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 	tree.root.size = prior_viewport
 	ProjectSettings.set_setting("display/window/size/viewport_width", prior_width)
 	ProjectSettings.set_setting("display/window/size/viewport_height", prior_height)
+
+# Both factory worker wrappers must resolve the existing shared idle behaviour.
+func verify_worker_idle_scenes(tree: SceneTree) -> void:
+	for worker_name in ["Paul", "Simon"]:
+		var worker_scene := load("res://scenes/characters/%s.tscn" % worker_name) as PackedScene
+		check.call(worker_scene != null, worker_name + " scene resolves")
+		if worker_scene == null:
+			continue
+		var worker := worker_scene.instantiate()
+		tree.root.add_child(worker)
+		var art := worker.get_node_or_null(worker_name)
+		check.call(is_instance_valid(art) and art.get_script() == preload("res://controllers/idle_actor.gd"), worker_name + " uses the shared idle controller")
+		worker.free()
 
 func play(game, route: int) -> void:
 	var state = game.state

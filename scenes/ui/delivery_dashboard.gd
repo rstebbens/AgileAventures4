@@ -2,17 +2,24 @@ extends CanvasLayer
 ## Modal boardroom monitor. Reading the dashboard never commits a day.
 signal days_requested(days: int)
 
+const Monitor = preload("res://scenes/objects/sales_monitor.gd")
 const Profile = preload("res://controllers/device_profile.gd")
 var request_sent := false
 @onready var surface: ColorRect = $Surface
 @onready var margin: MarginContainer = $Surface/Margin
 @onready var column: VBoxContainer = $Surface/Margin/Column
 @onready var heading: Label = $Surface/Margin/Column/Heading
-@onready var details: VBoxContainer = $Surface/Margin/Column/Scroll/Details
-@onready var summary: Label = $Surface/Margin/Column/Scroll/Details/Summary
-@onready var chart = $Surface/Margin/Column/Scroll/Details/Chart
-@onready var legend: VBoxContainer = $Surface/Margin/Column/Scroll/Details/Legend
-@onready var forecast_summary: Label = $Surface/Margin/Column/Scroll/Details/ForecastSummary
+@onready var tabs: TabContainer = $Surface/Margin/Column/Tabs
+@onready var stats: VBoxContainer = $"Surface/Margin/Column/Tabs/Boring Stats/Stats"
+@onready var order_label: Label = stats.get_node("Order")
+@onready var strategy_label: Label = stats.get_node("Strategy")
+@onready var outcome_label: Label = stats.get_node("Outcome")
+@onready var metrics_label: Label = stats.get_node("Metrics")
+@onready var details: VBoxContainer = $"Surface/Margin/Column/Tabs/Pretty Graph/Details"
+@onready var summary: Label = details.get_node("Summary")
+@onready var chart = details.get_node("Chart")
+@onready var legend: VBoxContainer = details.get_node("Legend")
+@onready var forecast_summary: Label = details.get_node("ForecastSummary")
 @onready var actions: BoxContainer = $Surface/Margin/Column/Actions
 @onready var one_day: Button = $Surface/Margin/Column/Actions/OneDay
 @onready var seven_days: Button = $Surface/Margin/Column/Actions/SevenDays
@@ -36,11 +43,18 @@ func apply_display_profile(logical: Vector2, display: Vector2) -> void:
 	var padding := int(Profile.logical_pixels(12, logical, display))
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, padding)
-	for container in [column, details, actions]:
+	for container in [column, stats, details, actions]:
 		container.add_theme_constant_override("separation", spacing)
 	heading.add_theme_font_size_override("font_size", int(Profile.logical_pixels(22, logical, display)))
-	summary.add_theme_font_size_override("font_size", body_size)
-	forecast_summary.add_theme_font_size_override("font_size", body_size)
+	for label in [order_label, strategy_label, outcome_label, metrics_label, summary, forecast_summary]:
+		label.add_theme_font_size_override("font_size", body_size)
+	var tab_bar := tabs.get_tab_bar()
+	tab_bar.add_theme_font_size_override("font_size", body_size)
+	for style_name in ["tab_selected", "tab_unselected", "tab_hovered"]:
+		var tab_style := tab_bar.get_theme_stylebox(style_name).duplicate() as StyleBox
+		tab_style.content_margin_top = maxf(0.0, (button_height - body_size * 1.3) / 2.0)
+		tab_style.content_margin_bottom = tab_style.content_margin_top
+		tab_bar.add_theme_stylebox_override(style_name, tab_style)
 	for item in legend.get_children():
 		item.add_theme_font_size_override("font_size", small_size)
 	chart.label_size = small_size
@@ -51,7 +65,14 @@ func apply_display_profile(logical: Vector2, display: Vector2) -> void:
 		button.custom_minimum_size.y = button_height
 		button.add_theme_font_size_override("font_size", body_size)
 
-func bind_state(state) -> void:
+func bind_state(state, outcomes: Dictionary = {}) -> void:
+	order_label.text = "SALES TARGETS | Halvefords\n%d bicycles • Delivery: Christmas" % state.order_target
+	strategy_label.text = "Product strategy: " + state.product_strategy_label()
+	outcome_label.visible = state.factory_seen and outcomes.has(state.choice)
+	outcome_label.text = "Initial outcome: " + str(outcomes.get(state.choice, ""))
+	var has_records: bool = state.chapter_02_complete or not state.production_history.is_empty()
+	metrics_label.visible = state.factory_seen or has_records
+	metrics_label.text = Monitor.metrics_text(state) if has_records else "Produced: %d | Accepted: %d | Rejected: %d" % [state.bikes_produced, state.bikes_accepted, state.bikes_waste]
 	var forecast: Dictionary = state.delivery_forecast()
 	var shortfall := ceili(maxf(0, forecast.remaining - forecast.expected_good * forecast.days_left))
 	summary.text = "%d days elapsed | %d days left\nAccepted: %d / %d  |  Rejected: %d" % [state.elapsed_days, forecast.days_left, state.bikes_accepted, state.order_target, state.bikes_waste]
@@ -61,6 +82,11 @@ func bind_state(state) -> void:
 	var expected_days := "No finite estimate" if forecast.days < 0 else "%d more production days" % forecast.days
 	forecast_summary.text = "Expected %.2f good bikes/day\n%s | %s" % [forecast.expected_good, expected_days, verdict]
 	chart.bind_state(state)
+	summary.visible = has_records
+	legend.get_node("Actual").visible = has_records
+	legend.get_node("Forecast").visible = not chart.forecast_points.is_empty()
+	if not has_records:
+		forecast_summary.text = "No completed production records yet."
 	var can_advance: bool = state.can_advance_review()
 	one_day.disabled = not can_advance
 	seven_days.disabled = not can_advance

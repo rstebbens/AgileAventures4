@@ -35,50 +35,82 @@ theme_override_constants/separation = 12
 
 [node name="Heading" type="Label" parent="Surface/Margin/Column"]
 layout_mode = 2
-text = "HALVEFORDS | DELIVERY PROGRESS"
+text = "Chrome Plated"
 autowrap_mode = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Surface/Margin/Column"]
+[node name="Tabs" type="TabContainer" parent="Surface/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+tab_alignment = 0
+clip_tabs = false
+
+[node name="Boring Stats" type="ScrollContainer" parent="Surface/Margin/Column/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Stats" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Boring Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Order" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Strategy" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Outcome" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Metrics" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Pretty Graph" type="ScrollContainer" parent="Surface/Margin/Column/Tabs"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Details" type="VBoxContainer" parent="Surface/Margin/Column/Scroll"]
+[node name="Details" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Summary" type="Label" parent="Surface/Margin/Column/Scroll/Details"]
+[node name="Summary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="Chart" type="Control" parent="Surface/Margin/Column/Scroll/Details"]
+[node name="Chart" type="Control" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Legend" type="VBoxContainer" parent="Surface/Margin/Column/Scroll/Details"]
+[node name="Legend" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Target" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+[node name="Target" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.78, 0.94, 1)
 text = "Required delivery trajectory"
 
-[node name="Actual" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+[node name="Actual" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.43, 0.9, 0.64, 1)
 text = "Actual accepted bikes"
 
-[node name="Forecast" type="Label" parent="Surface/Margin/Column/Scroll/Details/Legend"]
+[node name="Forecast" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.73, 0.36, 1)
 text = "Current-rate forecast (dashed)"
 
-[node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Scroll/Details"]
+[node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
 layout_mode = 2
 autowrap_mode = 2
 

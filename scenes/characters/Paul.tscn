@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b3ji3mc6ybpie"]
 
 [ext_resource type="PackedScene" uid="uid://dw15sbucl6ioy" path="res://scenes/characters/Simon.glb" id="1_am3fa"]
-[ext_resource type="Script" uid="uid://c2gf08bgct3jt" path="res://scenes/characters/simon.gd" id="2_aui64"]
+[ext_resource type="Script" uid="uid://dxupqxmpes6vu" path="res://controllers/idle_actor.gd" id="2_aui64"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
 height = 2.3857422

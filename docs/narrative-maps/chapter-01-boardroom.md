@@ -90,7 +90,7 @@ All chapter 1 objectives refresh on notebook opening; completion latches in `set
 | SC003 | `dialogue.SC003`; `factory_failure_completed` after return |
 | SC004 | `dialogue.SC004`; `interact("Strategy")`, `_strategy_help_options`; subsequent `dialogue.strategy_reminder` or camera inspection |
 | SC005 / NEXT | `dialogue.SC005`, `dialogue.investigating`; `investigation → investigation_agreed → investigation_pending` |
-| EXP | `details.Research/Order/Coffee`, authored [Research](../../scenes/objects/research_laptop.tscn), [Order](../../scenes/objects/order_laptop.tscn), [Coffee](../../scenes/objects/coffee_station.tscn) props; `inspection_text`. Dashboard uses [camera/metrics](../../scenes/objects/sales_monitor.gd), bypassing textual result when its inspection camera is valid. |
+| EXP | `details.Research/Order/Coffee`, authored [Research](../../scenes/objects/research_laptop.tscn), [Order](../../scenes/objects/order_laptop.tscn), [Coffee](../../scenes/objects/coffee_station.tscn) props; `inspection_text`. Dashboard opens [Chrome Plated](../../scenes/ui/DeliveryDashboard.tscn) with Boring Stats and Pretty Graph tabs from Chapter 1. The strategy reflects the flip-chart weights; advance actions remain locked until Chapter 3. |
 | LOCK / independent return | `dialogue.factory_locked`; `_visit_factory_independently`, `_return_from_factory`, `_restore_boardroom`, `_replay_factory_animation` |
 
 ## Regression coverage

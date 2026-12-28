@@ -88,8 +88,16 @@ static func pure() -> Array[String]:
 	var briefing_state := State.new()
 	briefing_state.chapter_03_unlocked = true
 	var first_briefing := briefing_state.complete_production_briefing()
-	if first_briefing.days != 1 or not briefing_state.production_review_introduced or not briefing_state.complete_production_briefing().is_empty():
-		errors.append("One-time production briefing")
+	if not first_briefing or not briefing_state.production_review_introduced or briefing_state.complete_production_briefing() or briefing_state.elapsed_days != 0 or not briefing_state.production_history.is_empty():
+		errors.append("Read-only production briefing acknowledgement")
+	var strategy_state := State.new()
+	if strategy_state.product_strategy_label() != "Not defined":
+		errors.append("Initial product strategy is undefined")
+	strategy_state.choice = "Comfort"
+	for example in [[Vector3(0.7, 0.2, 0.1), "Cost"], [Vector3(0.2, 0.7, 0.1), "Quality"], [Vector3(0.1, 0.2, 0.7), "Speed"]]:
+		strategy_state.strategy = example[0]
+		if strategy_state.product_strategy_label() != example[1]:
+			errors.append("Product strategy tracks live flip-chart weights")
 	var recruit_state := State.new()
 	recruit_state.chapter_03_unlocked = true
 	recruit_state.chapter_02_accepted = 3
@@ -139,7 +147,24 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	monitor.free()
 	var dashboard = preload("res://scenes/ui/DeliveryDashboard.tscn").instantiate()
 	tree.root.add_child(dashboard)
+	var initial := State.new()
+	dashboard.bind_state(initial)
+	check.call(dashboard.tabs.get_tab_count() == 2 and dashboard.tabs.get_tab_title(0) == "Boring Stats" and dashboard.tabs.get_tab_title(1) == "Pretty Graph", "Both tabs available from Chapter 1")
+	check.call(dashboard.strategy_label.text == "Product strategy: Not defined" and "1200 bicycles" in dashboard.order_label.text, "Initial sales targets and strategy")
+	check.call(dashboard.chart.actual_points.is_empty() and dashboard.chart.forecast_points.is_empty(), "Initial graph contains only required target")
+	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled, "Chapter 1 advance disabled")
+	initial.choice = "Comfort"
+	initial.strategy = Vector3(0.1, 0.7, 0.2)
+	dashboard.bind_state(initial)
+	check.call(dashboard.strategy_label.text == "Product strategy: Quality", "Monitor displays quality rather than historical Comfort choice")
+	initial.strategy = Vector3(0.8, 0.1, 0.1)
+	dashboard.bind_state(initial)
+	check.call(dashboard.strategy_label.text == "Product strategy: Cost", "Monitor reflects later strategic change")
+	dashboard.tabs.current_tab = 1
+	check.call(initial.elapsed_days == 0 and dashboard.one_day.disabled, "Switching tabs does not advance time")
+	dashboard.tabs.current_tab = 0
 	s.production_review_introduced = true
+	s.chapter_02_complete = true
 	dashboard.bind_state(s)
 	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled and not dashboard.leave.disabled, "Completed/deadline monitor locks only advance controls")
 	var requested: Array[int] = []
@@ -168,8 +193,31 @@ static func check_dashboard_layout(tree: SceneTree, dashboard, check: Callable) 
 		var pressed_style := button.get_theme_stylebox("pressed") as StyleBoxFlat
 		check.call(normal_style != null and pressed_style != null and normal_style.bg_color != pressed_style.bg_color, "Monitor actions preserve neutral-to-purple feedback")
 	check.call(dashboard.chart.size.x > 0 and dashboard.chart.size.y > 0, "Monitor graph is laid out")
+	var tab_bar: TabBar = dashboard.tabs.get_tab_bar()
+	check.call(tab_bar.get_tab_rect(1).end.x <= tab_bar.size.x + 1.0, "Both monitor tabs fit viewport")
+
+static func check_initial_room(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
+	var game = scene.instantiate()
+	tree.root.add_child(game)
+	await tree.process_frame
+	var before: Dictionary = Snapshot.capture(game.state)
+	game.interactions.interact("Dashboard")
+	await tree.process_frame
+	var dashboard = game.chapter_03.review.dashboard
+	check.call(is_instance_valid(dashboard) and game.phase == "inspect", "Chapter 1 physical monitor opens tabbed dashboard")
+	if is_instance_valid(dashboard):
+		check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled, "Chapter 1 cannot advance through monitor")
+		dashboard.tabs.current_tab = 1
+		await tree.process_frame
+		check.call(dashboard.chart.actual_points.is_empty() and dashboard.chart.forecast_points.is_empty(), "Chapter 1 graph has no invented history")
+		dashboard.request_days(0)
+		await tree.process_frame
+		check.call(game.phase == "explore" and Snapshot.capture(game.state) == before, "Switching tabs and leaving preserves initial game state")
+	game.queue_free()
+	await tree.process_frame
 
 static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
+	await check_initial_room(tree, scene, check)
 	check_monitor(tree, check)
 	var ui := UI.new()
 	ui.tree = tree
@@ -195,16 +243,17 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		monitor._process(0.0)
 		check.call("No finite estimate" in monitor.get_node("Metrics").text, "Monitor agrees with zero-rate review")
 		game.interactions.interact("Dashboard")
-		check.call(game.state.elapsed_days == start and not is_instance_valid(review.dashboard), "Pre-briefing monitor remains information-only")
+		check.call(is_instance_valid(review.dashboard) and game.state.elapsed_days == start and not game.state.production_review_introduced, "Monitor opens before Martin briefing")
+		check.call(not review.dashboard.one_day.disabled and not review.dashboard.seven_days.disabled, "Chapter 3 time controls independent of Martin")
 		game.dialogue.close()
-		game.interactions.interact("Martin")
-		check.call(game.state.elapsed_days == start and not game.state.production_review_introduced, "Briefing only commits on final acknowledgement")
-		await ui.read_lines(game)
-		await wait_for_batch(tree, game, check, ui, 1)
-		check.call(game.state.elapsed_days == start + 1 and game.state.production_review_introduced, "First Martin briefing advances one day and unlocks monitor")
-		game.interactions.interact("Martin")
-		await ui.read_lines(game)
-		check.call(not game.production.running and game.state.elapsed_days == start + 1 and game.phase == "explore", "Martin review does not repeat time commitment")
+		if count != 1:
+			game.interactions.interact("Martin")
+			check.call(game.state.elapsed_days == start and not game.state.production_review_introduced, "Briefing acknowledgement only on final line")
+			await ui.read_lines(game)
+			check.call(game.state.elapsed_days == start and game.state.production_review_introduced and not game.production.running, "Martin acknowledgement does not advance time")
+			game.interactions.interact("Martin")
+			await ui.read_lines(game)
+			check.call(not game.production.running and game.state.elapsed_days == start and game.phase == "explore", "Martin review does not repeat time commitment")
 		if count == 3:
 			game.state.recruit("unskilled")
 			for elapsed in range(7):
@@ -219,6 +268,7 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 			await tree.process_frame
 			continue
 		check.call(dashboard.one_day.text == "Advance 1 day" and dashboard.seven_days.text == "Advance 7 days" and dashboard.leave.text == "Leave monitor", "Monitor has three explicit actions")
+		dashboard.tabs.current_tab = 1
 		check.call(dashboard.chart.actual_points[-1] == Vector2(monitor_start, game.state.bikes_accepted), "Graph uses completed accepted history")
 		check.call(dashboard.chart.forecast_points.size() == 2 and dashboard.chart.forecast_points[-1].y == game.state.bikes_accepted, "Zero throughput draws flat forecast")
 		await ui.settle_layout()
@@ -230,6 +280,11 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 				dashboard.apply_display_profile(dimensions, dimensions / 2)
 				await ui.settle_layout()
 				check_dashboard_layout(tree, dashboard, check)
+				dashboard.tabs.current_tab = 0
+				await ui.settle_layout()
+				check.call(tree.root.get_visible_rect().grow(1.0).encloses(dashboard.actions.get_global_rect()), "Both tabs keep advance actions in view")
+				dashboard.tabs.current_tab = 1
+				await ui.settle_layout()
 			ui.configure_viewport(game, viewport, Vector2i(width, height), false)
 			await ui.settle_layout()
 			dashboard.apply_display_profile(viewport, Vector2i(width, height))
