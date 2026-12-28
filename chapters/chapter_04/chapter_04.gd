@@ -4,6 +4,8 @@ extends RefCounted
 var game
 var data: Dictionary = {}
 var lines: Array[String] = []
+const Suggestions = preload("res://scenes/suggestion_catalogue.gd")
+const NOTES_PER_PAGE := 2
 
 func setup(controller) -> void:
 	game = controller
@@ -126,7 +128,12 @@ func refresh_factory() -> void:
 		reported.text = "%d REPORTED INCIDENTS" % count
 		reported.modulate = Color(1.0, 0.25, 0.25) if count else Color(0.45, 1.0, 0.4)
 	if goggles:
-		goggles.visible = game.state.suggestion_stage >= 1
+		goggles.visible = game.state.suggestion_completed("goggles")
+	if worker:
+		for gloves in worker.find_children("ProtectiveGlove", "Node3D", true, false):
+			gloves.visible = game.state.suggestion_completed("andrew_gloves")
+	if room.has_method("refresh_recruitment"):
+		room.refresh_recruitment(game.state)
 	if box:
 		box.visible = game.state.safety_reporting_policy != ""
 		if box.visible and game.active_room == room:
@@ -138,7 +145,7 @@ func refresh_factory() -> void:
 
 func refresh_warehouse(room: Node3D) -> void:
 	for brace in room.find_children("SafetyBrace", "Node3D", true, false):
-		brace.visible = game.state.suggestion_stage >= 3
+		brace.visible = game.state.suggestion_completed("shelving")
 
 func show_safety() -> void:
 	var spoken: Array[String] = []
@@ -160,49 +167,79 @@ func choose_safety(label: String) -> void:
 	game.dialogue.start(spoken)
 
 func show_suggestion() -> void:
-	var stage: int = game.state.suggestion_stage
-	var spoken: Array[String] = []
-	if stage >= data.suggestions.size():
-		spoken.assign([data.suggestions_complete])
-		game.dialogue.start(spoken)
+	if game.state.suggestion_day_locked() and not game.state.suggestion_lock_explained:
+		game.state.suggestion_lock_explained = true
+		var monologue: Array[String] = [data.suggestion_lock]
+		game.dialogue.start(monologue, "explore", "bottom", show_suggestion_menu.bind(0))
 		return
-	var suggestion: Dictionary = data.suggestions[stage]
-	spoken.assign(suggestion.lines)
-	if stage == 1 and game.state.inventory.has("screwdriver"):
-		spoken.append(data.suggestion_screwdriver)
-	spoken.append(suggestion.prompt)
-	game.dialogue.start(spoken, "explore", "bottom", ask_suggestion.bind(stage))
+	show_suggestion_menu(0)
 
-func ask_suggestion(stage: int) -> void:
-	var suggestion: Dictionary = data.suggestions[stage]
-	var choices: Array[String] = []
-	choices.assign(suggestion.choices)
-	game.dialogue.ask("C4_SUGGESTION_" + suggestion.id, suggestion.prompt, choices, choose_suggestion.bind(stage), "warehouse_choice")
+func show_suggestion_menu(page: int) -> void:
+	var available: Array[String] = game.state.available_suggestions()
+	if available.is_empty():
+		var empty_note: Array[String] = [data.suggestions_complete]
+		game.dialogue.start(empty_note)
+		return
+	var page_count := ceili(float(available.size()) / NOTES_PER_PAGE)
+	page = clampi(page, 0, page_count - 1)
+	var options: Array[String] = []
+	var note_ids := {}
+	for id in available.slice(page * NOTES_PER_PAGE, (page + 1) * NOTES_PER_PAGE):
+		var title: String = Suggestions.entry(id).title
+		options.append(title)
+		note_ids[title] = id
+	if page_count > 1:
+		options.append("More notes")
+	options.append("Leave")
+	var prompt := "Suggestion box — %d/%d" % [page + 1, page_count]
+	if game.state.suggestion_day_locked():
+		prompt += "\nRead any note. Advance a production day before implementing another."
+	game.dialogue.ask("C4_SUGGESTION_MENU", prompt, options, choose_suggestion_note.bind(note_ids, page, page_count), "warehouse_choice", 3)
 
-func choose_suggestion(label: String, stage: int) -> void:
-	if stage != game.state.suggestion_stage:
+func choose_suggestion_note(label: String, note_ids: Dictionary, page: int, page_count: int) -> void:
+	if label == "Leave":
+		game.dialogue.close()
+	elif label == "More notes":
+		show_suggestion_menu((page + 1) % page_count)
+	elif note_ids.has(label):
+		show_suggestion_note(note_ids[label], page)
+
+func show_suggestion_note(id: String, page: int) -> void:
+	if not game.state.suggestion_available(id):
+		show_suggestion_menu(page)
 		return
-	var suggestion: Dictionary = data.suggestions[stage]
-	var index: int = suggestion.choices.find(label)
-	if index < 0:
-		return
-	if index == suggestion.choices.size() - 1:
+	var suggestion := Suggestions.entry(id)
+	var options: Array[String] = []
+	if not game.state.suggestion_day_locked():
+		for action in suggestion.actions:
+			options.append(action.label)
+	options.append("Back to suggestions")
+	if options.size() < 4:
+		options.append("Leave")
+	var note: String = suggestion.note
+	if id == "left_handed" and game.state.inventory.has("screwdriver"):
+		note += "\n\n" + data.suggestion_screwdriver
+	game.dialogue.ask("C4_SUGGESTION_" + id, note, options, choose_suggestion.bind(id, page), "warehouse_choice", 3)
+	game.panel.set_note_style(true, absi(id.hash()) % 6)
+
+func choose_suggestion(label: String, id: String, page: int) -> void:
+	if label == "Leave":
 		game.dialogue.close()
 		return
-	var decision: String = ["dave", "worker", "existing"][index] if stage == 3 else "approve"
-	var spoken: Array[String] = []
-	spoken.assign([suggestion.outcomes[index]])
-	game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_suggestion.bind(stage, decision))
-
-func finish_suggestion(stage: int, decision: String) -> void:
-	if game.production.running or not game.state.commit_worker_suggestion(stage, decision):
+	if label == "Back to suggestions":
+		show_suggestion_menu(page)
 		return
-	refresh_factory()
-	var warehouse = game.departments.rooms.get("Warehouse")
-	if is_instance_valid(warehouse):
-		refresh_warehouse(warehouse)
-	if decision != "existing":
-		await game.production.present(game, game.state.last_production, "Worker suggestion implemented.")
+	var suggestion := Suggestions.entry(id)
+	for action in suggestion.actions:
+		if action.label == label and not game.production.running and game.state.commit_worker_suggestion(id, action.id):
+			refresh_factory()
+			var warehouse = game.departments.rooms.get("Warehouse")
+			if is_instance_valid(warehouse):
+				refresh_warehouse(warehouse)
+			var spoken: Array[String] = [action.outcome]
+			game.dialogue.start(spoken)
+			return
+	show_suggestion()
 
 func commission_outcome(policy: String) -> void:
 	var spoken: Array[String] = [data.commission.outcomes[policy]]

@@ -16,6 +16,11 @@ var choice_generation := 0
 var layout_fit_queued := false
 
 var cinematic := false
+var note_style := false
+var note_variant := 0
+const NOTE_FONT = preload("res://assets/fonts/Caveat-Regular.ttf")
+const NOTE_BOLD = preload("res://assets/fonts/Caveat-Bold.ttf")
+const NOTE_PAPER = preload("res://assets/fonts/SuggestionPaper.tres")
 var revealing := false
 var reveal_line := ""
 var reveal_progress := 0.0
@@ -52,7 +57,7 @@ func refresh_sizing() -> void:
 	var font := int(Profile.logical_pixels(compact_font_target(cinematic), logical, last_display)) if compact_ui else (int(Profile.logical_pixels(28, logical, last_display)) if cinematic else (42 if touch_mode else 19))
 	response_size = int(Profile.logical_pixels(18, logical, last_display)) if compact_ui else 22
 	target_button = Profile.logical_pixels(48, logical, last_display) if compact_ui else 72.0
-	message.add_theme_font_size_override("font_size", font)
+	message.add_theme_font_size_override("font_size", roundi(font * 1.25) if note_style else font)
 	if is_instance_valid(speaker):
 		speaker.add_theme_font_size_override("font_size", int(font * 0.7))
 		continue_hint.add_theme_font_size_override("font_size", int(font * 0.55))
@@ -232,6 +237,8 @@ func apply_mode(mode: String) -> void:
 	actions.visible = actions.get_child_count() > 0 and not (cinematic and actions.get_child_count() == 1 and actions.get_child(0).text == "Continue")
 	for child in actions.get_children():
 		style_choice(child)
+	if note_style:
+		apply_note_style()
 	# Keep the close control and choices available in either mode.
 	refresh_sizing()
 	queue_layout_fit()
@@ -278,7 +285,32 @@ func update_mobile_caption() -> void:
 	for child in actions.get_children():
 		child.disabled = cinematic and more
 
+# Apply paper and handwriting only to a note, not the surrounding conversation.
+func set_note_style(enabled: bool, variant := 0) -> void:
+	if note_style == enabled and note_variant == variant:
+		return
+	note_style = enabled
+	note_variant = variant
+	apply_note_style()
+	refresh_sizing()
+
+func apply_note_style() -> void:
+	if note_style:
+		var paper := NOTE_PAPER.duplicate() as StyleBoxFlat
+		if note_variant % 2 == 1:
+			paper.bg_color = Color(0.94, 0.95, 0.89)
+		add_theme_stylebox_override("panel", paper)
+		message.add_theme_font_override("font", NOTE_BOLD if note_variant % 3 == 1 else NOTE_FONT)
+		message.add_theme_color_override("font_color", Color(0.13, 0.18, 0.29))
+		message.add_theme_constant_override("outline_size", 0)
+	else:
+		add_theme_stylebox_override("panel", cinematic_style if cinematic else classic_style)
+		message.remove_theme_font_override("font")
+		message.remove_theme_color_override("font_color")
+		message.add_theme_constant_override("outline_size", 5 if cinematic else 0)
+
 func present_line(history: String, line: String) -> void:
+	set_note_style(false)
 	history_requested = not history.is_empty()
 	dialogue_history.text = history
 	dialogue_history.visible = history_requested and not cinematic

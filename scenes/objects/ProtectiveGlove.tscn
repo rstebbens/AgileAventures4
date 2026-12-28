@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="GloveMaterial"]
+albedo_color = Color(0.14, 0.22, 0.31, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="Palm"]
+material = SubResource("GloveMaterial")
+radius = 0.115
+height = 0.29
+
+[sub_resource type="CylinderMesh" id="Cuff"]
+material = SubResource("GloveMaterial")
+top_radius = 0.09
+bottom_radius = 0.10
+height = 0.09
+
+[node name="ProtectiveGlove" type="Node3D"]
+visible = false
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.075, 0)
+scale = Vector3(0.9, 1, 0.8)
+mesh = SubResource("Palm")
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.05, 0)
+mesh = SubResource("Cuff")

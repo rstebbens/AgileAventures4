@@ -119,7 +119,7 @@ Characters should feel like different people, not the same voice delivering diff
   > **ANDREW:** Nah. We've got plasters, though. Well, we had some.  
   > *Andrew looks towards Kevin's bandaged hand.*  
   > **ANDREW:** He's used most of them.
-- **Agreed suggestion:** “Any chance of some proper gloves? I'm running out of fingers.” — Andrew. Optional suggestion, one subsequent production day to deliver, +5% capacity on completion and visibly wears protective gloves. See #154 and AA4_Narrative C4-S14; not implemented.
+- **Agreed suggestion:** “Any chance of some proper gloves? I'm running out of fingers.” — Andrew. Optional suggestion released one production day after the box opens, +5% capacity and visibly wears protective gloves immediately when confirmed. Confirmation never advances time, and only one suggestion decision can be confirmed per production day. See #154 and AA4_Narrative C4-S14.
 - **Agreement:** Persona agreed with Rob, 24 December 2026; AA4_Narrative Characters NPC008 and C4-09/C4-S14. New dialogue/feature not yet implemented.
 
 ## Future and incidental characters

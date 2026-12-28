@@ -10,13 +10,13 @@ static func run(tree: SceneTree, check: Callable) -> void:
 			check.call(property.name in Snapshot.FIELDS or property.name in ["trace", "retain_workers"], "Register snapshot policy: " + property.name)
 	round_trip(tree, game, check)
 	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
-			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B", "safety.simplify", "suggestion.0.approve", "suggestion.1.approve", "suggestion.2.approve", "suggestion.3.worker", "suggestion.4.approve"]:
+			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B", "safety.simplify", "suggestion.goggles.approve", "review_intro", "advance", "suggestion.tools.approve"]:
 		var actions := game.actions()
 		check.call(actions.has(id), "Snapshot fixture can reach " + id)
 		if not actions.has(id):
 			break
 		actions[id].call()
-		if id in ["finance", "equip", "handover", "warehouse.B", "safety.simplify", "suggestion.4.approve"]:
+		if id in ["finance", "equip", "handover", "warehouse.B", "safety.simplify", "suggestion.tools.approve"]:
 			round_trip(tree, game, check)
 	game.state.complete_production_briefing()
 	round_trip(tree, game, check)
@@ -24,6 +24,11 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	var legacy := original.duplicate(true)
 	legacy.version = 2
 	legacy.fields.erase("production_review_introduced")
+	legacy.fields.suggestion_stage = 2
+	legacy.fields.worker_assembly_choice = ""
+	for key in ["suggestion_unlock_day", "last_suggestion_day", "suggestion_outcomes", "suggestion_lock_explained"]:
+		legacy.fields.erase(key)
+	legacy.fields.production_modifiers.erase("worker_goggles")
 	var migrated := Snapshot.decode(legacy)
 	check.call(migrated.has("state") and not migrated.state.production_review_introduced, "Migrate v2 without inventing a completed briefing")
 	var malformed := original.duplicate(true)

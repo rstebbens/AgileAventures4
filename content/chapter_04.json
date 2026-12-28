@@ -53,87 +53,217 @@
 	]
   },
   "suggestions": [
-	{
-	  "id": "goggles",
-	  "lines": [
-		"SUGGESTION: Can we have some proper safety goggles? Squinting isn't working.",
-		"SUGGESTION: Stop making bicycles on Fridays."
-	  ],
-	  "prompt": "Buy proper safety goggles?",
-	  "choices": [
-		"Buy the goggles.",
-		"Not now."
-	  ],
-	  "outcomes": [
-		"WORKER: Thanks. It's easier to see what we're doing now."
-	  ]
-	},
-	{
-	  "id": "tools",
-	  "lines": [
-		"SUGGESTION: Can we have a spanner that isn't broken?",
-		"SUGGESTION: Buy a left-handed screwdriver."
-	  ],
-	  "prompt": "Replace the broken tools?",
-	  "choices": [
-		"Replace the tools.",
-		"Not now."
-	  ],
-	  "outcomes": [
-		"WORKER: Much better. We're not wasting time fighting the tools."
-	  ]
-	},
-	{
-	  "id": "shelving",
-	  "lines": [
-		"SUGGESTION: Can someone secure the shelving before it kills Suzy?",
-		"SUGGESTION: Replace Martin with the coffee machine. Anonymous."
-	  ],
-	  "prompt": "Secure the warehouse shelving?",
-	  "choices": [
-		"Secure the shelving.",
-		"Not now."
-	  ],
-	  "outcomes": [
-		"WORKER: Suzy will be pleased."
-	  ]
-	},
-	{
-	  "id": "assembly",
-	  "lines": [
-		"SUGGESTION: Could we change the order in which we assemble the bikes?",
-		"WORKER: We've got an idea that would save us walking across the factory."
-	  ],
-	  "prompt": "How should we improve assembly?",
-	  "choices": [
-		"I'll work out a better process for you.",
-		"Why don't you try your idea?",
-		"Stick to the existing process.",
-		"Not now."
-	  ],
-	  "outcomes": [
-		"WORKER: All right. We'll try your process.",
-		"WORKER: Brilliant. We'll try it and see what works.",
-		"WORKER: Right. We'll carry on as before."
-	  ]
-	},
-	{
-	  "id": "quality",
-	  "lines": [
-		"SUGGESTION: Put quality control before assembly so we can reject bikes earlier.",
-		"@dave_camera",
-		"SUGGESTION: Let us test our own bikes before sending them to quality control."
-	  ],
-	  "prompt": "Let workers test and correct their own bikes?",
-	  "choices": [
-		"Let's try it.",
-		"Not now."
-	  ],
-	  "outcomes": [
-		"WORKER: We'll catch problems here, before we hand the bikes over."
-	  ]
-	}
+    {
+      "id": "goggles",
+      "title": "Safety goggles",
+      "note": "Can we have some proper safety goggles? Squinting isn't working.",
+      "release_day": 0,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Buy the goggles.",
+          "outcome": "WORKER: Thanks. It's easier to see what we're doing now.",
+          "multiplier": 1.15,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "fire_dave",
+      "title": "Fire Dave",
+      "note": "Fire Dave.",
+      "release_day": 0,
+      "requires_hire": false,
+      "actions": []
+    },
+    {
+      "id": "andrew_gloves",
+      "title": "Protective gloves",
+      "note": "Any chance of some proper gloves? I'm running out of fingers. — Andrew",
+      "release_day": 1,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Order the gloves.",
+          "outcome": "Worker suggestion implemented. Check the production figures after advancing time.",
+          "multiplier": 1.05,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Broken spanner",
+      "note": "Can we have a spanner that isn't broken?",
+      "release_day": 2,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Replace the tools.",
+          "outcome": "WORKER: Much better. We're not wasting time fighting the tools.",
+          "multiplier": 1.05,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "coffee_machine",
+      "title": "Coffee machine",
+      "note": "Replace Martin with the coffee machine. Anonymous.",
+      "release_day": 3,
+      "requires_hire": false,
+      "actions": []
+    },
+    {
+      "id": "individual_targets",
+      "title": "Individual production targets",
+      "note": "Introduce individual production targets to encourage everyone to make more bikes.",
+      "release_day": 3,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Introduce individual targets.",
+          "outcome": "Worker suggestion implemented. Check the production figures after advancing time.",
+          "multiplier": 1.1,
+          "quality": -0.15,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "shelving",
+      "title": "Secure shelving",
+      "note": "Can someone secure the shelving before it kills Suzy?",
+      "release_day": 4,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Secure the shelving.",
+          "outcome": "WORKER: Suzy will be pleased.",
+          "multiplier": 1.0,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "left_handed",
+      "title": "Left-handed screwdriver",
+      "note": "Buy a left-handed screwdriver.",
+      "release_day": 4,
+      "requires_hire": false,
+      "actions": []
+    },
+    {
+      "id": "assembly",
+      "title": "Assembly sequence",
+      "note": "Could we change the order in which we assemble the bikes?",
+      "release_day": 6,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "dave",
+          "label": "I'll work out a better process for you.",
+          "outcome": "WORKER: All right. We'll try your process.",
+          "multiplier": 1.05,
+          "quality": 0.0,
+          "autonomy": 0.0
+        },
+        {
+          "id": "worker",
+          "label": "Why don't you try your idea?",
+          "outcome": "WORKER: Brilliant. We'll try it and see what works.",
+          "multiplier": 1.15,
+          "quality": 0.0,
+          "autonomy": 0.1
+        },
+        {
+          "id": "existing",
+          "label": "Stick to the existing process.",
+          "outcome": "WORKER: Right. We'll carry on as before.",
+          "multiplier": 1.0,
+          "quality": 0.0,
+          "autonomy": -0.05
+        }
+      ]
+    },
+    {
+      "id": "batch_collection",
+      "title": "Collect parts in batches",
+      "note": "Collect all the parts first thing every morning so we aren't constantly interrupting the warehouse.",
+      "release_day": 7,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Collect parts in batches.",
+          "outcome": "Worker suggestion implemented. Check the production figures after advancing time.",
+          "multiplier": 0.9,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Worker quality checks",
+      "note": "Let us test our own bikes before sending them to quality control.",
+      "release_day": 8,
+      "requires_hire": false,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Let's try it.",
+          "outcome": "WORKER: We'll catch problems here, before we hand the bikes over.",
+          "multiplier": 1.0,
+          "quality": 0.25,
+          "autonomy": 0.0
+        }
+      ]
+    },
+    {
+      "id": "no_fridays",
+      "title": "No bikes on Fridays",
+      "note": "Stop making bicycles on Fridays.",
+      "release_day": 2,
+      "requires_hire": false,
+      "actions": []
+    },
+    {
+      "id": "early_qa",
+      "title": "Quality control first",
+      "note": "Put the quality control station before the assembly line so we can reject bikes earlier.",
+      "release_day": 8,
+      "requires_hire": false,
+      "actions": []
+    },
+    {
+      "id": "paul_tools",
+      "title": "Paul’s own tools",
+      "note": "Can I have my own tools. Andrew hates it when I borrow his. Anon. Ps it's Paul.",
+      "release_day": 0,
+      "requires_hire": true,
+      "actions": [
+        {
+          "id": "approve",
+          "label": "Give Paul his own tools.",
+          "outcome": "Worker suggestion implemented. Check the production figures after advancing time.",
+          "multiplier": 1.15,
+          "quality": 0.0,
+          "autonomy": 0.0
+        }
+      ]
+    }
   ],
+  "suggestion_lock": "DAVE: If I implement too many things at once, how will I know which ones worked?",
   "suggestions_complete": "SUGGESTION BOX: Nothing new today. Just an empty crisp packet.",
   "suggestion_screwdriver": "DAVE: I've already found one of those left-handed screwdrivers.",
   "commission": {

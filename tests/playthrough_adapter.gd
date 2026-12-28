@@ -98,6 +98,8 @@ func department_actions(result: Dictionary) -> void:
 		result["review_intro"] = state.complete_production_briefing
 	elif state.can_advance_review():
 		result["advance"] = state.advance_review.bind(7)
+		if state.suggestion_day_locked() and not state.suggestion_completed("goggles"):
+			result["suggestion_wait"] = state.advance_review.bind(1)
 	var training = chapter_03.training
 	if training.eligible() and not state.production_modifiers.has("factory_learning"):
 		for route in training.ROUTES:
@@ -170,10 +172,10 @@ func chapter_four_actions(result: Dictionary) -> void:
 	if state.safety_reporting_policy == "":
 		for policy in ["forms", "simplify", "production"]:
 			result["safety." + policy] = state.commit_safety_reporting.bind(policy)
-	elif state.suggestion_stage < 5:
-		var stage: int = state.suggestion_stage
-		for decision in (["dave", "worker", "existing"] if stage == 3 else ["approve"]):
-			result["suggestion.%s.%s" % [stage, decision]] = state.commit_worker_suggestion.bind(stage, decision)
+	elif not state.suggestion_day_locked():
+		for id in state.available_suggestions():
+			for action in state.Suggestions.entry(id).actions:
+				result["suggestion.%s.%s" % [id, action.id]] = state.commit_worker_suggestion.bind(id, action.id)
 	if chapter_04.worker_eligible() and not state.retention_worker_discussed:
 		result["retention.worker"] = chapter_04.finish_retention.bind("worker")
 	if chapter_04.retention_cost_eligible():
