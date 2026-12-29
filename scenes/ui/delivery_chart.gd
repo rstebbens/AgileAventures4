@@ -1,9 +1,11 @@
 extends Control
 ## Cumulative order progress. All historical samples come from completed production.
 
-const REQUIRED_COLOUR := Color("#66c7ef")
-const ACTUAL_COLOUR := Color("#6ee6a3")
-const FORECAST_COLOUR := Color("#f5ba5c")
+@export var required_colour := Color("#165d94")
+@export var actual_colour := Color("#176645")
+@export var forecast_colour := Color("#8c4708")
+@export var caption_colour := Color("#29262e")
+@export var grid_colour := Color("#d4d0da")
 var actual_points := PackedVector2Array()
 var forecast_points := PackedVector2Array()
 var deadline_day := 113
@@ -42,23 +44,22 @@ func plot_point(value: Vector2, origin: Vector2, span: Vector2) -> Vector2:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	var caption_colour := Color("#d6e2ed")
 	var axis_width := font.get_string_size(str(peak_bikes), HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
 	var origin := Vector2(axis_width + 12, size.y - label_size * 1.7)
 	var span := Vector2(maxf(1, size.x - origin.x - 12), maxf(1, origin.y - label_size))
 	for tick in range(3):
 		var value := float(peak_bikes) * tick / 2.0
 		var y_position := origin.y - span.y * tick / 2.0
-		draw_line(Vector2(origin.x, y_position), Vector2(origin.x + span.x, y_position), Color("#354354"))
+		draw_line(Vector2(origin.x, y_position), Vector2(origin.x + span.x, y_position), grid_colour)
 		draw_string(font, Vector2(0, y_position + label_size * 0.33), str(roundi(value)), HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, caption_colour)
 	var stroke := maxf(2.0, label_size * 0.10)
-	draw_line(origin, plot_point(Vector2(deadline_day, target_bikes), origin, span), REQUIRED_COLOUR, stroke, true)
+	draw_line(origin, plot_point(Vector2(deadline_day, target_bikes), origin, span), required_colour, stroke, true)
 	for index in range(1, actual_points.size()):
-		draw_line(plot_point(actual_points[index - 1], origin, span), plot_point(actual_points[index], origin, span), ACTUAL_COLOUR, stroke, true)
+		draw_line(plot_point(actual_points[index - 1], origin, span), plot_point(actual_points[index], origin, span), actual_colour, stroke, true)
 	if not actual_points.is_empty():
-		draw_circle(plot_point(actual_points[-1], origin, span), stroke * 1.6, ACTUAL_COLOUR)
+		draw_circle(plot_point(actual_points[-1], origin, span), stroke * 1.6, actual_colour)
 	if forecast_points.size() == 2:
-		draw_dashed_line(plot_point(forecast_points[0], origin, span), plot_point(forecast_points[1], origin, span), FORECAST_COLOUR, stroke, stroke * 4)
+		draw_dashed_line(plot_point(forecast_points[0], origin, span), plot_point(forecast_points[1], origin, span), forecast_colour, stroke, stroke * 4)
 	draw_string(font, origin + Vector2(0, label_size * 1.3), "Start", HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, caption_colour)
 	var end_caption := "Christmas"
 	var end_width := font.get_string_size(end_caption, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x

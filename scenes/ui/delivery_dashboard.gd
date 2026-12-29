@@ -4,11 +4,18 @@ signal days_requested(days: int)
 
 const Monitor = preload("res://scenes/objects/sales_monitor.gd")
 const Profile = preload("res://controllers/device_profile.gd")
+@export_group("Mobile display sizes")
+@export_range(18, 32) var body_font_size := 22
+@export_range(14, 24) var secondary_font_size := 16
+@export_range(22, 40) var heading_font_size := 26
+@export_range(48, 72) var tab_height := 56
+@export_range(48, 72) var action_height := 52
 var request_sent := false
 @onready var surface: ColorRect = $Surface
 @onready var margin: MarginContainer = $Surface/Margin
 @onready var column: VBoxContainer = $Surface/Margin/Column
 @onready var heading: Label = $Surface/Margin/Column/Heading
+@onready var address: Label = $Surface/Margin/Column/Address
 @onready var tabs: TabContainer = $Surface/Margin/Column/Tabs
 @onready var stats: VBoxContainer = $"Surface/Margin/Column/Tabs/Boring Stats/Stats"
 @onready var order_label: Label = stats.get_node("Order")
@@ -36,25 +43,26 @@ func _resize() -> void:
 	apply_display_profile(get_viewport().get_visible_rect().size, Profile.display_size())
 
 func apply_display_profile(logical: Vector2, display: Vector2) -> void:
-	var body_size := int(Profile.logical_pixels(18, logical, display))
-	var small_size := int(Profile.logical_pixels(15, logical, display))
-	var button_height := Profile.logical_pixels(48, logical, display)
+	var body_size := int(Profile.logical_pixels(body_font_size, logical, display))
+	var small_size := int(Profile.logical_pixels(secondary_font_size, logical, display))
+	var button_height := Profile.logical_pixels(action_height, logical, display)
+	var tab_minimum_height := Profile.logical_pixels(tab_height, logical, display)
 	var spacing := int(Profile.logical_pixels(8, logical, display))
 	var padding := int(Profile.logical_pixels(12, logical, display))
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, padding)
 	for container in [column, stats, details, actions]:
 		container.add_theme_constant_override("separation", spacing)
-	heading.add_theme_font_size_override("font_size", int(Profile.logical_pixels(22, logical, display)))
+	heading.add_theme_font_size_override("font_size", int(Profile.logical_pixels(heading_font_size, logical, display)))
+	address.add_theme_font_size_override("font_size", small_size)
 	for label in [order_label, strategy_label, outcome_label, metrics_label, summary, forecast_summary]:
 		label.add_theme_font_size_override("font_size", body_size)
-	var tab_bar := tabs.get_tab_bar()
-	tab_bar.add_theme_font_size_override("font_size", body_size)
+	tabs.add_theme_font_size_override("font_size", body_size)
 	for style_name in ["tab_selected", "tab_unselected", "tab_hovered"]:
-		var tab_style := tab_bar.get_theme_stylebox(style_name).duplicate() as StyleBox
-		tab_style.content_margin_top = maxf(0.0, (button_height - body_size * 1.3) / 2.0)
+		var tab_style := tabs.get_theme_stylebox(style_name).duplicate() as StyleBox
+		tab_style.content_margin_top = maxf(0.0, (tab_minimum_height - body_size * 1.3) / 2.0)
 		tab_style.content_margin_bottom = tab_style.content_margin_top
-		tab_bar.add_theme_stylebox_override(style_name, tab_style)
+		tabs.add_theme_stylebox_override(style_name, tab_style)
 	for item in legend.get_children():
 		item.add_theme_font_size_override("font_size", small_size)
 	chart.label_size = small_size
