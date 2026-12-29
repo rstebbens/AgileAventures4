@@ -195,6 +195,9 @@ static func check_dashboard_layout(tree: SceneTree, dashboard, check: Callable) 
 	check.call(dashboard.chart.size.x > 0 and dashboard.chart.size.y > 0, "Monitor graph is laid out")
 	var tab_bar: TabBar = dashboard.tabs.get_tab_bar()
 	check.call(tab_bar.get_tab_rect(1).end.x <= tab_bar.size.x + 1.0, "Both monitor tabs fit viewport")
+	check.call(tab_bar.get_tab_rect(0).size.y >= dashboard.one_day.custom_minimum_size.y * 0.85, "Monitor tabs provide large touch targets")
+	check.call(dashboard.tabs.get_theme_font_size("font_size") == dashboard.order_label.get_theme_font_size("font_size"), "Native tab container uses readable body text size")
+	check.call(dashboard.surface.color.r > 0.9 and dashboard.order_label.get_theme_color("font_color").r < 0.15, "Monitor has a light background and dark body text")
 
 static func check_initial_room(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	var game = scene.instantiate()

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/delivery_dashboard.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/ui/delivery_chart.gd" id="2"]
-[ext_resource type="Theme" path="res://scenes/ui/DialogueTheme.tres" id="3"]
+[ext_resource type="Theme" path="res://scenes/ui/DeliveryDashboardTheme.tres" id="3"]
 
 [node name="DeliveryDashboard" type="CanvasLayer"]
 layer = 30
@@ -14,7 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.045, 0.075, 0.11, 1)
+color = Color(0.98, 0.98, 0.97, 1)
 theme = ExtResource("3")
 
 [node name="Margin" type="MarginContainer" parent="Surface"]
@@ -38,10 +38,16 @@ layout_mode = 2
 text = "Chrome Plated"
 autowrap_mode = 2
 
+[node name="Address" type="Label" parent="Surface/Margin/Column"]
+layout_mode = 2
+theme_type_variation = &"BrowserAddress"
+text = "intranet.chromeplated.local"
+autowrap_mode = 2
+
 [node name="Tabs" type="TabContainer" parent="Surface/Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-tab_alignment = 0
+tab_alignment = 1
 clip_tabs = false
 
 [node name="Boring Stats" type="ScrollContainer" parent="Surface/Margin/Column/Tabs"]
@@ -55,10 +61,12 @@ theme_override_constants/separation = 10
 
 [node name="Order" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
 layout_mode = 2
+text = "SALES TARGETS | Halvefords\n1200 bicycles • Delivery: Christmas"
 autowrap_mode = 2
 
 [node name="Strategy" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
 layout_mode = 2
+text = "Product strategy: Not defined"
 autowrap_mode = 2
 
 [node name="Outcome" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
@@ -97,18 +105,21 @@ theme_override_constants/separation = 4
 
 [node name="Target" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.78, 0.94, 1)
+theme_override_colors/font_color = Color(0.086, 0.365, 0.58, 1)
 text = "Required delivery trajectory"
+autowrap_mode = 2
 
 [node name="Actual" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.43, 0.9, 0.64, 1)
+theme_override_colors/font_color = Color(0.09, 0.4, 0.27, 1)
 text = "Actual accepted bikes"
+autowrap_mode = 2
 
 [node name="Forecast" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.73, 0.36, 1)
+theme_override_colors/font_color = Color(0.55, 0.28, 0.03, 1)
 text = "Current-rate forecast (dashed)"
+autowrap_mode = 2
 
 [node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
 layout_mode = 2
