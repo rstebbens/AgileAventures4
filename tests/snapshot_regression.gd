@@ -11,6 +11,15 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	round_trip(tree, game, check)
 	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
 			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B", "safety.simplify", "suggestion.goggles.approve", "review_intro", "advance", "suggestion.tools.approve"]:
+		if id == "suggestion.tools.approve":
+			# Monitor advances can stop early at a milestone; wait for the authored release day.
+			var tools_release_day: int = game.state.suggestion_unlock_day + int(game.state.Suggestions.entry("tools").release_day)
+			while game.state.elapsed_days < tools_release_day and game.state.can_advance_review():
+				var day_result: Dictionary = game.state.advance_review(1)
+				check.call(day_result.days == 1, "Snapshot fixture advances one real production day for tools")
+				if day_result.days != 1:
+					break
+				round_trip(tree, game, check)
 		var actions := game.actions()
 		check.call(actions.has(id), "Snapshot fixture can reach " + id)
 		if not actions.has(id):
@@ -75,3 +84,4 @@ static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 			check.call(Snapshot.capture(baseline) == Snapshot.capture(restored.state), "Daily continuation " + str(day))
 	check.call(data == Snapshot.capture(game.state), "No shared mutable state")
 	restored.free()
+
