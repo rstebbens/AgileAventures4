@@ -48,7 +48,7 @@ func run() -> void:
 			check(animation_root.has_node(NodePath(str(target).get_slice(":", 0))), "BikeCrash track resolves: " + str(target))
 	bike.free()
 	var state = preload("res://scenes/game_state.gd").new()
-	check(state.bikes_produced == 0 and state.bikes_accepted == 0, "Initial production")
+	check(state.production.bikes_produced == 0 and state.production.bikes_accepted == 0, "Initial production")
 	for i in range(6):
 		check(state.collect_item(str(i), str(i)), "Inventory slot")
 	check(not state.collect_item("0", "Duplicate"), "Duplicate item")
@@ -67,13 +67,13 @@ func run() -> void:
 	if OS.is_debug_build():
 		var tools = game.get_node("DeveloperTools")
 		var inspector_camera = root.get_camera_3d()
-		var initial_objectives: Dictionary = game.state.objectives.duplicate(true)
+		var initial_objectives: Dictionary = game.state.progress.objectives.duplicate(true)
 		tools.open_inspector()
 		var report = tools.get_node("Inspector/Stack/Report")
 		check(paused and report.is_visible_in_tree() and report.text.contains("Chapter 3 locked"), "Read-only inspector opens with reasons")
 		tools.close_menu()
 		check(not paused and not report.is_visible_in_tree() and root.get_camera_3d() == inspector_camera, "Inspector restores pause and camera")
-		check(game.state.objectives == initial_objectives and game.state.trace.snapshot().is_empty(), "Inspector cannot advance objectives or events")
+		check(game.state.progress.objectives == initial_objectives and game.state.trace.snapshot().is_empty(), "Inspector cannot advance objectives or events")
 	else:
 		check(not game.has_node("DeveloperTools"), "Release build excludes state inspector")
 	var settings = root.get_node("PresentationSettings")
@@ -344,7 +344,7 @@ func run() -> void:
 		if branches.has(choice):
 			validate_branch(branches[choice])
 	game.chapter.decide("Invalid")
-	check(game.state.choice == "", "Invalid choice rejected")
+	check(game.state.progress.choice == "", "Invalid choice rejected")
 	# Reproduce the real Chapter 1 path: SC001 -> close -> new question -> choices.
 	# The former test called decide() directly and missed the blank question entirely.
 	settings.set_dialogue_mode("classic")
@@ -382,7 +382,7 @@ func run() -> void:
 	game.panel.refresh_sizing()
 	await process_frame
 	game.dialogue.advance()
-	check(game.state.choice.is_empty() and game.message.text == expected_prompt, "Advance cannot skip decision")
+	check(game.state.progress.choice.is_empty() and game.message.text == expected_prompt, "Advance cannot skip decision")
 	game.dialogue.dismiss()
 	game.dialogue.resume()
 	check(game.message.text == expected_prompt and game.dialogue.question_id == "C1_PRODUCTION_PRIORITY", "Pause/resume preserves question")
@@ -410,11 +410,11 @@ func run() -> void:
 		old_button.pressed.emit()
 		old_button.pressed.emit()
 		await process_frame
-		check(game.state.choice == "Speed" and game.phase == "dialogue" and game.dialogue.line_number == 0, "Two queued presses cannot advance new conversation")
-	check(game.state.choice == "Speed", "Chapter 1 choice committed through rendered button")
+		check(game.state.progress.choice == "Speed" and game.phase == "dialogue" and game.dialogue.line_number == 0, "Two queued presses cannot advance new conversation")
+	check(game.state.progress.choice == "Speed", "Chapter 1 choice committed through rendered button")
 	settings.set_dialogue_mode("classic")
 	game.chapter.decide("Cost")
-	check(game.state.choice == "Speed", "Chapter 1 choice immutable")
+	check(game.state.progress.choice == "Speed", "Chapter 1 choice immutable")
 	# Exercise the real cutaway rather than directly completing the first QA.
 	var factory_viewport := root.size
 	root.size = Vector2i(700, 1100)
@@ -473,7 +473,7 @@ func run() -> void:
 		quit(1)
 		return
 	for attempt in range(25):
-		if game.state.factory_seen:
+		if game.state.progress.factory_seen:
 			break
 		check(game.actions.get_child_count() == 1, "Factory beat has one explicit progression button")
 		if game.actions.get_child_count() != 1:
@@ -485,14 +485,14 @@ func run() -> void:
 	root.size = factory_viewport
 	settings.set_dialogue_mode("classic")
 	game.panel.refresh_sizing()
-	check(game.state.factory_seen and game.boardroom_root.visible and not game.factory_root.visible, "Completed factory cutaway returns to boardroom")
-	check(game.state.bikes_produced == 3 and game.state.bikes_waste == 3, "Chapter 1 QA")
-	if not game.state.factory_seen:
+	check(game.state.progress.factory_seen and game.boardroom_root.visible and not game.factory_root.visible, "Completed factory cutaway returns to boardroom")
+	check(game.state.production.bikes_produced == 3 and game.state.production.bikes_waste == 3, "Chapter 1 QA")
+	if not game.state.progress.factory_seen:
 		quit(1)
 		return
 	game.dialogue.close()
 	game.chapter.interact("Strategy")
-	check(game.state.strategy_inspected and game.panel.visible, "First strategy visit explains board")
+	check(game.state.strategy.strategy_inspected and game.panel.visible, "First strategy visit explains board")
 	for i in range(game.dialogue.lines.size() - 1):
 		game.dialogue.advance()
 	check(game.actions.get_child_count() == 2, "Strategy help offers permanent dismissal")
@@ -501,7 +501,7 @@ func run() -> void:
 		return
 	game.actions.get_child(1).pressed.emit()
 	await process_frame
-	check(game.state.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
+	check(game.state.strategy.strategy_help_dismissed and not game.panel.visible, "Strategy help dismissed")
 	game.chapter.interact("Strategy")
 	check(game.phase == "inspect" and not game.panel.visible, "Repeat strategy visit is camera only")
 	check(game.get_viewport().get_camera_3d() == game.chapter.strategy_board.get_node("InspectionCamera"), "Strategy camera active")
@@ -511,9 +511,9 @@ func run() -> void:
 	game._unhandled_input(tap)
 	check(game.phase == "explore" and game.get_viewport().get_camera_3d() == game.camera, "Tap anywhere exits strategy view")
 	game.chapter.investigation_agreed()
-	var autonomy: float = game.state.autonomy
+	var autonomy: float = game.state.strategy.autonomy
 	game.chapter.investigation_agreed()
-	check(game.state.autonomy == autonomy, "Investigation effect applied once")
+	check(game.state.strategy.autonomy == autonomy, "Investigation effect applied once")
 	game.chapter._visit_factory_independently()
 	check(game.factory_root.has_node("BikeRun/Bike"), "Factory bike exists")
 	var retention_actor: Node3D = game.chapter_04.retention_worker()
@@ -525,36 +525,36 @@ func run() -> void:
 	check(zoom.orientation == 0, "Reset orientation")
 	check(is_equal_approx(zoom.magnification, 1.0), "Reset zoom")
 	check(game.objects.has("Kevin"), "Kevin registered")
-	game.state.chapter_02_decided = true
-	game.state.chapter_02_accepted = 3
+	game.state.progress.chapter_02_decided = true
+	game.state.production.initial_qa_accepted = 3
 	await game.chapter._return_from_factory()
-	check(game.state.chapter_02_complete and game.state.bikes_produced == 6 and game.state.bikes_accepted == 3, "Chapter 2 QA")
+	check(game.state.progress.chapter_02_complete and game.state.production.bikes_produced == 6 and game.state.production.bikes_accepted == 3, "Chapter 2 QA")
 	check(game.actions.get_child_count() == 1, "Return button")
 	if game.actions.get_child_count() == 1:
 		game.actions.get_child(0).pressed.emit()
 		await process_frame
 	check(game.active_room == game.boardroom_root, "Return to boardroom")
 	check("400 days" in game.message.text, "Martin closing dialogue")
-	check(not game.state.chapter_03_unlocked and not game.objects.has("FinanceExit"), "Departments locked before closing dialogue")
+	check(not game.state.progress.chapter_03_unlocked and not game.objects.has("FinanceExit"), "Departments locked before closing dialogue")
 	game.dialogue.dismiss()
-	check(not game.state.chapter_03_unlocked, "Closing dialogue dismissal does not unlock")
+	check(not game.state.progress.chapter_03_unlocked, "Closing dialogue dismissal does not unlock")
 	check(game.dialogue.paused_phase == "dialogue", "Closing dialogue is paused")
 	game.dialogue.resume()
 	var closing_line: String = game.message.text
-	var days: int = game.state.elapsed_days
+	var days: int = game.state.production.elapsed_days
 	game.dialogue.advance()
-	check(game.state.chapter_03_unlocked, "Closing dialogue unlocks departments")
+	check(game.state.progress.chapter_03_unlocked, "Closing dialogue unlocks departments")
 	for id in ["Finance", "Sales", "Warehouse"]:
 		check(game.objects.has(id + "Exit"), "Department exit unlocked: " + id)
 	game.chapter.interact("Martin")
 	check("The figures are on the monitor" in game.message.text and game.message.text != closing_line, "Martin directs player to monitor after Chapter 2")
-	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Martin revisit does not advance production or time")
+	check(game.state.production.elapsed_days == days and game.state.production.bikes_produced == 6, "Martin revisit does not advance production or time")
 	game.chapter._visit_factory_independently()
 	check(game.factory_root == cached_factory, "Factory instance retained")
 	game.chapter.chapter_two.interact("Kevin")
 	check("Come back later" in game.message.text, "Kevin repeat dialogue")
 	check(not await game.chapter.chapter_two.production(), "Production cannot repeat")
-	check(game.state.bikes_produced == 6, "Production totals unchanged")
+	check(game.state.production.bikes_produced == 6, "Production totals unchanged")
 	game.dialogue.close()
 	game.chapter._restore_boardroom()
 	check(not game.state.equip_item("missing"), "Cannot equip unowned item")
@@ -573,11 +573,11 @@ func run() -> void:
 	check(not coffee_lines.is_empty(), "Coffee cycle exists")
 	for line in coffee_lines:
 		check(usage.use_item(game.state, "Coffee", coffee) == "SCANNER: " + str(line), "Coffee scan reuses dialogue")
-	check(game.state.elapsed_days == days and game.state.bikes_produced == 6, "Scanning does not advance game")
+	check(game.state.production.elapsed_days == days and game.state.production.bikes_produced == 6, "Scanning does not advance game")
 	game.state.unequip_item()
 	check(not usage.available(game.state, "Martin"), "Unequip removes usage")
 	game.state.toggle_equipped()
-	check(game.state.equipped_item == "scanner", "Quick toggle restores scanner")
+	check(game.state.inventory.equipped_item == "scanner", "Quick toggle restores scanner")
 	game.dave.held_item.sync(game.dave.dave_art, "scanner")
 	check(is_instance_valid(game.dave.held_item.socket), "Imported right socket exists")
 	check(is_instance_valid(game.dave.held_item.held), "Scanner attached")
@@ -590,7 +590,7 @@ func run() -> void:
 	check(game.phase == "inspect" and game.actions.get_child_count() == 0, "Equipped scanner acts directly without menu")
 	game.dialogue.close()
 	game.state.toggle_equipped()
-	check(game.state.equipped_item.is_empty(), "Quick toggle unequips")
+	check(game.state.inventory.equipped_item.is_empty(), "Quick toggle unequips")
 	game.dave.held_item.sync(game.dave.dave_art, "")
 	check(not is_instance_valid(game.dave.held_item.held), "Unequip removes held model")
 	game.state.collect_item("checklist", "Bike assembly checklist")
@@ -607,8 +607,8 @@ func run() -> void:
 	check(game.dave.held_item.held.name == "HeldScanner", "Switch checklist back to scanner")
 	game.dave.held_item.sync(game.dave.dave_art, "")
 	game.state.equip_item("scanner")
-	var saved_strategy: Vector3 = game.state.strategy
-	var saved_autonomy: float = game.state.autonomy
+	var saved_strategy: Vector3 = game.state.strategy.priorities
+	var saved_autonomy: float = game.state.strategy.autonomy
 	check(game.departments.rooms.is_empty(), "Unlock does not load departments")
 	for id in ["Finance", "Sales", "Warehouse"]:
 		check(not game.departments.rooms.has(id), "Department not loaded before visit: " + id)
@@ -616,7 +616,7 @@ func run() -> void:
 		check(game.active_room == game.departments.rooms[id], "Enter " + id)
 		var cached_room: Node3D = game.active_room
 		check(game.objects.has("BoardroomExit") and not game.objects.has("Martin"), "Department interaction isolation")
-		check(game.state.equipped_item == "scanner", "Equipment preserved")
+		check(game.state.inventory.equipped_item == "scanner", "Equipment preserved")
 		if id == "Finance":
 			var conversation = game.chapter_03.finance
 			# Reproduce the post-recruitment state without advancing the shared test's production totals.
@@ -629,16 +629,16 @@ func run() -> void:
 			check(game.message.text == "Finance discussion" and game.dialogue.question_id == "C3_FINANCE_TOPICS", "Finance revisit supplies explicit context, not a stale or blank prompt")
 			game.dialogue.close()
 			game.chapter_03.refresh_objectives()
-			check(game.state.objectives["finance"]["label"].ends_with("(1/3)") and not game.state.objectives["finance"]["completed"], "Finance one topic is partial progress")
+			check(game.state.progress.objectives["finance"]["label"].ends_with("(1/3)") and not game.state.progress.objectives["finance"]["completed"], "Finance one topic is partial progress")
 			conversation.discussed["training"] = true
 			game.chapter_03.refresh_objectives()
-			check(game.state.objectives["finance"]["label"].ends_with("(2/3)") and not game.state.objectives["finance"]["completed"], "Finance two topics are partial progress")
-			game.state.finance_costs_observed = true
+			check(game.state.progress.objectives["finance"]["label"].ends_with("(2/3)") and not game.state.progress.objectives["finance"]["completed"], "Finance two topics are partial progress")
+			game.state.finance.costs_observed = true
 			game.chapter_03.refresh_objectives()
-			check(game.state.objectives["finance"]["label"].ends_with("(3/3)") and game.state.objectives["finance"]["completed"], "Finance all topics complete objective")
-			check(game.state.elapsed_days == days, "Finance objective refresh does not advance time")
-			game.state.finance_costs_observed = false
-			game.state.objectives.erase("finance")
+			check(game.state.progress.objectives["finance"]["label"].ends_with("(3/3)") and game.state.progress.objectives["finance"]["completed"], "Finance all topics complete objective")
+			check(game.state.production.elapsed_days == days, "Finance objective refresh does not advance time")
+			game.state.finance.costs_observed = false
+			game.state.progress.objectives.erase("finance")
 			conversation.discussed.clear()
 			conversation.completed_outcomes.clear()
 		game.dialogue.start(["DAVE: Test paused conversation", "Second line"] as Array[String])
@@ -647,8 +647,8 @@ func run() -> void:
 		game.interactions.interact("BoardroomExit")
 		check(game.dialogue.paused_phase.is_empty() and not game.panel.visible, "Exit clears paused dialogue without resuming")
 		check(game.active_room == game.boardroom_root and game.objects.has("Martin"), "Return from " + id)
-		check(game.state.elapsed_days == days and game.state.bikes_produced == 6 and game.state.bikes_accepted == 3, "Navigation has no production effects")
-		check(game.state.strategy == saved_strategy and game.state.autonomy == saved_autonomy, "Navigation preserves strategy")
+		check(game.state.production.elapsed_days == days and game.state.production.bikes_produced == 6 and game.state.production.bikes_accepted == 3, "Navigation has no production effects")
+		check(game.state.strategy.priorities == saved_strategy and game.state.strategy.autonomy == saved_autonomy, "Navigation preserves strategy")
 		game.interactions.interact(id + "Exit")
 		check(game.active_room == cached_room, "Department instance retained: " + id)
 		game.interactions.interact("BoardroomExit")
@@ -695,13 +695,13 @@ func run() -> void:
 	game.chapter_03.warehouse.choose("A")
 	game.chapter_03.warehouse.choose("B")
 	game.chapter_03.warehouse.choose("C")
-	check(game.state.warehouse_commitment.is_empty() and game.state.elapsed_days == days, "Redirects have no effects")
+	check(game.state.warehouse.commitment.is_empty() and game.state.production.elapsed_days == days, "Redirects have no effects")
 	game.chapter_03.warehouse.choose("B")
 	game.chapter_03.warehouse.choose("B")
-	check(game.state.warehouse_commitment == "B", "Assembly commitment")
-	check(game.state.elapsed_days == days + 1, "Commit advances one day")
+	check(game.state.warehouse.commitment == "B", "Assembly commitment")
+	check(game.state.production.elapsed_days == days + 1, "Commit advances one day")
 	check(game.state.days_remaining() == 113 - days - 1, "Delivery countdown")
-	check(game.state.last_production.produced == 2, "Disrupted daily output")
+	check(game.state.production.last_production.produced == 2, "Disrupted daily output")
 	while game.production.running:
 		await process_frame
 	check(game.active_room == game.departments.rooms["Warehouse"], "Production preserves warehouse room")
@@ -710,13 +710,13 @@ func run() -> void:
 	game.chapter_03.warehouse.interact("Suzy")
 	check(game.dialogue.lines.has("I'm busy right now, come back later."), "Suzy busy dialogue")
 	game.dialogue.close()
-	check(is_equal_approx(game.state.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
+	check(is_equal_approx(game.state.strategy.autonomy, minf(saved_autonomy + 0.1, 1.0)), "Assembly autonomy")
 	game.chapter_03.warehouse.choose("A")
-	check(game.state.elapsed_days == days + 1, "Commit cannot repeat")
+	check(game.state.production.elapsed_days == days + 1, "Commit cannot repeat")
 	for key in ["A", "B", "C"]:
 		var trial = preload("res://scenes/game_state.gd").new()
-		trial.chapter_03_unlocked = true
-		trial.chapter_02_accepted = 3
+		trial.progress.chapter_03_unlocked = true
+		trial.production.initial_qa_accepted = 3
 		var effect: Dictionary = game.chapter_03.warehouse.data["branches"][key]["effect"]
 		trial.collect_item("scanner", "Scanner")
 		trial.equip_item("scanner")
@@ -741,50 +741,50 @@ func run() -> void:
 			check(scanner.use_item(trial, "Suzy").contains({"A": "Brake cables under B or C", "B": "before I start moving everything"}[key]), "Decision-specific disruption thought " + key)
 		for i in range(3):
 			trial.advance_production_day()
-		var scan_day: int = trial.elapsed_days
+		var scan_day: int = trial.production.elapsed_days
 		var reflection: String = scanner.use_item(trial, "Suzy")
 		check(reflection.contains({"A": "watch them build a bike", "B": "understand theirs", "C": "ages to collect"}[key]), "Suzy completed reflection " + key)
-		check(scanner.use_item(trial, "Suzy") == reflection and trial.elapsed_days == scan_day, "Repeat scan has no time effect " + key)
+		check(scanner.use_item(trial, "Suzy") == reflection and trial.production.elapsed_days == scan_day, "Repeat scan has no time effect " + key)
 		check(not trial.warehouse_busy(), "Warehouse no longer busy " + key)
 		check(trial.warehouse_wait_minutes() == int({"A": 20, "B": 10, "C": 25}[key]), "Completed wait time " + key)
 		check(is_equal_approx(trial.warehouse_improvement(), float(effect["throughput_multiplier"])), "Sustained improvement " + key)
-		check(trial.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
-		check(trial.bikes_accepted == trial.bikes_produced, "Quality preserved " + key)
-		check(trial.production_history.size() == 4, "Four observed chart days " + key)
+		check(trial.production.bikes_produced == (11 if key == "A" else 10 if key == "B" else 12), "Four-day production " + key)
+		check(trial.production.bikes_accepted == trial.production.bikes_produced, "Quality preserved " + key)
+		check(trial.production.history.size() == 4, "Four observed chart days " + key)
 		var recorded_total := 0
-		for sample in trial.production_history:
+		for sample in trial.production.history:
 			recorded_total += int(sample["produced"])
-		check(recorded_total == trial.bikes_produced, "Chart matches production " + key)
+		check(recorded_total == trial.production.bikes_produced, "Chart matches production " + key)
 	for first_arrangement in ["A", "B", "C"]:
 		for second_arrangement in ["A", "B", "C"]:
 			if first_arrangement == second_arrangement:
 				continue
 			var replacement = preload("res://scenes/game_state.gd").new()
-			replacement.chapter_03_unlocked = true
+			replacement.progress.chapter_03_unlocked = true
 			var replacement_branches: Dictionary = game.chapter_03.warehouse.data["branches"]
 			check(replacement.commit_warehouse(first_arrangement, replacement_branches[first_arrangement]["effect"]), "First arrangement " + first_arrangement)
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
-			var before_day: int = replacement.elapsed_days
+			var before_day: int = replacement.production.elapsed_days
 			check(replacement.commit_warehouse(second_arrangement, replacement_branches[second_arrangement]["effect"]), "Replacement " + first_arrangement + second_arrangement)
-			check(replacement.elapsed_days == before_day + 1, "Replacement costs one day")
+			check(replacement.production.elapsed_days == before_day + 1, "Replacement costs one day")
 			while replacement.warehouse_busy():
 				replacement.advance_production_day()
 			check(is_equal_approx(replacement.warehouse_improvement(), float(replacement_branches[second_arrangement]["effect"]["throughput_multiplier"])), "Replacement does not stack")
 			check(replacement.warehouse_wait_minutes() == int({"A":20,"B":10,"C":25}[second_arrangement]), "Replacement wait time")
-			var final_day: int = replacement.elapsed_days
+			var final_day: int = replacement.production.elapsed_days
 			check(not replacement.commit_warehouse(first_arrangement, replacement_branches[first_arrangement]["effect"]), "Third arrangement refused")
-			check(replacement.elapsed_days == final_day, "Refusal costs no time")
+			check(replacement.production.elapsed_days == final_day, "Refusal costs no time")
 	var debug_game = scene.instantiate()
 	root.add_child(debug_game)
 	await process_frame
 	preload("res://debug/test_scenarios.gd").apply(debug_game, {"chapter": 2, "priority": "Comfort", "checkpoint": 0, "accepted": 2})
 	check(debug_game.objects.has("Checklist"), "Warehouse checklist registered")
 	check(debug_game.objects.has("WarehouseComputer"), "Warehouse computer registered")
-	check(debug_game.state.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
+	check(debug_game.state.progress.chapter_03_unlocked, "Debug warehouse unlocks Chapter 3")
 	check(debug_game.active_room == debug_game.departments.rooms["Warehouse"], "Debug warehouse starts in warehouse")
-	check(debug_game.state.chapter_02_accepted == 2 and debug_game.state.bikes_accepted == 2, "Debug warehouse preserves selected QA")
-	check(debug_game.state.choice == "Comfort" and debug_game.objects.has("Suzy"), "Debug warehouse strategy and interaction")
+	check(debug_game.state.production.initial_qa_accepted == 2 and debug_game.state.production.bikes_accepted == 2, "Debug warehouse preserves selected QA")
+	check(debug_game.state.progress.choice == "Comfort" and debug_game.objects.has("Suzy"), "Debug warehouse strategy and interaction")
 	var warehouse_room: Node3D = debug_game.active_room
 	var rack: Node3D = warehouse_room.get_node("Rack05")
 	var original := rack.transform
@@ -819,28 +819,28 @@ func run() -> void:
 	check(warehouse_room.get_node("WaitTimeBoard").text == "WAIT TIME 10 minutes", "Board updates after implementation")
 	check(warehouse_room.get_node("RoomShell/Rack10/OrganisationLabel").text == "10", "Tenth rack included")
 	check(debug_game.objects.has("ScrewDriver"), "Warehouse screwdriver registered")
-	var pickup_day: int = debug_game.state.elapsed_days
+	var pickup_day: int = debug_game.state.production.elapsed_days
 	debug_game.chapter_03.interact("ScrewDriver")
-	check(debug_game.state.inventory.has("screwdriver"), "Screwdriver collected")
-	check(debug_game.state.inventory.get("screwdriver", {}).get("icon_path", "") == "res://assets/inventory/screwdriver.svg", "Screwdriver inventory icon assigned")
+	check(debug_game.state.inventory.items.has("screwdriver"), "Screwdriver collected")
+	check(debug_game.state.inventory.items.get("screwdriver", {}).get("icon_path", "") == "res://assets/inventory/screwdriver.svg", "Screwdriver inventory icon assigned")
 	check(load("res://assets/inventory/screwdriver.svg") is Texture2D, "Screwdriver icon loads")
 	check(load("res://assets/inventory/checklist.svg") is Texture2D, "Checklist icon loads")
 	check(not debug_game.active_room.get_node("ScrewDriver").visible, "Collected screwdriver hidden")
-	check(debug_game.state.inventory["screwdriver"]["dialogue"].size() == 4, "Four screwdriver inspection lines")
+	check(debug_game.state.inventory.items["screwdriver"]["dialogue"].size() == 4, "Four screwdriver inspection lines")
 	check(debug_game.state.equip_item("screwdriver"), "Equip screwdriver")
 	debug_game.dave.sync_equipment("screwdriver")
 	check(is_instance_valid(debug_game.dave.held_item.held), "Screwdriver attached")
 	check(not preload("res://controllers/item_usage.gd").new().available(debug_game.state, "Suzy"), "Screwdriver has no scanner action")
-	check(debug_game.state.elapsed_days == pickup_day, "Screwdriver pickup does not advance time")
+	check(debug_game.state.production.elapsed_days == pickup_day, "Screwdriver pickup does not advance time")
 	debug_game.queue_free()
 	game.chapter.refresh_objectives()
 	game.chapter.chapter_two.refresh_objectives()
 	game.chapter_03.refresh_objectives()
-	check(game.state.objectives["warehouse"]["completed"], "Warehouse objective completed")
-	check(game.state.objectives["warehouse"]["chapter"] == 3, "Chapter objective ownership")
+	check(game.state.progress.objectives["warehouse"]["completed"], "Warehouse objective completed")
+	check(game.state.progress.objectives["warehouse"]["chapter"] == 3, "Chapter objective ownership")
 	game.state.set_objective("warehouse", "Warehouse", false, 3)
-	check(game.state.objectives["warehouse"]["completed"], "Objective completion persists")
-	check(game.state.strategic_changes.back()["id"] == "warehouse", "Latest strategic change recorded")
+	check(game.state.progress.objectives["warehouse"]["completed"], "Objective completion persists")
+	check(game.state.strategy.history.back()["id"] == "warehouse", "Latest strategic change recorded")
 	game.notebook.open_for(game.dave, "Dave", game.state, "")
 	check(game.notebook.chapter_page == 3, "Notebook opens current chapter")
 	game.notebook._select_chapter(2)
@@ -870,12 +870,12 @@ func check_recruited_worker(scene: PackedScene) -> void:
 		var recruited_worker: CharacterBody3D = recruitment_game.factory_root.get_node("Paul")
 		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul initially hidden and disabled: " + recruitment_route)
 		check(recruitment_game.state.commit_finance(recruitment_route), "Commit recruitment: " + recruitment_route)
-		var arrival_day: int = recruitment_game.state.hires[0].arrival
-		while recruitment_game.state.elapsed_days < arrival_day - 1:
+		var arrival_day: int = recruitment_game.state.workforce.hires[0].arrival
+		while recruitment_game.state.production.elapsed_days < arrival_day - 1:
 			recruitment_game.state.advance_production_day()
 		check(not recruited_worker.visible and recruited_worker.process_mode == Node.PROCESS_MODE_DISABLED, "Paul absent before arrival: " + recruitment_route)
 		recruitment_game.state.advance_production_day()
-		check(recruitment_game.state.elapsed_days == arrival_day and recruited_worker.visible, "Paul appears on arrival while away: " + recruitment_route)
+		check(recruitment_game.state.production.elapsed_days == arrival_day and recruited_worker.visible, "Paul appears on arrival while away: " + recruitment_route)
 		check(recruited_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul enabled after arrival: " + recruitment_route)
 		recruitment_game.departments.interact("BoardroomExit")
 		recruitment_game.chapter._visit_factory_independently()
@@ -887,8 +887,8 @@ func check_recruited_worker(scene: PackedScene) -> void:
 		var late_recruitment_game = scene.instantiate()
 		root.add_child(late_recruitment_game)
 		await process_frame
-		late_recruitment_game.state.hires.assign(recruitment_game.state.hires)
-		late_recruitment_game.state.elapsed_days = arrival_day
+		late_recruitment_game.state.workforce.hires.assign(recruitment_game.state.workforce.hires)
+		late_recruitment_game.state.production.elapsed_days = arrival_day
 		late_recruitment_game.chapter.ensure_factory()
 		var late_worker: CharacterBody3D = late_recruitment_game.factory_root.get_node("Paul")
 		check(late_worker.visible and late_worker.process_mode == Node.PROCESS_MODE_INHERIT, "Paul visible on late factory instantiation: " + recruitment_route)

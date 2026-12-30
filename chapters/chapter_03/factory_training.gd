@@ -4,7 +4,7 @@ var game
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))
 
 func eligible() -> bool:
-	return game.state.chapter_03_unlocked and game.active_room == game.factory_root and not game.production.running
+	return game.state.progress.chapter_03_unlocked and game.active_room == game.factory_root and not game.production.running
 
 func interact() -> void:
 	var kevin = game.factory_root.get_node_or_null("Kevin")
@@ -34,7 +34,7 @@ func review_lines() -> Array[String]:
 	quality_review_lines.append(review.poor[1] % (100.0 * (1.0 - rate)))
 	var learning: Dictionary = s.intervention_status().get("factory_learning", {})
 	var sales: Dictionary = s.intervention_status().get("sales_throughput", {})
-	if s.sales_commitment.is_empty():
+	if s.sales.commitment.is_empty():
 		quality_review_lines.append(review.sales)
 	if learning.is_empty():
 		quality_review_lines.append(review.training)
@@ -57,5 +57,5 @@ func choose(label: String) -> void:
 	for route in ROUTES:
 		if label == data[route].label and game.state.commit_learning(route, data[route]):
 			game.dialogue.close()
-			await game.production.present(game, game.state.last_production)
+			await game.production.present(game, game.state.production.last_production)
 			return

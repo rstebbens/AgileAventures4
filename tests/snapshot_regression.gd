@@ -5,16 +5,32 @@ const Adapter = preload("res://tests/playthrough_adapter.gd")
 static func run(tree: SceneTree, check: Callable) -> void:
 	var game := Adapter.new()
 	tree.root.add_child(game)
+	# The runtime is composed, but each persisted field still has one flat save key.
+	var component_members := {}
+	check.call(Snapshot.FIELDS.size() == Snapshot.FIELD_PATHS.size(), "Every save field has an owner")
+	for key in Snapshot.FIELDS:
+		var location: Array = Snapshot.FIELD_PATHS[key]
+		if not component_members.has(location[0]):
+			component_members[location[0]] = []
+		check.call(location[1] not in component_members[location[0]], "Unique save owner: " + key)
+		component_members[location[0]].append(location[1])
 	for property in game.state.get_property_list():
-		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			check.call(property.name in Snapshot.FIELDS or property.name in ["trace", "retain_workers"], "Register snapshot policy: " + property.name)
+		if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			continue
+		check.call(property.name in component_members or property.name in ["trace", "rules"], "Register state policy: " + property.name)
+	for component_name in component_members:
+		var component = game.state.get(component_name)
+		for property in component.get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				var computed: bool = component_name == "finance" and property.name == "retain_workers"
+				check.call(property.name in component_members[component_name] or computed, "Register snapshot policy: " + component_name + "." + property.name)
 	round_trip(tree, game, check)
 	for id in ["priority.Speed", "factory", "investigate", "kevin", "choice.0", "decision", "qa", "delivery",
 			"finance", "costs", "report", "equip", "handover", "freeze", "unskilled", "sales", "sales.A1", "learn.training", "warehouse.B", "safety.simplify", "suggestion.goggles.approve", "review_intro", "advance", "suggestion.tools.approve"]:
 		if id == "suggestion.tools.approve":
 			# Monitor advances can stop early at a milestone; wait for the authored release day.
-			var tools_release_day: int = game.state.suggestion_unlock_day + int(game.state.Suggestions.entry("tools").release_day)
-			while game.state.elapsed_days < tools_release_day and game.state.can_advance_review():
+			var tools_release_day: int = game.state.improvements.suggestion_unlock_day + int(game.state.Suggestions.entry("tools").release_day)
+			while game.state.production.elapsed_days < tools_release_day and game.state.can_advance_review():
 				var day_result: Dictionary = game.state.advance_review(1)
 				check.call(day_result.days == 1, "Snapshot fixture advances one real production day for tools")
 				if day_result.days != 1:
@@ -39,7 +55,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		legacy.fields.erase(key)
 	legacy.fields.production_modifiers.erase("worker_goggles")
 	var migrated := Snapshot.decode(legacy)
-	check.call(migrated.has("state") and not migrated.state.production_review_introduced, "Migrate v2 without inventing a completed briefing")
+	check.call(migrated.has("state") and not migrated.state.progress.production_review_introduced, "Migrate v2 without inventing a completed briefing")
 	var malformed := original.duplicate(true)
 	malformed.fields.hires[0].arrival = "tomorrow"
 	for bad in [null, {}, {"version": 2}, malformed]:
@@ -60,23 +76,23 @@ static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 	var restored := Adapter.new()
 	restored.state = decoded.state
 	tree.root.add_child(restored)
-	if restored.state.finance_costs_observed:
+	if restored.state.finance.costs_observed:
 		restored.chapter_03.finance.register_report(restored)
 	check.call(game.actions().keys() == restored.actions().keys(), "Restored action eligibility")
 	check.call(game.chapter_03.finance.earned_groups() == restored.chapter_03.finance.earned_groups(), "Restored Finance colours")
-	check.call(restored.chapter_03.finance.earned_groups().has(9) == not restored.state.hires.is_empty(), "Snapshot derives recruitment colour from committed hires")
+	check.call(restored.chapter_03.finance.earned_groups().has(9) == not restored.state.workforce.hires.is_empty(), "Snapshot derives recruitment colour from committed hires")
 	check.call(data == Snapshot.capture(restored.state), "State round trip")
-	if restored.state.can_handover_returns_report() and restored.state.equipped_item == "returns_report":
+	if restored.state.can_handover_returns_report() and restored.state.inventory.equipped_item == "returns_report":
 		var reference_game := Adapter.new()
 		reference_game.state = Snapshot.decode(data).state
 		tree.root.add_child(reference_game)
 		reference_game.actions().handover.call()
 		restored.actions().handover.call()
-		check.call(restored.state.returns_report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference_game.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
+		check.call(restored.state.returns.report_handed_over and not restored.actions().has("handover") and Snapshot.capture(reference_game.state) == Snapshot.capture(restored.state), "Report transfers once after restore")
 		reference_game.free()
 		restored.free()
 		return
-	if game.state.chapter_03_unlocked:
+	if game.state.progress.chapter_03_unlocked:
 		var baseline = Snapshot.decode(data).state
 		for day in 32:
 			baseline.advance_production_day()

@@ -29,9 +29,9 @@ func ensure_room(id: String) -> Node3D:
 	return room
 
 func unlock() -> void:
-	if not game.state.chapter_02_complete:
+	if not game.state.progress.chapter_02_complete:
 		return
-	game.state.chapter_03_unlocked = true
+	game.state.progress.chapter_03_unlocked = true
 	register_exits(game.boardroom_root)
 
 func register_exits(room: Node3D) -> void:
@@ -46,7 +46,7 @@ func register_exits(room: Node3D) -> void:
 func interact(id: String) -> bool:
 	if not id.ends_with("Exit"):
 		return false
-	if not game.state.chapter_03_unlocked or not game.objects.has(id):
+	if not game.state.progress.chapter_03_unlocked or not game.objects.has(id):
 		return true
 	var destination := id.trim_suffix("Exit")
 	if destination == "Boardroom" and game.active_room in rooms.values():

@@ -29,12 +29,12 @@ func _initialize():
 func snapshot(game) -> Dictionary:
 	var s = game.state
 	return {"objectives": Inspector.objectives(game), "production": s.production_snapshot(),
-		"counters": [s.bikes_produced, s.bikes_accepted, s.bikes_waste, s.chapter_02_accepted],
-		"inventory": s.inventory.keys(), "equipped": s.equipped_item, "chapter": s.unlocked_chapter(),
+		"counters": [s.production.bikes_produced, s.production.bikes_accepted, s.production.bikes_waste, s.production.initial_qa_accepted],
+		"inventory": s.inventory.items.keys(), "equipped": s.inventory.equipped_item, "chapter": s.unlocked_chapter(),
 		"strategy": s.strategic_snapshot(), "interventions": s.intervention_status(),
-		"topics": s.finance_topics.keys(), "sales": s.sales_commitment,
-		"warehouse": [s.warehouse_commitment, s.warehouse_reconsideration_closed],
-		"returns": s.returns_stage, "commission": s.commission_policy, "safety": s.safety_reporting_policy, "suggestions": s.suggestion_outcomes.duplicate(), "event": s.trace.snapshot(1)}.duplicate(true)
+		"topics": s.finance.topics.keys(), "sales": s.sales.commitment,
+		"warehouse": [s.warehouse.commitment, s.warehouse.reconsideration_closed],
+		"returns": s.returns.stage, "commission": s.finance.commission_policy, "safety": s.improvements.safety_reporting_policy, "suggestions": s.improvements.suggestion_outcomes.duplicate(), "event": s.trace.snapshot(1)}.duplicate(true)
 
 func plan_for(profile: String) -> Array:
 	var plan: Array = Array(PROFILES[profile].split(" ", false))
@@ -58,7 +58,7 @@ func classify(game, remaining: Array, repeated: bool, exhausted: bool, intention
 		for id in ["opportunity", "production", "investigation", "strategy_review", "team", "qa", "delivery", "warehouse", "sales", "finance"]:
 			if not objectives.get(id, {}).get("completed", false):
 				return "blocked"
-		if s.production_modifiers.has("factory_learning") and s.returns_report_handed_over and s.chapter_four_complete() and objectives.get("returns_losses", {}).get("completed", false) and not s.sales_commitment.is_empty() and s.finance_commission_discussed and s.finance_outcomes.size() == 3:
+		if s.production.modifiers.has("factory_learning") and s.returns.report_handed_over and s.chapter_four_complete() and objectives.get("returns_losses", {}).get("completed", false) and not s.sales.commitment.is_empty() and s.finance.commission_discussed and s.finance.outcomes.size() == 3:
 			return "chapter 4 complete"
 		return "blocked"
 	return "budget exhausted" if exhausted else ""
@@ -95,7 +95,7 @@ func play(profile: String, number: int, fixture := "", budget := 90) -> Dictiona
 			if not actions.has(id):
 				trace.status = "unavailable " + id
 				break
-			if id != "advance" or game.state.elapsed_days >= 32:
+			if id != "advance" or game.state.production.elapsed_days >= 32:
 				plan.pop_front()
 		elif fixture == "loop" and actions.has("defer"):
 			id = "defer"
@@ -103,7 +103,7 @@ func play(profile: String, number: int, fixture := "", budget := 90) -> Dictiona
 			id = remaining[rng.randi_range(0, remaining.size() - 1)]
 		else:
 			id = remaining.front()
-		var previous: int = game.state.elapsed_days
+		var previous: int = game.state.production.elapsed_days
 		actions[id].call()
 		var errors := Checks.errors(game.state, id, previous)
 		var after := snapshot(game)

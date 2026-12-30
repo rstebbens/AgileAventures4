@@ -19,7 +19,7 @@ func eligible() -> bool:
 	return game.active_room == game.boardroom_root and game.state.can_handover_returns_report() and not game.production.running and not lines.is_empty()
 
 func interact() -> void:
-	if not eligible() or game.state.equipped_item != "returns_report":
+	if not eligible() or game.state.inventory.equipped_item != "returns_report":
 		return
 	# Commit only after the last spoken line has been acknowledged.
 	game.dialogue.start(lines, "explore", "bottom", Callable(), Callable(), _complete)
@@ -29,11 +29,11 @@ func _complete() -> void:
 		return
 	refresh_objectives()
 	game.state.advance_production_day("report_handover")
-	game.dave.sync_equipment(game.state.equipped_item)
-	await game.production.present(game, game.state.last_production, "Production figures have been updated.")
+	game.dave.sync_equipment(game.state.inventory.equipped_item)
+	await game.production.present(game, game.state.production.last_production, "Production figures have been updated.")
 
 func retention_cost_eligible() -> bool:
-	return game.state.unlocked_chapter() >= 4 and game.state.retention_route == "retention_cost" and not game.state.retention_cost_discussed
+	return game.state.unlocked_chapter() >= 4 and game.state.finance.retention_route == "retention_cost" and not game.state.finance.retention_cost_discussed
 
 func retention_cost() -> void:
 	if not retention_cost_eligible():
@@ -44,18 +44,18 @@ func retention_cost() -> void:
 
 func retention_line(index: int) -> bool:
 	if index == 1 and retention_cost_eligible():
-		game.state.trace.discovery(game.state.elapsed_days, "retention_cost_discovered", game.state.retention_cost_discovered)
-		game.state.retention_cost_discovered = true
+		game.state.trace.discovery(game.state.production.elapsed_days, "retention_cost_discovered", game.state.finance.retention_cost_discovered)
+		game.state.finance.retention_cost_discovered = true
 	return false
 
 func finish_retention(route: String) -> void:
-	if route == "cost" and retention_cost_eligible() and game.state.retention_cost_discovered:
-		game.state.retention_cost_discussed = true
+	if route == "cost" and retention_cost_eligible() and game.state.finance.retention_cost_discovered:
+		game.state.finance.retention_cost_discussed = true
 	elif route == "worker" and worker_eligible():
-		game.state.retention_worker_discussed = true
+		game.state.finance.retention_worker_discussed = true
 
 func worker_eligible() -> bool:
-	return game.state.unlocked_chapter() >= 4 and game.state.retention_route == "retention_workers"
+	return game.state.unlocked_chapter() >= 4 and game.state.finance.retention_route == "retention_workers"
 
 func register_factory() -> void:
 	refresh_factory()
@@ -88,27 +88,27 @@ func retention_worker() -> Node3D:
 func interact_topic(id: String) -> bool:
 	if game.state.unlocked_chapter() < 4 or game.production.running:
 		return false
-	if id == "Suzy" and game.active_room == game.departments.rooms.get("Warehouse") and game.state.returns_stage != "resolved":
+	if id == "Suzy" and game.active_room == game.departments.rooms.get("Warehouse") and game.state.returns.stage != "resolved":
 		show_suzy_topics()
 		return true
 	if game.active_room != game.factory_root:
 		return false
-	if id == "Kevin" and game.state.returns_stage == "active":
-		if game.state.safety_reporting_policy == "":
+	if id == "Kevin" and game.state.returns.stage == "active":
+		if game.state.improvements.safety_reporting_policy == "":
 			show_kevin_topics()
 		else:
 			show_returns_kevin()
 		return true
-	if id == "Kevin" and game.state.safety_reporting_policy == "":
+	if id == "Kevin" and game.state.improvements.safety_reporting_policy == "":
 		show_safety()
 		return true
-	if id == "SuggestionBox" and game.state.safety_reporting_policy != "":
+	if id == "SuggestionBox" and game.state.improvements.safety_reporting_policy != "":
 		show_suggestion()
 		return true
 	if id != "RetentionWorker" or not worker_eligible() or game.active_room != game.factory_root:
 		return false
 	var spoken: Array[String] = []
-	spoken.assign([data.retention.worker_recap] if game.state.retention_worker_discussed else data.retention.worker)
+	spoken.assign([data.retention.worker_recap] if game.state.finance.retention_worker_discussed else data.retention.worker)
 	game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_retention.bind("worker"))
 	return true
 
@@ -135,7 +135,7 @@ func refresh_factory() -> void:
 	if room.has_method("refresh_recruitment"):
 		room.refresh_recruitment(game.state)
 	if box:
-		box.visible = game.state.safety_reporting_policy != ""
+		box.visible = game.state.improvements.safety_reporting_policy != ""
 		if box.visible and game.active_room == room:
 			var marker = box.get_node("Approach")
 			game.objects["SuggestionBox"] = room.to_local(marker.global_position)
@@ -167,8 +167,8 @@ func choose_safety(label: String) -> void:
 	game.dialogue.start(spoken)
 
 func show_suggestion() -> void:
-	if game.state.suggestion_day_locked() and not game.state.suggestion_lock_explained:
-		game.state.suggestion_lock_explained = true
+	if game.state.suggestion_day_locked() and not game.state.improvements.suggestion_lock_explained:
+		game.state.improvements.suggestion_lock_explained = true
 		var monologue: Array[String] = [data.suggestion_lock]
 		game.dialogue.start(monologue, "explore", "bottom", show_suggestion_menu.bind(0))
 		return
@@ -217,7 +217,7 @@ func show_suggestion_note(id: String, page: int) -> void:
 	if options.size() < 4:
 		options.append("Leave")
 	var note: String = suggestion.note
-	if id == "left_handed" and game.state.inventory.has("screwdriver"):
+	if id == "left_handed" and game.state.inventory.items.has("screwdriver"):
 		note += "\n\n" + data.suggestion_screwdriver
 	game.dialogue.ask("C4_SUGGESTION_" + id, note, options, choose_suggestion.bind(id, page), "warehouse_choice", 3)
 	game.panel.set_note_style(true, absi(id.hash()) % 6)
@@ -257,9 +257,9 @@ func choose_suzy_topic(label: String) -> void:
 
 func show_returns_suzy() -> void:
 	var spoken: Array[String] = []
-	match game.state.returns_stage:
+	match game.state.returns.stage:
 		"":
-			var key := "opening_improved" if not game.state.warehouse_commitment.is_empty() and not game.state.warehouse_busy() else "opening_original"
+			var key := "opening_improved" if not game.state.warehouse.commitment.is_empty() and not game.state.warehouse_busy() else "opening_original"
 			spoken.assign(str(data.returns[key]).split("\n"))
 			spoken.append_array(data.returns.opening)
 			game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_returns.bind("active"))
@@ -291,7 +291,7 @@ func ask_returns_resolution() -> void:
 	game.dialogue.ask("C4_RETURNS_RESOLUTION", data.returns.resolution.back(), choices, choose_returns_resolution, "warehouse_choice")
 
 func choose_returns_resolution(label: String) -> void:
-	if label == data.returns.choices[0] and game.state.returns_stage == "consulted":
+	if label == data.returns.choices[0] and game.state.returns.stage == "consulted":
 		var spoken: Array[String] = []
 		spoken.assign(data.returns.resolved)
 		game.dialogue.start(spoken, "explore", "bottom", Callable(), Callable(), finish_returns.bind("resolved"))

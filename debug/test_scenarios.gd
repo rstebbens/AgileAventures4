@@ -19,12 +19,12 @@ static func apply(game: Node, config: Dictionary) -> void:
 				game.dave.position = game.objects["Kevin"]
 				chapter.chapter_two.interact("Kevin")
 		2:
-			game.state.chapter_02_decided = true
-			game.state.chapter_02_accepted = int(config["accepted"])
+			game.state.progress.chapter_02_decided = true
+			game.state.production.initial_qa_accepted = int(config["accepted"])
 			chapter._return_from_factory()
 		3:
-			game.state.chapter_02_decided = true
-			game.state.chapter_02_accepted = int(config["accepted"])
+			game.state.progress.chapter_02_decided = true
+			game.state.production.initial_qa_accepted = int(config["accepted"])
 			game.state.complete_qa()
 			chapter._restore_boardroom()
 			chapter.chapter_two.closing()
@@ -40,7 +40,7 @@ static func apply(game: Node, config: Dictionary) -> void:
 				game.departments.interact("BoardroomExit")
 				if game.state.handover_returns_report():
 					game.state.advance_production_day("report_handover")
-					game.dave.sync_equipment(game.state.equipped_item)
+					game.dave.sync_equipment(game.state.inventory.equipped_item)
 			if warehouse_start:
 				game.dialogue.close()
 				chapter.continue_after_dialogue("chapter_02_end")

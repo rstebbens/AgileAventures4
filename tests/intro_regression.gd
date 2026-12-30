@@ -48,7 +48,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		var game = tree.current_scene
 		check.call(is_instance_valid(game) and game.scene_file_path == "res://scenes/diorama.tscn", "Opening enters original boardroom")
 		if is_instance_valid(game) and game.scene_file_path == "res://scenes/diorama.tscn":
-			check.call(game.state.elapsed_days == 0 and game.state.bikes_produced == 0 and game.state.choice == "" and game.state.inventory.is_empty(), "Intro never mutates initial gameplay state")
+			check.call(game.state.production.elapsed_days == 0 and game.state.production.bikes_produced == 0 and game.state.progress.choice == "" and game.state.inventory.items.is_empty(), "Intro never mutates initial gameplay state")
 			check.call(game.active_room == game.boardroom_root, "Chapter 1 starts at original room")
 			await tree.process_frame
 			await tree.process_frame

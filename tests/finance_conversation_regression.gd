@@ -44,7 +44,7 @@ func run(test_tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 func play(game, case: int) -> void:
 	var f = game.chapter_03.finance
 	var data: Dictionary = f.data
-	var start_day: int = game.state.elapsed_days
+	var start_day: int = game.state.production.elapsed_days
 	var room: Node3D = game.active_room
 	check.call(room == game.departments.rooms.get("Finance"), "Finance fixture enters room")
 	var cabinet_handle: MeshInstance3D = room.get_node("FilingCabinet1/Handle0")
@@ -98,7 +98,7 @@ func play(game, case: int) -> void:
 		await expect_question(game, "C3_FINANCE_RECRUITMENT", data["choices"])
 		await select_response(game, data["choices"][2])
 		expect_exploration(game, start_day)
-		check.call(game.state.hires.is_empty(), "Finance deferral has no hiring effects")
+		check.call(game.state.workforce.hires.is_empty(), "Finance deferral has no hiring effects")
 		check.call(not room.restored_groups.has(9) and cabinet_handle.get_active_material(0) != original_handle_material, "Deferring leaves cabinet grey")
 		game.interactions.interact("Helen")
 		await select_response(game, data["initial"][0])
@@ -110,8 +110,8 @@ func play(game, case: int) -> void:
 	check.call(room.restored_groups == [9], "Hire commitment immediately earns only recruitment colour")
 	await production_complete(game, room, start_day + 1)
 	check.call(cabinet_handle.get_active_material(0) == original_handle_material, "Cabinet original colour restored before hire arrival")
-	check.call(game.state.hires.size() == 1, "Finance commits exactly one hire")
-	check.call(game.state.finance_outcome == ("skilled" if (case + 1) % 2 == 0 else "unskilled"), "Finance commits selected hire type")
+	check.call(game.state.workforce.hires.size() == 1, "Finance commits exactly one hire")
+	check.call(game.state.finance.last_outcome == ("skilled" if (case + 1) % 2 == 0 else "unskilled"), "Finance commits selected hire type")
 	# Leave and re-enter the department, then use the same Helen interaction.
 	game.interactions.interact("BoardroomExit")
 	check.call(game.active_room == game.boardroom_root, "Finance exit after production")
@@ -128,8 +128,8 @@ func play(game, case: int) -> void:
 		await select_response(game, data["initial"][2])
 		await choose_intervention(game, "C3_FINANCE_COSTS_INTERRUPT", data.costs_intervention, case % 2)
 		expect_exploration(game, start_day + 1)
-	check.call(game.objects.has("ReturnsReport") and game.state.finance_costs_observed, "Finance cost report is available")
-	check.call(f.investigation_progress() == 3 and game.state.elapsed_days == start_day + 1, "All Finance investigation topics complete without extra days")
+	check.call(game.objects.has("ReturnsReport") and game.state.finance.costs_observed, "Finance cost report is available")
+	check.call(f.investigation_progress() == 3 and game.state.production.elapsed_days == start_day + 1, "All Finance investigation topics complete without extra days")
 	game.interactions.interact("Helen")
 	await select_response(game, data["initial"][0])
 	await expect_question(game, "C3_FINANCE_FREEZE", data["freeze_choices"].slice(1))
@@ -140,7 +140,7 @@ func play(game, case: int) -> void:
 	check_facing_camera(game)
 	await select_response(game, data["retention"]["choices"][case], true)
 	await production_complete(game, room, start_day + 2)
-	check.call(game.state.finance_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
+	check.call(game.state.finance.last_outcome == ["retention_pay", "retention_workers", "retention_cost"][case], "Finance commits selected retention outcome")
 	# Exercise actual walking/arrival, not just a direct conversation callback.
 	await walk_to(game, "Helen")
 	check.call(game.phase == "warehouse_choice", "Dave physically reaches Helen and opens the final topic")
@@ -150,11 +150,11 @@ func play(game, case: int) -> void:
 	await expect_question(game, "C3_FINANCE_FREEZE", [data["freeze_choices"][2]])
 	await select_response(game, data["freeze_choices"][2])
 	await production_complete(game, room, start_day + 3)
-	check.call(game.state.finance_outcome == "contractors" and f.completed_outcomes.size() == 3, "Finance exactly three committed outcomes")
+	check.call(game.state.finance.last_outcome == "contractors" and f.completed_outcomes.size() == 3, "Finance exactly three committed outcomes")
 	var rebuilt = preload("res://chapters/chapter_03/finance_conversation.gd").new()
 	rebuilt.setup(game)
 	check.call(rebuilt.available_initial().is_empty() and rebuilt.investigation_progress() == 3, "Controller reconstruction preserves progress")
-	check.call(game.state.retention_route == ["retention_pay", "retention_workers", "retention_cost"][case], "Later contractor outcome preserves retention")
+	check.call(game.state.finance.retention_route == ["retention_pay", "retention_workers", "retention_cost"][case], "Later contractor outcome preserves retention")
 	check.call(game.interaction_settings["Helen"]["prompt"] == "No new Finance topics", "Exhausted Helen has explicit feedback")
 	for repeat in range(2):
 		game.interactions.interact("Helen")
@@ -162,9 +162,9 @@ func play(game, case: int) -> void:
 		check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0 and game.dialogue.question_id.is_empty(), "Finance exhausted menu closes safely on repeat visit")
 	game.interactions.interact("ReturnsReport")
 	await read_lines(game)
-	check.call(game.state.inventory.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
-	check.call(game.state.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
-	check.call(game.state.unlocked_chapter() == 3 and not game.state.objectives.has("returns_losses"), "Collecting report does not unlock Chapter 4")
+	check.call(game.state.inventory.items.has("returns_report") and not game.objects.has("ReturnsReport"), "Finance report collected after conversations")
+	check.call(game.state.production.elapsed_days == start_day + 3 and game.phase == "explore", "Finance collection does not advance time")
+	check.call(game.state.unlocked_chapter() == 3 and not game.state.progress.objectives.has("returns_losses"), "Collecting report does not unlock Chapter 4")
 	# The equipped report takes precedence over the old delivery warning;
 	# possession alone must leave the normal Martin interaction intact.
 	# Exploration must actually accept movement after all topics and production.
@@ -178,10 +178,10 @@ func play(game, case: int) -> void:
 	check.call("The figures are on the monitor" in game.message.text, "Unequipped report leaves normal Martin conversation intact")
 	await read_lines(game)
 	expect_exploration(game, start_day + 3)
-	var before_bikes: int = game.state.bikes_produced
-	var before_history: int = game.state.production_history.size()
+	var before_bikes: int = game.state.production.bikes_produced
+	var before_history: int = game.state.production.history.size()
 	var before_capacity: float = game.state.daily_capacity()
-	var before_warehouse: String = game.state.warehouse_commitment
+	var before_warehouse: String = game.state.warehouse.commitment
 	# Equip through the existing notebook rather than setting the state flag directly.
 	game.notebook.open_for(game.dave, "Dave", game.state, "")
 	check.call(game.notebook.chapter_page == 3, "Notebook remains on Chapter 3 before report handover")
@@ -194,7 +194,7 @@ func play(game, case: int) -> void:
 	game.notebook.get_node("Equip").pressed.emit()
 	game.notebook.close()
 	await tree.process_frame
-	check.call(game.state.equipped_item == "returns_report" and game.dave.held_item.current == "returns_report", "Report equipped through notebook")
+	check.call(game.state.inventory.equipped_item == "returns_report" and game.dave.held_item.current == "returns_report", "Report equipped through notebook")
 	check.call(is_instance_valid(game.dave.held_item.held) and game.dave.held_item.held.get_parent() == game.dave.held_item.socket, "Report attached at Dave's authored hand socket")
 	check.call(not game.item_usage.has_action(game.state, "Coffee"), "Equipped report does not intercept unrelated targets")
 	game.dave.position = game.objects["Martin"]
@@ -206,23 +206,23 @@ func play(game, case: int) -> void:
 		# Leaving an interrupted classic dialogue must not consume the report or time.
 		game.dialogue.dismiss()
 		game.interactions.interact("FinanceExit")
-		check.call(game.active_room == room and game.state.inventory.has("returns_report") and game.state.elapsed_days == start_day + 3, "Interrupted handover leaves evidence and day intact")
-		check.call(game.state.unlocked_chapter() == 3 and not game.state.objectives.has("returns_losses"), "Interrupted handover does not unlock Chapter 4")
+		check.call(game.active_room == room and game.state.inventory.items.has("returns_report") and game.state.production.elapsed_days == start_day + 3, "Interrupted handover leaves evidence and day intact")
+		check.call(game.state.unlocked_chapter() == 3 and not game.state.progress.objectives.has("returns_losses"), "Interrupted handover does not unlock Chapter 4")
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("Martin")
 		check.call(game.message.text.begins_with("DAVE: Martin, have you seen"), "Interrupted handover can be retried")
-	check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.elapsed_days == start_day + 3, "Report is not handed over or time advanced on opening")
+	check.call(game.state.inventory.items.has("returns_report") and not game.state.returns.report_handed_over and game.state.production.elapsed_days == start_day + 3, "Report is not handed over or time advanced on opening")
 	check.call(game.state.unlocked_chapter() == 3, "Opening handover dialogue does not unlock Chapter 4")
 	await read_lines(game)
 	check.call(game.state.unlocked_chapter() == 4, "Final handover acknowledgement unlocks Chapter 4")
-	check.call(game.state.objectives.get("returns_losses", {}) == {"label": "Resolve the returns losses", "completed": false, "chapter": 4}, "Chapter 4 creates unresolved returns losses objective")
+	check.call(game.state.progress.objectives.get("returns_losses", {}) == {"label": "Resolve the returns losses", "completed": false, "chapter": 4}, "Chapter 4 creates unresolved returns losses objective")
 	await production_complete(game, boardroom, start_day + 4, "Production figures have been updated.")
-	check.call(game.state.returns_report_handed_over and game.state.returns_report_discovered and not game.state.inventory.has("returns_report"), "Returns report transferred once; discovery retained")
-	check.call(game.state.equipped_item.is_empty() and game.state.last_equipped_item.is_empty() and not is_instance_valid(game.dave.held_item.held), "Handed-over report removed from Dave's hand and quick-equipment")
+	check.call(game.state.returns.report_handed_over and game.state.returns.report_discovered and not game.state.inventory.items.has("returns_report"), "Returns report transferred once; discovery retained")
+	check.call(game.state.inventory.equipped_item.is_empty() and game.state.inventory.last_equipped_item.is_empty() and not is_instance_valid(game.dave.held_item.held), "Handed-over report removed from Dave's hand and quick-equipment")
 	game.state.toggle_equipped()
-	check.call(game.state.equipped_item.is_empty() and not game.item_usage.has_action(game.state, "Martin"), "Handed-over report cannot be re-equipped or handed over twice")
-	check.call(game.state.production_history.size() == before_history + 1 and game.state.bikes_produced == before_bikes + int(game.state.last_production["produced"]), "Handover runs exactly one shared production calculation")
-	check.call(game.state.warehouse_commitment == before_warehouse and is_equal_approx(game.state.daily_capacity(), before_capacity), "Returns handover leaves warehouse and capacity unchanged")
+	check.call(game.state.inventory.equipped_item.is_empty() and not game.item_usage.has_action(game.state, "Martin"), "Handed-over report cannot be re-equipped or handed over twice")
+	check.call(game.state.production.history.size() == before_history + 1 and game.state.production.bikes_produced == before_bikes + int(game.state.production.last_production["produced"]), "Handover runs exactly one shared production calculation")
+	check.call(game.state.warehouse.commitment == before_warehouse and is_equal_approx(game.state.daily_capacity(), before_capacity), "Returns handover leaves warehouse and capacity unchanged")
 	game._toggle_notebook()
 	check.call(game.notebook.chapter_page == 4 and game.notebook.get_node("Objectives").text == "○ Resolve sales commission incentives\n○ Improve health and safety\n○ Resolve the returns losses", "Dave notebook opens on Chapter 4 unresolved objective")
 	check.call(game.notebook.get_node("ObjectiveHeading").text == "Objectives (0/3)", "Chapter 4 starts with no completed objectives")
@@ -233,9 +233,9 @@ func play(game, case: int) -> void:
 	game._toggle_notebook()
 	if case == 2:
 		game.interactions.interact("Martin")
-		check.call(not game.state.retention_cost_discovered and "How much does it cost" in game.message.text, "Retention cost accessible after handover; no early discovery")
+		check.call(not game.state.finance.retention_cost_discovered and "How much does it cost" in game.message.text, "Retention cost accessible after handover; no early discovery")
 		await read_lines(game)
-		check.call(game.state.retention_cost_discovered and game.state.retention_cost_discussed and game.state.elapsed_days == start_day + 4, "Retention cost discovery completes without time")
+		check.call(game.state.finance.retention_cost_discovered and game.state.finance.retention_cost_discussed and game.state.production.elapsed_days == start_day + 4, "Retention cost discovery completes without time")
 	game.interactions.interact("Martin")
 	check.call("The figures are on the monitor" in game.message.text, "Martin restores live review after report handover")
 	await read_lines(game)
@@ -261,22 +261,22 @@ func play(game, case: int) -> void:
 			worker_marker.name = original_marker_name
 		game.interactions.interact("RetentionWorker")
 		await read_lines(game)
-		check.call(game.state.retention_worker_discussed and game.state.elapsed_days == start_day + 4, "Worker retention discovery costs no day")
+		check.call(game.state.finance.retention_worker_discussed and game.state.production.elapsed_days == start_day + 4, "Worker retention discovery costs no day")
 	print("Finance UI and report handover regression passed route ", case, " | ", "cinematic" if game.panel.cinematic else "classic")
 
 func choose_intervention(game, id: String, intervention: Dictionary, index: int) -> void:
 	await expect_question(game, id, intervention.choices)
-	var day: int = game.state.elapsed_days
-	var outcomes: Dictionary = game.state.finance_outcomes.duplicate(true)
-	var hires: Array = game.state.hires.duplicate(true)
-	var retained: String = game.state.retention_route
+	var day: int = game.state.production.elapsed_days
+	var outcomes: Dictionary = game.state.finance.outcomes.duplicate(true)
+	var hires: Array = game.state.workforce.hires.duplicate(true)
+	var retained: String = game.state.finance.retention_route
 	var capacity: float = game.state.daily_capacity()
-	var counters := Vector3i(game.state.bikes_produced, game.state.bikes_accepted, game.state.bikes_waste)
+	var counters := Vector3i(game.state.production.bikes_produced, game.state.production.bikes_accepted, game.state.production.bikes_waste)
 	check_facing_camera(game)
 	await select_response(game, intervention.choices[index], index == 0)
-	check.call(game.state.elapsed_days == day and not game.production.running, "Helen interruption advances no time")
-	check.call(game.state.finance_outcomes == outcomes and game.state.hires == hires and game.state.retention_route == retained, "Helen interruption does not commit business decisions")
-	check.call(is_equal_approx(game.state.daily_capacity(), capacity) and Vector3i(game.state.bikes_produced, game.state.bikes_accepted, game.state.bikes_waste) == counters, "Helen interruption does not change production")
+	check.call(game.state.production.elapsed_days == day and not game.production.running, "Helen interruption advances no time")
+	check.call(game.state.finance.outcomes == outcomes and game.state.workforce.hires == hires and game.state.finance.retention_route == retained, "Helen interruption does not commit business decisions")
+	check.call(is_equal_approx(game.state.daily_capacity(), capacity) and Vector3i(game.state.production.bikes_produced, game.state.production.bikes_accepted, game.state.production.bikes_waste) == counters, "Helen interruption does not change production")
 
 func walk_to(game, id: String) -> float:
 	var room: Node3D = game.active_room
@@ -303,7 +303,7 @@ func walk_to(game, id: String) -> float:
 
 func expect_exploration(game, day: int) -> void:
 	check.call(game.phase == "explore" and not game.panel.visible and game.dialogue.question_id.is_empty() and game.actions.get_child_count() == 0, "Completed Finance topic returns to exploration without another question")
-	check.call(game.state.elapsed_days == day, "Investigation/deferral does not advance a day")
+	check.call(game.state.production.elapsed_days == day, "Investigation/deferral does not advance a day")
 
 func check_facing_camera(game) -> void:
 	var camera: Camera3D = game.get_viewport().get_camera_3d()
@@ -399,7 +399,7 @@ func read_lines(game) -> void:
 		if game.dialogue.dialogue_completion.is_valid() and game.dialogue.line_number == game.dialogue.lines.size() - 1:
 			check.call(not game.production.running and game.phase == "dialogue" and game.panel.visible, "Terminal line remains readable until Continue")
 		if game.dialogue.lines == game.chapter_04.lines:
-			check.call(game.state.inventory.has("returns_report") and not game.state.returns_report_handed_over and game.state.unlocked_chapter() == 3 and not game.state.objectives.has("returns_losses"), "Report remains owned and Chapter 4 locked through every spoken beat until acknowledgement")
+			check.call(game.state.inventory.items.has("returns_report") and not game.state.returns.report_handed_over and game.state.unlocked_chapter() == 3 and not game.state.progress.objectives.has("returns_losses"), "Report remains owned and Chapter 4 locked through every spoken beat until acknowledgement")
 		if game.panel.cinematic:
 			var advanced: bool = game.panel.activate_cinematic_continue()
 			check.call(advanced, "Finance cinematic Continue responds: " + game.message.text)
@@ -432,7 +432,7 @@ func production_complete(game, room: Node3D, day: int, status: String = "Check b
 		if not game.production.running:
 			break
 		await tree.process_frame
-	check.call(not game.production.running and game.state.elapsed_days == day and game.active_room == room and room.visible, "Finance cutaway returns once to the same room and day")
+	check.call(not game.production.running and game.state.production.elapsed_days == day and game.active_room == room and room.visible, "Finance cutaway returns once to the same room and day")
 	check.call(game.message.text == status, "Finance cutaway presents status")
 	await read_lines(game)
 	check.call(game.phase == "explore" and not game.panel.visible and game.actions.get_child_count() == 0, "Finance production status closes cleanly")

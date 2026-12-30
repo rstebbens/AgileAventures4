@@ -8,15 +8,15 @@ static func run() -> Array[String]:
 	var histories := []
 	for group in [1, 5]:
 		var s := State.new()
-		s.chapter_03_unlocked = true
-		s.chapter_02_accepted = 3
-		s.sales_requirements_discovered = true
+		s.progress.chapter_03_unlocked = true
+		s.production.initial_qa_accepted = 3
+		s.sales.requirements_discovered = true
 		s.commit_warehouse("B", warehouse.branches.B.effect)
 		if s.next_milestone().days != 2 or s.intervention_status().warehouse_throughput.status != "pending":
 			errors.append("Warehouse commitment boundary")
 		s.advance_production_day()
 		s.commit_sales_intervention("C", sales.branches.C)
-		if not is_equal_approx(s.last_production.productivity, 0.75) or not is_equal_approx(s.daily_capacity(), 4.3125):
+		if not is_equal_approx(s.production.last_production.productivity, 0.75) or not is_equal_approx(s.daily_capacity(), 4.3125):
 			errors.append("Sales C or warehouse arrived one tick early/late")
 		var events: Array = s.trace.snapshot()
 		var activated := events.filter(func(e): return e.day == 4 and e.kind == "active")
@@ -51,4 +51,33 @@ static func run() -> Array[String]:
 		fresh.trace.record(i, "fixture", "tick", {}, {})
 	if fresh.trace.snapshot().size() != 512 or fresh.trace.snapshot(1)[0].sequence != 515:
 		errors.append("Trace retention or ordering")
+	modifier_breakdown(errors)
 	return errors
+
+# Pending and expired effects must remain inspectable without affecting output.
+static func modifier_breakdown(errors: Array[String]) -> void:
+	var state := State.new()
+	var other_state := State.new()
+	state.progress.chapter_03_unlocked = true
+	state.production.initial_qa_accepted = 2
+	state.Interventions.schedule(state, "fixture", "training", 1.15, 1, 1, 0.15)
+	var pending: Dictionary = state.intervention_status().fixture
+	if pending.status != "pending" or pending.quality != 0.0 or pending.planned_quality != 0.15:
+		errors.append("Pending modifier shows planned quality only")
+	state.advance_production_day()
+	var active: Dictionary = state.intervention_status().fixture
+	if active.status != "active" or active.multiplier != 1.15 or active.quality != 0.15:
+		errors.append("Active modifier exposes capacity and quality")
+	if not is_equal_approx(state.base_acceptance(), 2.0 / 3.0 + 0.15):
+		errors.append("Displayed quality matches central acceptance calculation")
+	active.quality = 0.99
+	if state.intervention_status().fixture.quality != 0.15:
+		errors.append("Inspection cannot mutate a modifier")
+	state.advance_production_day()
+	var expired: Dictionary = state.intervention_status().fixture
+	if expired.status != "finished" or expired.quality != 0.0 or expired.planned_quality != 0.15:
+		errors.append("Expired modifier retains history without contributing quality")
+	if not is_equal_approx(state.daily_capacity(), state.rules.base_daily_capacity):
+		errors.append("Expired modifier stops affecting capacity")
+	if not other_state.production.modifiers.is_empty() or not other_state.production.history.is_empty():
+		errors.append("Component fields are independent between games")

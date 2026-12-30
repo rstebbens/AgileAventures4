@@ -8,7 +8,7 @@ func refresh(room: Node3D, state) -> void:
 	var board := room.get_node_or_null("WaitTimeBoard") as Label3D
 	if board != null:
 		board.text = "WAIT TIME %d minutes" % state.warehouse_wait_minutes()
-	var key: String = state.warehouse_commitment
+	var key: String = state.warehouse.commitment
 	if applied_room != room:
 		applied_room = room
 		applied_key = ""

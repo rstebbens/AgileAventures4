@@ -30,11 +30,11 @@ func martin_candidates() -> Array:
 	var state = game.state
 	return [
 		Topics.topic("retention_cost", "" if game.chapter_04.retention_cost_eligible() else "Retention costs not pending", Topics.Priority.ESSENTIAL),
-		Topics.topic("review", "" if state.chapter_03_unlocked else "Chapter 3 pending", Topics.Priority.ESSENTIAL),
-		Topics.topic("delivery", "" if state.chapter_02_complete and not state.chapter_03_unlocked else "Initial QA review unavailable", Topics.Priority.ESSENTIAL),
-		Topics.topic("pending", "" if state.recovery_discussed else "Investigation pending", Topics.Priority.FEEDBACK),
-		Topics.topic("investigate", "" if state.factory_seen else "First batch pending"),
-		Topics.topic("committed", "" if state.choice != "" else "Priority pending", Topics.Priority.OPTIONAL),
+		Topics.topic("review", "" if state.progress.chapter_03_unlocked else "Chapter 3 pending", Topics.Priority.ESSENTIAL),
+		Topics.topic("delivery", "" if state.progress.chapter_02_complete and not state.progress.chapter_03_unlocked else "Initial QA review unavailable", Topics.Priority.ESSENTIAL),
+		Topics.topic("pending", "" if state.progress.recovery_discussed else "Investigation pending", Topics.Priority.FEEDBACK),
+		Topics.topic("investigate", "" if state.progress.factory_seen else "First batch pending"),
+		Topics.topic("committed", "" if state.progress.choice != "" else "Priority pending", Topics.Priority.OPTIONAL),
 		Topics.topic("opening", "", Topics.Priority.FALLBACK),
 	]
 
@@ -58,12 +58,12 @@ func interact(name: String) -> void:
 		"Strategy":
 			_update_strategy_markers()
 			var view := strategy_board.get_node("InspectionCamera") as Camera3D
-			if game.state.strategy_help_dismissed:
+			if game.state.strategy.strategy_help_dismissed:
 				game.dialogue.inspect_camera(view)
 			else:
 				view.make_current()
-				if not game.state.strategy_inspected:
-					game.state.strategy_inspected = true
+				if not game.state.strategy.strategy_inspected:
+					game.state.strategy.strategy_inspected = true
 					game.dialogue.start(game.content.lines("SC004"), "explore", "bottom", _strategy_help_options)
 				else:
 					game.dialogue.start(game.content.lines("strategy_reminder"), "explore", "bottom", _strategy_help_options)
@@ -75,7 +75,7 @@ func _strategy_help_options() -> void:
 	var options: Array[String] = ["Continue", "Don't show this again"]
 	game.dialogue.ask_from_current_line("C1_STRATEGY_HELP", options, func(option):
 		if option == "Don't show this again":
-			game.state.strategy_help_dismissed = true
+			game.state.strategy.strategy_help_dismissed = true
 		game.dialogue.close()
 	)
 
@@ -95,17 +95,17 @@ func show_decision() -> void:
 
 # 3. RESPONSE RECEIVED: apply the selected priority once, then introduce the factory.
 func decide(value: String) -> void:
-	if value not in ["Speed", "Comfort", "Cost"] or game.state.choice != "":
+	if value not in ["Speed", "Comfort", "Cost"] or game.state.progress.choice != "":
 		return
 	var before: Dictionary = game.state.strategic_snapshot()
-	game.state.choice = value
+	game.state.progress.choice = value
 	match value:
 		"Speed":
-			game.state.strategy = Vector3(0.2, 0.1, 0.7)
+			game.state.strategy.priorities = Vector3(0.2, 0.1, 0.7)
 		"Comfort":
-			game.state.strategy = Vector3(0.2, 0.7, 0.1)
+			game.state.strategy.priorities = Vector3(0.2, 0.7, 0.1)
 		"Cost":
-			game.state.strategy = Vector3(0.7, 0.1, 0.2)
+			game.state.strategy.priorities = Vector3(0.7, 0.1, 0.2)
 	game.state.record_strategy_change("priority", "Production priority: " + value, before)
 	_update_strategy_markers()
 	set_coffee_dialogue(game.content.lines("coffee_after_priority"))
@@ -113,22 +113,22 @@ func decide(value: String) -> void:
 
 func committed_conversation() -> void:
 	# Allow the player to resume the factory visit if they closed it.
-	game.dialogue.start(game.content.lines("committed", {"choice": game.state.choice.to_lower()}), "factory")
+	game.dialogue.start(game.content.lines("committed", {"choice": game.state.progress.choice.to_lower()}), "factory")
 
 # 4. Experience the consequences.
 func visit_factory() -> void:
 	var factory_dialogue_lines: Array[String] = []
-	factory_dialogue_lines.assign(game.content.data["factory"][game.state.choice])
+	factory_dialogue_lines.assign(game.content.data["factory"][game.state.progress.choice])
 	# One representative failure is enough for Chapter 1; later chapters can name other clips.
 	_start_factory(factory_dialogue_lines, factory_failure_completed, &"BikeCrash")
 
 # 5. Return to the boardroom and reveal the strategy.
 func factory_failure_completed() -> void:
-	if game.state.factory_seen:
+	if game.state.progress.factory_seen:
 		return
-	game.state.factory_seen = true
-	game.state.bikes_produced = 3
-	game.state.bikes_waste = 3
+	game.state.progress.factory_seen = true
+	game.state.production.bikes_produced = 3
+	game.state.production.bikes_waste = 3
 	# The first completed test unlocks independent return visits.
 	unlock_factory_door()
 	strategy_board.visible = true
@@ -142,11 +142,11 @@ func investigation() -> void:
 	game.dialogue.start(game.content.lines("SC005"), "strategy_recovery")
 
 func investigation_agreed() -> void:
-	if game.state.recovery_discussed:
+	if game.state.progress.recovery_discussed:
 		return
 	var before: Dictionary = game.state.strategic_snapshot()
-	game.state.recovery_discussed = true
-	game.state.autonomy = clampf(game.state.autonomy + 0.2, 0.0, 1.0)
+	game.state.progress.recovery_discussed = true
+	game.state.strategy.autonomy = clampf(game.state.strategy.autonomy + 0.2, 0.0, 1.0)
 	game.state.record_strategy_change("investigation", "Team investigation agreed", before)
 	_update_strategy_markers()
 	set_coffee_dialogue(game.content.lines("coffee_after_investigation"))
@@ -164,9 +164,9 @@ func inspection_text(name: String) -> String:
 	var result: String = str(game.interaction_settings.get(name, {}).get("text", details.get(name, "")))
 	if name == "Dashboard":
 		result = result.replace("Product strategy: Not defined", "Product strategy: " + game.state.product_strategy_label())
-	if name == "Dashboard" and game.state.factory_seen:
+	if name == "Dashboard" and game.state.progress.factory_seen:
 		var outcomes: Dictionary = game.content.data.get("results", {})
-		result += "\nOutcome: " + str(outcomes.get(game.state.choice, ""))
+		result += "\nOutcome: " + str(outcomes.get(game.state.progress.choice, ""))
 	if game.interaction_points.has(name):
 		var commentary: String = game.interaction_points[name].next_dialogue()
 		if not commentary.is_empty():
@@ -234,7 +234,7 @@ func _make_strategy_board() -> void:
 	strategy_board.get_node("PhysicalBody/CollisionShape3D").set_deferred("disabled", true)
 
 func _update_strategy_markers() -> void:
-	strategy_board.call("set_orientation", game.state.strategy, game.state.autonomy)
+	strategy_board.call("set_orientation", game.state.strategy.priorities, game.state.strategy.autonomy)
 
 func _setup_factory_door() -> void:
 	var door := game.boardroom_root.get_node_or_null("FactoryDoor") as Node3D
@@ -255,7 +255,7 @@ func unlock_factory_door() -> void:
 	game.interaction_settings["FactoryDoor"]["prompt"] = "Enter factory"
 
 func _visit_factory_independently() -> void:
-	if not game.state.factory_seen:
+	if not game.state.progress.factory_seen:
 		game.dialogue.start(game.content.lines("factory_locked"))
 		return
 	ensure_factory()
@@ -269,13 +269,13 @@ func _visit_factory_independently() -> void:
 	game.interact_meshes = {"BoardroomDoor": door.get_node("Door")}
 	game.interaction_settings = {"BoardroomDoor": {"prompt": "Return to boardroom", "distance": 1.4}}
 	game.enter_room(game.factory_root, game.objects["BoardroomDoor"])
-	if game.state.recovery_discussed:
-		chapter_number = 3 if game.state.chapter_03_unlocked else 2
+	if game.state.progress.recovery_discussed:
+		chapter_number = 3 if game.state.progress.chapter_03_unlocked else 2
 		chapter_two.register_factory()
 		game.chapter_04.register_factory()
 
 func _return_from_factory() -> void:
-	if game.state.chapter_02_decided and not game.state.chapter_02_complete:
+	if game.state.progress.chapter_02_decided and not game.state.progress.chapter_02_complete:
 		if not await chapter_two.production():
 			return
 		_update_strategy_markers()
@@ -342,16 +342,16 @@ func ensure_factory() -> void:
 func refresh_objectives(target = null) -> void:
 	if target == null:
 		target = game.state
-	target.set_objective("opportunity", "Understand the Halvefords opportunity", game.state.choice != "")
-	if game.state.choice != "":
-		target.set_objective("production", "Observe the first production run", game.state.factory_seen)
-	if game.state.factory_seen:
-		target.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.recovery_discussed)
-	if game.state.factory_seen:
-		target.set_objective("strategy_review", "Review the strategy board", game.state.strategy_inspected)
+	target.set_objective("opportunity", "Understand the Halvefords opportunity", game.state.progress.choice != "")
+	if game.state.progress.choice != "":
+		target.set_objective("production", "Observe the first production run", game.state.progress.factory_seen)
+	if game.state.progress.factory_seen:
+		target.set_objective("investigation", "Ask the team to investigate the factory failure", game.state.progress.recovery_discussed)
+	if game.state.progress.factory_seen:
+		target.set_objective("strategy_review", "Review the strategy board", game.state.strategy.strategy_inspected)
 
 func status_text() -> String:
-	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.recovery_discussed else "Exploring"]
+	return "Chapter %d | %s" % [chapter_number, "Investigating" if game.state.progress.recovery_discussed else "Exploring"]
 
 func handle_world_click(at: Vector2) -> bool:
 	# The test bike remains directly clickable while exploring the factory.

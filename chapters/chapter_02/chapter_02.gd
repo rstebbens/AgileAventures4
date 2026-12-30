@@ -16,10 +16,10 @@ func _init(controller) -> void:
 			branches = parsed
 
 func register_factory() -> void:
-	if not game.state.recovery_discussed:
+	if not game.state.progress.recovery_discussed:
 		return
 	for id in ["Kevin", "Scanner"]:
-		if id == "Scanner" and game.state.inventory.has("scanner"):
+		if id == "Scanner" and game.state.inventory.items.has("scanner"):
 			continue
 		var marker := game.factory_root.find_child(id + "Approach", true, false) as Marker3D
 		if marker:
@@ -40,17 +40,17 @@ func interact(id: String) -> void:
 			game.interact_meshes.erase(id)
 			game.interaction_settings.erase(id)
 		return
-	if game.state.chapter_02_decided:
+	if game.state.progress.chapter_02_decided:
 		var revisit_dialogue: Array[String] = ["KEVIN: Come back later, when we have more bikes."]
 		game.dialogue.start(revisit_dialogue)
 		return
-	if not branches.has(game.state.choice):
+	if not branches.has(game.state.progress.choice):
 		push_warning("Chapter 2 dialogue missing for current choice")
 		return
 	var kevin: Node3D = game.factory_root.get_node_or_null("Kevin") as Node3D
 	if kevin and kevin.has_method("think"):
 		kevin.think()
-	pending = branches[game.state.choice]
+	pending = branches[game.state.progress.choice]
 	say_pending()
 
 func say_pending() -> void:
@@ -62,7 +62,7 @@ func say_pending() -> void:
 		game.dialogue.start(pending_dialogue, "chapter_02_next")
 
 func advance() -> void:
-	if game.state.chapter_02_decided or pending.is_empty():
+	if game.state.progress.chapter_02_decided or pending.is_empty():
 		return
 	if pending.has("options"):
 		var labels: Array[String] = []
@@ -72,17 +72,17 @@ func advance() -> void:
 		game.dialogue.ask_from_current_line("C2_KEVIN_DECISION", labels, choose, "chapter_02_choice")
 	else:
 		var before: Dictionary = game.state.strategic_snapshot()
-		game.state.chapter_02_decided = true
-		game.state.chapter_02_accepted = int(pending["accepted"])
-		var s: Vector3 = game.state.strategy
+		game.state.progress.chapter_02_decided = true
+		game.state.production.initial_qa_accepted = int(pending["accepted"])
+		var s: Vector3 = game.state.strategy.priorities
 		var cost: float = float(pending.get("cost", 0.0))
 		var quality: float = float(pending.get("quality", 0.0))
 		s.x += cost
 		s.y += quality
 		s.z = maxf(0.0, s.z - cost - quality)
-		game.state.strategy = s / (s.x + s.y + s.z)
-		game.state.autonomy = clampf(game.state.autonomy + float(pending.get("autonomy", 0.0)), 0.0, 1.0)
-		game.state.clarity_discovered = bool(pending.get("clarity", false))
+		game.state.strategy.priorities = s / (s.x + s.y + s.z)
+		game.state.strategy.autonomy = clampf(game.state.strategy.autonomy + float(pending.get("autonomy", 0.0)), 0.0, 1.0)
+		game.state.strategy.clarity_discovered = bool(pending.get("clarity", false))
 		game.state.record_strategy_change("factory_decision", "Factory investigation decision", before)
 
 func choose(label: String) -> void:
@@ -93,19 +93,19 @@ func choose(label: String) -> void:
 			return
 
 func production() -> bool:
-	if production_running or game.state.chapter_02_complete or not game.state.chapter_02_decided:
+	if production_running or game.state.progress.chapter_02_complete or not game.state.progress.chapter_02_decided:
 		return false
 	production_running = true
 	game.dialogue.hide_for_action("factory_test")
 	# Show one representative test; QA totals still cover all three bikes.
-	var passed: bool = game.state.chapter_02_accepted == 3
+	var passed: bool = game.state.production.initial_qa_accepted == 3
 	var played: bool = await test.test_bike(game.factory_root, &"BikePass" if passed else &"BikeCrash")
 	if not played:
 		push_warning("Chapter 2 animation failed; showing agreed QA result instead.")
 	if not game.state.complete_qa():
 		production_running = false
 		return false
-	game.dialogue.show_status("QA: %d/3 accepted" % game.state.chapter_02_accepted, "factory")
+	game.dialogue.show_status("QA: %d/3 accepted" % game.state.production.initial_qa_accepted, "factory")
 	production_running = false
 	return true
 
@@ -116,8 +116,8 @@ func closing() -> void:
 func refresh_objectives(target = null) -> void:
 	if target == null:
 		target = game.state
-	if not game.state.recovery_discussed:
+	if not game.state.progress.recovery_discussed:
 		return
-	target.set_objective("team", "Check with the team about their investigation", game.state.chapter_02_decided, 2)
-	target.set_objective("qa", "Review the production results", game.state.chapter_02_complete, 2)
-	target.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.chapter_03_unlocked, 2)
+	target.set_objective("team", "Check with the team about their investigation", game.state.progress.chapter_02_decided, 2)
+	target.set_objective("qa", "Review the production results", game.state.progress.chapter_02_complete, 2)
+	target.set_objective("delivery", "Discuss delivery capacity with Martin", game.state.progress.chapter_03_unlocked, 2)

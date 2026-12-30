@@ -9,22 +9,22 @@ static func pure() -> Array[String]:
 	var s := State.new()
 	if s.delivery_forecast().days != -1:
 		errors.append("Zero quality must not give a finite forecast")
-	s.chapter_02_accepted = 3
-	s.bikes_accepted = 17
-	s.elapsed_days = 6
-	s.production_modifiers.test = {"start": 0, "end": -1, "multiplier": 4.3125 / 3.0}
+	s.production.initial_qa_accepted = 3
+	s.production.bikes_accepted = 17
+	s.production.elapsed_days = 6
+	s.production.modifiers.test = {"start": 0, "end": -1, "multiplier": 4.3125 / 3.0}
 	var f := s.delivery_forecast()
 	if f.days != 275 or f.days_left != 107:
 		errors.append("Forecast example")
-	s.production_modifiers.test.multiplier = 0.0
+	s.production.modifiers.test.multiplier = 0.0
 	if s.delivery_forecast().days != -1:
 		errors.append("Zero gross output")
-	s.bikes_accepted = s.order_target
+	s.production.bikes_accepted = s.production.order_target
 	if s.delivery_forecast().days != 0:
 		errors.append("Completed order")
 	for route in ["training", "experience"]:
 		s = State.new()
-		s.chapter_03_unlocked = true
+		s.progress.chapter_03_unlocked = true
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))
 		s.commit_learning(route, data[route])
 		s.recruit("unskilled")
@@ -32,24 +32,24 @@ static func pure() -> Array[String]:
 		var batch := s.advance_review(7)
 		if batch.days != expected or not batch.events.has("factory_learning"):
 			errors.append("Learning milestone " + route)
-		while s.elapsed_days < 11:
+		while s.production.elapsed_days < 11:
 			batch = s.advance_review(7)
-		if s.elapsed_days != 11 or not batch.events.has("hire_arrival"):
+		if s.production.elapsed_days != 11 or not batch.events.has("hire_arrival"):
 			errors.append("Recruit arrival")
-		while s.elapsed_days < 25:
+		while s.production.elapsed_days < 25:
 			batch = s.advance_review(7)
-		if s.elapsed_days != 25 or not batch.events.has("hire_full"):
+		if s.production.elapsed_days != 25 or not batch.events.has("hire_full"):
 			errors.append("Recruit maturity")
 	s = State.new()
-	s.chapter_03_unlocked = true
-	s.chapter_02_accepted = 3
+	s.progress.chapter_03_unlocked = true
+	s.production.initial_qa_accepted = 3
 	var review = preload("res://chapters/chapter_03/factory_training.gd").new()
 	review.game = {"state": s}
-	s.chapter_02_accepted = 0
+	s.production.initial_qa_accepted = 0
 	var clues: Array[String] = review.review_lines()
 	if not clues.has(review.data.review.sales) or not clues.has(review.data.review.training):
 		errors.append("Both recovery clues available")
-	s.sales_requirements_discovered = true
+	s.sales.requirements_discovered = true
 	var sales: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/sales_conversation.json"))
 	s.commit_sales_intervention("A1", sales.branches.A1)
 	var learning: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))
@@ -60,52 +60,52 @@ static func pure() -> Array[String]:
 	s.advance_review(7)
 	if not review.review_lines().has(review.data.review.source):
 		errors.append("Quality at source clue")
-	s.chapter_02_accepted = 3
+	s.production.initial_qa_accepted = 3
 	if review.review_lines() != [review.data.review.good]:
 		errors.append("High quality review")
 	s = State.new()
-	s.chapter_03_unlocked = true
-	s.chapter_02_accepted = 3
+	s.progress.chapter_03_unlocked = true
+	s.production.initial_qa_accepted = 3
 	var warehouse: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/warehouse_conversation.json"))
 	s.commit_warehouse("B", warehouse.branches.B.effect)
 	var single := State.new()
-	single.chapter_03_unlocked = true
-	single.chapter_02_accepted = 3
+	single.progress.chapter_03_unlocked = true
+	single.production.initial_qa_accepted = 3
 	single.commit_warehouse("B", warehouse.branches.B.effect)
 	var result := s.advance_review(7)
 	for tick in result.days:
 		single.advance_production_day("martin_review")
-	if result.days != 2 or not result.events.has("warehouse_throughput") or not result.events.has("warehouse_disruption") or s.production_history != single.production_history or s.production_carry != single.production_carry or s.acceptance_carry != single.acceptance_carry:
+	if result.days != 2 or not result.events.has("warehouse_throughput") or not result.events.has("warehouse_disruption") or s.production.history != single.production.history or s.production.production_carry != single.production.production_carry or s.production.acceptance_carry != single.production.acceptance_carry:
 		errors.append("Warehouse milestone and batch equivalence")
-	s.order_target = s.bikes_accepted + 1
+	s.production.order_target = s.production.bikes_accepted + 1
 	if s.advance_review(7).days != 1 or s.advance_review(7).days != 0:
 		errors.append("Target boundary")
-	s.order_target = 1200
+	s.production.order_target = 1200
 	while s.days_remaining() > 1:
 		s.advance_production_day()
 	if s.advance_review(7).days != 1 or s.advance_review(1).days != 0:
 		errors.append("Deadline boundary")
 	var briefing_state := State.new()
-	briefing_state.chapter_03_unlocked = true
+	briefing_state.progress.chapter_03_unlocked = true
 	var first_briefing := briefing_state.complete_production_briefing()
-	if not first_briefing or not briefing_state.production_review_introduced or briefing_state.complete_production_briefing() or briefing_state.elapsed_days != 0 or not briefing_state.production_history.is_empty():
+	if not first_briefing or not briefing_state.progress.production_review_introduced or briefing_state.complete_production_briefing() or briefing_state.production.elapsed_days != 0 or not briefing_state.production.history.is_empty():
 		errors.append("Read-only production briefing acknowledgement")
 	var strategy_state := State.new()
 	if strategy_state.product_strategy_label() != "Not defined":
 		errors.append("Initial product strategy is undefined")
-	strategy_state.choice = "Comfort"
+	strategy_state.progress.choice = "Comfort"
 	for example in [[Vector3(0.7, 0.2, 0.1), "Cost"], [Vector3(0.2, 0.7, 0.1), "Quality"], [Vector3(0.1, 0.2, 0.7), "Speed"]]:
-		strategy_state.strategy = example[0]
+		strategy_state.strategy.priorities = example[0]
 		if strategy_state.product_strategy_label() != example[1]:
 			errors.append("Product strategy tracks live flip-chart weights")
 	var recruit_state := State.new()
-	recruit_state.chapter_03_unlocked = true
-	recruit_state.chapter_02_accepted = 3
+	recruit_state.progress.chapter_03_unlocked = true
+	recruit_state.production.initial_qa_accepted = 3
 	recruit_state.recruit("unskilled")
 	for day in range(7):
 		recruit_state.advance_production_day()
 	var recruit_batch := recruit_state.advance_review(7)
-	if recruit_batch.days != 3 or not recruit_batch.events.has("hire_arrival") or recruit_state.elapsed_days != 10:
+	if recruit_batch.days != 3 or not recruit_batch.events.has("hire_arrival") or recruit_state.production.elapsed_days != 10:
 		errors.append("Seven-day request stops exactly three days later when Paul arrives")
 	if recruit_state.advance_review(1).days != 1:
 		errors.append("Already recognised arrival does not block another day")
@@ -120,28 +120,28 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	var metrics: Label3D = monitor.get_node("Metrics")
 	check.call("Historical acceptance: N/A" in metrics.text and "No finite estimate" in metrics.text and "Behind schedule" in metrics.text, "Empty production dashboard avoids undefined ratios")
 	# Reproduce the seven-day dashboard reported by the owner.
-	s.elapsed_days = 7
-	s.bikes_produced = 22
-	s.bikes_accepted = 14
-	s.bikes_waste = 8
-	s.chapter_02_accepted = 2
-	s.production_modifiers.warehouse = {"start": 0, "end": -1, "multiplier": 1.25}
-	s.production_modifiers.training = {"start": 0, "end": -1, "multiplier": 1.1, "quality": 0.2}
+	s.production.elapsed_days = 7
+	s.production.bikes_produced = 22
+	s.production.bikes_accepted = 14
+	s.production.bikes_waste = 8
+	s.production.initial_qa_accepted = 2
+	s.production.modifiers.warehouse = {"start": 0, "end": -1, "multiplier": 1.25}
+	s.production.modifiers.training = {"start": 0, "end": -1, "multiplier": 1.1, "quality": 0.2}
 	monitor._process(0.0)
 	for expected in ["Production capacity: +38% vs start", "Historical acceptance: 63.6%", "Expected good bikes/day: 3.58", "Required good bikes/day: 11.19", "Fulfilled: 1.2%", "Forecast: 332 days | Behind schedule"]:
 		check.call(expected in metrics.text, "Dashboard reproduces reported figures: " + expected)
 	check.call(not "Productivity" in metrics.text, "Dashboard no longer mislabels gross capacity as productivity")
-	s.production_modifiers.training.multiplier = 0.5
+	s.production.modifiers.training.multiplier = 0.5
 	monitor._process(0.0)
 	check.call("Production capacity: -38% vs start" in metrics.text, "Dashboard shows capacity reductions")
-	s.order_target = 20
+	s.production.order_target = 20
 	monitor._process(0.0)
 	check.call("On track" in metrics.text, "Dashboard shows achievable delivery")
-	s.elapsed_days = s.DELIVERY_DAYS
+	s.production.elapsed_days = s.rules.delivery_days
 	monitor._process(0.0)
 	check.call("Deadline missed" in metrics.text and "Required good bikes/day: N/A" in metrics.text, "Dashboard handles expired deadline")
-	s.bikes_accepted = s.order_target
-	s.bikes_waste = s.bikes_produced - s.bikes_accepted
+	s.production.bikes_accepted = s.production.order_target
+	s.production.bikes_waste = s.production.bikes_produced - s.production.bikes_accepted
 	monitor._process(0.0)
 	check.call("Order complete" in metrics.text and "Required good bikes/day: 0.00" in metrics.text, "Completed order takes precedence over expired deadline")
 	monitor.free()
@@ -153,18 +153,18 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	check.call(dashboard.strategy_label.text == "Product strategy: Not defined" and "1200 bicycles" in dashboard.order_label.text, "Initial sales targets and strategy")
 	check.call(dashboard.chart.actual_points.is_empty() and dashboard.chart.forecast_points.is_empty(), "Initial graph contains only required target")
 	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled, "Chapter 1 advance disabled")
-	initial.choice = "Comfort"
-	initial.strategy = Vector3(0.1, 0.7, 0.2)
+	initial.progress.choice = "Comfort"
+	initial.strategy.priorities = Vector3(0.1, 0.7, 0.2)
 	dashboard.bind_state(initial)
 	check.call(dashboard.strategy_label.text == "Product strategy: Quality", "Monitor displays quality rather than historical Comfort choice")
-	initial.strategy = Vector3(0.8, 0.1, 0.1)
+	initial.strategy.priorities = Vector3(0.8, 0.1, 0.1)
 	dashboard.bind_state(initial)
 	check.call(dashboard.strategy_label.text == "Product strategy: Cost", "Monitor reflects later strategic change")
 	dashboard.tabs.current_tab = 1
-	check.call(initial.elapsed_days == 0 and dashboard.one_day.disabled, "Switching tabs does not advance time")
+	check.call(initial.production.elapsed_days == 0 and dashboard.one_day.disabled, "Switching tabs does not advance time")
 	dashboard.tabs.current_tab = 0
-	s.production_review_introduced = true
-	s.chapter_02_complete = true
+	s.progress.production_review_introduced = true
+	s.progress.chapter_02_complete = true
 	dashboard.bind_state(s)
 	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled and not dashboard.leave.disabled, "Completed/deadline monitor locks only advance controls")
 	var requested: Array[int] = []
@@ -240,40 +240,40 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		Scenarios.apply(game, {"chapter": 3, "priority": "Speed", "checkpoint": 0, "accepted": 0})
 		game.interactions.interact("BoardroomExit")
 		settings.set_dialogue_mode("cinematic" if count == 7 else "classic")
-		var start: int = game.state.elapsed_days
+		var start: int = game.state.production.elapsed_days
 		var review = game.chapter_03.review
 		var monitor = game.boardroom_root.get_node("SalesMonitor")
 		monitor._process(0.0)
 		check.call("No finite estimate" in monitor.get_node("Metrics").text, "Monitor agrees with zero-rate review")
 		game.interactions.interact("Dashboard")
-		check.call(is_instance_valid(review.dashboard) and game.state.elapsed_days == start and not game.state.production_review_introduced, "Monitor opens before Martin briefing")
+		check.call(is_instance_valid(review.dashboard) and game.state.production.elapsed_days == start and not game.state.progress.production_review_introduced, "Monitor opens before Martin briefing")
 		check.call(not review.dashboard.one_day.disabled and not review.dashboard.seven_days.disabled, "Chapter 3 time controls independent of Martin")
 		game.dialogue.close()
 		if count != 1:
 			game.interactions.interact("Martin")
-			check.call(game.state.elapsed_days == start and not game.state.production_review_introduced, "Briefing acknowledgement only on final line")
+			check.call(game.state.production.elapsed_days == start and not game.state.progress.production_review_introduced, "Briefing acknowledgement only on final line")
 			await ui.read_lines(game)
-			check.call(game.state.elapsed_days == start and game.state.production_review_introduced and not game.production.running, "Martin acknowledgement does not advance time")
+			check.call(game.state.production.elapsed_days == start and game.state.progress.production_review_introduced and not game.production.running, "Martin acknowledgement does not advance time")
 			game.interactions.interact("Martin")
 			await ui.read_lines(game)
-			check.call(not game.production.running and game.state.elapsed_days == start and game.phase == "explore", "Martin review does not repeat time commitment")
+			check.call(not game.production.running and game.state.production.elapsed_days == start and game.phase == "explore", "Martin review does not repeat time commitment")
 		if count == 3:
 			game.state.recruit("unskilled")
 			for elapsed in range(7):
 				game.state.advance_production_day()
-		var monitor_start: int = game.state.elapsed_days
+		var monitor_start: int = game.state.production.elapsed_days
 		game.interactions.interact("Dashboard")
 		await ui.settle_layout()
 		var dashboard = review.dashboard
-		check.call(is_instance_valid(dashboard) and game.phase == "inspect" and game.state.elapsed_days == monitor_start, "Monitor opens without dialogue or production")
+		check.call(is_instance_valid(dashboard) and game.phase == "inspect" and game.state.production.elapsed_days == monitor_start, "Monitor opens without dialogue or production")
 		if not is_instance_valid(dashboard):
 			game.queue_free()
 			await tree.process_frame
 			continue
 		check.call(dashboard.one_day.text == "Advance 1 day" and dashboard.seven_days.text == "Advance 7 days" and dashboard.leave.text == "Leave monitor", "Monitor has three explicit actions")
 		dashboard.tabs.current_tab = 1
-		check.call(dashboard.chart.actual_points[-1] == Vector2(monitor_start, game.state.bikes_accepted), "Graph uses completed accepted history")
-		check.call(dashboard.chart.forecast_points.size() == 2 and dashboard.chart.forecast_points[-1].y == game.state.bikes_accepted, "Zero throughput draws flat forecast")
+		check.call(dashboard.chart.actual_points[-1] == Vector2(monitor_start, game.state.production.bikes_accepted), "Graph uses completed accepted history")
+		check.call(dashboard.chart.forecast_points.size() == 2 and dashboard.chart.forecast_points[-1].y == game.state.production.bikes_accepted, "Zero throughput draws flat forecast")
 		await ui.settle_layout()
 		check_dashboard_layout(tree, dashboard, check)
 		if count == 7:
@@ -295,20 +295,20 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		if count == 0:
 			ui.native_click(dashboard.leave)
 			await tree.process_frame
-			check.call(game.state.elapsed_days == monitor_start and game.phase == "explore", "Leave advances zero days")
+			check.call(game.state.production.elapsed_days == monitor_start and game.phase == "explore", "Leave advances zero days")
 		else:
 			var selected: Button = dashboard.one_day if count == 1 else dashboard.seven_days
 			ui.native_click(selected)
 			# A duplicate signal during the same frame must not commit again.
 			selected.pressed.emit()
 			await wait_for_batch(tree, game, check, ui, count)
-			check.call(game.state.elapsed_days == monitor_start + count and game.phase == "explore", "Exactly requested or eligible days")
+			check.call(game.state.production.elapsed_days == monitor_start + count and game.phase == "explore", "Exactly requested or eligible days")
 			if count == 3:
 				check.call(game.factory_root.get_node("Paul").visible, "Paul visible on early-stop arrival")
 		check.call(is_equal_approx(game.factory_root.get_node("BikeRun/Bike").find_child("AnimationPlayer", true, false).speed_scale, 1.0), "Animation speed scale unchanged")
 		game.interactions.interact("Dashboard")
 		await ui.settle_layout()
-		check.call(is_instance_valid(review.dashboard) and game.state.elapsed_days == monitor_start + count, "Reopen refreshed monitor without advancing")
+		check.call(is_instance_valid(review.dashboard) and game.state.production.elapsed_days == monitor_start + count, "Reopen refreshed monitor without advancing")
 		game.dialogue.close()
 		game.queue_free()
 		await tree.process_frame
