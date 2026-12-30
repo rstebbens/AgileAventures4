@@ -40,7 +40,7 @@ flowchart TD
     classDef guard fill:#f3f4f6,stroke:#6b7280,color:#1f2937
 ```
 
-## All eight terminal decision paths
+## Terminal decision paths
 
 Every decision edge reproduces its JSON label. The quoted savings, speed gains and commercial claims in the opening lines are narrative context, not extra modifiers. Nodes reference workshop IDs and JSON keys (zero-based option indices).
 
@@ -50,7 +50,7 @@ Every decision edge reproduces its JSON label. The quoted savings, speed gains a
 flowchart TD
     S0["C2-07–09: speed target, removed brakes"]:::talk --> SD{"Kevin asks for direction"}:::choice
     SD -->|"Don't drop quality."| S0["C2-10, C2-30: OK.…"]:::talk
-    S0 --> S0E["C2-10, C2-30: 0/3 accepted; quality +0.02"]:::effect
+    S0 --> S0E["C2-10, C2-30: 0/3 initial QA; future acceptance 55%; strategy quality +0.02"]:::effect
     SD -->|"What do you think the business will think of bikes with no brakes?"| S1["C2-11–12, C2-31: Well, they're not going to sell many, are they? And I imagine Halvefor…"]:::talk
     S1 --> S1E["C2-11–12, C2-31: 2/3 accepted; clarity discovered"]:::effect
     classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
@@ -119,7 +119,7 @@ At the terminal continuation `advance()`: set `chapter_02_decided=true`, assign 
 | Cost | Is margin a target? | C2-20–21, C2-34; `Cost.options[1]` | 2 / 1 | +0.00 / +0.00 / +0.00 | +0.00 | true |
 
 
-After the second run (from a normal Chapter 1 start): total produced = 6; total accepted = branch accepted (0–3); total waste = 6 minus accepted; elapsed_days = 1. Quality for future Chapter 3 days is `chapter_02_accepted / 3`. A representative BikePass test only for 3/3 (otherwise BikeCrash); animation failure does not change the QA total. Production here does not populate Chapter 3 daily history.
+After the second run (from a normal Chapter 1 start): total produced = 6; total accepted = branch accepted (0–3); total waste = 6 minus accepted; elapsed_days = 1. Future production uses the explicitly authored baseline when present: Speed / “Don't drop quality” starts at 55%. Other outcomes retain `initial_qa_accepted / 3`. Active quality improvements and workforce adjustments apply afterwards. A representative BikePass test only for 3/3 (otherwise BikeCrash); animation failure does not change the QA total. Production here does not populate Chapter 3 daily history.
 
 ## Optional interactions and dependencies
 

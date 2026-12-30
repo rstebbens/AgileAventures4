@@ -10,8 +10,10 @@ const ROUNDING_EPSILON := 0.000001
 const MAX_REVIEW_BATCH_DAYS := 7
 const DEFAULT_RULES = preload("res://scenes/state/default_game_rules.tres")
 
-# Historical integer QA result. Still defines the current baseline until bug #163 is addressed.
+# Historical integer result; an authored ongoing rate can differ from this sample.
 var initial_qa_accepted := 0
+# -1 preserves QA-derived rates for outcomes without an explicit baseline and legacy saves.
+var baseline_pass_rate := -1.0
 var elapsed_days := 0
 var order_target := DEFAULT_RULES.default_order_target
 var bikes_produced := 0
@@ -44,11 +46,13 @@ func quality_bonus() -> float:
 			bonus += float(modifier.get("quality", 0.0))
 	return bonus
 
-# Historical QA establishes the baseline; active bonuses add percentage points.
-# Clamp to a valid probability before applying the temporary workforce handicap.
+# An authored baseline describes future production, without rewriting historical QA.
 func baseline_acceptance() -> float:
+	if baseline_pass_rate >= 0.0:
+		return baseline_pass_rate
 	return initial_qa_accepted / float(INITIAL_QA_BATCH_SIZE)
 
+# Active bonuses add percentage points. Clamp before the temporary workforce handicap.
 func base_acceptance(game_state) -> float:
 	var initial_pass_rate := baseline_acceptance()
 	var active_quality_bonus: float = game_state.quality_bonus()

@@ -24,7 +24,37 @@ static func run() -> Array[String]:
 			if s.production.bikes_accepted != expected or s.production.bikes_waste != s.production.bikes_produced - expected or s.production.elapsed_days != 40 + prior:
 				errors.append("Fractional acceptance " + key)
 	learning(errors)
+	baseline_quality(errors)
 	return errors
+
+# Explicit baselines feed the same production, training and workforce calculations.
+static func baseline_quality(errors: Array[String]) -> void:
+	var state := State.new()
+	var training: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))
+	var sales: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/sales_conversation.json"))
+	state.progress.chapter_03_unlocked = true
+	state.production.baseline_pass_rate = 0.55
+	for day in 20:
+		state.advance_production_day()
+	if state.production.bikes_accepted != 33 or state.production.bikes_waste != 27:
+		errors.append("55% baseline produces 33 accepted bikes from 60, retaining fractional output")
+	state.commit_learning("training", training.training)
+	state.advance_production_day()
+	state.advance_production_day()
+	if not is_equal_approx(state.base_acceptance(), 0.75):
+		errors.append("Training adds 20 points to the explicit 55% baseline")
+	state.sales.requirements_discovered = true
+	state.commit_sales_intervention("A2", sales.branches.A2)
+	if not is_equal_approx(state.base_acceptance(), 0.85):
+		errors.append("Sales adds 10 points once to the existing baseline and training")
+	state.Interventions.schedule(state, "fixture", "cap", 1.0, 0, -1, 0.50)
+	if state.base_acceptance() != 1.0:
+		errors.append("Explicit baselines retain the 100% cap")
+	state.recruit("unskilled")
+	for day in 10:
+		state.advance_production_day()
+	if not state.effective_acceptance() < state.base_acceptance():
+		errors.append("Explicit baselines retain the temporary novice quality penalty")
 
 static func learning(errors: Array[String]) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/factory_training.json"))

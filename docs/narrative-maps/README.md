@@ -28,7 +28,7 @@ flowchart TD
     INV --> UNLOCK2["recovery_discussed = true; Chapter 2 tab unlocked"]:::guard
     UNLOCK2 --> C2["SC006: Kevin's branch follows original priority"]:::talk
     C2 --> QA["SC007: return from factory; +1 day"]:::day
-    QA --> RATE["0–3 of 3 accepted; persists as Chapter 3 acceptance rate"]:::effect
+    QA --> RATE["0–3 of 3 accepted; future rate is authored separately or QA-derived"]:::effect
     RATE --> MARTIN["SC008: Martin's 400-day warning"]:::talk
     MARTIN --> UNLOCK3["Complete warning: chapter_03_unlocked = true"]:::guard
     UNLOCK3 --> HUB["SC009: Boardroom remains hub"]:::guard

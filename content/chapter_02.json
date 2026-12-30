@@ -18,6 +18,7 @@
 		  "KEVIN: OK."
 		],
 		"accepted": 0,
+		"baseline_pass_rate": 0.55,
 		"quality": 0.02
 	  },
 	  {
