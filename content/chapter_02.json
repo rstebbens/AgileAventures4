@@ -32,7 +32,8 @@
 			"lines": [
 			  "KEVIN: Great. We'll review what we've built against the requirements."
 			],
-			"accepted": 2
+			"accepted": 2,
+			"baseline_pass_rate": 0.6666666666666666
 		  },
 		  {
 			"label": "No",
@@ -40,6 +41,7 @@
 			  "KEVIN: Fair enough. I'll find out. It would probably save us a lot of time if we had access to them ourselves anyway."
 			],
 			"accepted": 3,
+			"baseline_pass_rate": 1.0,
 			"autonomy": 0.05
 		  }
 		]
@@ -65,6 +67,7 @@
 			  "KEVIN: Brilliant. I'll tell the team to source cheaper components."
 			],
 			"accepted": 0,
+			"baseline_pass_rate": 0.55,
 			"cost": 0.02
 		  },
 		  {
@@ -72,7 +75,8 @@
 			"lines": [
 			  "KEVIN: Fair enough. We'll stick with what we've got for now."
 			],
-			"accepted": 0
+			"accepted": 0,
+			"baseline_pass_rate": 0.55
 		  }
 		]
 	  },
@@ -84,6 +88,7 @@
 		  "KEVIN: You know what? No. We just assumed Martin knew what he wanted. I'll check with him before we make any more changes. It would be useful to understand what we're actually aiming for."
 		],
 		"accepted": 2,
+		"baseline_pass_rate": 0.6666666666666666,
 		"clarity": true
 	  }
 	]
@@ -101,6 +106,7 @@
 		  "KEVIN: No, should I have?"
 		],
 		"accepted": 1,
+		"baseline_pass_rate": 0.3333333333333333,
 		"autonomy": -0.05
 	  },
 	  {
@@ -114,7 +120,8 @@
 			"lines": [
 			  "KEVIN: Great. Could you send them over? We'll review what we've built against the requirements."
 			],
-			"accepted": 2
+			"accepted": 2,
+			"baseline_pass_rate": 0.6666666666666666
 		  },
 		  {
 			"label": "No",
@@ -122,6 +129,7 @@
 			  "KEVIN: Fair enough. I'll find out who has them. It would probably save us a lot of time if we had access to them ourselves anyway."
 			],
 			"accepted": 3,
+			"baseline_pass_rate": 1.0,
 			"autonomy": 0.05
 		  }
 		]

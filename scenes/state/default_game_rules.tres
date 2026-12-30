@@ -7,6 +7,7 @@ script = ExtResource("1_rules")
 base_daily_capacity = 3.0
 delivery_days = 113
 default_order_target = 1200
+fallback_pass_rate = 0.55
 inventory_capacity = 6
 initial_hire_limit = 1
 skilled_arrival_days = 30

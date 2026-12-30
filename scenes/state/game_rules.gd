@@ -6,6 +6,8 @@ extends Resource
 @export var base_daily_capacity := 3.0
 @export var delivery_days := 113
 @export var default_order_target := 1200
+# Used before a decision and for legacy saves whose QA sample had no accepted bikes.
+@export_range(0.01, 1.0, 0.01) var fallback_pass_rate := 0.55
 
 @export_group("Inventory")
 @export var inventory_capacity := 6
