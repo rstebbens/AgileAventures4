@@ -5,10 +5,10 @@ var game
 var data: Dictionary = {}
 var discussed: Dictionary:
 	get:
-		return game.state.finance_topics
+		return game.state.finance.topics
 var completed_outcomes: Dictionary:
 	get:
-		return game.state.finance_outcomes
+		return game.state.finance.outcomes
 
 func setup(controller) -> void:
 	game = controller
@@ -18,17 +18,17 @@ func setup(controller) -> void:
 
 func earned_groups() -> Array[int]:
 	var groups: Array[int] = []
-	if game.state.sales_commission_discovered:
+	if game.state.sales.commission_discovered:
 		groups.append(1) # Manager desk plant
-	if game.state.returns_report_discovered:
+	if game.state.returns.report_discovered:
 		groups.append(2) # Analyst desk plant
-	if game.state.retain_workers:
+	if game.state.finance.retain_workers:
 		groups.append(3) # Floor plant
-	if game.state.returns_report_handed_over:
+	if game.state.returns.report_handed_over:
 		groups.append(4) # Entrance plant
-	if game.state.retention_cost_discovered:
+	if game.state.finance.retention_cost_discovered:
 		groups.append(7) # BudgetBoard
-	if not game.state.hires.is_empty():
+	if not game.state.workforce.hires.is_empty():
 		groups.append(9) # FilingCabinet1: recruitment commitment, not arrival
 	return groups
 
@@ -47,7 +47,7 @@ func register(room: Node3D) -> void:
 	register_report(room)
 	refresh_prompt()
 	var stapler = room.get_node("Stapler")
-	if game.state.inventory.has("stapler_01"):
+	if game.state.inventory.items.has("stapler_01"):
 		stapler.hide()
 	else:
 		var marker = stapler.get_node("Approach")
@@ -60,8 +60,8 @@ func interact(id: String) -> bool:
 		return false
 	if id == "ReturnsReport":
 		if game.state.collect_item("returns_report", "Monthly returns report", "Evidence of recurring customer returns. Equip this and give it to Martin.", "res://assets/inventory/returns_report.svg", ["Martin will be interested in this."]):
-			game.state.trace.discovery(game.state.elapsed_days, "returns_report_discovered", game.state.returns_report_discovered)
-			game.state.returns_report_discovered = true
+			game.state.trace.discovery(game.state.production.elapsed_days, "returns_report_discovered", game.state.returns.report_discovered)
+			game.state.returns.report_discovered = true
 			refresh_colour()
 			game.active_room.get_node("ReturnsReport").hide()
 			game.objects.erase(id)
@@ -91,7 +91,7 @@ func interact(id: String) -> bool:
 	return true
 
 func complete_topic(topic: String, next: Callable = Callable()) -> void:
-	game.state.trace.discovery(game.state.elapsed_days, "finance_" + topic, discussed.has(topic))
+	game.state.trace.discovery(game.state.production.elapsed_days, "finance_" + topic, discussed.has(topic))
 	discussed[topic] = true
 	refresh_prompt()
 	if next.is_valid():
@@ -135,26 +135,26 @@ func _receive_response(label: String, option_indices: Dictionary, callback: Call
 	callback.call(option_indices[label])
 
 func investigation_progress() -> int:
-	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance_costs_observed)
+	return int(discussed.has("freeze")) + int(discussed.has("training")) + int(game.state.finance.costs_observed)
 
 func topic_candidates() -> Array:
 	var commission := ""
-	if not game.state.sales_commission_discovered:
+	if not game.state.sales.commission_discovered:
 		commission = "Ask Priya about commission first"
-	elif game.state.finance_commission_discussed:
+	elif game.state.finance.commission_discussed:
 		commission = "Commission discussed"
 	return [
 		Topics.topic(0, "Freeze actions exhausted" if available_freeze().is_empty() else ""),
 		Topics.topic(1, "Training discussed" if discussed.has("training") else ""),
-		Topics.topic(2, "Costs investigated" if game.state.finance_costs_observed else ""),
+		Topics.topic(2, "Costs investigated" if game.state.finance.costs_observed else ""),
 		Topics.topic(3, commission),
-		Topics.topic(4, "Chapter 4 locked" if game.state.unlocked_chapter() < 4 else followup_reason(game.state.commission_policy != "")),
-		Topics.topic(5, followup_reason(game.state.commission_repeat_discussed)),
-		Topics.topic(6, followup_reason(game.state.commission_returns_discussed)),
+		Topics.topic(4, "Chapter 4 locked" if game.state.unlocked_chapter() < 4 else followup_reason(game.state.finance.commission_policy != "")),
+		Topics.topic(5, followup_reason(game.state.finance.commission_repeat_discussed)),
+		Topics.topic(6, followup_reason(game.state.finance.commission_returns_discussed)),
 	]
 
 func followup_reason(done: bool) -> String:
-	if not game.state.finance_commission_discussed:
+	if not game.state.finance.commission_discussed:
 		return "Initial commission discussion pending"
 	return "Already discussed" if done else ""
 
@@ -182,7 +182,7 @@ func initial_choice(i: int) -> void:
 		1: say(data["training"], complete_topic.bind("training"), true)
 		2: say(data["costs"], intervention_choices.bind("C3_FINANCE_COSTS_INTERRUPT", data.costs_intervention, costs_complete, true))
 		3:
-			if game.state.sales_commission_discovered and not game.state.finance_commission_discussed:
+			if game.state.sales.commission_discovered and not game.state.finance.commission_discussed:
 				say(data["commission"]["lines"], commission_complete, true)
 
 		4:
@@ -192,13 +192,13 @@ func initial_choice(i: int) -> void:
 			say(data.commission_followup.lines[i - 4], followup_complete.bind(i), true)
 
 func followup_complete(i: int) -> void:
-	if not game.state.finance_commission_discussed:
+	if not game.state.finance.commission_discussed:
 		return
 	match i:
 		4:
 			show_question("C4_COMMISSION_POLICY", data.commission_followup.choices, [0, 1, 2], choose_commission_policy, "Commission policy", true)
-		5: game.state.commission_repeat_discussed = true
-		6: game.state.commission_returns_discussed = true
+		5: game.state.finance.commission_repeat_discussed = true
+		6: game.state.finance.commission_returns_discussed = true
 	refresh_prompt()
 
 func choose_commission_policy(i: int) -> void:
@@ -209,15 +209,15 @@ func choose_commission_policy(i: int) -> void:
 	game.chapter_04.commission_outcome(policies[i])
 
 func commission_complete() -> void:
-	game.state.trace.discovery(game.state.elapsed_days, "finance_commission_discussed", game.state.finance_commission_discussed)
-	game.state.finance_commission_discussed = true
+	game.state.trace.discovery(game.state.production.elapsed_days, "finance_commission_discussed", game.state.finance.commission_discussed)
+	game.state.finance.commission_discussed = true
 	refresh_prompt()
 
 func available_freeze() -> Array:
 	var indices := []
-	if game.state.hires.size() < game.state.hire_limit:
+	if game.state.workforce.hires.size() < game.state.workforce.hire_limit:
 		indices.append(0)
-	if not game.state.retain_workers:
+	if not game.state.finance.retain_workers:
 		indices.append(1)
 	if not completed_outcomes.has("contractors"):
 		indices.append(2)
@@ -269,20 +269,20 @@ func finish(outcome: String) -> void:
 	refresh_colour()
 	if game.phase != "explore" or game.panel.visible:
 		game.dialogue.close()
-	await game.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.production.last_production)
 
 func costs_complete() -> void:
 	reveal_report()
 
 func reveal_report() -> void:
-	game.state.trace.discovery(game.state.elapsed_days, "finance_costs_observed", game.state.finance_costs_observed)
-	game.state.finance_costs_observed = true
+	game.state.trace.discovery(game.state.production.elapsed_days, "finance_costs_observed", game.state.finance.costs_observed)
+	game.state.finance.costs_observed = true
 	refresh_prompt()
 	register_report(game.active_room)
 
 func register_report(room: Node3D) -> void:
 	var report = room.get_node("ReturnsReport")
-	report.visible = game.state.finance_costs_observed and not game.state.returns_report_discovered
+	report.visible = game.state.finance.costs_observed and not game.state.returns.report_discovered
 	if not report.visible:
 		return
 	game.objects["ReturnsReport"] = room.to_local(report.get_node("Approach").global_position)

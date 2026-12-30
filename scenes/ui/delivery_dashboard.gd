@@ -74,16 +74,16 @@ func apply_display_profile(logical: Vector2, display: Vector2) -> void:
 		button.add_theme_font_size_override("font_size", body_size)
 
 func bind_state(state, outcomes: Dictionary = {}) -> void:
-	order_label.text = "SALES TARGETS | Halvefords\n%d bicycles • Delivery: Christmas" % state.order_target
+	order_label.text = "SALES TARGETS | Halvefords\n%d bicycles • Delivery: Christmas" % state.production.order_target
 	strategy_label.text = "Product strategy: " + state.product_strategy_label()
-	outcome_label.visible = state.factory_seen and outcomes.has(state.choice)
-	outcome_label.text = "Initial outcome: " + str(outcomes.get(state.choice, ""))
-	var has_records: bool = state.chapter_02_complete or not state.production_history.is_empty()
-	metrics_label.visible = state.factory_seen or has_records
-	metrics_label.text = Monitor.metrics_text(state) if has_records else "Produced: %d | Accepted: %d | Rejected: %d" % [state.bikes_produced, state.bikes_accepted, state.bikes_waste]
+	outcome_label.visible = state.progress.factory_seen and outcomes.has(state.progress.choice)
+	outcome_label.text = "Initial outcome: " + str(outcomes.get(state.progress.choice, ""))
+	var has_records: bool = state.progress.chapter_02_complete or not state.production.history.is_empty()
+	metrics_label.visible = state.progress.factory_seen or has_records
+	metrics_label.text = Monitor.metrics_text(state) if has_records else "Produced: %d | Accepted: %d | Rejected: %d" % [state.production.bikes_produced, state.production.bikes_accepted, state.production.bikes_waste]
 	var forecast: Dictionary = state.delivery_forecast()
 	var shortfall := ceili(maxf(0, forecast.remaining - forecast.expected_good * forecast.days_left))
-	summary.text = "%d days elapsed | %d days left\nAccepted: %d / %d  |  Rejected: %d" % [state.elapsed_days, forecast.days_left, state.bikes_accepted, state.order_target, state.bikes_waste]
+	summary.text = "%d days elapsed | %d days left\nAccepted: %d / %d  |  Rejected: %d" % [state.production.elapsed_days, forecast.days_left, state.production.bikes_accepted, state.production.order_target, state.production.bikes_waste]
 	var verdict := "Order complete" if forecast.remaining == 0 else ("On track" if shortfall == 0 else "Projected shortfall: %d bikes" % shortfall)
 	if forecast.days_left == 0 and forecast.remaining > 0:
 		verdict = "Deadline missed: %d bikes short" % forecast.remaining

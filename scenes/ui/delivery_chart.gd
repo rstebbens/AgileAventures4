@@ -15,27 +15,27 @@ var peak_bikes := 1200
 var label_size := 24
 
 func bind_state(state) -> void:
-	deadline_day = state.DELIVERY_DAYS
-	target_bikes = state.order_target
-	last_day = maxi(deadline_day, state.elapsed_days)
-	peak_bikes = maxi(target_bikes, state.bikes_accepted)
+	deadline_day = state.rules.delivery_days
+	target_bikes = state.production.order_target
+	last_day = maxi(deadline_day, state.production.elapsed_days)
+	peak_bikes = maxi(target_bikes, state.production.bikes_accepted)
 	actual_points.clear()
-	var has_records: bool = state.chapter_02_complete or not state.production_history.is_empty()
+	var has_records: bool = state.progress.chapter_02_complete or not state.production.history.is_empty()
 	if has_records:
 		actual_points.append(Vector2.ZERO)
 	var accepted_total := 0
-	if state.chapter_02_complete:
-		accepted_total = state.chapter_02_accepted
+	if state.progress.chapter_02_complete:
+		accepted_total = state.production.initial_qa_accepted
 		actual_points.append(Vector2(1, accepted_total))
-	for sample in state.production_history:
+	for sample in state.production.history:
 		accepted_total += int(sample.accepted)
 		actual_points.append(Vector2(float(sample.day), accepted_total))
 	var forecast: Dictionary = state.delivery_forecast()
 	forecast_points.clear()
 	if has_records and forecast.days_left > 0 and forecast.remaining > 0:
-		var projected_day: int = deadline_day if forecast.days < 0 else mini(deadline_day, state.elapsed_days + int(forecast.days))
-		var projected_bikes := minf(target_bikes, state.bikes_accepted + forecast.expected_good * (projected_day - state.elapsed_days))
-		forecast_points.append(Vector2(state.elapsed_days, state.bikes_accepted))
+		var projected_day: int = deadline_day if forecast.days < 0 else mini(deadline_day, state.production.elapsed_days + int(forecast.days))
+		var projected_bikes := minf(target_bikes, state.production.bikes_accepted + forecast.expected_good * (projected_day - state.production.elapsed_days))
+		forecast_points.append(Vector2(state.production.elapsed_days, state.production.bikes_accepted))
 		forecast_points.append(Vector2(projected_day, projected_bikes))
 	queue_redraw()
 

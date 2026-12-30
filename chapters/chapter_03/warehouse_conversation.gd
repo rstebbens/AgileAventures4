@@ -25,7 +25,7 @@ func register(room: Node3D) -> void:
 		game.interaction_settings["WarehouseComputer"] = {"prompt": "View production performance", "distance": 2.2}
 		game.interact_meshes["WarehouseComputer"] = monitor
 	var checklist := room.get_node_or_null("Checklist") as Node3D
-	if checklist != null and not game.state.inventory.has("checklist"):
+	if checklist != null and not game.state.inventory.items.has("checklist"):
 		var checklist_point := room.to_local(checklist.global_position)
 		checklist_point.y = 0.0
 		game.objects["Checklist"] = checklist_point
@@ -35,7 +35,7 @@ func register(room: Node3D) -> void:
 		if mesh != null:
 			game.interact_meshes["Checklist"] = mesh
 	var screwdriver := room.get_node_or_null("ScrewDriver") as Node3D
-	if screwdriver != null and not game.state.inventory.has("screwdriver"):
+	if screwdriver != null and not game.state.inventory.items.has("screwdriver"):
 		var point := room.to_local(screwdriver.global_position)
 		point.y = 0.0
 		game.objects["ScrewDriver"] = point
@@ -55,7 +55,7 @@ func interact(id: String) -> bool:
 		preload("res://chapters/chapter_03/production_chart.gd").open(game)
 		return true
 	if id == "ScrewDriver" and game.active_room == game.departments.rooms.get("Warehouse"):
-		if game.state.inventory.has("screwdriver"):
+		if game.state.inventory.items.has("screwdriver"):
 			return true
 		var screwdriver_messages: Array[String] = []
 		if game.state.collect_item("screwdriver", "Left-handed screwdriver", "", "res://assets/inventory/screwdriver.svg", preload("res://controllers/item_usage.gd").new().inspection_lines("scanner", "ScrewDriver")):
@@ -69,7 +69,7 @@ func interact(id: String) -> bool:
 		game.dialogue.start(screwdriver_messages)
 		return true
 	if id == "Checklist" and game.active_room == game.departments.rooms.get("Warehouse"):
-		if game.state.inventory.has("checklist"):
+		if game.state.inventory.items.has("checklist"):
 			return true
 		var checklist_messages: Array[String] = []
 		if game.state.collect_item("checklist", "Bike assembly checklist", "A checklist showing the bike assembly sequence.", "res://assets/inventory/checklist.svg"):
@@ -86,19 +86,19 @@ func interact(id: String) -> bool:
 		return false
 	if data.is_empty():
 		return true
-	if not game.state.warehouse_commitment.is_empty():
+	if not game.state.warehouse.commitment.is_empty():
 		if game.state.warehouse_busy():
 			var busy_lines: Array[String] = ["I'm busy right now, come back later."]
 			game.dialogue.start(busy_lines)
-		elif game.state.warehouse_commitment_count >= 2:
+		elif game.state.warehouse.commitment_count >= 2:
 			var refusal: Array[String] = ["Dave, I\'ve reorganised this warehouse twice now. Can we leave it alone long enough to see whether it actually works?"]
 			game.dialogue.start(refusal)
-		elif game.state.warehouse_reconsideration_closed:
+		elif game.state.warehouse.reconsideration_closed:
 			var settled: Array[String] = ["Let\'s give it a chance to work, Dave."]
 			game.dialogue.start(settled)
 		else:
 			var revisit: Array[String] = []
-			revisit.append(str(data["reconsideration"]["opening"][game.state.warehouse_commitment]))
+			revisit.append(str(data["reconsideration"]["opening"][game.state.warehouse.commitment]))
 			game.dialogue.start(revisit, "explore", "bottom", reconsideration_choices)
 		return true
 	discussion = ""
@@ -116,7 +116,7 @@ func show_choices() -> void:
 	game.dialogue.ask_from_current_line("C3_SUZY_DISCUSSION", options, func(option): choose(KEYS[options.find(option)]), "warehouse_choice")
 
 func choose(key: String) -> void:
-	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
+	if not key in KEYS or not game.state.warehouse.commitment.is_empty():
 		return
 	if key == discussion:
 		var ending: Array[String] = []
@@ -132,13 +132,13 @@ func choose(key: String) -> void:
 	game.dialogue.start(branch_dialogue, "explore", "bottom", show_choices)
 
 func commit(key: String) -> void:
-	if not key in KEYS or not game.state.warehouse_commitment.is_empty():
+	if not key in KEYS or not game.state.warehouse.commitment.is_empty():
 		return
 	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
 		return
 	game.dialogue.close()
 	discussion = ""
-	await game.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.production.last_production)
 
 # Presentation cues correspond to the existing opening dialogue indices.
 func opening_action(index: int) -> bool:
@@ -192,7 +192,7 @@ func reconsideration_choices() -> void:
 	var options: Array[String] = ["Keep the current arrangement."]
 	var alternatives: Array[String] = [""]
 	for key in KEYS:
-		if key != game.state.warehouse_commitment:
+		if key != game.state.warehouse.commitment:
 			options.append(str(data["reconsideration"]["choices"][key]))
 			alternatives.append(key)
 	game.dialogue.ask_from_current_line("C3_SUZY_RECONSIDER", options, func(option): reconsideration_selected(alternatives[options.find(option)]), "warehouse_choice")
@@ -207,7 +207,7 @@ func reconsideration_selected(key: String) -> void:
 	game.dialogue.start(objection_dialogue, "explore", "bottom", confirm_reorganisation)
 
 func keep_arrangement() -> void:
-	game.state.warehouse_reconsideration_closed = true
+	game.state.warehouse.reconsideration_closed = true
 	proposed_reorganisation = ""
 	game.dialogue.close()
 
@@ -229,4 +229,4 @@ func commit_reorganisation() -> void:
 	if not game.state.commit_warehouse(key, data["branches"][key]["effect"]):
 		return
 	game.dialogue.close()
-	await game.production.present(game, game.state.last_production)
+	await game.production.present(game, game.state.production.last_production)

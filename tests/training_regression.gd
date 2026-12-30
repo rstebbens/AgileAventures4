@@ -22,14 +22,14 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("FactoryDoor")
 		settings.set_dialogue_mode("classic" if route == "training" else "cinematic")
-		var day: int = game.state.elapsed_days
+		var day: int = game.state.production.elapsed_days
 		var data: Dictionary = game.chapter_03.training.data
 		var labels := [data.training.label, data.experience.label]
 		game.interactions.interact("Kevin")
 		await ui.read_lines(game)
 		await ui.expect_question(game, "C3_FACTORY_TRAINING", labels)
 		game.dialogue.close()
-		check.call(game.state.elapsed_days == day and game.state.production_modifiers.is_empty(), "Closing Kevin does not commit")
+		check.call(game.state.production.elapsed_days == day and game.state.production.modifiers.is_empty(), "Closing Kevin does not commit")
 		game.interactions.interact("Kevin")
 		await ui.read_lines(game)
 		for size in [Vector2i(700, 1400), Vector2i(1996, 700)]:
@@ -49,7 +49,7 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		game.interactions.interact("Kevin")
 		check.call(game.message.text == data[route].complete, "Kevin reports completed route")
 		await ui.read_lines(game)
-		check.call(game.state.elapsed_days == day + int(data[route].days), "Kevin revisit cannot spend another day")
+		check.call(game.state.production.elapsed_days == day + int(data[route].days), "Kevin revisit cannot spend another day")
 		game.queue_free()
 		await tree.process_frame
 	Engine.time_scale = previous_speed

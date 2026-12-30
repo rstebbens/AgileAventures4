@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(dave):
-		dave.sync_equipment(state.equipped_item)
+		dave.sync_equipment(state.inventory.equipped_item)
 	dialogue.tick()
 	diagnostics.tick()
 

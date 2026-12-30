@@ -109,7 +109,7 @@ def architecture(path, source, function_limit=60, script_limit=500, depth_limit=
             start = number if method else 0
         last = number
         if CLOCK.search(code) and not path.startswith("tests/"):
-            owner = path == "scenes/game_state.gd"
+            owner = path == "scenes/state/production_state.gd"
             declaration = not indent and re.match(r"var elapsed_days\b", code)
             if not (owner and (declaration or method in ("complete_qa", "advance_production_day"))):
                 yield "error", number, "AA4-D002 advance time through GameState.advance_production_day()"

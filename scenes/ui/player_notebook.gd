@@ -36,7 +36,7 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 	selected_item = ""
 	$Equip.disabled = true
 	$Equip.text = "Equip"
-	records = player_state.inventory
+	records = player_state.inventory.items
 	item_ids.clear()
 	for id in records:
 		if item_ids.size() >= $Items.get_child_count():
@@ -51,7 +51,7 @@ func open_for(character: Node3D, character_name: String, player_state, _status: 
 		if not slot.disabled:
 			var id := item_ids[index]
 			slot.tooltip_text = str(records[id].get("label", id))
-			slot.text = "Equipped" if player_state.equipped_item == id else ""
+			slot.text = "Equipped" if player_state.inventory.equipped_item == id else ""
 			var path: String = str(records[id].get("icon_path", ""))
 			if not path.is_empty() and ResourceLoader.exists(path):
 				slot.icon = load(path) as Texture2D
@@ -96,7 +96,7 @@ func _render_chapter() -> void:
 		tab.set_pressed_no_signal(page == chapter_page)
 	var objective_lines: Array[String] = []
 	var completed := 0
-	for objective in player_state_ref.objectives.values():
+	for objective in player_state_ref.progress.objectives.values():
 		if int(objective.get("chapter", 1)) != chapter_page:
 			continue
 		var done: bool = objective.get("completed", false)
@@ -111,7 +111,7 @@ func inspect_item(index: int) -> void:
 	if index >= 0 and index < item_ids.size():
 		selected_item = item_ids[index]
 		$Equip.disabled = false
-		$Equip.text = "Unequip" if player_state_ref.equipped_item == selected_item else "Equip"
+		$Equip.text = "Unequip" if player_state_ref.inventory.equipped_item == selected_item else "Equip"
 		var record: Dictionary = records[selected_item]
 		var dialogue: Array = record.get("dialogue", [])
 		if dialogue.is_empty():
@@ -162,10 +162,10 @@ func close() -> void:
 func _toggle_equip() -> void:
 	if selected_item.is_empty() or not records.has(selected_item):
 		return
-	if player_state_ref.equipped_item == selected_item:
+	if player_state_ref.inventory.equipped_item == selected_item:
 		player_state_ref.unequip_item()
 	else:
 		player_state_ref.equip_item(selected_item)
-	$Equip.text = "Unequip" if player_state_ref.equipped_item == selected_item else "Equip"
+	$Equip.text = "Unequip" if player_state_ref.inventory.equipped_item == selected_item else "Equip"
 	for index in range(item_ids.size()):
-		$Items.get_child(index).text = "Equipped" if item_ids[index] == player_state_ref.equipped_item else ""
+		$Items.get_child(index).text = "Equipped" if item_ids[index] == player_state_ref.inventory.equipped_item else ""

@@ -42,7 +42,7 @@ func refresh_interactions() -> void:
 	if game.active_room == game.departments.rooms.get("Warehouse"):
 		register_room(game.active_room)
 		var suzy = game.active_room.get_node("SuzyRigged")
-		suzy.apply_productivity(game.state.warehouse_improvement(), game.state.warehouse_commitment)
+		suzy.apply_productivity(game.state.warehouse_improvement(), game.state.warehouse.commitment)
 		suzy.set_engaged(game.phase != "explore")
 
 func interact_inspection(id: String) -> bool:
@@ -57,9 +57,9 @@ func interact(id: String) -> bool:
 func refresh_objectives(target = null) -> void:
 	if target == null:
 		target = game.state
-	if not game.state.chapter_03_unlocked:
+	if not game.state.progress.chapter_03_unlocked:
 		return
-	target.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse_commitment.is_empty(), 3)
-	target.set_objective("sales", "Investigate customer requirements with Sales & Marketing", game.state.sales_requirements_discovered, 3)
+	target.set_objective("warehouse", "Investigate warehouse efficiency and agree an action", not game.state.warehouse.commitment.is_empty(), 3)
+	target.set_objective("sales", "Investigate customer requirements with Sales & Marketing", game.state.sales.requirements_discovered, 3)
 	var finance_progress: int = finance.investigation_progress()
 	target.set_objective("finance", "Investigate financial constraints (%d/3)" % finance_progress, finance_progress == 3, 3)

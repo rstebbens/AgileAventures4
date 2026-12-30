@@ -18,15 +18,15 @@ func register(_room: Node3D) -> void:
 func refresh_showroom() -> void:
 	var room = game.departments.rooms.get("Sales")
 	if is_instance_valid(room):
-		room.set_sold_count(game.state.production_history.size())
+		room.set_sold_count(game.state.production.history.size())
 
 func interact(id: String) -> bool:
 	if id != "Priya" or game.active_room != game.departments.rooms.get("Sales"):
 		return false
 	if data.is_empty():
 		return true
-	if not game.state.sales_requirements_discovered:
-		var previous: Dictionary = data["previous"].get(game.state.choice, data["previous"]["Speed"])
+	if not game.state.sales.requirements_discovered:
+		var previous: Dictionary = data["previous"].get(game.state.progress.choice, data["previous"]["Speed"])
 		var opening: Array = data["opening"].duplicate()
 		opening.append(previous["dave"])
 		opening.append_array(data["requirements"])
@@ -34,21 +34,21 @@ func interact(id: String) -> bool:
 		opening.append_array(data["closing"])
 		say(opening, requirements_revealed, true)
 	elif not available_topics().is_empty():
-		if game.state.commission_policy != "":
+		if game.state.finance.commission_policy != "":
 			say([policy_ack()], show_topics.bind(true), true)
 		else:
 			show_topics(false)
 	else:
-		var revisit_dialogue: Array = [data["revisit"][game.state.sales_commitment]]
-		if game.state.commission_policy != "":
+		var revisit_dialogue: Array = [data["revisit"][game.state.sales.commitment]]
+		if game.state.finance.commission_policy != "":
 			revisit_dialogue.append(policy_ack())
-		if game.state.production_history.size() > 1:
+		if game.state.production.history.size() > 1:
 			revisit_dialogue.append(data.further_sales)
 		say(revisit_dialogue)
 	return true
 
 func policy_ack() -> String:
-	return game.chapter_03.finance.data.commission_followup.ack[game.state.commission_policy]
+	return game.chapter_03.finance.data.commission_followup.ack[game.state.finance.commission_policy]
 
 func say(raw: Array, next: Callable = Callable(), question := false) -> void:
 	var spoken_lines: Array[String] = []
@@ -56,16 +56,16 @@ func say(raw: Array, next: Callable = Callable(), question := false) -> void:
 	game.dialogue.start(spoken_lines, "explore", "bottom", next if question else Callable(), Callable(), Callable() if question else next)
 
 func requirements_revealed() -> void:
-	game.state.trace.discovery(game.state.elapsed_days, "sales_requirements_discovered", game.state.sales_requirements_discovered)
-	game.state.sales_requirements_discovered = true
+	game.state.trace.discovery(game.state.production.elapsed_days, "sales_requirements_discovered", game.state.sales.requirements_discovered)
+	game.state.sales.requirements_discovered = true
 	game.chapter_03.refresh_objectives()
 	show_topics(true)
 
 func topic_candidates() -> Array:
-	var reason := "" if game.state.sales_commitment.is_empty() else "Requirements action committed"
+	var reason := "" if game.state.sales.commitment.is_empty() else "Requirements action committed"
 	return [
 		Topics.topic("A", reason),
-		Topics.topic("B", "Commission discovered" if game.state.sales_commission_discovered else ""),
+		Topics.topic("B", "Commission discovered" if game.state.sales.commission_discovered else ""),
 		Topics.topic("C", reason),
 	]
 
@@ -113,12 +113,12 @@ func show_handoff_choices() -> void:
 
 func choose_handoff(label: String, mapping: Dictionary) -> void:
 	var key: String = mapping.get(label, "")
-	if key in ["A1", "A2"] and game.state.sales_commitment.is_empty():
+	if key in ["A1", "A2"] and game.state.sales.commitment.is_empty():
 		say(data["branches"][key]["lines"], commit_intervention.bind(key))
 
 func discover_commission() -> void:
-	game.state.trace.discovery(game.state.elapsed_days, "sales_commission_discovered", game.state.sales_commission_discovered)
-	game.state.sales_commission_discovered = true
+	game.state.trace.discovery(game.state.production.elapsed_days, "sales_commission_discovered", game.state.sales.commission_discovered)
+	game.state.sales.commission_discovered = true
 
 func commit_intervention(key: String) -> void:
 	if game.production.running:
@@ -127,4 +127,4 @@ func commit_intervention(key: String) -> void:
 	if not game.state.commit_sales_intervention(key, effect):
 		return
 	if int(effect["days"]) > 0:
-		await game.production.present(game, game.state.last_production)
+		await game.production.present(game, game.state.production.last_production)

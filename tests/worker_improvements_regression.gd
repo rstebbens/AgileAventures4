@@ -7,27 +7,27 @@ func pure(assertion: Callable) -> void:
 	for reporting in ["forms", "simplify", "production"]:
 		for assembly in ["dave", "worker", "existing"]:
 			var s := State.new()
-			s.chapter_03_unlocked = true
-			s.chapter_02_accepted = 3
+			s.progress.chapter_03_unlocked = true
+			s.production.initial_qa_accepted = 3
 			assertion.call(not s.commit_safety_reporting(reporting), "No safety before Chapter 4")
-			s.returns_report_discovered = true
-			s.returns_report_handed_over = true
+			s.returns.report_discovered = true
+			s.returns.report_handed_over = true
 			s.refresh_chapter_four_objectives()
 			assertion.call(not s.commit_worker_suggestion("goggles", "approve"), "No suggestions before safety")
 			assertion.call(s.commit_safety_reporting(reporting) and s.reported_incidents() == (7 if reporting == "simplify" else 0), "Reporting reveals historical incidents only")
 			assertion.call(s.available_suggestions() == ["goggles", "fire_dave"] and not s.suggestion_available("tools"), "Only initial slips released")
 			assertion.call(not s.commit_worker_suggestion("fire_dave", "approve"), "Joke cannot be implemented")
-			var autonomy := s.autonomy
+			var autonomy := s.strategy.autonomy
 			var capacity := s.daily_capacity()
-			var day := s.elapsed_days
+			var day := s.production.elapsed_days
 			assertion.call(s.commit_worker_suggestion("goggles", "approve"), "Goggles implement instantly")
-			assertion.call(s.objectives.health_safety.completed and s.elapsed_days == day and is_equal_approx(s.daily_capacity(), capacity * 1.15), "Goggles alone tick safety and add 15% without advancing time")
+			assertion.call(s.progress.objectives.health_safety.completed and s.production.elapsed_days == day and is_equal_approx(s.daily_capacity(), capacity * 1.15), "Goggles alone tick safety and add 15% without advancing time")
 			assertion.call(not s.commit_worker_suggestion("goggles", "approve") and s.suggestion_day_locked(), "Duplicate and same day locked")
 			s.advance_production_day()
 			assertion.call(s.suggestion_available("andrew_gloves") and not s.suggestion_available("tools"), "Day one releases gloves, not day two notes")
-			var before_history := s.production_history.duplicate(true)
+			var before_history := s.production.history.duplicate(true)
 			assertion.call(s.commit_worker_suggestion("andrew_gloves", "approve") and is_equal_approx(s.daily_capacity(), capacity * 1.15 * 1.05), "Gloves are optional and active now")
-			assertion.call(s.production_history == before_history and s.elapsed_days == day + 1, "Implementation never rewrites preceding batches")
+			assertion.call(s.production.history == before_history and s.production.elapsed_days == day + 1, "Implementation never rewrites preceding batches")
 			s.advance_production_day()
 			assertion.call(s.suggestion_available("tools") and not s.suggestion_day_locked(), "Advance existing day unlocks implementation")
 			assertion.call(s.commit_worker_suggestion("tools", "approve") and not s.commit_worker_suggestion("tools", "approve"), "Tools apply once")
@@ -41,16 +41,16 @@ func pure(assertion: Callable) -> void:
 			assertion.call(s.commit_worker_suggestion("quality", "approve"), "Quality improvement available independently")
 			var multiplier := 1.15 * 1.05 * 1.05 * (1.05 if assembly == "dave" else 1.15 if assembly == "worker" else 1.0)
 			assertion.call(is_equal_approx(s.daily_capacity(), capacity * multiplier), "Independent worker modifiers multiply")
-			assertion.call(is_equal_approx(s.autonomy, autonomy + (0.1 if assembly == "worker" else -0.05 if assembly == "existing" else 0.0)), "Assembly autonomy decision only")
+			assertion.call(is_equal_approx(s.strategy.autonomy, autonomy + (0.1 if assembly == "worker" else -0.05 if assembly == "existing" else 0.0)), "Assembly autonomy decision only")
 			assertion.call(is_equal_approx(s.quality_bonus(), 0.25) and s.base_acceptance() == 1.0, "Quality at source adds 25 points and clamps")
 
 func stacking(assertion: Callable) -> void:
 	for recruitment in ["skilled", "unskilled", "none"]:
 		var s := State.new()
-		s.chapter_03_unlocked = true
-		s.chapter_02_accepted = 2
-		s.returns_report_discovered = true
-		s.returns_report_handed_over = true
+		s.progress.chapter_03_unlocked = true
+		s.production.initial_qa_accepted = 2
+		s.returns.report_discovered = true
+		s.returns.report_handed_over = true
 		s.refresh_chapter_four_objectives()
 		s.commit_safety_reporting("simplify")
 		if recruitment != "none":
@@ -60,7 +60,7 @@ func stacking(assertion: Callable) -> void:
 		assertion.call(not s.suggestion_available("paul_tools"), "Paul tools not available before arrival")
 		var capacity := s.daily_capacity()
 		assertion.call(s.commit_worker_suggestion("individual_targets", "approve") and is_equal_approx(s.daily_capacity(), capacity * 1.10) and is_equal_approx(s.quality_bonus(), -0.15), "Misleading individual targets increase gross but reduce QA")
-		assertion.call(not s.objectives.health_safety.completed and not s.commit_worker_suggestion("batch_collection", "approve"), "Optional trap cannot complete safety or bypass daily lock")
+		assertion.call(not s.progress.objectives.health_safety.completed and not s.commit_worker_suggestion("batch_collection", "approve"), "Optional trap cannot complete safety or bypass daily lock")
 		s.advance_production_day()
 		capacity = s.daily_capacity()
 		assertion.call(s.commit_worker_suggestion("batch_collection", "approve") and is_equal_approx(s.daily_capacity(), capacity * 0.90), "Batch collection lowers capacity")
@@ -95,8 +95,8 @@ func run(tree: SceneTree, scene: PackedScene, assertion: Callable) -> void:
 		settings.set_dialogue_mode("classic" if i == 1 else "cinematic")
 		var bandage: Node3D = game.factory_root.find_child("Bandage", true, false)
 		check.call(is_instance_valid(bandage) and not bandage.visible, "Kevin bandage hidden before Chapter 4")
-		game.state.returns_report_discovered = true
-		game.state.returns_report_handed_over = true
+		game.state.returns.report_discovered = true
+		game.state.returns.report_handed_over = true
 		game.state.refresh_chapter_four_objectives()
 		game.interactions.interact("BoardroomExit")
 		game.interactions.interact("FactoryDoor")
@@ -128,7 +128,7 @@ func verify_worker_idle_scenes(tree: SceneTree) -> void:
 
 func play(game, route: int) -> void:
 	var state = game.state
-	var day: int = state.elapsed_days
+	var day: int = state.production.elapsed_days
 	var data: Dictionary = game.chapter_04.data
 	var room: Node3D = game.factory_root
 	var box: Node3D = room.get_node("SuggestionBox")
@@ -152,7 +152,7 @@ func play(game, route: int) -> void:
 	await ui.read_lines(game)
 	await ui.expect_question(game, "C4_SAFETY_POLICY", data.safety.choices)
 	await ui.select_response(game, data.safety.choices[route], true)
-	check.call(state.elapsed_days == day and box.visible and game.objects.has("SuggestionBox"), "Safety policy unlocks box with no time")
+	check.call(state.production.elapsed_days == day and box.visible and game.objects.has("SuggestionBox"), "Safety policy unlocks box with no time")
 	check.call(board.text.begins_with("7" if route == 1 else "0"), "Dashboard displays selected reporting outcome")
 	# Native pointer clicks exercise the menu/confirmation, not just the state method.
 	game.interactions.interact("SuggestionBox")
@@ -164,15 +164,15 @@ func play(game, route: int) -> void:
 	await ui.expect_question(game, "C4_SUGGESTION_goggles", ["Buy the goggles.", "Back to suggestions", "Leave"])
 	check.call(game.panel.note_style, "Goggles note has paper presentation")
 	await ui.select_response(game, "Leave")
-	check.call(not state.suggestion_completed("goggles") and state.elapsed_days == day, "Deferral does not consume day")
+	check.call(not state.suggestion_completed("goggles") and state.production.elapsed_days == day, "Deferral does not consume day")
 	game.interactions.interact("SuggestionBox")
 	await ui.select_response(game, "Safety goggles")
 	await ui.select_response(game, "Buy the goggles.", true)
-	check.call(state.suggestion_completed("goggles") and goggles.visible and state.elapsed_days == day, "Goggles appear instantly; no day passes")
-	check.call(state.objectives.health_safety.completed, "Goggles alone complete safety")
+	check.call(state.suggestion_completed("goggles") and goggles.visible and state.production.elapsed_days == day, "Goggles appear instantly; no day passes")
+	check.call(state.progress.objectives.health_safety.completed, "Goggles alone complete safety")
 	game.interactions.interact("SuggestionBox")
 	await ui.read_lines(game)
-	check.call(state.suggestion_lock_explained and game.message.text.contains("Advance a production day"), "Dave explains lock and menu shows progress")
+	check.call(state.improvements.suggestion_lock_explained and game.message.text.contains("Advance a production day"), "Dave explains lock and menu shows progress")
 	await ui.select_response(game, "Fire Dave")
 	check.call(game.actions.get_child_count() == 2 and game.panel.note_style, "Locked day allows reading")
 	await ui.select_response(game, "Leave")
@@ -181,7 +181,7 @@ func play(game, route: int) -> void:
 	game.interactions.interact("SuggestionBox")
 	await ui.select_response(game, "Protective gloves")
 	await ui.select_response(game, "Order the gloves.")
-	check.call(state.suggestion_completed("andrew_gloves") and state.elapsed_days == day, "Next day allows another implementation")
+	check.call(state.suggestion_completed("andrew_gloves") and state.production.elapsed_days == day, "Next day allows another implementation")
 	var gloves: Array = retention_actor.find_children("ProtectiveGlove", "Node3D", true, false)
 	check.call(gloves.size() == 2 and gloves.all(func(glove): return glove.visible), "Both attached glove props visible")
 	for glove in gloves:
@@ -209,8 +209,8 @@ func play(game, route: int) -> void:
 		var tool_station: Node3D = room.paul_tool_station
 		check.call(is_instance_valid(tool_station) and not tool_station.visible and tool_station.process_mode == Node.PROCESS_MODE_DISABLED, "Paul's existing workbench hidden and collision disabled")
 		check.call(state.recruit("unskilled") and not state.suggestion_available("paul_tools"), "Pending recruit cannot request tools")
-		var arrival: int = state.hires[0].arrival
-		while state.elapsed_days < arrival:
+		var arrival: int = state.workforce.hires[0].arrival
+		while state.production.elapsed_days < arrival:
 			state.advance_production_day()
 		check.call(state.suggestion_available("paul_tools") and not tool_station.visible, "Paul arrives but tools remain hidden")
 		check.call(state.commit_worker_suggestion("paul_tools", "approve"), "Paul's available request implements")

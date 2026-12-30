@@ -65,11 +65,11 @@ func actions() -> Dictionary:
 	var result := {}
 	var martin := Topics.available(chapter.martin_candidates())
 	var kevin = chapter.chapter_two
-	if state.factory_seen and not state.strategy_inspected:
+	if state.progress.factory_seen and not state.strategy.strategy_inspected:
 		result["strategy"] = chapter.interact.bind("Strategy")
-	if state.recovery_discussed and not state.inventory.has("scanner"):
+	if state.progress.recovery_discussed and not state.inventory.items.has("scanner"):
 		result["item.scanner"] = kevin.interact.bind("Scanner")
-	if state.chapter_03_unlocked:
+	if state.progress.chapter_03_unlocked:
 		department_actions(result)
 	elif martin.has("opening"):
 		for option in content.data.decision.options:
@@ -80,8 +80,8 @@ func actions() -> Dictionary:
 		result["investigate"] = chapter.investigation_agreed
 	elif martin.has("delivery"):
 		result["delivery"] = chapter.continue_after_dialogue.bind("chapter_02_end")
-	elif state.recovery_discussed:
-		if state.chapter_02_decided and not state.chapter_02_complete:
+	elif state.progress.recovery_discussed:
+		if state.progress.chapter_02_decided and not state.progress.chapter_02_complete:
 			result["qa"] = state.complete_qa
 		elif kevin.pending.is_empty():
 			result["kevin"] = kevin.interact.bind("Kevin")
@@ -94,20 +94,20 @@ func actions() -> Dictionary:
 	return result
 
 func department_actions(result: Dictionary) -> void:
-	if state.chapter_03_unlocked and not state.production_review_introduced:
+	if state.progress.chapter_03_unlocked and not state.progress.production_review_introduced:
 		result["review_intro"] = state.complete_production_briefing
 	if state.can_advance_review():
 		result["advance"] = state.advance_review.bind(7)
 		if state.suggestion_day_locked() and not state.suggestion_completed("goggles"):
 			result["suggestion_wait"] = state.advance_review.bind(1)
 	var training = chapter_03.training
-	if training.eligible() and not state.production_modifiers.has("factory_learning"):
+	if training.eligible() and not state.production.modifiers.has("factory_learning"):
 		for route in training.ROUTES:
 			result["learn." + route] = training.choose.bind(training.data[route].label)
 	var f = chapter_03.finance
 	var sales = chapter_03.sales
 	var w = chapter_03.warehouse
-	if not state.finance_topics.has("opening"):
+	if not state.finance.topics.has("opening"):
 		result["finance"] = f.complete_topic.bind("opening")
 	else:
 		for topic in f.available_initial():
@@ -120,7 +120,7 @@ func department_actions(result: Dictionary) -> void:
 				result["costs"] = f.costs_complete
 			elif topic != 0:
 				result[["", "training", "costs", "commission"][topic]] = f.initial_choice.bind(topic)
-			elif not state.finance_topics.has("freeze"):
+			elif not state.finance.topics.has("freeze"):
 				result["freeze"] = f.complete_topic.bind("freeze")
 			else:
 				for index in f.available_freeze():
@@ -133,7 +133,7 @@ func department_actions(result: Dictionary) -> void:
 							for i in 3:
 								result["retain." + str(i)] = f.retention_choice.bind(i)
 						2: result["contractors"] = f.freeze_choice.bind(2)
-	if not state.sales_requirements_discovered:
+	if not state.sales.requirements_discovered:
 		result["sales"] = sales.requirements_revealed
 	else:
 		for topic in sales.available_topics():
@@ -143,21 +143,21 @@ func department_actions(result: Dictionary) -> void:
 						result["sales." + key] = sales.commit_intervention.bind(key)
 				"B": result["sales.B"] = sales.discover_commission
 				"C": result["sales.C"] = sales.commit_intervention.bind("C")
-	if not state.warehouse_busy() and state.warehouse_commitment_count < 2 and not state.warehouse_reconsideration_closed:
+	if not state.warehouse_busy() and state.warehouse.commitment_count < 2 and not state.warehouse.reconsideration_closed:
 		for key in w.KEYS:
-			if key != state.warehouse_commitment:
+			if key != state.warehouse.commitment:
 				result["warehouse." + key] = state.commit_warehouse.bind(key, w.data.branches[key].effect)
-		if state.warehouse_commitment_count == 1:
+		if state.warehouse.commitment_count == 1:
 			result["keep"] = w.keep_arrangement
 	for pair in [["screwdriver", "ScrewDriver"], ["checklist", "Checklist"], ["stapler_01", "Stapler"]]:
-		if not state.inventory.has(pair[0]):
+		if not state.inventory.items.has(pair[0]):
 			result["item." + pair[0]] = chapter_03.interact.bind(pair[1])
 	if objects.has("ReturnsReport"):
 		result["report"] = f.interact.bind("ReturnsReport")
 	if state.unlocked_chapter() >= 4:
 		chapter_four_actions(result)
 	if state.can_handover_returns_report():
-		if state.equipped_item != "returns_report":
+		if state.inventory.equipped_item != "returns_report":
 			result["equip"] = state.equip_item.bind("returns_report")
 		else:
 			result["unequip"] = state.unequip_item
@@ -166,17 +166,17 @@ func department_actions(result: Dictionary) -> void:
 
 
 func chapter_four_actions(result: Dictionary) -> void:
-	if state.returns_stage != "resolved":
-		var next: String = {"": "active", "active": "consulted", "consulted": "resolved"}[state.returns_stage]
+	if state.returns.stage != "resolved":
+		var next: String = {"": "active", "active": "consulted", "consulted": "resolved"}[state.returns.stage]
 		result["returns." + next] = chapter_04.finish_returns.bind(next)
-	if state.safety_reporting_policy == "":
+	if state.improvements.safety_reporting_policy == "":
 		for policy in ["forms", "simplify", "production"]:
 			result["safety." + policy] = state.commit_safety_reporting.bind(policy)
 	elif not state.suggestion_day_locked():
 		for id in state.available_suggestions():
 			for action in state.Suggestions.entry(id).actions:
 				result["suggestion.%s.%s" % [id, action.id]] = state.commit_worker_suggestion.bind(id, action.id)
-	if chapter_04.worker_eligible() and not state.retention_worker_discussed:
+	if chapter_04.worker_eligible() and not state.finance.retention_worker_discussed:
 		result["retention.worker"] = chapter_04.finish_retention.bind("worker")
 	if chapter_04.retention_cost_eligible():
 		result["retention.cost"] = retention_cost

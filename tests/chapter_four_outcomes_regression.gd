@@ -19,7 +19,7 @@ static func all_orders(tree: SceneTree, check: Callable) -> void:
 		tree.root.add_child(game)
 		actions(game, OPENING, check)
 		var s = game.state
-		check.call(s.objectives.values().filter(func(o): return o.chapter == 4).size() == 3 and not s.chapter_four_complete(), "Three unresolved objectives after actual report handover")
+		check.call(s.progress.objectives.values().filter(func(o): return o.chapter == 4).size() == 3 and not s.chapter_four_complete(), "Three unresolved objectives after actual report handover")
 		for index in range(3):
 			actions(game, order[index], check)
 			check.call(s.chapter_four_complete() == (index == 2), "Completion requires all three irrespective of order")
@@ -38,7 +38,7 @@ static func all_orders(tree: SceneTree, check: Callable) -> void:
 		legacy.fields.objectives.erase("health_safety")
 		legacy.fields.objectives.returns_losses.completed = false
 		var migrated := Snapshot.decode(legacy)
-		check.call(migrated.has("state") and migrated.state.objectives.commission_incentives.completed and migrated.state.objectives.health_safety.completed and not migrated.state.objectives.returns_losses.completed and migrated.state.production_modifiers.has("commission_capacity"), "Legacy v1 policy reconciles once")
+		check.call(migrated.has("state") and migrated.state.progress.objectives.commission_incentives.completed and migrated.state.progress.objectives.health_safety.completed and not migrated.state.progress.objectives.returns_losses.completed and migrated.state.production.modifiers.has("commission_capacity"), "Legacy v1 policy reconciles once")
 		var invalid := Snapshot.capture(s)
 		invalid.fields.objectives.returns_losses.completed = false
 		check.call(Snapshot.decode(invalid).has("error"), "Reject inconsistent resolved objective")
@@ -72,7 +72,7 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("Martin")
 	await ui.read_lines(game)
-	var day: int = game.state.elapsed_days
+	var day: int = game.state.production.elapsed_days
 	await ui.production_complete(game, game.boardroom_root, day, "Production figures have been updated.")
 	await returns_dialogue(game, ui, check)
 	game.queue_free()
@@ -93,33 +93,33 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 static func returns_dialogue(game, ui, check: Callable) -> void:
 	var s = game.state
 	var data: Dictionary = game.chapter_04.data.returns
-	var day: int = s.elapsed_days
+	var day: int = s.production.elapsed_days
 	var capacity: float = s.daily_capacity()
 	game.interactions.interact("WarehouseExit")
 	game.interactions.interact("Suzy")
 	await ui.expect_question(game, "C4_SUZY_TOPICS", [data.topic, data.warehouse_topic])
 	await ui.select_response(game, data.topic)
-	check.call(s.returns_stage == "active" and is_equal_approx(s.daily_capacity(), capacity * 0.75), "Suzy activates separate returns overhead on completion")
-	check.call(not s.objectives.returns_losses.completed and s.elapsed_days == day, "Discovery does not resolve or advance time")
+	check.call(s.returns.stage == "active" and is_equal_approx(s.daily_capacity(), capacity * 0.75), "Suzy activates separate returns overhead on completion")
+	check.call(not s.progress.objectives.returns_losses.completed and s.production.elapsed_days == day, "Discovery does not resolve or advance time")
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("FactoryDoor")
 	game.interactions.interact("Kevin")
 	await ui.expect_question(game, "C4_KEVIN_TOPICS", [data.kevin_topic, data.safety_topic])
 	await ui.select_response(game, data.kevin_topic)
-	check.call(s.returns_stage == "consulted" and s.safety_reporting_policy == "", "Kevin consultation independently reachable before safety")
+	check.call(s.returns.stage == "consulted" and s.improvements.safety_reporting_policy == "", "Kevin consultation independently reachable before safety")
 	game.interactions.interact("BoardroomDoor")
 	game.interactions.interact("WarehouseExit")
 	game.interactions.interact("Suzy")
 	await ui.select_response(game, data.topic)
 	await ui.expect_question(game, "C4_RETURNS_RESOLUTION", data.choices)
 	await ui.select_response(game, data.choices[1])
-	check.call(s.returns_stage == "consulted" and is_equal_approx(s.daily_capacity(), capacity * 0.75), "Deferral retains penalty and topic")
+	check.call(s.returns.stage == "consulted" and is_equal_approx(s.daily_capacity(), capacity * 0.75), "Deferral retains penalty and topic")
 	game.interactions.interact("Suzy")
 	await ui.select_response(game, data.topic)
 	await ui.expect_question(game, "C4_RETURNS_RESOLUTION", data.choices)
 	await ui.select_response(game, data.choices[0], true)
-	check.call(s.returns_stage == "resolved" and s.objectives.returns_losses.completed and is_equal_approx(s.daily_capacity(), capacity) and s.elapsed_days == day, "Suzy resolves returns once without new day")
+	check.call(s.returns.stage == "resolved" and s.progress.objectives.returns_losses.completed and is_equal_approx(s.daily_capacity(), capacity) and s.production.elapsed_days == day, "Suzy resolves returns once without new day")
 	check.call(not s.chapter_four_complete(), "Returns alone does not complete Chapter 4")
 	game.interactions.interact("Suzy")
-	check.call(game.dialogue.question_id != "C4_SUZY_TOPICS" and s.returns_stage == "resolved", "Warehouse layout remains accessible after resolution")
+	check.call(game.dialogue.question_id != "C4_SUZY_TOPICS" and s.returns.stage == "resolved", "Warehouse layout remains accessible after resolution")
 	game.dialogue.close()

@@ -129,12 +129,12 @@ class CompilationGateTests(unittest.TestCase):
 
 class ArchitectureTests(unittest.TestCase):
     def test_clock(self):
-        for path in ["controllers/test.gd", "debug/world.gd", "scenes/game_state.gd"]:
+        for path in ["controllers/test.gd", "debug/world.gd", "scenes/game_state.gd", "scenes/state/production_state.gd"]:
             self.assertEqual(len(list(architecture(path, "func skip():\n    state.elapsed_days += 1"))), 1)
         for path, source in [
             ("tests/a.gd", "state.elapsed_days = 7"),
             ("controllers/a.gd", 'if state.elapsed_days == 7: # elapsed_days = 5\n    print("elapsed_days += 2")'),
-            ("scenes/game_state.gd", "var elapsed_days := 0\nfunc complete_qa():\n    elapsed_days += 1"),
+            ("scenes/state/production_state.gd", "var elapsed_days := 0\nfunc complete_qa():\n    elapsed_days += 1"),
         ]:
             self.assertFalse(list(architecture(path, source)))
 

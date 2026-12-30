@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/state/game_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+base_daily_capacity = 3.0
+delivery_days = 113
+default_order_target = 1200
+inventory_capacity = 6
+initial_hire_limit = 1
+skilled_arrival_days = 30
+unskilled_arrival_days = 10
+novice_ramp_days = 14
+novice_initial_productivity = 0.25
+novice_initial_quality = 0.75
+warehouse_commitment_limit = 2
+initial_warehouse_wait_minutes = 30
+warehouse_wait_minutes = {"A": 20, "B": 10, "C": 25}
+commission_capacity = {"orders": 1.0, "delivery": 1.05, "shared": 1.10}
+returns_capacity_multiplier = 0.75
+historical_incidents = 7

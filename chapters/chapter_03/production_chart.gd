@@ -26,7 +26,7 @@ static func open(game: Node) -> void:
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(legend)
 	var chart := new()
-	chart.samples.assign(game.state.production_history)
+	chart.samples.assign(game.state.production.history)
 	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(chart)
 	chart.resized.connect(chart.queue_redraw)

@@ -44,7 +44,7 @@ func interact(name: String) -> void:
 	game.dialogue.cancel_press()
 	if not game.dialogue.paused_phase.is_empty():
 		# A registered room exit explicitly leaves the paused conversation.
-		if name.ends_with("Exit") and game.objects.has(name) and game.state.chapter_03_unlocked:
+		if name.ends_with("Exit") and game.objects.has(name) and game.state.progress.chapter_03_unlocked:
 			game.dialogue.close()
 		else:
 			game.dialogue.resume()
@@ -54,14 +54,14 @@ func interact(name: String) -> void:
 		return
 	if game.item_usage.dispatch_action(game.state, name):
 		return
-	if not name.ends_with("Door") and (game.state.equipped_item == "scanner" or game.item_usage.available(game.state, name)):
-		if game.state.equipped_item == "scanner":
+	if not name.ends_with("Door") and (game.state.inventory.equipped_item == "scanner" or game.item_usage.available(game.state, name)):
+		if game.state.inventory.equipped_item == "scanner":
 			game.phase = "scanning"
 			game.panel.hide()
 			var direction := Vector3.ZERO
 			if game.objects.has(name):
 				direction = game.objects[name] - game.dave.position
-			await game.dave.play_scan(direction, game.state.equipped_item)
+			await game.dave.play_scan(direction, game.state.inventory.equipped_item)
 		var response: String = game.item_usage.use_item(game.state, name, active_marker(name))
 		game.dialogue.inspect(response if not response.is_empty() else "No useful result.")
 		return

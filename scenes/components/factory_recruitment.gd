@@ -9,7 +9,7 @@ func refresh_recruitment(state) -> void:
 		repaired_spanner_jaw.visible = state.suggestion_completed("tools")
 	if not is_instance_valid(recruited_worker):
 		return
-	var has_arrived: bool = not state.hires.is_empty() and state.hire_productivity(state.hires[0]) > 0.0
+	var has_arrived: bool = not state.workforce.hires.is_empty() and state.hire_productivity(state.workforce.hires[0]) > 0.0
 	recruited_worker.visible = has_arrived
 	# A hidden CharacterBody3D must not obstruct Dave or run its animations.
 	recruited_worker.process_mode = Node.PROCESS_MODE_INHERIT if has_arrived else Node.PROCESS_MODE_DISABLED
