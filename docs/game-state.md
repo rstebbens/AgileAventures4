@@ -68,7 +68,7 @@ a source, commitment day, start day, end day, capacity multiplier and quality de
 
 `production_state.gd` calculates the current rate in this order:
 
-1. Read the authored `baseline_pass_rate` through `baseline_acceptance()`; outcomes without one retain their QA-derived rate.
+1. Read the explicit positive `baseline_pass_rate` through `baseline_acceptance()`. Legacy states retain positive QA-derived rates; zero-result samples use the configured positive fallback.
 2. Add active quality deltas and clamp the result to 0–100%.
 3. Apply the current workforce quality factor.
 4. Multiply by daily capacity to obtain expected good bikes per day.
@@ -79,11 +79,16 @@ bikes to rounding. The clock advances after the batch is recorded; arrival,
 training and expiry boundaries affect the following batch. Forecasts use the same
 rates and never enter production history.
 
-For Speed → “Don't drop quality”, edit `baseline_pass_rate` in
-`content/chapter_02.json` to tune future production. Its agreed value is `0.55` (55%).
+For any terminal Chapter 2 outcome, edit `baseline_pass_rate` in
+`content/chapter_02.json` to tune future production. Every terminal choice must author
+a finite value greater than zero and no higher than one. The Speed “Don't drop
+quality” choice and both Cost cheaper-components responses start at `0.55` (55%).
 The separate `accepted: 0` remains the historical result of the initial three-bike
 QA sample. Training adds 20 percentage points to the 55% baseline, giving 75%
-before workforce adjustment. Other choices keep their existing rates. The
+before workforce adjustment. Other existing non-zero rates are unchanged.
+`fallback_pass_rate` in `default_game_rules.tres` is also 55%; it prevents a fresh
+or legacy zero-result QA state from starting at zero. Later quality penalties can
+still reduce current output; this rule applies to the starting baseline. The
 checklist mechanic in [#164](https://github.com/rstebbens/AgileAventures4/issues/164)
 is separate work.
 
@@ -100,7 +105,8 @@ not advance time or mutate a modifier.
 Version 5 saves include the authored baseline separately from historical QA.
 `StateSnapshot.FIELD_PATHS` explicitly maps each existing flat save key to its
 component field. Existing v1–v4 saves migrate to the QA-derived fallback (`-1.0`)
-without changing their prior rates or historical totals. Existing earlier migrations
+without changing historical totals. Positive legacy rates remain unchanged; a zero
+QA result now receives the positive fallback rate. Existing earlier migrations
 still run before restoration. The snapshot audit checks every component field, duplicate ownership and missing
 save mappings. Rule configuration, computed retention status and diagnostic traces
 are not copied into a save.

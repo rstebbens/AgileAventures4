@@ -74,7 +74,7 @@ func advance() -> void:
 		var before: Dictionary = game.state.strategic_snapshot()
 		game.state.progress.chapter_02_decided = true
 		game.state.production.initial_qa_accepted = int(pending["accepted"])
-		game.state.production.baseline_pass_rate = float(pending.get("baseline_pass_rate", -1.0))
+		game.state.production.baseline_pass_rate = float(pending["baseline_pass_rate"])
 		var s: Vector3 = game.state.strategy.priorities
 		var cost: float = float(pending.get("cost", 0.0))
 		var quality: float = float(pending.get("quality", 0.0))

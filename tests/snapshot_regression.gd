@@ -74,8 +74,8 @@ static func authored_baselines(tree: SceneTree, check: Callable) -> void:
 		["Speed", [0], 0, 0.55],
 		["Speed", [1, 0], 2, 2.0 / 3.0],
 		["Speed", [1, 1], 3, 1.0],
-		["Cost", [0, 0], 0, 0.0],
-		["Cost", [0, 1], 0, 0.0],
+		["Cost", [0, 0], 0, 0.55],
+		["Cost", [0, 1], 0, 0.55],
 		["Cost", [1], 2, 2.0 / 3.0],
 		["Comfort", [0], 1, 1.0 / 3.0],
 		["Comfort", [1, 0], 2, 2.0 / 3.0],
@@ -91,6 +91,7 @@ static func authored_baselines(tree: SceneTree, check: Callable) -> void:
 		game.actions().decision.call()
 		game.actions().qa.call()
 		game.actions().delivery.call()
+		check.call(game.state.production.baseline_pass_rate > 0.0, "Every playable outcome has an explicit positive starting rate: " + str(route))
 		check.call(game.state.production.initial_qa_accepted == route[2], "Initial QA is historical: " + str(route))
 		check.call(is_equal_approx(game.state.base_acceptance(), route[3]), "Authored ongoing baseline: " + str(route))
 		var snapshot := Snapshot.capture(game.state)
@@ -104,11 +105,15 @@ static func authored_baselines(tree: SceneTree, check: Callable) -> void:
 			var expected_accepted := floori(60.0 * float(route[3]) + 0.000001)
 			check.call(game.state.production.bikes_accepted - accepted_before == expected_accepted, "Baseline fractional continuation: " + str(route))
 			check.call(Snapshot.capture(game.state) == Snapshot.capture(decoded.state), "Restored baseline and carries continue identically: " + str(route))
-		if route[0] == "Speed" and route[1] == [0]:
+		if route[2] == 0:
 			baseline_migrations(snapshot, check)
 		game.free()
 
 static func baseline_migrations(snapshot: Dictionary, check: Callable) -> void:
+	var legacy_zero := snapshot.duplicate(true)
+	legacy_zero.fields.baseline_pass_rate = 0.0
+	var repaired := Snapshot.decode(legacy_zero)
+	check.call(repaired.has("state") and is_equal_approx(repaired.state.base_acceptance(), 0.55), "Previously valid zero overrides recover a positive baseline")
 	for version in [1, 2, 3, 4]:
 		var legacy := snapshot.duplicate(true)
 		legacy.version = version
@@ -116,7 +121,7 @@ static func baseline_migrations(snapshot: Dictionary, check: Callable) -> void:
 		var migrated := Snapshot.decode(legacy)
 		check.call(migrated.has("state"), "Migrate pre-baseline snapshot v" + str(version))
 		if migrated.has("state"):
-			check.call(migrated.state.base_acceptance() == 0.0, "Legacy snapshot preserves its original QA-derived rate")
+			check.call(is_equal_approx(migrated.state.base_acceptance(), 0.55), "Legacy zero-result QA recovers a positive starting rate")
 			check.call(migrated.state.production.bikes_accepted == snapshot.fields.bikes_accepted, "Migration never rewrites accepted totals")
 	var missing := snapshot.duplicate(true)
 	missing.fields.erase("baseline_pass_rate")

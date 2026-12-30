@@ -9,18 +9,19 @@ static func run() -> Array[String]:
 			var s := State.new()
 			s.progress.chapter_03_unlocked = true
 			s.production.initial_qa_accepted = accepted
+			var initial_rate := accepted / 3.0 if accepted > 0 else 0.55
 			s.sales.requirements_discovered = true
 			if s.quality_bonus() != 0.0 or not s.commit_sales_intervention(key, sales.branches[key]):
 				errors.append("Sales initial commitment " + key)
 			var prior := int(key == "C")
-			if s.production.elapsed_days != prior or s.production.bikes_accepted != prior * accepted or s.production.bikes_produced != prior * 3:
+			if s.production.elapsed_days != prior or s.production.bikes_accepted != floori(prior * 3.0 * initial_rate + 0.000001) or s.production.bikes_produced != prior * 3:
 				errors.append("Sales first day " + key)
-			var rate := minf(1.0, accepted / 3.0 + 0.10)
+			var rate := minf(1.0, initial_rate + 0.10)
 			if not is_equal_approx(s.base_acceptance(), rate) or s.commit_sales_intervention("A1", sales.branches.A1):
 				errors.append("Sales rate or duplicate " + key)
 			for day in 40:
 				s.advance_production_day()
-			var expected := floori((s.production.bikes_produced - prior * 3) * rate + 0.000001) + prior * accepted
+			var expected := floori(prior * 3.0 * initial_rate + (s.production.bikes_produced - prior * 3) * rate + 0.000001)
 			if s.production.bikes_accepted != expected or s.production.bikes_waste != s.production.bikes_produced - expected or s.production.elapsed_days != 40 + prior:
 				errors.append("Fractional acceptance " + key)
 	learning(errors)

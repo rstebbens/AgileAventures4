@@ -90,9 +90,9 @@ flowchart TD
     CD -->|"Is there a way to reduce costs without dropping quality?"| C0["C2-17: Kevin follow-up question"]:::talk
     C0 --> C0D{"Respond to follow-up"}:::choice
     C0D -->|"Yes"| C00["C2-18, C2-32: Brilliant. I'll tell the team to source cheaper components.…"]:::talk
-    C00 --> C00E["C2-18, C2-32: 0/3 accepted; cost +0.02"]:::effect
+    C00 --> C00E["C2-18, C2-32: 0/3 initial QA; future acceptance 55%; cost +0.02"]:::effect
     C0D -->|"No"| C01["C2-19, C2-33: Fair enough. We'll stick with what we've got for now.…"]:::talk
-    C01 --> C01E["C2-19, C2-33: 0/3 accepted"]:::effect
+    C01 --> C01E["C2-19, C2-33: 0/3 initial QA; future acceptance 55%"]:::effect
     CD -->|"Is margin a target?"| C1["C2-20–21, C2-34: Well, Martin keeps telling us to improve margins, but nobody's actuall…"]:::talk
     C1 --> C1E["C2-20–21, C2-34: 2/3 accepted; clarity discovered"]:::effect
     classDef talk fill:#dbeafe,stroke:#2563eb,color:#172554
@@ -119,7 +119,7 @@ At the terminal continuation `advance()`: set `chapter_02_decided=true`, assign 
 | Cost | Is margin a target? | C2-20–21, C2-34; `Cost.options[1]` | 2 / 1 | +0.00 / +0.00 / +0.00 | +0.00 | true |
 
 
-After the second run (from a normal Chapter 1 start): total produced = 6; total accepted = branch accepted (0–3); total waste = 6 minus accepted; elapsed_days = 1. Future production uses the explicitly authored baseline when present: Speed / “Don't drop quality” starts at 55%. Other outcomes retain `initial_qa_accepted / 3`. Active quality improvements and workforce adjustments apply afterwards. A representative BikePass test only for 3/3 (otherwise BikeCrash); animation failure does not change the QA total. Production here does not populate Chapter 3 daily history.
+After the second run (from a normal Chapter 1 start): total produced = 6; total accepted = branch accepted (0–3); total waste = 6 minus accepted; elapsed_days = 1. Future production uses the explicitly authored baseline when present: Speed / “Don't drop quality” starts at 55%. Both Cost cheaper-components responses also start at 55%; every terminal outcome now explicitly authors a positive baseline. Existing non-zero rates are unchanged. Active quality improvements and workforce adjustments apply afterwards. A representative BikePass test only for 3/3 (otherwise BikeCrash); animation failure does not change the QA total. Production here does not populate Chapter 3 daily history.
 
 ## Optional interactions and dependencies
 

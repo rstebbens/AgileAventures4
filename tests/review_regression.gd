@@ -7,8 +7,11 @@ const Scenarios = preload("res://debug/test_scenarios.gd")
 static func pure() -> Array[String]:
 	var errors: Array[String] = []
 	var s := State.new()
+	# A later quality penalty may halt acceptance, even though starting rates are positive.
+	s.Interventions.schedule(s, "fixture_penalty", "fixture", 1.0, 0, -1, -1.0)
 	if s.delivery_forecast().days != -1:
 		errors.append("Zero quality must not give a finite forecast")
+	s.production.modifiers.erase("fixture_penalty")
 	s.production.initial_qa_accepted = 3
 	s.production.bikes_accepted = 17
 	s.production.elapsed_days = 6
@@ -118,7 +121,7 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	monitor.bind_state(s)
 	monitor._process(0.0)
 	var metrics: Label3D = monitor.get_node("Metrics")
-	check.call("Historical acceptance: N/A" in metrics.text and "No finite estimate" in metrics.text and "Behind schedule" in metrics.text, "Empty production dashboard avoids undefined ratios")
+	check.call("Historical acceptance: N/A" in metrics.text and "Expected good bikes/day: 1.65" in metrics.text and "Behind schedule" in metrics.text, "Empty production dashboard has a positive baseline without inventing historical acceptance")
 	# Reproduce the seven-day dashboard reported by the owner.
 	s.production.elapsed_days = 7
 	s.production.bikes_produced = 22
@@ -238,6 +241,8 @@ static func run(tree: SceneTree, scene: PackedScene, check: Callable) -> void:
 		tree.root.add_child(game)
 		await tree.process_frame
 		Scenarios.apply(game, {"chapter": 3, "priority": "Speed", "checkpoint": 0, "accepted": 0})
+		# Exercise zero current throughput through a later penalty, never a zero starting rate.
+		game.state.Interventions.schedule(game.state, "fixture_penalty", "fixture", 1.0, 0, -1, -1.0)
 		game.interactions.interact("BoardroomExit")
 		settings.set_dialogue_mode("cinematic" if count == 7 else "classic")
 		var start: int = game.state.production.elapsed_days

@@ -81,9 +81,8 @@ func factory_options(value: Variant, location: String) -> void:
 		else:
 			var accepted: Variant = entry.get("accepted")
 			require((accepted is float or accepted is int) and float(accepted) in [0.0, 1.0, 2.0, 3.0], location + "/" + label + ": missing or invalid accepted-bike consequence")
-			if entry.has("baseline_pass_rate"):
-				var baseline: Variant = entry["baseline_pass_rate"]
-				require((baseline is float or baseline is int) and is_finite(float(baseline)) and float(baseline) >= 0.0 and float(baseline) <= 1.0, location + "/" + label + ": invalid baseline pass rate")
+			var baseline: Variant = entry.get("baseline_pass_rate")
+			require((baseline is float or baseline is int) and is_finite(float(baseline)) and float(baseline) > 0.0 and float(baseline) <= 1.0, location + "/" + label + ": baseline pass rate must be explicit and greater than zero")
 
 func validate_factory(first: Dictionary, second: Dictionary) -> void:
 	var decision: Dictionary = first.get("decision", {})

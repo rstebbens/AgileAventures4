@@ -12,7 +12,7 @@ const DEFAULT_RULES = preload("res://scenes/state/default_game_rules.tres")
 
 # Historical integer result; an authored ongoing rate can differ from this sample.
 var initial_qa_accepted := 0
-# -1 preserves QA-derived rates for outcomes without an explicit baseline and legacy saves.
+# -1 derives legacy rates from QA; a zero-result sample uses the positive fallback.
 var baseline_pass_rate := -1.0
 var elapsed_days := 0
 var order_target := DEFAULT_RULES.default_order_target
@@ -48,9 +48,11 @@ func quality_bonus() -> float:
 
 # An authored baseline describes future production, without rewriting historical QA.
 func baseline_acceptance() -> float:
-	if baseline_pass_rate >= 0.0:
+	if baseline_pass_rate > 0.0:
 		return baseline_pass_rate
-	return initial_qa_accepted / float(INITIAL_QA_BATCH_SIZE)
+	if initial_qa_accepted > 0:
+		return initial_qa_accepted / float(INITIAL_QA_BATCH_SIZE)
+	return DEFAULT_RULES.fallback_pass_rate
 
 # Active bonuses add percentage points. Clamp before the temporary workforce handicap.
 func base_acceptance(game_state) -> float:
