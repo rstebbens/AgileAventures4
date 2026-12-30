@@ -2,12 +2,12 @@ extends RefCounted
 # Versioned Godot Variant data contract, never a live object graph.
 const State = preload("res://scenes/game_state.gd")
 const Checks = preload("res://scenes/state_checks.gd")
-const VERSION := 4
+const VERSION := 5
 const FIELDS := [
 	"choice", "factory_seen", "recovery_discussed", "chapter_02_decided", "chapter_02_complete",
 	"chapter_03_unlocked", "production_review_introduced", "strategy", "autonomy", "clarity_discovered", "strategy_inspected",
 	"strategy_help_dismissed", "strategic_changes", "inventory", "equipped_item", "last_equipped_item",
-	"objectives", "chapter_02_accepted", "elapsed_days", "order_target", "bikes_produced", "bikes_accepted", "bikes_waste",
+	"objectives", "chapter_02_accepted", "baseline_pass_rate", "elapsed_days", "order_target", "bikes_produced", "bikes_accepted", "bikes_waste",
 	"production_modifiers", "production_carry", "acceptance_carry", "last_production", "production_history",
 	"hire_limit", "hires", "warehouse_commitment", "warehouse_commitment_count", "warehouse_reconsideration_closed",
 	"warehouse_autonomy_applied", "finance_topics", "finance_outcomes", "finance_outcome", "retention_route", "retention_worker_discussed", "retention_cost_discovered", "retention_cost_discussed",
@@ -34,6 +34,7 @@ const FIELD_PATHS := {
 	"equipped_item": ["inventory", "equipped_item"],
 	"last_equipped_item": ["inventory", "last_equipped_item"],
 	"chapter_02_accepted": ["production", "initial_qa_accepted"],
+	"baseline_pass_rate": ["production", "baseline_pass_rate"],
 	"elapsed_days": ["production", "elapsed_days"],
 	"order_target": ["production", "order_target"],
 	"bikes_produced": ["production", "bikes_produced"],
@@ -131,12 +132,15 @@ static func invalid_field(data: Dictionary, s: State) -> String:
 	return "" if data.size() == FIELDS.size() else "unknown field"
 
 static func decode(snapshot) -> Dictionary:
-	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, 2, 3, VERSION]:
-		return {"error": "Unsupported snapshot version. Expected v1–v4."}
+	if not snapshot is Dictionary or not snapshot.get("version") is int or snapshot.version not in [1, 2, 3, 4, VERSION]:
+		return {"error": "Unsupported snapshot version. Expected v1–v5."}
 	if snapshot.size() != 2 or not snapshot.get("fields") is Dictionary:
 		return {"error": "Expected version and fields"}
 	var s := State.new()
 	var data: Dictionary = snapshot.fields.duplicate(true)
+	# Old snapshots have no authored rate. Preserve their QA-derived behaviour and history.
+	if snapshot.version < 5 and not data.has("baseline_pass_rate"):
+		data.baseline_pass_rate = -1.0
 	if snapshot.version < 3 and not data.has("production_review_introduced"):
 		data.production_review_introduced = false
 	if snapshot.version == 1 and not data.has("returns_stage"):

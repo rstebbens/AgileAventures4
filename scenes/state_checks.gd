@@ -4,6 +4,9 @@ extends RefCounted
 static func errors(s, action: String, previous_day := 0) -> Array[String]:
 	var failures: Array[String] = []
 	var prefix := "%s day %d: " % [action, s.production.elapsed_days]
+	var baseline: float = s.production.baseline_pass_rate
+	if not is_finite(baseline) or (baseline != -1.0 and (baseline < 0.0 or baseline > 1.0)):
+		failures.append(prefix + "invalid baseline pass rate " + str(baseline))
 	if s.production.bikes_accepted < 0 or s.production.bikes_waste < 0 or s.production.bikes_produced != s.production.bikes_accepted + s.production.bikes_waste:
 		failures.append(prefix + "produced/accepted/waste %s" % str([s.production.bikes_produced, s.production.bikes_accepted, s.production.bikes_waste]))
 	if s.production.initial_qa_accepted not in range(4) or not (s.strategy.autonomy >= 0 and s.strategy.autonomy <= 1):

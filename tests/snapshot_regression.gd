@@ -66,6 +66,65 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		check.call(Snapshot.decode(bad).has("error"), "Reject invalid " + pair[0])
 	check.call(original == Snapshot.capture(game.state), "Failed loads leave live state unchanged")
 	game.free()
+	authored_baselines(tree, check)
+
+# Exercise real Chapter 2 choices so the authored rate cannot be lost at the handoff.
+static func authored_baselines(tree: SceneTree, check: Callable) -> void:
+	var cases := [
+		["Speed", [0], 0, 0.55],
+		["Speed", [1, 0], 2, 2.0 / 3.0],
+		["Speed", [1, 1], 3, 1.0],
+		["Cost", [0, 0], 0, 0.0],
+		["Cost", [0, 1], 0, 0.0],
+		["Cost", [1], 2, 2.0 / 3.0],
+		["Comfort", [0], 1, 1.0 / 3.0],
+		["Comfort", [1, 0], 2, 2.0 / 3.0],
+		["Comfort", [1, 1], 3, 1.0],
+	]
+	for route in cases:
+		var game := Adapter.new()
+		tree.root.add_child(game)
+		for action_id in ["priority." + route[0], "factory", "investigate", "kevin"]:
+			game.actions()[action_id].call()
+		for choice_index in route[1]:
+			game.actions()["choice." + str(choice_index)].call()
+		game.actions().decision.call()
+		game.actions().qa.call()
+		game.actions().delivery.call()
+		check.call(game.state.production.initial_qa_accepted == route[2], "Initial QA is historical: " + str(route))
+		check.call(is_equal_approx(game.state.base_acceptance(), route[3]), "Authored ongoing baseline: " + str(route))
+		var snapshot := Snapshot.capture(game.state)
+		var decoded := Snapshot.decode(bytes_to_var(var_to_bytes(snapshot)))
+		check.call(decoded.has("state"), str(decoded.get("error", "Baseline round trip")))
+		if decoded.has("state"):
+			var accepted_before: int = game.state.production.bikes_accepted
+			for day in 20:
+				game.state.advance_production_day()
+				decoded.state.advance_production_day()
+			var expected_accepted := floori(60.0 * float(route[3]) + 0.000001)
+			check.call(game.state.production.bikes_accepted - accepted_before == expected_accepted, "Baseline fractional continuation: " + str(route))
+			check.call(Snapshot.capture(game.state) == Snapshot.capture(decoded.state), "Restored baseline and carries continue identically: " + str(route))
+		if route[0] == "Speed" and route[1] == [0]:
+			baseline_migrations(snapshot, check)
+		game.free()
+
+static func baseline_migrations(snapshot: Dictionary, check: Callable) -> void:
+	for version in [1, 2, 3, 4]:
+		var legacy := snapshot.duplicate(true)
+		legacy.version = version
+		legacy.fields.erase("baseline_pass_rate")
+		var migrated := Snapshot.decode(legacy)
+		check.call(migrated.has("state"), "Migrate pre-baseline snapshot v" + str(version))
+		if migrated.has("state"):
+			check.call(migrated.state.base_acceptance() == 0.0, "Legacy snapshot preserves its original QA-derived rate")
+			check.call(migrated.state.production.bikes_accepted == snapshot.fields.bikes_accepted, "Migration never rewrites accepted totals")
+	var missing := snapshot.duplicate(true)
+	missing.fields.erase("baseline_pass_rate")
+	check.call(Snapshot.decode(missing).has("error"), "Current snapshots require the baseline field")
+	for invalid_rate in [-2.0, 1.01, NAN, INF, "55%", null]:
+		var invalid := snapshot.duplicate(true)
+		invalid.fields.baseline_pass_rate = invalid_rate
+		check.call(Snapshot.decode(invalid).has("error"), "Reject invalid saved baseline: " + str(invalid_rate))
 
 static func round_trip(tree: SceneTree, game, check: Callable) -> void:
 	var data := Snapshot.capture(game.state)

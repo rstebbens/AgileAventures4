@@ -68,7 +68,7 @@ a source, commitment day, start day, end day, capacity multiplier and quality de
 
 `production_state.gd` calculates the current rate in this order:
 
-1. Read the initial QA pass rate through `baseline_acceptance()`.
+1. Read the authored `baseline_pass_rate` through `baseline_acceptance()`; outcomes without one retain their QA-derived rate.
 2. Add active quality deltas and clamp the result to 0–100%.
 3. Apply the current workforce quality factor.
 4. Multiply by daily capacity to obtain expected good bikes per day.
@@ -79,10 +79,13 @@ bikes to rounding. The clock advances after the batch is recorded; arrival,
 training and expiry boundaries affect the following batch. Forecasts use the same
 rates and never enter production history.
 
-This refactor preserves the existing QA-to-baseline relationship. Bug
-[#163](https://github.com/rstebbens/AgileAventures4/issues/163), including its proposed
-55% baseline, remains a separate gameplay correction. The checklist mechanic in
-[#164](https://github.com/rstebbens/AgileAventures4/issues/164) is not implemented here.
+For Speed → “Don't drop quality”, edit `baseline_pass_rate` in
+`content/chapter_02.json` to tune future production. Its agreed value is `0.55` (55%).
+The separate `accepted: 0` remains the historical result of the initial three-bike
+QA sample. Training adds 20 percentage points to the 55% baseline, giving 75%
+before workforce adjustment. Other choices keep their existing rates. The
+checklist mechanic in [#164](https://github.com/rstebbens/AgileAventures4/issues/164)
+is separate work.
 
 ## Inspect a running game
 
@@ -94,10 +97,11 @@ not advance time or mutate a modifier.
 
 ## Saved states and verification
 
-The runtime structure changed; the version 4 save data did not.
+Version 5 saves include the authored baseline separately from historical QA.
 `StateSnapshot.FIELD_PATHS` explicitly maps each existing flat save key to its
-component field. Existing v1–v3 migrations still run before restoration. The
-snapshot audit checks every component field, duplicate ownership and missing
+component field. Existing v1–v4 saves migrate to the QA-derived fallback (`-1.0`)
+without changing their prior rates or historical totals. Existing earlier migrations
+still run before restoration. The snapshot audit checks every component field, duplicate ownership and missing
 save mappings. Rule configuration, computed retention status and diagnostic traces
 are not copied into a save.
 
