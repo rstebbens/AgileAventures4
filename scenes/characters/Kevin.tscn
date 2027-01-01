@@ -5,6 +5,8 @@
 
 [ext_resource type="PackedScene" uid="uid://kp2dp2lq5y7v" path="res://scenes/objects/Bandage.tscn" id="15_bandage"]
 
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ei3o5"]
 radius = 0.265492
 height = 1.52796
@@ -30,5 +32,13 @@ bone_idx = 9
 
 [node name="Bandage" parent="Node3D/KevinRigged/Kevin/Armature/Skeleton3D/BandageAttachment" unique_id=1922669993 instance=ExtResource("15_bandage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00269352, 0.0292577, 0.01292549)
+
+
+[node name="AmbientActivity" type="Node" parent="."]
+script = ExtResource("ambient_actor")
+interaction_id = "Kevin"
+facing_path = NodePath("Node3D")
+approach_path = NodePath("KevinApproach")
+front_positive_z = true
 
 [editable path="Node3D/KevinRigged"]

@@ -1368,9 +1368,6 @@ roughness = 0.85
 [sub_resource type="BoxMesh" id="BoxMesh_xm1r5"]
 size = Vector3(0.45, 0.025, 0.32)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wit05"]
-size = Vector3(0.65, 1.7, 0.65)
-
 [sub_resource type="BoxShape3D" id="WalkableBounds"]
 resource_local_to_scene = true
 size = Vector3(9.1, 0.1, 6)
@@ -2444,12 +2441,6 @@ transform = Transform3D(-0.979005, 0, -0.203834, 0, 1, 0, 0.203834, 0, -0.979005
 
 [node name="Dave" parent="." unique_id=588945356 instance=ExtResource("9_b3td1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 1.04385, 1.35)
-
-[node name="@StaticBody3D@324" type="StaticBody3D" parent="." unique_id=668382177]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0.91, 0.8)
-
-[node name="@CollisionShape3D@325" type="CollisionShape3D" parent="@StaticBody3D@324" unique_id=1527759630]
-shape = SubResource("BoxShape3D_wit05")
 
 [node name="DaveSpawn" type="Marker3D" parent="." unique_id=1344499024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.06, 1.35)

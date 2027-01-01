@@ -7,6 +7,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/objects/ProtectiveGlove.tscn" id="4_glove"]
 
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/worker_walk.tres" id="ambient_walk"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
 height = 2.3857422
 
@@ -37,5 +40,15 @@ bone_name = "Right_hand"
 bone_name = "Bone.005"
 
 [node name="ProtectiveGlove" parent="Andrew/HeadBone/Skeleton3D/LeftGloveAttachment" instance=ExtResource("4_glove")]
+
+
+[node name="AmbientActivity" type="Node" parent="."]
+script = ExtResource("ambient_actor")
+interaction_id = "RetentionWorker"
+approach_path = NodePath("WorkerApproach")
+facing_path = NodePath("Andrew")
+walk_library = ExtResource("ambient_walk")
+work_clip = "Action"
+work_anchor = NodePath("../AndrewsWorkbench")
 
 [editable path="Andrew"]

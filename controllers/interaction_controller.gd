@@ -15,6 +15,7 @@ func enter_room(room: Node3D) -> void:
 	nearby = ""
 
 func update() -> void:
+	game.ambient.sync_interactions()
 	nearby = ""
 	var best := INF
 	if game.phase == "explore":
@@ -49,6 +50,7 @@ func interact(name: String) -> void:
 		else:
 			game.dialogue.resume()
 			return
+	game.ambient.prepare_interaction(name)
 	game.dave.stop()
 	if game.departments.interact(name):
 		return
@@ -94,6 +96,7 @@ func authored_target(key: String) -> Node3D:
 	return marker.get_node_or_null(marker.interaction_target) as Node3D
 
 func handle_click(at: Vector2) -> void:
+	game.ambient.sync_interactions()
 	if game.chapter.handle_world_click(at):
 		return
 	var camera: Camera3D = game.camera
@@ -103,6 +106,7 @@ func handle_click(at: Vector2) -> void:
 	# projected marker remains the fallback for objects without colliders.
 	var actor := actor_hit(origin, direction)
 	if not actor.is_empty():
+		game.ambient.prepare_interaction(actor)
 		var approach: Vector3 = game.objects[actor]
 		if game.dave.position.distance_to(approach) < float(game.interaction_settings.get(actor, {}).get("distance", 1.85)):
 			interact(actor)
@@ -138,6 +142,7 @@ func handle_click(at: Vector2) -> void:
 		if screen_distance < best_screen:
 			best_screen = screen_distance
 			selected = key
+	game.ambient.prepare_interaction(selected)
 	var destination: Vector3 = game.objects[selected] if not selected.is_empty() else game.active_room.to_local(point)
 	game.dave.move_to(destination, selected)
 
@@ -151,6 +156,9 @@ func actor_hit(origin: Vector3, direction: Vector3) -> String:
 		var target := authored_target(key)
 		if is_instance_valid(target) and collider.is_ancestor_of(target):
 			return key
+	for component in game.ambient.components(game.active_room):
+		if component.actor == collider and game.objects.has(component.interaction_id):
+			return component.interaction_id
 	return ""
 
 func register_room(coordinator, room: Node3D, authored_only: bool = false) -> void:
