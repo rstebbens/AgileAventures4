@@ -6,9 +6,11 @@
 	"Dave: Wow. This place is something. I need a set of brake pads.",
 	"Suzy: Brake pads? Right. Have you got the part number?",
 	"Suzy picks up clipboard: I think they're 8472-B. Or is that the mudguard bracket? Hang on. Won't be a minute.",
+	"@dave_animite.handsonhips",
 	"Dave: Does it always take this long?",
 	"Suzy: Only when people don't know the part number. It's normally much quicker than this. I did have a spreadsheet with all the part numbers on it, but someone keeps moving things. Actually, that might have been me.",
 	"Dave: Actually I wanted a front brake, not a rear.",
+	"@dave_animite.handsonhips",
 	"Suzy sighs: Well, you could have said that in the first place."
   ],
   "initial_choices": [
@@ -39,8 +41,8 @@
 	},
 	"B": {
 	  "lines": [
-		"Suzy: No. Why would I? I work in the warehouse. They come in here asking for bits all day. Half the time they don't even know what they're called. What are you getting at?",
-		"Dave: I mean, you must be worn out by the end of the day. You certainly get your step count in.",
+		"Suzy: No. Why would I? I work in the warehouse. They come in here asking for bits all day. Half the time they don't even know what they're called.",
+		"Dave: I mean, you certainly get your step count in.",
 		"Suzy: Tell me about it. And it's always the same bloody parts. They'll come in for a frame, then five minutes later they're back for something else. I suppose if I knew what order they needed everything in, I could put those things together. Never really thought about it. I'd probably need to speak to someone in the factory."
 	  ],
 	  "choices": [

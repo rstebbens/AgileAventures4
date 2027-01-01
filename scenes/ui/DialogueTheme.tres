@@ -1,5 +1,16 @@
 [gd_resource type="Theme" format=3 uid="uid://dhm01bu5aidfj"]
 
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.270588, 0.25098, 0.298039, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="Focus"]
 content_margin_left = 12.0
 content_margin_top = 6.0
@@ -28,17 +39,6 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="Normal"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.188235, 0.168627, 0.211765, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [sub_resource type="StyleBoxFlat" id="Pressed"]
 content_margin_left = 12.0
 content_margin_top = 6.0
@@ -50,12 +50,12 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="Disabled"]
+[sub_resource type="StyleBoxFlat" id="Normal"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.270588, 0.25098, 0.298039, 0.9)
+bg_color = Color(0.188235, 0.168627, 0.211765, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -76,19 +76,18 @@ corner_radius_bottom_left = 6
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_disabled_color = Color(1, 1, 1, 1)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-Button/styles/disabled = SubResource("Disabled")
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/styles/disabled = SubResource("Disabled")
 Button/styles/focus = SubResource("Focus")
 Button/styles/hover = SubResource("Hover")
+Button/styles/hover_pressed = SubResource("Pressed")
 Button/styles/normal = SubResource("Normal")
 Button/styles/pressed = SubResource("Pressed")
-Button/styles/hover_pressed = SubResource("Pressed")
-
 DialogueHint/base_type = &"Button"
-DialogueHint/styles/normal = SubResource("Hint")
-DialogueHint/styles/hover = SubResource("Hint")
-DialogueHint/styles/pressed = SubResource("Hint")
-DialogueHint/styles/hover_pressed = SubResource("Hint")
 DialogueHint/styles/disabled = SubResource("Hint")
+DialogueHint/styles/hover = SubResource("Hint")
+DialogueHint/styles/hover_pressed = SubResource("Hint")
+DialogueHint/styles/normal = SubResource("Hint")
+DialogueHint/styles/pressed = SubResource("Hint")

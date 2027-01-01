@@ -1,23 +1,23 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://biseac8d40t6s"]
 
-[ext_resource type="Script" path="res://scenes/ui/delivery_dashboard.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/ui/delivery_chart.gd" id="2"]
-[ext_resource type="Theme" path="res://scenes/ui/DeliveryDashboardTheme.tres" id="3"]
+[ext_resource type="Script" uid="uid://bmbwuo8o0tc22" path="res://scenes/ui/delivery_dashboard.gd" id="1"]
+[ext_resource type="Script" uid="uid://cnu47iior2yj0" path="res://scenes/ui/delivery_chart.gd" id="2"]
+[ext_resource type="Theme" uid="uid://bdj38xkkga1ci" path="res://scenes/ui/DeliveryDashboardTheme.tres" id="3"]
 
-[node name="DeliveryDashboard" type="CanvasLayer"]
+[node name="DeliveryDashboard" type="CanvasLayer" unique_id=590956304]
 layer = 30
 script = ExtResource("1")
 
-[node name="Surface" type="ColorRect" parent="."]
+[node name="Surface" type="ColorRect" parent="." unique_id=1548572467]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.98, 0.98, 0.97, 1)
 theme = ExtResource("3")
+color = Color(0.98, 0.98, 0.97, 1)
 
-[node name="Margin" type="MarginContainer" parent="Surface"]
+[node name="Margin" type="MarginContainer" parent="Surface" unique_id=1600564482]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,118 +29,137 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="Column" type="VBoxContainer" parent="Surface/Margin"]
+[node name="Column" type="VBoxContainer" parent="Surface/Margin" unique_id=1638196330]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Heading" type="Label" parent="Surface/Margin/Column"]
+[node name="Heading" type="Label" parent="Surface/Margin/Column" unique_id=1199809810]
+custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
-text = "Chrome Plated"
+text = "Velocity Intranet"
 autowrap_mode = 2
 
-[node name="Address" type="Label" parent="Surface/Margin/Column"]
+[node name="Address" type="Label" parent="Surface/Margin/Column" unique_id=1503628662]
+custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
 theme_type_variation = &"BrowserAddress"
 text = "intranet.chromeplated.local"
 autowrap_mode = 2
 
-[node name="Tabs" type="TabContainer" parent="Surface/Margin/Column"]
+[node name="Tabs" type="TabContainer" parent="Surface/Margin/Column" unique_id=1510477713]
 layout_mode = 2
 size_flags_vertical = 3
-tab_alignment = 1
+tab_sizing = 1
+current_tab = 0
 clip_tabs = false
+tab_0/title = "Boring Stats            "
+tab_1/title = "Pretty Graphs               "
 
-[node name="Boring Stats" type="ScrollContainer" parent="Surface/Margin/Column/Tabs"]
+[node name="Boring Stats" type="ScrollContainer" parent="Surface/Margin/Column/Tabs" unique_id=2026717845]
 layout_mode = 2
 horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+metadata/_tab_name = "Boring Stats            "
 
-[node name="Stats" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Boring Stats"]
+[node name="Stats" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Boring Stats" unique_id=882034569]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Order" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+[node name="Order" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats" unique_id=900059629]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
-text = "SALES TARGETS | Halvefords\n1200 bicycles • Delivery: Christmas"
+text = "SALES TARGETS
+1,200 bicycles  
+Delivery: Christmas"
 autowrap_mode = 2
 
-[node name="Strategy" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+[node name="Strategy" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats" unique_id=2069893153]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 text = "Product strategy: Not defined"
 autowrap_mode = 2
 
-[node name="Outcome" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+[node name="Outcome" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats" unique_id=1877446413]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="Metrics" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats"]
+[node name="Metrics" type="Label" parent="Surface/Margin/Column/Tabs/Boring Stats/Stats" unique_id=1655599041]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="Pretty Graph" type="ScrollContainer" parent="Surface/Margin/Column/Tabs"]
+[node name="Pretty Graph" type="ScrollContainer" parent="Surface/Margin/Column/Tabs" unique_id=1389494521]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+metadata/_tab_name = "Pretty Graphs               "
 
-[node name="Details" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph"]
+[node name="Details" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph" unique_id=1717275403]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Summary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
+[node name="Summary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details" unique_id=91282637]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="Chart" type="Control" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
+[node name="Chart" type="Control" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details" unique_id=658585976]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Legend" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
+[node name="Legend" type="VBoxContainer" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details" unique_id=533797921]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Target" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
+[node name="Target" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend" unique_id=962762254]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.086, 0.365, 0.58, 1)
 text = "Required delivery trajectory"
 autowrap_mode = 2
 
-[node name="Actual" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
+[node name="Actual" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend" unique_id=1013488760]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.09, 0.4, 0.27, 1)
 text = "Actual accepted bikes"
 autowrap_mode = 2
 
-[node name="Forecast" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend"]
+[node name="Forecast" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details/Legend" unique_id=395341243]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.28, 0.03, 1)
 text = "Current-rate forecast (dashed)"
 autowrap_mode = 2
 
-[node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details"]
+[node name="ForecastSummary" type="Label" parent="Surface/Margin/Column/Tabs/Pretty Graph/Details" unique_id=1332002024]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="Actions" type="BoxContainer" parent="Surface/Margin/Column"]
+[node name="Actions" type="BoxContainer" parent="Surface/Margin/Column" unique_id=1600395826]
 layout_mode = 2
 theme_override_constants/separation = 8
-vertical = false
 
-[node name="OneDay" type="Button" parent="Surface/Margin/Column/Actions"]
+[node name="OneDay" type="Button" parent="Surface/Margin/Column/Actions" unique_id=2040016467]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Advance 1 day"
 
-[node name="SevenDays" type="Button" parent="Surface/Margin/Column/Actions"]
+[node name="SevenDays" type="Button" parent="Surface/Margin/Column/Actions" unique_id=1151763262]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Advance 7 days"
 
-[node name="Leave" type="Button" parent="Surface/Margin/Column/Actions"]
+[node name="Leave" type="Button" parent="Surface/Margin/Column/Actions" unique_id=668666437]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Leave monitor"

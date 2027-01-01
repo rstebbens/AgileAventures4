@@ -29,11 +29,12 @@
 	],
 	"recruitment": [
 		"HELEN: You want me to increase the headcount budget?",
-		"DAVE: Well, if we're spending more money compensating for not having enough people, wouldn't that make sense?",
+		"DAVE: Well, wouldn't that make sense?",
 		"HELEN: I'd have to move money between budgets. Ordinarily that would require a budget reconciliation...",
 		"DAVE: Right, so...",
 		"HELEN: ...although last year we introduced a slightly different approach to moving money between cost centres...",
-		"@dave_camera"
+		"@dave_camera",
+		"@dave_animate.handsonhops"
 	],
 	"recruitment_intervention": {
 		"choices": [
@@ -82,12 +83,13 @@
 			"HELEN: I'm sure the factory will sort something out.",
 			"DAVE: Have we got a training programme?",
 			"HELEN: We used to.",
-			"@dave_camera"
+			"@dave_camera",
+			"@dave_expression.sad:4"
 		],
 		[
 			"DAVE: Leave it with me for now.",
-			"HELEN: Fine. I'll leave the money where it is.",
-			"DAVE: I'll come back to you."
+			"HELEN: Fine. I'll leave the money where it is."
+			"@helen_animate.thinking"
 		]
 	],
 	"retention": {
@@ -117,7 +119,8 @@
 			"closing": [
 				"DAVE: Have we asked the people who haven't left yet?",
 				"HELEN: No. We normally wait until they've resigned.",
-				"@dave_camera"
+				"@dave_camera",
+				"@dave_brow.left.low:6"
 			]
 		},
 		"choices": [
@@ -134,7 +137,8 @@
 			"HELEN: Of course. We need to incentivise people to sell bicycles.",
 			"DAVE: But not to build them?",
 			"HELEN: That's what we pay them a salary for.",
-			"@dave_camera"
+			"@dave_camera",
+			"@dave_brow.left.low:6",
 		],
 		"deferred": {
 			"B": "C4-09",

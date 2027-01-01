@@ -1,7 +1,7 @@
 {
   "Speed": {
 	"lines": [
-	  "KEVIN: Morning. You're the management consultant, then? Martin said someone was coming down to improve our productivity. We're actually producing them 30% faster now. Bloody shame about the brakes, though.",
+	  "KEVIN: Morning. You're the management consultant, then? We're actually producing them 30% faster now. Bloody shame about the brakes, though.",
 	  "DAVE: Why are we not including brakes?",
 	  "KEVIN: Martin told us speed was the priority. Brake installation was slowing down the assembly line, so we removed that step. Look, we're exceeding our production targets now. Isn't that what you wanted?",
 	  "DAVE: Not exactly. Did you not think about stopping?",
@@ -9,7 +9,8 @@
 	  "@dave_brow.left.high:10",
 	  "@dave_expression.sad:10",
 	  "@dave_animate.facepalm",
-	  "KEVIN: Stopping the bikes or stopping production? Neither seemed particularly high on management's list of priorities. We did raise concerns, but Martin said we had a Christmas deadline and needed to stop putting obstacles in the way. So, what would you like us to do differently?"
+	  "@kevin_animate.foldarms",
+	  "KEVIN: Stopping the bikes or stopping production? We did raise concerns, but Martin said we had a Christmas deadline and needed to stop putting obstacles in the way."
 	],
 	"options": [
 	  {

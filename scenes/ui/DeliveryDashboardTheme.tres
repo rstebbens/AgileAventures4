@@ -1,4 +1,59 @@
-[gd_resource type="Theme" load_steps=11 format=3]
+[gd_resource type="Theme" format=3 uid="uid://bdj38xkkga1ci"]
+
+[sub_resource type="StyleBoxFlat" id="Address"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.9, 0.9, 0.92, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
+bg_color = Color(0.93, 0.92, 0.94, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.49, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+bg_color = Color(0.8, 0.75, 0.86, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
+bg_color = Color(0.36, 0.23, 0.49, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.87, 0.86, 0.89, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="Page"]
 content_margin_left = 16.0
@@ -6,6 +61,15 @@ content_margin_top = 16.0
 content_margin_right = 16.0
 content_margin_bottom = 16.0
 bg_color = Color(0.98, 0.98, 0.97, 1)
+
+[sub_resource type="StyleBoxFlat" id="HoveredTab"]
+content_margin_left = 6.0
+content_margin_top = 14.0
+content_margin_right = 6.0
+content_margin_bottom = 14.0
+bg_color = Color(0.8, 0.75, 0.86, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
 
 [sub_resource type="StyleBoxFlat" id="SelectedTab"]
 content_margin_left = 6.0
@@ -27,93 +91,29 @@ bg_color = Color(0.87, 0.86, 0.89, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 
-[sub_resource type="StyleBoxFlat" id="HoveredTab"]
-content_margin_left = 6.0
-content_margin_top = 14.0
-content_margin_right = 6.0
-content_margin_bottom = 14.0
-bg_color = Color(0.8, 0.75, 0.86, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-
-[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.87, 0.86, 0.89, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxFlat" id="ButtonHover"]
-bg_color = Color(0.8, 0.75, 0.86, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
-bg_color = Color(0.36, 0.23, 0.49, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
-bg_color = Color(0.93, 0.92, 0.94, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxFlat" id="Focus"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.36, 0.23, 0.49, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxFlat" id="Address"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.9, 0.9, 0.92, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-
 [resource]
 default_font_size = 22
-Label/colors/font_color = Color(0.07, 0.06, 0.08, 1)
 BrowserAddress/base_type = &"Label"
 BrowserAddress/colors/font_color = Color(0.28, 0.26, 0.3, 1)
 BrowserAddress/styles/normal = SubResource("Address")
 Button/colors/font_color = Color(0.07, 0.06, 0.08, 1)
-Button/colors/font_hover_color = Color(0.07, 0.06, 0.08, 1)
-Button/colors/font_focus_color = Color(0.07, 0.06, 0.08, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_disabled_color = Color(0.4, 0.38, 0.43, 1)
-Button/styles/normal = SubResource("ButtonNormal")
-Button/styles/hover = SubResource("ButtonHover")
-Button/styles/pressed = SubResource("ButtonPressed")
-Button/styles/hover_pressed = SubResource("ButtonPressed")
+Button/colors/font_focus_color = Color(0.07, 0.06, 0.08, 1)
+Button/colors/font_hover_color = Color(0.07, 0.06, 0.08, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
 Button/styles/disabled = SubResource("ButtonDisabled")
 Button/styles/focus = SubResource("Focus")
-TabContainer/font_sizes/font_size = 22
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/hover_pressed = SubResource("ButtonPressed")
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/pressed = SubResource("ButtonPressed")
+Label/colors/font_color = Color(0.07, 0.06, 0.08, 1)
+TabContainer/colors/font_hovered_color = Color(0.07, 0.06, 0.08, 1)
 TabContainer/colors/font_selected_color = Color(1, 1, 1, 1)
 TabContainer/colors/font_unselected_color = Color(0.07, 0.06, 0.08, 1)
-TabContainer/colors/font_hovered_color = Color(0.07, 0.06, 0.08, 1)
+TabContainer/font_sizes/font_size = 22
 TabContainer/styles/panel = SubResource("Page")
+TabContainer/styles/tab_hovered = SubResource("HoveredTab")
 TabContainer/styles/tab_selected = SubResource("SelectedTab")
 TabContainer/styles/tab_unselected = SubResource("InactiveTab")
-TabContainer/styles/tab_hovered = SubResource("HoveredTab")

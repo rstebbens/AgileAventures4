@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="14_approach"]
 [ext_resource type="PackedScene" uid="uid://c6xqxrypfgqll" path="res://scenes/characters/Kevin.tscn" id="14_dpejm"]
 [ext_resource type="PackedScene" uid="uid://cgxfvdyny1m2r" path="res://scenes/characters/Andrew.tscn" id="15_tdhd4"]
-[ext_resource type="Script" path="res://scenes/components/factory_recruitment.gd" id="factory_recruitment"]
+[ext_resource type="Script" uid="uid://d4jedevewl4ap" path="res://scenes/components/factory_recruitment.gd" id="factory_recruitment"]
 [ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
@@ -210,7 +210,6 @@ transform = Transform3D(0.999007, 0, 0.044561, 0, 1, 0, -0.044561, 0, 0.999007, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0, -3.22)
 
 [node name="PaulsWorkbennch" parent="." unique_id=198950099 instance=ExtResource("10_bench")]
-visible = false
 process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9933106, 0, -3.22)
 visible = false

@@ -18,7 +18,8 @@
 	],
 	"research": [
 	  "RESEARCH: Twelve children surveyed. Preferred gear count: 27.",
-	  "DAVE: That is a sample size, not a strategy."
+	  "DAVE: That is a sample size, not a strategy.",
+	  "@dave_animate.thinking"
 	],
 	"order": [
 	  "HALVEFORDS ORDER: 1,200 bicycles. Christmas deadline.",
@@ -36,7 +37,8 @@
 	"SC003": [
 	  "DAVE: Three bikes produced. Three rejected. We have been busy, but achieved absolutely nothing.",
 	  "MARTIN: So what do we do differently?",
-	  "DAVE: We need a strategy. Take a look at the new flip chart."
+	  "DAVE: We need a strategy. Take a look at the new flip chart.",
+	 "@dave_animate.thinking",
 	],
 	"SC004": [
 	  "DAVE: We know what we need to achieve: 1,200 bikes for Halvefords. What we have not agreed is how.",
@@ -94,18 +96,19 @@
 	  "FACTORY: Bicycles move through assembly at record speed.",
 	  "WORKER: We've removed the brake installation step.",
 	  "@dave_camera",
+	  "@dave_expression.sad:10",
 	  "DAVE: No brakes. What could possibly slow us down?"
 	],
 	"Comfort": [
 	  "FACTORY: Premium suspension is fitted to every bicycle.",
 	  "WORKER: Nobody asked for it, and production takes twice as long.",
-	  "@dave_camera",
+	  "@dave_camera", "@dave_expression.sad:10",
 	  "DAVE: We're solving a problem nobody has."
 	],
 	"Cost": [
 	  "FACTORY: Every bicycle receives basic working brakes.",
 	  "WORKER: Better stopping power is available on subscription.",
-	  "@dave_camera",
+	  "@dave_camera", "@dave_expression.sad:10",
 	  "DAVE: Brakes as a service. Of course."
 	]
   },
