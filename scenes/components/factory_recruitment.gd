@@ -1,10 +1,12 @@
 extends Node3D
 ## Presentation only: the first hire is represented by an authored factory actor.
+const SuggestionVisibility = preload("res://scenes/components/suggestion_visibility.gd")
 @export var recruited_worker: CharacterBody3D
 @export var paul_tool_station: Node3D
 @export var repaired_spanner_jaw: Node3D
 
 func refresh_recruitment(state) -> void:
+	SuggestionVisibility.refresh_under(self, state)
 	if is_instance_valid(repaired_spanner_jaw):
 		repaired_spanner_jaw.visible = state.suggestion_completed("tools")
 	if not is_instance_valid(recruited_worker):

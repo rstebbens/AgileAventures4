@@ -15,6 +15,9 @@
 [ext_resource type="Script" uid="uid://d4jedevewl4ap" path="res://scenes/components/factory_recruitment.gd" id="factory_recruitment"]
 [ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/coffee_station.tscn" id="coffee_station"]
+[ext_resource type="Script" path="res://scenes/components/suggestion_visibility.gd" id="suggestion_visibility"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mt5mw"]
 albedo_color = Color(0.603922, 0.607843, 0.592157, 1)
 roughness = 0.85
@@ -214,6 +217,17 @@ process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9933106, 0, -3.22)
 visible = false
 
+[node name="CoffeeMachine" parent="." instance=ExtResource("coffee_station")]
+process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.45, 0, -3.0)
+visible = false
+script = ExtResource("suggestion_visibility")
+suggestion_id = "coffee_machine"
+disable_when_hidden = true
+
+[node name="Coffee" parent="CoffeeMachine" index="4"]
+interaction_id = ""
+
 [node name="SafetyDashboard" parent="." unique_id=2044123780 instance=ExtResource("11_safety")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.7, -3.52)
 visible = false
@@ -248,3 +262,5 @@ transform = Transform3D(-0.89571124, 0, 0.08775753, 0, 0.9, 0, -0.08775753, 0, -
 
 [editable path="BoardroomDoor"]
 [editable path="WalkableArea"]
+
+[editable path="CoffeeMachine"]

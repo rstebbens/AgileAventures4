@@ -34,7 +34,7 @@
 		"DAVE: Right, so...",
 		"HELEN: ...although last year we introduced a slightly different approach to moving money between cost centres...",
 		"@dave_camera",
-		"@dave_animate.handsonhops"
+		"@dave_animate.handsonhips"
 	],
 	"recruitment_intervention": {
 		"choices": [
@@ -88,7 +88,7 @@
 		],
 		[
 			"DAVE: Leave it with me for now.",
-			"HELEN: Fine. I'll leave the money where it is."
+			"HELEN: Fine. I'll leave the money where it is.",
 			"@helen_animate.thinking"
 		]
 	],
@@ -138,7 +138,7 @@
 			"DAVE: But not to build them?",
 			"HELEN: That's what we pay them a salary for.",
 			"@dave_camera",
-			"@dave_brow.left.low:6",
+			"@dave_brow.left.low:6"
 		],
 		"deferred": {
 			"B": "C4-09",

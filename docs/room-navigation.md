@@ -32,3 +32,9 @@ Room access, exit registration and narrative availability remain separate from t
 ## Worker interaction markers
 
 Chapter 4 locates the retention worker's authored `InteractionPoint` marker by its Inspector interaction ID (`RetentionWorker`), recursively within the factory. The marker may be renamed or nested under its character. Set `interaction_target` and `highlight_mesh` relative to the marker in the Inspector; for a marker directly under Andrew, the target is `..`. This single target drives the worker conversation and goggles visibility. The finance and worker-improvements regressions cover registration, marker renaming, target resolution and safety effects.
+
+## Suggestion-driven physical improvements
+
+For a new visual improvement, place an independently editable Node3D in the room (or on a character's bone attachment), set it hidden initially, and attach `scenes/components/suggestion_visibility.gd`. Set **Suggestion Id** to the stable ID in `content/chapter_04.json` and **Approved Decision** to its action ID (normally `approve`). Enable **Disable When Hidden** for a prop with collision or processing. Do not add another state flag or check the objective label. The factory synchronises these props on approval, entry and production-day changes; warehouse braces synchronise on approval and entry. Both workers use the same goggles scene. Recruitment-dependent workbench logic remains with factory recruitment.
+
+The factory coffee machine reuses the coffee station scene and is decorative only; it is not interactable until a separate interaction is designed. Its day-three approval has no production modifier but consumes that day's suggestion slot.
