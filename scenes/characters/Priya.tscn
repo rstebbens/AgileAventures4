@@ -28,7 +28,7 @@ script = ExtResource("3_face")
 one_shot = true
 
 [node name="Approach" type="Marker3D" parent="." unique_id=826764560]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.026)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.802833, -1.026)
 script = ExtResource("4_interaction")
 interaction_id = "Priya"
 prompt_text = "Talk to Priya"

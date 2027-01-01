@@ -6,11 +6,11 @@
 	"Dave: Wow. This place is something. I need a set of brake pads.",
 	"Suzy: Brake pads? Right. Have you got the part number?",
 	"Suzy picks up clipboard: I think they're 8472-B. Or is that the mudguard bracket? Hang on. Won't be a minute.",
-	"@dave_animite.handsonhips",
+	"@dave_animate.handsonhips",
 	"Dave: Does it always take this long?",
 	"Suzy: Only when people don't know the part number. It's normally much quicker than this. I did have a spreadsheet with all the part numbers on it, but someone keeps moving things. Actually, that might have been me.",
 	"Dave: Actually I wanted a front brake, not a rear.",
-	"@dave_animite.handsonhips",
+	"@dave_animate.handsonhips",
 	"Suzy sighs: Well, you could have said that in the first place."
   ],
   "initial_choices": [

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/components/suggestion_visibility.gd" id="suggestion_visibility"]
+
 [sub_resource type="StandardMaterial3D" id="GloveMaterial"]
 albedo_color = Color(0.14, 0.22, 0.31, 1)
 roughness = 0.85
@@ -17,6 +19,8 @@ height = 0.09
 
 [node name="ProtectiveGlove" type="Node3D"]
 visible = false
+script = ExtResource("suggestion_visibility")
+suggestion_id = "andrew_gloves"
 
 [node name="Palm" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.075, 0)

@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dw15sbucl6ioy" path="res://scenes/characters/Simon.glb" id="1_am3fa"]
 [ext_resource type="Script" uid="uid://dxupqxmpes6vu" path="res://controllers/idle_actor.gd" id="2_aui64"]
 
+[ext_resource type="PackedScene" uid="uid://5uowol486ewg" path="res://scenes/objects/SafetyGoggles.tscn" id="3_goggles"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
 height = 2.3857422
 
@@ -17,3 +19,11 @@ shape = SubResource("CylinderShape3D_142kb")
 
 [node name="Marker3D" type="Marker3D" parent="." unique_id=287070905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15931797, 0, -0.29184437)
+
+[node name="GogglesAttachment" type="BoneAttachment3D" parent="Paul/HeadBone/Skeleton3D"]
+bone_name = "Head-obj"
+
+[node name="SafetyGoggles" parent="Paul/HeadBone/Skeleton3D/GogglesAttachment" instance=ExtResource("3_goggles")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.004, 1.064, -0.055)
+
+[editable path="Paul"]

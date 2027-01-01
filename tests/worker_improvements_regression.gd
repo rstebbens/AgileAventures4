@@ -128,6 +128,12 @@ func verify_worker_idle_scenes(tree: SceneTree) -> void:
 
 func play(game, route: int) -> void:
 	var state = game.state
+	# Exercise both approval orders: Paul already employed and Paul joining later.
+	if route == 1:
+		check.call(state.recruit("skilled"), "Recruit Paul before safety approval")
+		var recruitment_arrival: int = state.workforce.hires[0].arrival
+		while state.production.elapsed_days < recruitment_arrival:
+			state.advance_production_day()
 	var day: int = state.production.elapsed_days
 	var data: Dictionary = game.chapter_04.data
 	var room: Node3D = game.factory_root
@@ -135,6 +141,15 @@ func play(game, route: int) -> void:
 	var board: Label3D = room.get_node("SafetyDashboard/Reported")
 	var retention_actor: Node3D = game.chapter_04.retention_worker()
 	var goggles: Node3D = retention_actor.find_child("SafetyGoggles", true, false) if retention_actor else null
+	var paul: Node3D = room.recruited_worker
+	var paul_goggles: Node3D = paul.find_child("SafetyGoggles", true, false)
+	var coffee_machine: Node3D = room.get_node("CoffeeMachine")
+	check.call(is_instance_valid(paul_goggles) and not paul_goggles.visible, "Paul starts without goggles")
+	if not is_instance_valid(paul_goggles):
+		return
+	var paul_attachment := paul_goggles.get_parent() as BoneAttachment3D
+	check.call(is_instance_valid(paul_attachment) and paul_attachment.bone_name == "Head-obj" and paul_attachment.bone_idx >= 0, "Paul goggles use the native head bone")
+	check.call(not coffee_machine.visible and coffee_machine.process_mode == Node.PROCESS_MODE_DISABLED and not game.objects.has("Coffee"), "Unapproved coffee machine is inactive and not interactive")
 	var bandage: Node3D = room.find_child("Bandage", true, false)
 	check.call(is_instance_valid(bandage) and bandage.visible, "Chapter 4 reveals Kevin's bandaged hand before the injury dialogue")
 	if route == 0 and is_instance_valid(bandage):
@@ -156,7 +171,7 @@ func play(game, route: int) -> void:
 	check.call(board.text.begins_with("7" if route == 1 else "0"), "Dashboard displays selected reporting outcome")
 	# Native pointer clicks exercise the menu/confirmation, not just the state method.
 	game.interactions.interact("SuggestionBox")
-	await ui.expect_question(game, "C4_SUGGESTION_MENU", ["Safety goggles", "Fire Dave", "Leave"])
+	await ui.expect_question(game, "C4_SUGGESTION_MENU", ["Safety goggles", "Fire Dave", "More notes", "Leave"] if route == 1 else ["Safety goggles", "Fire Dave", "Leave"])
 	await ui.select_response(game, "Fire Dave")
 	check.call(game.panel.note_style and game.message.text == "Fire Dave.", "Comic note is handwritten and readable")
 	await ui.select_response(game, "Back to suggestions")
@@ -164,12 +179,14 @@ func play(game, route: int) -> void:
 	await ui.expect_question(game, "C4_SUGGESTION_goggles", ["Buy the goggles.", "Back to suggestions", "Leave"])
 	check.call(game.panel.note_style, "Goggles note has paper presentation")
 	await ui.select_response(game, "Leave")
-	check.call(not state.suggestion_completed("goggles") and state.production.elapsed_days == day, "Deferral does not consume day")
+	check.call(not state.suggestion_completed("goggles") and not goggles.visible and not paul_goggles.visible and state.production.elapsed_days == day, "Deferral does not consume day")
 	game.interactions.interact("SuggestionBox")
 	await ui.select_response(game, "Safety goggles")
 	await ui.select_response(game, "Buy the goggles.", true)
-	check.call(state.suggestion_completed("goggles") and goggles.visible and state.production.elapsed_days == day, "Goggles appear instantly; no day passes")
+	check.call(state.suggestion_completed("goggles") and goggles.visible and paul_goggles.visible and state.production.elapsed_days == day, "Goggles appear instantly; no day passes")
 	check.call(state.progress.objectives.health_safety.completed, "Goggles alone complete safety")
+	if route == 1:
+		check.call(paul.visible and paul_goggles.is_visible_in_tree(), "Already employed Paul wears approved goggles")
 	game.interactions.interact("SuggestionBox")
 	await ui.read_lines(game)
 	check.call(state.improvements.suggestion_lock_explained and game.message.text.contains("Advance a production day"), "Dave explains lock and menu shows progress")
@@ -194,6 +211,23 @@ func play(game, route: int) -> void:
 	for tick in range(3):
 		state.advance_production_day()
 	day += 3
+	# Exercise the actual suggestion-box controls and resulting prop, not only a flag.
+	var coffee_capacity: float = state.daily_capacity()
+	game.interactions.interact("SuggestionBox")
+	await ui.select_response(game, "More notes")
+	await ui.select_response(game, "Coffee machine")
+	await ui.expect_question(game, "C4_SUGGESTION_coffee_machine", ["Buy the coffee machine.", "Back to suggestions", "Leave"])
+	await ui.select_response(game, "Leave")
+	check.call(not coffee_machine.visible and not state.suggestion_completed("coffee_machine"), "Deferring coffee keeps the machine hidden")
+	game.interactions.interact("SuggestionBox")
+	await ui.select_response(game, "More notes")
+	await ui.select_response(game, "Coffee machine")
+	await ui.select_response(game, "Buy the coffee machine.", true)
+	check.call(coffee_machine.visible and coffee_machine.process_mode == Node.PROCESS_MODE_INHERIT and state.suggestion_completed("coffee_machine"), "Approval actually installs the coffee machine")
+	check.call(state.production.elapsed_days == day and is_equal_approx(state.daily_capacity(), coffee_capacity), "Coffee approval has no extra production effect or day advance")
+	check.call(not state.commit_worker_suggestion("coffee_machine", "approve") and state.suggestion_day_locked(), "Coffee shares the daily lock")
+	state.advance_production_day()
+	day += 1
 	# Independent shelf fix remains available even when other notes are not resolved.
 	check.call(state.commit_worker_suggestion("shelving", "approve"), "Optional shelving available on day four")
 	game.chapter_04.refresh_factory()
@@ -204,7 +238,7 @@ func play(game, route: int) -> void:
 	check.call(braces.size() == 10 and braces.all(func(n): return n.visible), "All shelving braces persist on warehouse entry")
 	game.interactions.interact("BoardroomExit")
 	game.interactions.interact("FactoryDoor")
-	check.call(box.visible and goggles.visible and board.text.begins_with("7" if route == 1 else "0"), "Factory visual state persists on revisit")
+	check.call(box.visible and goggles.visible and coffee_machine.visible and board.text.begins_with("7" if route == 1 else "0"), "Factory visual state persists on revisit")
 	if route == 0:
 		var tool_station: Node3D = room.paul_tool_station
 		check.call(is_instance_valid(tool_station) and not tool_station.visible and tool_station.process_mode == Node.PROCESS_MODE_DISABLED, "Paul's existing workbench hidden and collision disabled")
@@ -212,6 +246,7 @@ func play(game, route: int) -> void:
 		var arrival: int = state.workforce.hires[0].arrival
 		while state.production.elapsed_days < arrival:
 			state.advance_production_day()
+		check.call(paul.visible and paul_goggles.is_visible_in_tree(), "Paul arrives already wearing approved goggles")
 		check.call(state.suggestion_available("paul_tools") and not tool_station.visible, "Paul arrives but tools remain hidden")
 		check.call(state.commit_worker_suggestion("paul_tools", "approve"), "Paul's available request implements")
 		game.chapter_04.refresh_factory()
