@@ -6,6 +6,7 @@ var data: Dictionary = {}
 var lines: Array[String] = []
 const Suggestions = preload("res://scenes/suggestion_catalogue.gd")
 const NOTES_PER_PAGE := 2
+const SuggestionVisibility = preload("res://scenes/components/suggestion_visibility.gd")
 
 func setup(controller) -> void:
 	game = controller
@@ -116,8 +117,6 @@ func refresh_factory() -> void:
 	var room = game.factory_root
 	var board = room.get_node_or_null("SafetyDashboard")
 	var box = room.get_node_or_null("SuggestionBox")
-	var worker = retention_worker()
-	var goggles = worker.find_child("SafetyGoggles", true, false) if worker else null
 	var bandage = room.find_child("Bandage", true, false)
 	if bandage:
 		bandage.visible = game.state.unlocked_chapter() >= 4
@@ -127,11 +126,6 @@ func refresh_factory() -> void:
 		var count: int = game.state.reported_incidents()
 		reported.text = "%d REPORTED INCIDENTS" % count
 		reported.modulate = Color(1.0, 0.25, 0.25) if count else Color(0.45, 1.0, 0.4)
-	if goggles:
-		goggles.visible = game.state.suggestion_completed("goggles")
-	if worker:
-		for gloves in worker.find_children("ProtectiveGlove", "Node3D", true, false):
-			gloves.visible = game.state.suggestion_completed("andrew_gloves")
 	if room.has_method("refresh_recruitment"):
 		room.refresh_recruitment(game.state)
 	if box:
@@ -144,8 +138,7 @@ func refresh_factory() -> void:
 			game.interact_meshes["SuggestionBox"] = box.get_node("Box")
 
 func refresh_warehouse(room: Node3D) -> void:
-	for brace in room.find_children("SafetyBrace", "Node3D", true, false):
-		brace.visible = game.state.suggestion_completed("shelving")
+	SuggestionVisibility.refresh_under(room, game.state)
 
 func show_safety() -> void:
 	var spoken: Array[String] = []

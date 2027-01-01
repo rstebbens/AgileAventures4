@@ -152,7 +152,7 @@ static func check_monitor(tree: SceneTree, check: Callable) -> void:
 	tree.root.add_child(dashboard)
 	var initial := State.new()
 	dashboard.bind_state(initial)
-	check.call(dashboard.tabs.get_tab_count() == 2 and dashboard.tabs.get_tab_title(0) == "Boring Stats" and dashboard.tabs.get_tab_title(1) == "Pretty Graph", "Both tabs available from Chapter 1")
+	check.call(dashboard.tabs.get_tab_count() == 2 and dashboard.tabs.get_tab_control(0).name == "Boring Stats" and dashboard.tabs.get_tab_control(1).name == "Pretty Graph", "Both tabs available from Chapter 1")
 	check.call(dashboard.strategy_label.text == "Product strategy: Not defined" and "1200 bicycles" in dashboard.order_label.text, "Initial sales targets and strategy")
 	check.call(dashboard.chart.actual_points.is_empty() and dashboard.chart.forecast_points.is_empty(), "Initial graph contains only required target")
 	check.call(dashboard.one_day.disabled and dashboard.seven_days.disabled, "Chapter 1 advance disabled")

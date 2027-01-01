@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://bsx1il1pqh7jg" path="res://controllers/character_face.gd" id="3_face"]
 [ext_resource type="Script" uid="uid://djcx0as5iyq5i" path="res://scenes/components/interaction_point.gd" id="4_interaction"]
 
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2gtyt"]
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=173845332 groups=["stage_actor_priya"]]
@@ -28,7 +30,7 @@ script = ExtResource("3_face")
 one_shot = true
 
 [node name="Approach" type="Marker3D" parent="." unique_id=826764560]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.026)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.802833, -1.026)
 script = ExtResource("4_interaction")
 interaction_id = "Priya"
 prompt_text = "Talk to Priya"
@@ -37,3 +39,9 @@ interaction_target = NodePath("../InteractionTarget")
 
 [node name="InteractionTarget" type="Marker3D" parent="." unique_id=80866736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="AmbientActivity" type="Node" parent="."]
+script = ExtResource("ambient_actor")
+interaction_id = "Priya"
+facing_path = NodePath("Node3D")
+approach_path = NodePath("Approach")

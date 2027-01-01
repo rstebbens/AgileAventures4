@@ -15,15 +15,16 @@ var rest_override := Vector2.ZERO
 var navigator = preload("res://scenes/player_navigation.gd").new()
 var path := PackedVector3Array()
 var waypoint := 0
-var pause_left := 1.0
 var engaged := false
 var scripted := false
 var scripted_goal := Vector3.ZERO
 var scripted_success := false
-var last_marker: Node3D
 
 func _ready() -> void:
 	idle()
+	var ambient = get_node_or_null("AmbientActivity")
+	if ambient and is_instance_valid(patrol_points):
+		ambient.preferred_points = get_path_to(patrol_points)
 
 func idle() -> void:
 	var clip := _clip("Idle")
@@ -57,18 +58,24 @@ func apply_productivity(multiplier: float, decision: String) -> void:
 			"A": rest_override = alphabetical_rest
 			"B": rest_override = assembly_rest
 			"C": rest_override = list_rest
+	var ambient = get_node_or_null("AmbientActivity")
+	if ambient:
+		ambient.multiplier = productivity_multiplier
+		ambient.dwell_seconds = rest_override if rest_override != Vector2.ZERO else Vector2(pause_min, pause_max)
 
 func set_engaged(value: bool) -> void:
 	if engaged == value:
 		return
 	engaged = value
+	var ambient = get_node_or_null("AmbientActivity")
+	if ambient and value:
+		ambient.suspend()
 	path.clear()
 	waypoint = 0
-	pause_left = pause_min
 	idle()
 
 func _physics_process(delta: float) -> void:
-	if (engaged and not scripted) or not is_visible_in_tree() or not is_instance_valid(patrol_points):
+	if not scripted or not is_visible_in_tree():
 		return
 	if waypoint >= path.size():
 		if scripted:
@@ -76,22 +83,7 @@ func _physics_process(delta: float) -> void:
 			scripted = false
 			idle()
 			return
-		pause_left -= delta
-		if pause_left > 0.0:
-			return
-		var choices: Array[Node3D] = []
-		for marker in patrol_points.get_children():
-			if marker is Marker3D and marker != last_marker:
-				choices.append(marker)
-		if choices.is_empty():
-			return
-		last_marker = choices.pick_random()
-		path = navigator.route(self, last_marker.global_position, get_parent_node_3d().to_global(Vector3(0, 0.06, 0)).y)
-		waypoint = 0
-		pause_left = randf_range(rest_override.x, rest_override.y) if rest_override != Vector2.ZERO else randf_range(pause_min, pause_max)
-		if path.is_empty():
-			idle()
-			return
+		return
 	var direction := path[waypoint] - global_position
 	direction.y = 0.0
 	if direction.length() < 0.08:

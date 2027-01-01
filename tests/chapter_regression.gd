@@ -22,6 +22,7 @@ func _initialize() -> void:
 func run() -> void:
 	await preload("res://tests/intro_regression.gd").run(self, check)
 	await preload("res://tests/walkable_area_regression.gd").run(self, check)
+	await preload("res://tests/ambient_activity_regression.gd").run(self, check)
 	preload("res://tests/room_colour_regression.gd").run(check)
 	preload("res://tests/snapshot_regression.gd").run(self, check)
 	await preload("res://tests/dave_facing_regression.gd").run(self, check)
