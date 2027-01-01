@@ -10,6 +10,7 @@ var content = preload("res://scenes/narrative_content.gd").new()
 var item_usage = preload("res://controllers/item_usage.gd").new()
 var state = preload("res://scenes/game_state.gd").new()
 var dialogue = preload("res://controllers/dialogue_session.gd").new()
+var ambient = preload("res://controllers/ambient_activity.gd").new()
 var interactions = preload("res://controllers/interaction_controller.gd").new()
 var diagnostics = preload("res://debug/world_diagnostics.gd").new()
 const PlayerController = preload("res://scenes/characters/Dave.gd")
@@ -63,6 +64,7 @@ func _ready() -> void:
 	chapter_03.setup(self)
 	chapter_04.setup(self)
 	_make_ui()
+	ambient.setup(self)
 	interactions.setup(self)
 	print("AA4 startup ready (ms): ", Time.get_ticks_msec() - startup_started)
 	if OS.is_debug_build():
@@ -102,6 +104,7 @@ func _make_ui() -> void:
 
 func _physics_process(delta: float) -> void:
 	chapter_03.refresh_interactions()
+	ambient.tick(delta)
 	var destination := dave.tick_movement(delta, phase == "explore", notebook.visible or dialogue.drag_active, phase == "scanning", camera_controls, objects, interaction_settings)
 	if not destination.is_empty():
 		interactions.interact(destination)
@@ -166,6 +169,7 @@ func _load_rooms() -> void:
 
 func enter_room(room: Node3D, spawn: Vector3) -> void:
 	var previous := active_room
+	ambient.suspend_room(previous)
 	room.process_mode = Node.PROCESS_MODE_INHERIT
 	room.show()
 	dave.enter_room(room, spawn)
@@ -174,4 +178,5 @@ func enter_room(room: Node3D, spawn: Vector3) -> void:
 	previous.process_mode = Node.PROCESS_MODE_DISABLED
 	active_room = room
 	dialogue.close()
+	ambient.sync_interactions()
 	interactions.update()

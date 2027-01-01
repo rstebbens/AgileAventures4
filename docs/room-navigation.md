@@ -38,3 +38,14 @@ Chapter 4 locates the retention worker's authored `InteractionPoint` marker by i
 For a new visual improvement, place an independently editable Node3D in the room (or on a character's bone attachment), set it hidden initially, and attach `scenes/components/suggestion_visibility.gd`. Set **Suggestion Id** to the stable ID in `content/chapter_04.json` and **Approved Decision** to its action ID (normally `approve`). Enable **Disable When Hidden** for a prop with collision or processing. Do not add another state flag or check the objective label. The factory synchronises these props on approval, entry and production-day changes; warehouse braces synchronise on approval and entry. Both workers use the same goggles scene. Recruitment-dependent workbench logic remains with factory recruitment.
 
 The factory coffee machine reuses the coffee station scene and is decorative only; it is not interactable until a separate interaction is designed. Its day-three approval has no production modifier but consumes that day's suggestion slot.
+
+
+## Ambient NPC activity (#155)
+
+Each eligible room-owned NPC has an editable `AmbientActivity` child using [ambient_actor.gd](../scenes/components/ambient_actor.gd). Its Inspector settings control walk/idle/work clips, walking speed, animation speed, idle pause range, facing node, interaction marker, optional preferred destinations and work anchor. It uses the same physics-aware route planner and room envelope as Dave; no separate navigation mesh or room-specific roaming code is required. Suzy retains her scripted walk and existing patrol markers and speed modifier.
+
+The room coordinator runs only visible, processing-enabled actors in the active room. It budgets one new route per physics tick, pauses ambient activity for scripted phases and while Dave approaches or stands near a character, and keeps registered interaction positions current. Paul participates only after arrival. Ambient movement does not change gameplay state or advance time.
+
+Andrew and Paul use a shared editable walk AnimationLibrary derived from the existing factory worker walk. Martin uses compatible lower-body walk tracks adapted from Dave's existing animation. Their original idle, dialogue and work clips remain available. Work clips run only near visible work anchors and while stationary; tune visual alignment in the editor if needed.
+
+[ambient_activity_regression.gd](../tests/ambient_activity_regression.gd) exercises actual movement and animation on all seven NPCs, room bounds, hidden and recruited actors, work animation, inactive rooms, live interaction targets, scripted suspension and production-day isolation.

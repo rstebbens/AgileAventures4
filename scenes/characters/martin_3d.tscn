@@ -3,7 +3,23 @@
 [ext_resource type="PackedScene" uid="uid://b3rsk6av3gpgv" path="res://Models/MartinRigged.glb" id="1_eve1r"]
 [ext_resource type="Script" uid="uid://lxe6kf7u21sk" path="res://scenes/characters/martin.gd" id="2_martin"]
 
-[node name="Martin3D" type="Node3D" unique_id=1926174968 groups=["stage_actor_martin"]]
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/martin_walk.tres" id="ambient_walk"]
+
+[sub_resource type="BoxShape3D" id="AmbientBody"]
+size = Vector3(0.65, 1.7, 0.65)
+
+[node name="Martin3D" type="CharacterBody3D" unique_id=1926174968 groups=["stage_actor_martin"]]
 script = ExtResource("2_martin")
 
 [node name="MartinRigged" parent="." unique_id=1831343897 instance=ExtResource("1_eve1r")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.16056, 0)
+shape = SubResource("AmbientBody")
+
+[node name="AmbientActivity" type="Node" parent="."]
+script = ExtResource("ambient_actor")
+interaction_id = "Martin"
+facing_path = NodePath("MartinRigged")
+walk_library = ExtResource("ambient_walk")

@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" uid="uid://b407wydj6tker" path="res://scenes/objects/RoomExit.tscn" id="room_exit"]
 [ext_resource type="PackedScene" uid="uid://g2b8xwc5r0xn" path="res://scenes/components/WalkableArea.tscn" id="walkable_area"]
 
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.57, 0.58, 0.57, 1)
 roughness = 0.85
@@ -2769,6 +2771,14 @@ script = ExtResource("5_3kq5s")
 patrol_points = NodePath("../SuzyPatrol")
 
 [node name="InteractionPoint" type="Marker3D" parent="SuzyRigged" unique_id=1870370265]
+
+[node name="AmbientActivity" type="Node" parent="SuzyRigged"]
+script = ExtResource("ambient_actor")
+interaction_id = "Suzy"
+approach_path = NodePath("InteractionPoint")
+walk_speed = 1.0
+walk_animation_speed = 1.67
+dwell_seconds = Vector2(1, 3)
 
 [node name="BoardroomExit" parent="." unique_id=569351832 instance=ExtResource("room_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.30735, 0, 4.40341)

@@ -5,6 +5,9 @@
 
 [ext_resource type="PackedScene" uid="uid://5uowol486ewg" path="res://scenes/objects/SafetyGoggles.tscn" id="3_goggles"]
 
+[ext_resource type="Script" path="res://scenes/components/ambient_actor.gd" id="ambient_actor"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/worker_walk.tres" id="ambient_walk"]
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_142kb"]
 height = 2.3857422
 
@@ -25,5 +28,13 @@ bone_name = "Head-obj"
 
 [node name="SafetyGoggles" parent="Paul/HeadBone/Skeleton3D/GogglesAttachment" instance=ExtResource("3_goggles")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.004, 1.064, -0.055)
+
+
+[node name="AmbientActivity" type="Node" parent="."]
+script = ExtResource("ambient_actor")
+facing_path = NodePath("Paul")
+walk_library = ExtResource("ambient_walk")
+work_clip = "hit"
+work_anchor = NodePath("../PaulsWorkbennch")
 
 [editable path="Paul"]
