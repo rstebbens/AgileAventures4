@@ -10,7 +10,8 @@ const Navigator = preload("res://scenes/player_navigation.gd")
 @export var idle_clip := "Idle"
 @export var walk_library: AnimationLibrary
 @export var walk_speed := 0.85
-@export var walk_animation_speed := 1.0
+## Walk playback rate per unit of movement speed (Dave: 2.5 / 1.5).
+@export var walk_animation_speed := 2.5 / 1.5
 @export var dwell_seconds := Vector2(3.0, 6.0)
 @export var preferred_points: NodePath
 @export var work_anchor: NodePath
@@ -38,7 +39,7 @@ func _ready() -> void:
 	if not is_instance_valid(player):
 		push_warning("Ambient actor missing AnimationPlayer: " + str(actor.name))
 		return
-	if walk_library and not player.has_animation_library(&"ambient"):
+	if walk_library and resolve_clip(walk_clip) == &"" and not player.has_animation_library(&"ambient"):
 		player.add_animation_library(&"ambient", walk_library)
 	resolved_walk = resolve_clip(walk_clip)
 	resolved_idle = resolve_clip(idle_clip)
@@ -175,7 +176,7 @@ func move_step(delta: float) -> void:
 	facing.rotation.y = lerp_angle(facing.rotation.y, atan2(local_direction.x, local_direction.z) + (0.0 if front_positive_z else PI), minf(delta * 12.0, 1.0))
 	if player.current_animation != resolved_walk or not player.is_playing():
 		player.get_animation(resolved_walk).loop_mode = Animation.LOOP_LINEAR
-		player.play(resolved_walk, 0.18, walk_animation_speed * multiplier)
+		player.play(resolved_walk, 0.18, walk_animation_speed * walk_speed * multiplier)
 	owned_clip = resolved_walk
 
 func try_work() -> bool:
