@@ -48,7 +48,7 @@ interaction_id = "RetentionWorker"
 approach_path = NodePath("WorkerApproach")
 facing_path = NodePath("Andrew")
 walk_library = ExtResource("ambient_walk")
-work_clip = "Action"
+work_clip = "hit"
 work_anchor = NodePath("../AndrewsWorkbench")
 
 [editable path="Andrew"]
