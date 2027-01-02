@@ -39,6 +39,6 @@ script = ExtResource("ambient_actor")
 interaction_id = "Kevin"
 facing_path = NodePath("Node3D")
 approach_path = NodePath("KevinApproach")
-front_positive_z = true
+front_positive_z = false
 
 [editable path="Node3D/KevinRigged"]

@@ -35,18 +35,32 @@ static func verify_actor(tree: SceneTree, room: Node3D, component, check: Callab
 	var start: Vector3 = actor.global_position
 	var bounds: Rect2 = component.navigator.bounds_for(actor)
 	check.call(component.enabled and component.resolved_walk != &"", str(actor.name) + " has a real walk clip")
+	if actor.name in [&"Andrew", &"Paul"]:
+		check.call(String(component.resolved_walk).get_file().nocasecmp_to("Walk") == 0 and not String(component.resolved_walk).begins_with("ambient/"), str(actor.name) + " uses their native exported walk clip")
+		check.call(String(component.resolved_work).get_file().nocasecmp_to("hit") == 0, str(actor.name) + " uses the exported hit work clip")
 	var choices := [Vector2(bounds.position.x + 0.8, bounds.position.y + 0.8), Vector2(bounds.end.x - 0.8, bounds.position.y + 0.8), Vector2(bounds.position.x + 0.8, bounds.end.y - 0.8), Vector2(bounds.end.x - 0.8, bounds.end.y - 0.8)]
 	for target_point in choices:
 		component.plan_to(room.to_global(Vector3(target_point.x, 0.06, target_point.y)))
 		if component.path.size() > 5:
 			break
 	check.call(not component.path.is_empty(), str(actor.name) + " has a navigable destination")
+	var last_motion := Vector3.ZERO
 	for frame in range(150):
 		await tree.physics_frame
+		var previous_position := actor.global_position
 		component.tick(0.05, false)
+		var displacement := actor.global_position - previous_position
+		if displacement.length_squared() > 0.000001:
+			last_motion = displacement
 		if actor.global_position.distance_to(start) > 0.5:
 			break
 	check.call(actor.global_position.distance_to(start) > 0.5 and component.player.current_animation == component.resolved_walk, str(actor.name) + " physically walks with its real animation")
+	# Playback cadence must increase with movement speed, including Suzy's modifier.
+	var expected_rate: float = component.walk_speed * component.multiplier * (2.5 / 1.5)
+	check.call(absf(component.player.get_playing_speed() - expected_rate) < 0.01, str(actor.name) + " walk cadence matches Dave's movement ratio")
+	if component.interaction_id == "Kevin":
+		var facing: Node3D = actor.get_node(component.facing_path)
+		check.call((-facing.global_basis.z).normalized().dot(last_motion.normalized()) > 0.5, "Kevin physically faces the direction of travel")
 	var local_position := room.to_local(actor.global_position)
 	check.call(bounds.has_point(Vector2(local_position.x, local_position.z)), str(actor.name) + " stays within authored bounds")
 	component.suspend()

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b3ji3mc6ybpie"]
 
-[ext_resource type="PackedScene" uid="uid://dw15sbucl6ioy" path="res://scenes/characters/Simon.glb" id="1_am3fa"]
+[ext_resource type="PackedScene" uid="uid://b7kgfj741rxdn" path="res://scenes/characters/Paul.glb" id="1_am3fa"]
 [ext_resource type="Script" uid="uid://dxupqxmpes6vu" path="res://controllers/idle_actor.gd" id="2_aui64"]
 
 [ext_resource type="PackedScene" uid="uid://5uowol486ewg" path="res://scenes/objects/SafetyGoggles.tscn" id="3_goggles"]
